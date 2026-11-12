@@ -6906,3 +6906,13 @@ Manuales generados por el equipo @manuales (5 roles) para el nuevo entorno:
   desde fuentes acotadas (3 generales + casos de uso + suites vNext); incluir el manual de
   despliegue exige regenerar el registro y redesplegar la web — pendiente de decisión (no se rompe
   nada en producción al dejarlo fuera).
+
+### 2026-11-12 — Cierre de Fases 4 y 5 (integración y push)
+
+- **Integración en `/ayuda`** (web `v2-txblv`, revisión `hotel-mcp-web-00002-b9p`): nueva sección
+  «Manuales de despliegue y operación» con el manual del entorno; registro regenerado
+  (**45 manuales · 512 secciones**), i18n ES/EN/RU, test de sincronización 8/8, typecheck OK.
+  Verificado en producción: `/ayuda` 200, `/ayuda/09-entorno-txbarlovento` 200,
+  `/manual/manual-09-entorno-txbarlovento.pdf` 200.
+- **Pushes**: evidencias F4 + manuales F5 (`eaaac4e..ba5a8db`) e integración de Ayuda
+  (`ba5a8db..21056b9`) en `origin/Hotel-DSH-GCP-v3`.
