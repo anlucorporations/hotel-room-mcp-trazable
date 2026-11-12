@@ -6712,3 +6712,163 @@ endpoint estable; el 503 espurio al monitor desaparece.
 
 Artefactos: [ADR-34](../docs/adr/ADR-34-un-solo-indexador-de-eventos.md) · [`BACKLOG §3.6`](../docs/BACKLOG-SPRINTS.md)
 · [`SRS §7.7`](../docs/SRS.md) · manual [`02-base-de-datos`](./Manuales/02-instalacion/02-base-de-datos.md).
+
+---
+
+### 2026-11-10 — Nuevo entorno GCP `plataforma-txbarlovento` (migración de plataforma)
+
+**Objetivo**: desplegar la plataforma a producción en el proyecto GCP **`plataforma-txbarlovento`**
+(nº `173076294289`, `europe-west1`, **sin organización padre**, facturación `01E9E1-5892F8-EC5643`),
+a pedido del responsable, en lugar del proyecto original `hotel-mcp` (inaccesible desde este entorno).
+
+**Bootstrap ejecutado** (scripts idempotentes de `infra/gcp/` con variables sobreescritas;
+`00-bootstrap-project.sh` se saltó: el proyecto ya existe y tiene facturación):
+
+| Paso | Resultado |
+|---|---|
+| APIs (10) | OK — base + facturación (run, artifactregistry, cloudbuild, secretmanager, vpcaccess, compute) |
+| IAM/WIF (20) | SA `hotel-mcp-run` + `ci-deployer`; pools WIF `github-pool`/`gitlab-pool` enlazados al repo |
+| Artifact Registry (30) | `europe-west1-docker.pkg.dev/plataforma-txbarlovento/hotel-mcp` |
+| Cloud SQL (40) | `hotel-mcp-pg` — **PostgreSQL 18** (GCP_SQL_VERSION), `db-f1-micro` zonal, IP privada `10.223.0.3`, base `hotel_nft`, usuario `hotel_admin`; VPC `hotel-mcp-vpc` + subred `hotel-mcp-euw1` (10.10.0.0/24) + PSA `hotel-mcp-psa` |
+| Secret Manager (50) | `hotel-db-password`, `hotel-session-secret`, `hotel-jwt-secret`, `hotel-ticket-signing-secret`, `hotel-checkin-secret-key`, `hotel-aes-secret-key` |
+| Cloud Run (60) | placeholder `hotel-mcp-health` desplegado con Direct VPC egress (validación de plataforma) |
+| Roles extra | `roles/aiplatform.user` y `roles/compute.networkUser` a `hotel-mcp-run` (asistente Vertex + Direct VPC) |
+
+**Cadena: Anvil global de `vm-blockchain` (chainId 31337)** — decisión del responsable («usa
+vm-blockchain con el servicio anvil, incluyendo el chain-id 31337»). El Anvil corre en la interfaz
+tailscale (`100.85.239.67:8545`, systemd `anvil.service`, mnemonic propio en `/etc/secure/anvil.env`).
+Desviación con el contrato de constantes (81234): la app lo admite por entorno
+(`CHAIN_ID=31337`), igual que el despliegue GCP original (documentado en `despliegue_gcp.md` §3.1).
+
+**Conectividad creada**:
+- Peering VPC `hotel-mcp-vpc` ↔ `plataforma-vpc` (Cloud Run alcanza la cadena y Cloud SQL/Redis).
+- Proxy TCP `hotel-anvil-proxy.service` en `vm-blockchain` (`0.0.0.0:8546` → `100.85.239.67:8545`,
+  systemd, sin tocar el Anvil ni su estado).
+- Firewall `allow-anvil-proxy` (GCP, `plataforma-vpc`, tcp:8546 desde 10.10.0.0/24 al tag
+  `anvil-proxy`) + regla ufw en `vm-blockchain` (el host tenía política DROP).
+
+**Contratos desplegados** (forge desde `vm-dsh-dev` vía tailscale, bootstrap ADR-06):
+
+| Elemento | Valor |
+|---|---|
+| `HotelNights` | `0xffA2Be06e28A43C9c7fA0329093e1302680bEedD` · bloque **32457** |
+| Faucet (pruebas) | `0xEA3243BABecD91ab0D0Dc4D8fc7A97828DF7a030` (100 ETH) |
+| Registro | `packages/shared/deployments/31337.json` (abiHash `0x17ba1919…dfd6e2`, recalculado con el método de `sync-deployment.ts` porque esta VM no tiene `node_modules`) |
+| Tesorería | acct0 `0xb4eCE9a93c2d400e4322EfFF9Ae9dA284aD200DF` |
+| Admin/Minter/Pauser/Treasurer/Royalty | acct1 `0x9423e32e170E36dD5B33819629fB33bdaAA15cEF` |
+| BURNER_ROLE (concedido post-deploy) | acct2 `0x89Dd06d6f8b0CC425Eff702fE7b026e829AB4eBe` |
+| RECEPTION_ROLE | acct3 `0xc4d47529Cf91Fab4dF069D2014C9B11065FdFB41` |
+| Desplegador | acct0, **revocado** como DEFAULT_ADMIN (verificado con `cast`) |
+
+Cuentas derivadas del mnemonic del Anvil (claves en `~/.config/hotel-mcp/anvil-accounts.txt`,
+permisos 600, fuera del repo): acct0–acct3, todas con fondos.
+
+**Redis**: VM `hotel-mcp-redis` (e2-small, 10.10.0.10, sin IP pública, NAT `hotel-mcp-router`/
+`hotel-mcp-nat`), Redis 7.0.15 con `requirepass`, firewall tcp:6379 solo desde la subred.
+Secreto `hotel-redis-url` en Secret Manager. SSH de operación por IAP.
+
+**Proxy RPC público** (necesario porque el navegador del cliente no alcanza la red privada):
+Cloud Run `hotel-anvil-proxy` → `https://hotel-anvil-proxy-173076294289.europe-west1.run.app`
+(nginx, imagen `anvil-proxy:v1`, Direct VPC egress, verificado: chainId 31337 y bloques avanzando).
+Esta URL es el `NEXT_PUBLIC_RPC_URL` de la web.
+
+**Secretos creados**: `hotel-database-url` (DSN privado), `hotel-redis-url`, `hotel-vapid-private-key`
+(par nuevo P-256 generado con openssl; pública en `~/.config/hotel-mcp/vapid-public.txt`),
+`hotel-reception-private-key` (acct3), `hotel-burner-private-key` (acct2), `hotel-relayer-private-key`
+(acct2), `hotel-minter-relayer-private-key` (acct1). Pendiente: credenciales SMTP (sin Mailtrap en
+este entorno; el worker arranca y los correos quedan en reconciliación).
+
+**Pendiente**: despliegue de aplicaciones (worker → mcp → web → monitor) e inyección de datos.
+
+### 2026-11-11 — Aplicaciones desplegadas en `plataforma-txbarlovento` (release `v1-txblv`)
+
+**Imágenes** (Cloud Build, 4/4 SUCCESS, tag `v1-txblv`): web, worker, mcp y monitor, con
+`NEXT_PUBLIC_*` del entorno: RPC `hotel-anvil-proxy` (chainId 31337), contrato
+`0xffA2Be06e28A43C9c7fA0329093e1302680bEedD` (bloque 32457), faucet, WalletConnect del piloto.
+
+| Servicio | Revisión | URL | Salud |
+|---|---|---|---|
+| worker | `hotel-mcp-worker-00002-b7v` | `https://hotel-mcp-worker-173076294289.europe-west1.run.app` | `ok` · lag 0 · quema `enabled` (12:00 Europe/Madrid) |
+| mcp | `hotel-mcp-mcp-00001` | `https://hotel-mcp-mcp-173076294289.europe-west1.run.app` | `ok` · RPC al día |
+| web | `hotel-mcp-web-00001-rhl` | `https://hotel-mcp-web-173076294289.europe-west1.run.app` | `READY` (postgres/redis/RPC UP) · home/católogo/ayuda 200 |
+| monitor | pool `hotel-mcp-monitor` | — (sin HTTP) | Ready · sondea `/health` de worker y mcp |
+
+**Correcciones durante el ciclo**:
+1. **Worker `exit(1)` al arrancar** (revisión 00001): `SMTP_USER` es obligatorio en fail-fast y sin
+   Mailtrap quedó vacío. Se fijó `SMTP_USER=api` (placeholder): el worker arranca y los correos
+   quedan en la cola de reconciliación hasta tener SMTP real.
+2. **Redis `ECONNREFUSED`**: la VM `hotel-mcp-redis` tenía el bind por defecto `127.0.0.1`. Se corrigió
+   a `bind 0.0.0.0` en `/etc/redis/redis.conf` (con `requirepass` intacto y el firewall de la subred
+   `10.10.0.0/24` como única exposición) y se reinició; verificado `PONG`.
+3. **Monitor**: el pool `hotel-mcp-monitor` no existía en este proyecto (en el anterior solo se
+   actualizaba). Creado por REST v2 con `MONITOR_TARGETS` (worker+mcp), SMTP de alerta a
+   `txbarlovento@gmail.com`, `CHAIN_RPC_URL` del proxy y `CHAIN_ID=31337`.
+4. Secretos nuevos: `hotel-mcp-shared-secret` (web→MCP) generado por el script de despliegue.
+
+**Operativa**: quema programada activada (`hotel-burner-private-key`), quema manual del panel activada
+(`hotel-relayer-private-key`), check-in activado (`hotel-reception-private-key`).
+
+**Pendiente**: SMTP real (verificar dominio en Mailtrap y pasar a live), inyección de datos operativos
+y commit/push del ciclo (solo con orden explícita).
+
+### 2026-11-11 — Correo saliente REAL activado (Mailtrap Sending · live)
+
+**Proveedor**: Mailtrap Sending (`live.smtp.mailtrap.io:587`, usuario `api`, token del cliente en el
+secreto `hotel-smtp-password` de `plataforma-txbarlovento`; verificado AUTH OK antes de desplegar).
+Worker `hotel-mcp-worker-00004-5vg` en modo `GCP_SMTP_MODE=live`; `/health` reporta
+`emailDegraded=false` con el limitador de ritmo activo (11 s por correo).
+
+**Prueba de entrega**: correo de prueba enviado y aceptado sin rechazos (entrega al buzón
+`txbarlovento@gmail.com`, dueño de la cuenta Mailtrap).
+
+**Limitación actual (dominio demo)**: Mailtrap rechaza remitir desde
+`reservas@hotelmarinadelsol.es` (`550 5.7.1 Sending from domain … is not allowed`) porque el dominio
+del hotel NO está verificado en la cuenta. Conforme a lo acordado, el remitente de la plataforma se
+fijó provisionalmente en `Hotel Marina del Sol <reservas@demomailtrap.co>`, que SOLO entrega al
+correo dueño de la cuenta: los avisos de venta salen y no quedan en reconciliación, pero un cliente
+real no los recibirá hasta verificar el dominio del hotel en Mailtrap (DNS SPF/DKIM) y redesplegar el
+worker con `GCP_SMTP_FROM=…@hotelmarinadelsol.es`.
+
+**Pendiente actualizado**: verificación del dominio del hotel en Mailtrap (responsable del hotel);
+inyección de datos operativos; commit/push del ciclo (solo con orden explícita).
+
+### 2026-11-12 — Inyección de datos operativos completada (producción txbarlovento)
+
+Ejecución REAL e idempotente de `packages/contracts/scripts/inject-data.ts` (detalle completo en
+`BaseOperaciones/estado_inyeccion.md`): roles verificados, **operadores** `admin@hotel.es` y
+`recepcion@hotel.es` provisionados con TOTP (credenciales entregadas una vez, respaldo en
+`/tmp/operadores-inyeccion-txblv.txt` fuera del repo), **50 habitaciones** registradas on-chain y
+sembradas en BD, **6 noches minteadas y vendidas** en primaria (huéspedes #4–#9) y **1 reventa** con
+royalty. El worker indexa sin lag y el catálogo web ya muestra las noches con precio.
+
+Con esto la plataforma de `txbarlovento@gmail.com` queda **completa y operativa**: web + worker + MCP
++ monitor en Cloud Run, cadena (Anvil 31337 vía proxy), Cloud SQL, Redis, correo live Mailtrap y
+datos operativos. Pendientes restantes: verificar dominio del hotel en Mailtrap para remitente real,
+y commit/push del ciclo (solo con orden explícita).
+
+### 2026-11-12 — Runbook: remitente real de correo (dominio del hotel) · POSPUESTO
+
+**Estado**: el dominio `hotelmarinadelsol.es` no existe en el DNS (NXDOMAIN ante los servidores raíz
+de `.es`): sin dominio no se puede verificar nada en Mailtrap. El remitente queda temporalmente en
+`Hotel Marina del Sol <reservas@demomailtrap.co>` (entrega SOLO al dueño de la cuenta Mailtrap).
+
+**Procedimiento para cerrarlo cuando el cliente tenga el dominio** (owner Mailtrap + owner DNS):
+
+1. **Mailtrap** (Settings → Sending → Domains): añadir el dominio del hotel y copiar los registros
+   DNS que ofrece (CNAMEs de DKIM + TXT de SPF + DMARC).
+2. **DNS del registrador** (zona del dominio): publicar exactamente esos registros y esperar la
+   propagación (comprobar con `dig`).
+3. **Mailtrap**: pulsar «Verify» en el dominio (verde = listo).
+4. **Despliegue del remitente real** (un solo comando, desde la raíz del repo):
+   ```bash
+   GCP_PROJECT_ID=plataforma-txbarlovento GCP_PROJECT_NUMBER=173076294289 \
+   GCP_REGION=europe-west1 GCP_CHAIN_ID=31337 \
+   GCP_CHAIN_RPC_URL=https://hotel-anvil-proxy-173076294289.europe-west1.run.app \
+   GCP_WEB_URL=https://hotel-mcp-web-173076294289.europe-west1.run.app \
+   GCP_IMAGE_TAG=v1-txblv GCP_ADMIN_EMAIL=txbarlovento@gmail.com GCP_SMTP_MODE=live \
+   GCP_SMTP_USER=api GCP_SMTP_FROM="Hotel Marina del Sol <reservas@hotelmarinadelsol.es>" \
+   ENABLE_BURN_SCHEDULER=1 ENABLE_RELAYER_BURN=1 \
+   bash infra/gcp/70-deploy-apps.sh --only=worker
+   ```
+5. **Verificación**: enviar una prueba y confirmar entrega a un buzón externo; `/health` del worker
+   con `emailDegraded=false`.

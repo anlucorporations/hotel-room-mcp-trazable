@@ -132,3 +132,30 @@ Registro de cada ejecución: `.deploy-logs/planta-<fecha>.log` (ignorado por git
 | Ficha suite (104) | planta 1 · 2 personas · cama king · 42 m² · vista GARDEN · 0,80 ETH · + minibar · salón y terraza |
 | Ficha simple (106) | planta 1 · 2 personas · 18 m² · 0,06 ETH · WIFI/AC/TV/baño privado/calefacción |
 | Fotos | Las 40 con su fila en `room_images` (`is_cover`) y servidas por `/api/rooms/images/<fichero>` |
+
+## Nueva inyección en producción `plataforma-txbarlovento` (2026-11-12)
+
+**Entorno**: cadena Anvil de `vm-blockchain` vía proxy público Cloud Run (chainId 31337),
+contrato `HotelNights` `0xffA2…eedD` (bloque 32457), BD Cloud SQL `hotel-mcp-pg` (PostgreSQL 18,
+IP privada). Ejecución local desde `vm-dsh-dev`: RPC por el proxy y **BD por túnel IAP + Auth Proxy
+privado** montado temporalmente en `hotel-mcp-redis` (`--private-ip`, puerto 15432; IAP → localhost).
+Recursos temporales retirados tras la ejecución (túnel, proxy, regla `allow-csp-iap`, tag `csp`).
+
+**Resultado (modo REAL, idempotente)**:
+- Roles on-chain: verificados, sin concesiones nuevas.
+- **Operadores de BD** (credenciales impresas UNA VEZ; respaldo fuera del repo en
+  `/tmp/operadores-inyeccion-txblv.txt`, 600): `admin@hotel.es` (DEFAULT_ADMIN, wallet acct1) y
+  `recepcion@hotel.es` (RECEPTION_ROLE, wallet acct3), con contraseña + TOTP + 8 códigos de rescate.
+- **Habitaciones**: maestro F8 sembrado (50 en `rooms`) + 50 `registerRoom` on-chain (block ~87900+).
+- **Inventario**: 6 mints (2 simple 0.05/0.06, 2 doble 0.09/0.10, 2 suite 0.25/0.30 ETH; fechas
+  2026-12-12 → 2027-01-16), **6 compras primarias** (huéspedes #4–#9) y **1 reventa** entre huéspedes.
+- Worker indexando sin lag; catálogo web mostrando noches con precio.
+
+**Incidencias resueltas durante la ejecución**:
+1. Cloud SQL privado inalcanzable desde la VM y vía peering (PSA) → Auth Proxy privado en la VM de la
+   VPC + túnel IAP; localmente `DATABASE_URL=…@127.0.0.1:25432`.
+2. Job de siembra `hotel-mcp-inject-data` (imagen web) creado en Cloud Run pero quedó colgado en la
+   BD (sin logs y sin actividad en cadena); se ejecutó la inyección localmente en su lugar. El job
+   queda creado pero SIN `AES_SECRET_KEY`: si se reutiliza hay que añadirlo a su env.
+3. La provisión de operadores exige `AES_SECRET_KEY` (fail-fast, CWE-798): se inyectó desde el secreto
+   `hotel-aes-secret-key` del proyecto.

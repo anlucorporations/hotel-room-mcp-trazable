@@ -1,0 +1,12 @@
+# Proxy RPC público → Anvil interno (infra/docker/anvil-proxy)
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -t
+      - $_IMAGE
+      - -f
+      - infra/docker/anvil-proxy/Dockerfile
+      - .
+images:
+  - $_IMAGE
