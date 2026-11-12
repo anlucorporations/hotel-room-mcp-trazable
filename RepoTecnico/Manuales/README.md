@@ -24,6 +24,7 @@
 | [04 · Rendimiento y cobertura](04-mantenimiento/02-rendimiento-y-cobertura.md) | Ingeniería, dirección técnica | Cómo se mide, qué se ha medido de verdad y qué huecos están declarados |
 | [05 · Casos de uso](05-casos-de-uso/README.md) | Ingeniería, producto, auditoría | Los **34 casos de uso** uno a uno, en orden de iniciación, contra el código real (34 manuales en 9 bloques) |
 | [05 · Brief del equipo](05-casos-de-uso/00-BRIEF-equipo-manuales.md) | Quien escriba o revise un manual | Reglas de estilo, plantillas, paleta de infografías y catálogo canónico de los 34 CU |
+| [04 · Despliegue · Entorno txbarlovento](04-Despliegue/09-entorno-txbarlovento.md) | Responsable técnico, operación | Arquitectura y despliegue del entorno GCP `plataforma-txbarlovento` (Cloud Run, cadena 31337 vía proxy, PG18, correo live, inyección) |
 | [07 · Suites vNext](07-suites-vnext/README.md) | Personal del hotel, soporte e ingeniería | Mantenimiento y terminal, ama de llaves y suministros, daños y reclamaciones, gobernanza/firmas y recepción vNext (F4–F10) |
 
 ## Requisitos previos (para cualquier manual)

@@ -6872,3 +6872,37 @@ de `.es`): sin dominio no se puede verificar nada en Mailtrap. El remitente qued
    ```
 5. **Verificación**: enviar una prueba y confirmar entrega a un buzón externo; `/health` del worker
    con `emailDegraded=false`.
+
+### 2026-11-12 — FASE 4 · Batería de pruebas E2E con navegación real, wallet y capturas
+
+Batería basada en `docs/CASOS-DE-USO.md` y `docs/PLAN-DE-PRUEBAS.md`, ejecutada por el agente de
+pruebas (Playwright/Chromium headless + wallet EIP-6963 inyectada, patrón del pool A5) contra la web
+de producción del entorno. **Resultado: 17 pasadas / 0 fallidas / 1 omitida** (subastas: sin contrato
+de subasta en este entorno; limitación documentada, no defecto).
+
+Verificado end-to-end y con oráculo on-chain: salud (ALIVE/READY), navegación (home, catálogo, ficha,
+ayuda, reventa), login back-office con MFA/TOTP real (capturas 08/09), publicación de hab. 101 con
+doble control TOTP (202 PENDING_ANCHOR), mint on-chain (tx `0xf5a940…`), conexión de wallet del
+huésped #4 (chip `0xf100…`), «Mis noches» con resguardo QR emitido, y **compra primaria E2E real por
+UI** del huésped #5 con `ownerOf(10120261219)` verificado en cadena. Incidencias de entorno resueltas
+y documentadas (catálogo vacío por inventario vendido, foto exigida por D-20, ruta HD de viem vs
+Anvil). Entregables: `evidencias/fase4-txblv/informe_fase4.md` + 14 capturas PNG.
+
+### 2026-11-12 — FASE 5 · Manuales del entorno plataforma-txbarlovento
+
+Manuales generados por el equipo @manuales (5 roles) para el nuevo entorno:
+- **Técnico**: `RepoTecnico/Manuales/04-Despliegue/09-entorno-txbarlovento.md` (arquitectura real con
+  rutas de código, despliegue paso a paso con comandos del entorno, operación, incidencias y tabla
+  comparativa vs hotel-mcp). Índice actualizado en `RepoTecnico/Manuales/README.md`.
+- **Literal**: `docs/Manuales/04-Despliegue/09-entorno-txbarlovento.md` ("Empezar en 5 minutos",
+  comandos copiables, sin secretos) con 3 marcadores de gráfico.
+- **Creativo**: `docs/imagenes/arquitectura-txblv.png`, `flujo-despliegue-txblv.png`,
+  `operacion-txblv.png` (mermaid-cli, paleta del hotel; regenerados tras corregir un defecto de
+  renderizado con transparencias).
+- **PDF**: `docs/Manuales/04-Despliegue/pdf/entorno-txbarlovento.pdf` (A4, ~23 págs, 636 KB, portada/
+  TOC/headers con la identidad Cal & Sol; imágenes embebidas). Copia pública lista en
+  `apps/web/public/manual/manual-entorno-txblv.pdf`.
+- **Integrador**: la Ayuda de la web (`/ayuda`) se genera con `apps/web/scripts/build-manuals.mjs`
+  desde fuentes acotadas (3 generales + casos de uso + suites vNext); incluir el manual de
+  despliegue exige regenerar el registro y redesplegar la web — pendiente de decisión (no se rompe
+  nada en producción al dejarlo fuera).
