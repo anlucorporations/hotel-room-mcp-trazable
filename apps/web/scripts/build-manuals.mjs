@@ -5,6 +5,8 @@
  * Entradas (markdown en español, raíz del monorepo):
  *   docs/manual-cliente.md · docs/manual-comprador.md · docs/manual-recepcion.md
  *   docs/Manuales/05-casos-de-uso/<bloque>/CU-*.md   (32 casos de uso, orden de iniciación)
+ *   docs/Manuales/07-suites-vnext/*.md              (7 manuales de rol de las suites vNext)
+ *   docs/Manuales/04-Despliegue/*.md                (manuales de despliegue y operación)
  *
  * Salidas (todas idempotentes, se reescriben en cada ejecución):
  *   1. apps/web/src/lib/help/manuals.generated.ts   módulo TypeScript que consume la sección Ayuda.
@@ -179,8 +181,34 @@ function listSuiteSources() {
     }));
 }
 
-/** Todos los manuales: generales, casos de uso en orden de iniciación y suites vNext. */
-const ALL_SOURCES = [...SOURCES, ...listCuSources(), ...listSuiteSources()];
+/**
+ * Manuales de despliegue y operación (`docs/Manuales/04-Despliegue/*.md`).
+ *
+ * Se descubren por glob y se ordenan por nombre de fichero: el prefijo numérico (`01-`, `02-`…)
+ * fija el orden de lectura y es el contrato de la sección Ayuda (mismo patrón que las suites).
+ */
+const DESPLIEGUE_ROOT = join(DOCS_DIR, "Manuales", "04-Despliegue");
+const DESPLIEGUE_GROUP = "despliegue";
+
+function listDespliegueSources() {
+  if (!existsSync(DESPLIEGUE_ROOT)) return [];
+  return readdirSync(DESPLIEGUE_ROOT)
+    .filter((name) => /^\d{2}-.+\.md$/.test(name))
+    .sort()
+    .map((name) => ({
+      slug: name
+        .replace(/\.md$/, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, ""),
+      file: `Manuales/04-Despliegue/${name}`,
+      group: DESPLIEGUE_GROUP,
+      block: null,
+    }));
+}
+
+/** Todos los manuales: generales, casos de uso, suites vNext y despliegue. */
+const ALL_SOURCES = [...SOURCES, ...listCuSources(), ...listSuiteSources(), ...listDespliegueSources()];
 
 const SUBTITLE = "Hotel Marina del Sol · plataforma de noches tokenizadas";
 const IMAGE_EXTENSIONS = [".svg", ".png"];
@@ -936,10 +964,12 @@ function buildGeneratedModule(docs, generatedAt) {
   chunks.push(` * Última generación: ${generatedAt}`);
   chunks.push(" *");
   const suiteCount = docs.filter((doc) => doc.group === "suites-vnext").length;
+  const despliegueCount = docs.filter((doc) => doc.group === "despliegue").length;
   chunks.push(
     ` * Fuentes: ${docs.length} manuales — 3 generales (docs/manual-*.md) + ` +
-      `${docs.length - 3 - suiteCount} casos de uso (docs/Manuales/05-casos-de-uso/**) + ` +
-      `${suiteCount} de suites vNext (docs/Manuales/07-suites-vnext/**)`,
+      `${docs.length - 3 - suiteCount - despliegueCount} casos de uso (docs/Manuales/05-casos-de-uso/**) + ` +
+      `${suiteCount} de suites vNext (docs/Manuales/07-suites-vnext/**) + ` +
+      `${despliegueCount} de despliegue (docs/Manuales/04-Despliegue/**)`,
   );
   chunks.push(" */");
   chunks.push("/* eslint-disable */");
@@ -956,7 +986,7 @@ function buildGeneratedModule(docs, generatedAt) {
   chunks.push("  readonly title: string;     // el H1 del manual");
   chunks.push("  readonly lead: string;      // el blockquote inicial, ya convertido a HTML");
   chunks.push('  readonly pdf: string;       // "/manual/manual-<slug>.pdf"');
-  chunks.push('  readonly group: "general" | "casos-de-uso" | "suites-vnext";');
+  chunks.push('  readonly group: "general" | "casos-de-uso" | "suites-vnext" | "despliegue";');
   chunks.push('  readonly block: string | null; // p. ej. "Bloque 1 · Iniciación y aprovisionamiento"');
   chunks.push("  readonly sections: readonly ManualSection[];");
   chunks.push("}");

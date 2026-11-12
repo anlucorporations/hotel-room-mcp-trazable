@@ -16,7 +16,7 @@ import { findListProblems } from "./list-structure.mjs";
  * sección de Ayuda sigue reflejando los ficheros `.md` reales.
  *
  * Qué comprueba (sin Playwright ni red: solo lectura de ficheros):
- *   1. Los 44 manuales fuente existen (3 generales + 7 de suites vNext + 34 casos de uso).
+ *   1. Los 45 manuales fuente existen (3 generales + 7 de suites vNext + 34 casos de uso + 1 de despliegue).
  *   2. `MANUALS` cubre todos los slugs, en orden, con `slug`/`title`/`lead`/`pdf`/`group`/`block`.
  *   3. TODOS los títulos `##` del markdown aparecen en `MANUALS`, en orden y con el mismo número
  *      de secciones `##` y `###`.
@@ -116,13 +116,33 @@ function listSuiteSources(): Array<{ slug: string; file: string; group: string; 
     }));
 }
 
-/** Espejo de `SOURCES` + `listCuSources()` + `listSuiteSources()` de `apps/web/scripts/build-manuals.mjs`. */
+/** Espejo de `listDespliegueSources()` del generador: manuales de despliegue y operación. */
+function listDespliegueSources(): Array<{ slug: string; file: string; group: string; block: string | null }> {
+  const root = join(DOCS, "Manuales", "04-Despliegue");
+  if (!existsSync(root)) return [];
+  return readdirSync(root)
+    .filter((name) => /^\d{2}-.+\.md$/.test(name))
+    .sort()
+    .map((name) => ({
+      slug: name
+        .replace(/\.md$/, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, ""),
+      file: `Manuales/04-Despliegue/${name}`,
+      group: "despliegue",
+      block: null,
+    }));
+}
+
+/** Espejo de `SOURCES` + `listCuSources()` + `listSuiteSources()` + `listDespliegueSources()` de `apps/web/scripts/build-manuals.mjs`. */
 const SOURCES = [
   { slug: "cliente", file: "manual-cliente.md", group: "general", block: null },
   { slug: "comprador", file: "manual-comprador.md", group: "general", block: null },
   { slug: "recepcion", file: "manual-recepcion.md", group: "general", block: null },
   ...listCuSources(),
   ...listSuiteSources(),
+  ...listDespliegueSources(),
 ];
 
 /** Títulos de encabezado del manual, con su nivel y su texto (sin el prefijo `#`). */
@@ -152,10 +172,10 @@ const manuals = SOURCES.map((source) => ({
 }));
 
 describe("guardián de manuales generados (Ayuda)", () => {
-  it("los manuales fuente (3 generales + 7 suites + 34 casos de uso) existen en docs/", () => {
+  it("los manuales fuente (3 generales + 7 suites + 34 casos de uso + 1 despliegue) existen en docs/", () => {
     const missing = manuals.filter((manual) => !existsSync(manual.path)).map((manual) => manual.file);
     expect(missing, `faltan manuales literales en docs/: ${missing.join(", ")}`).toEqual([]);
-    expect(manuals.length, "se esperaban 44 manuales fuente").toBe(44);
+    expect(manuals.length, "se esperaban 45 manuales fuente").toBe(45);
   });
 
   it("MANUALS cubre todos los slugs con sus campos obligatorios", () => {
@@ -168,11 +188,14 @@ describe("guardián de manuales generados (Ayuda)", () => {
       expect(doc.sections.length, `${doc.slug}: sin secciones`).toBeGreaterThan(0);
     }
 
-    // Agrupación: 3 generales + 7 suites vNext + 34 casos de uso; solo los CU declaran bloque.
+    // Agrupación: 3 generales + 7 suites vNext + 34 casos de uso + 1 despliegue; solo los CU declaran bloque.
     const source = new Map(SOURCES.map((item) => [item.slug, item]));
     expect(MANUALS.filter((doc) => doc.group === "general").length).toBe(3);
     expect(MANUALS.filter((doc) => doc.group === "suites-vnext").length).toBe(7);
     expect(MANUALS.filter((doc) => doc.group === "casos-de-uso").length).toBe(34);
+    expect(MANUALS.filter((doc) => doc.group === "despliegue").map((doc) => doc.slug)).toEqual([
+      "09-entorno-txbarlovento",
+    ]);
     for (const doc of MANUALS) {
       expect(doc.group, `${doc.slug}: grupo inesperado`).toBe(source.get(doc.slug)?.group);
       if (doc.group === "casos-de-uso") {
@@ -268,12 +291,24 @@ describe("guardián de manuales generados (Ayuda)", () => {
 
       // Los `##` numerados conservan su número como prefijo del ancla.
       const numbered = doc.sections.filter((section) => /^\d+\.\s/.test(section.title));
-      expect(numbered.length, `${doc.slug}: sin secciones numeradas`).toBeGreaterThan(0);
+      // El manual de despliegue numera por temas («Tema 1 — …») en vez de «1. Título»: su
+      // equivalente de ancla es el slug legible `tema-N…`.
+      const themed = doc.sections.filter((section) => /^Tema\s+\d+\s*[—-]/.test(section.title));
+      expect(
+        numbered.length + themed.length,
+        `${doc.slug}: sin secciones numeradas`,
+      ).toBeGreaterThan(0);
       for (const section of numbered) {
         const expectedPrefix = `${/^(\d+)/.exec(section.title)?.[1]}-`;
         expect(section.id.startsWith(expectedPrefix), `${doc.slug}: ancla sin número (${section.id})`).toBe(
           true,
         );
+      }
+      for (const section of themed) {
+        expect(
+          section.id.startsWith("tema-"),
+          `${doc.slug}: ancla del tema no legible (${section.id})`,
+        ).toBe(true);
       }
     }
   });
@@ -287,6 +322,18 @@ describe("guardián de manuales generados (Ayuda)", () => {
       const referenced = [...manual.markdown.matchAll(/!\[[^\]]*\]\(([^)\s]+)\)/g)].map((match) =>
         (match[1] ?? "").split(/[\\/]/).pop() ?? "",
       );
+      // El manual de despliegue es puramente textual (sin infografías): si no referencia ninguna
+      // imagen, nada puede perderse y no hay portada que comprobar.
+      if (referenced.length === 0) {
+        const renderedNone = [
+          ...(doc?.lead ?? "").matchAll(/<img\s/g),
+          ...(doc?.sections ?? []).flatMap((section) => [...section.html.matchAll(/<img\s/g)]),
+        ].length;
+        expect(renderedNone, `${manual.file}: el módulo añade imágenes que el markdown no tiene`).toBe(
+          0,
+        );
+        continue;
+      }
       expect(referenced.length, `${manual.file}: el markdown no referencia ninguna imagen`).toBeGreaterThan(
         0,
       );

@@ -2,9 +2,9 @@
  * GENERADO por `apps/web/scripts/build-manuals.mjs` — NO EDITAR A MANO.
  *
  * Regenerar con: `pnpm --filter @hotel/web run manuals` (o `pnpm build:manuals`).
- * Última generación: 20 de octubre de 2026
+ * Última generación: 12 de noviembre de 2026
  *
- * Fuentes: 44 manuales — 3 generales (docs/manual-*.md) + 34 casos de uso (docs/Manuales/05-casos-de-uso/**) + 7 de suites vNext (docs/Manuales/07-suites-vnext/**)
+ * Fuentes: 45 manuales — 3 generales (docs/manual-*.md) + 34 casos de uso (docs/Manuales/05-casos-de-uso/**) + 7 de suites vNext (docs/Manuales/07-suites-vnext/**) + 1 de despliegue (docs/Manuales/04-Despliegue/**)
  */
 /* eslint-disable */
 
@@ -20,7 +20,7 @@ export interface ManualDoc {
   readonly title: string;     // el H1 del manual
   readonly lead: string;      // el blockquote inicial, ya convertido a HTML
   readonly pdf: string;       // "/manual/manual-<slug>.pdf"
-  readonly group: "general" | "casos-de-uso" | "suites-vnext";
+  readonly group: "general" | "casos-de-uso" | "suites-vnext" | "despliegue";
   readonly block: string | null; // p. ej. "Bloque 1 · Iniciación y aprovisionamiento"
   readonly sections: readonly ManualSection[];
 }
@@ -3367,6 +3367,184 @@ export const MANUALS: readonly ManualDoc[] = [
         title: "4. Si algo no funciona",
         level: 2,
         html: "<table>\n<thead><tr><th>Síntoma</th><th>Qué hacer</th></tr></thead>\n<tbody>\n<tr><td>«PIN incorrecto»</td><td>Revisa mayúsculas/teclado; al quinto intento se bloquea</td></tr>\n<tr><td>«PIN caducado»</td><td>Pide a tu jefe que lo renueve</td></tr>\n<tr><td>No aparecen tareas</td><td>Puede que no tengas asignaciones en este turno; avisa a tu jefe</td></tr>\n<tr><td>«Sin conexión»</td><td>Espera a que vuelva la red; el terminal no guarda cambios offline</td></tr>\n</tbody></table>",
+      },
+    ],
+  },
+  {
+    slug: "09-entorno-txbarlovento",
+    title: "04 · Despliegue — 09 · Entorno `plataforma-txbarlovento` (versión literal)",
+    lead: "<blockquote><p><strong>Para quién</strong>: personal técnico y de operación del Hotel Marina del Sol. <strong>Entorno</strong>: proyecto de Google Cloud <code>plataforma-txbarlovento</code> (región <code>europe-west1</code>, release vigente <code>v1-txblv</code>), operado por la cuenta <code>txbarlovento@gmail.com</code>. <strong>Regla de seguridad</strong>: aquí solo se nombran los secretos (sus nombres en Secret Manager). Nunca se escribe su contenido ni tokens.</p></blockquote>",
+    pdf: "/manual/manual-09-entorno-txbarlovento.pdf",
+    group: "despliegue",
+    block: null,
+    sections: [
+      {
+        id: "empezar-en-5-minutos",
+        title: "Empezar en 5 minutos",
+        level: 2,
+        html: "<p>Con esto compruebas en un minuto que todo el entorno está vivo. Abre estas 4 URLs:</p>\n<ol><li><strong>Web pública</strong> (la que vería el cliente): &lt;https://hotel-mcp-web-173076294289.europe-west1.run.app&gt; Debe cargar la web del hotel.</li><li><strong>Salud del worker</strong> (indexador, correo, quema): &lt;https://hotel-mcp-worker-173076294289.europe-west1.run.app/health&gt; Debe decir <code>ok</code>, con <code>lag 0</code> y <code>emailDegraded=false</code>.</li><li><strong>Salud del MCP</strong> (motor de reglas/IA): &lt;https://hotel-mcp-mcp-173076294289.europe-west1.run.app/health&gt; Debe decir <code>ok</code>.</li><li><strong>Cadena (bloques avanzando)</strong>, en una terminal: ``<code>bash cast block-number --rpc-url https://hotel-anvil-proxy-173076294289.europe-west1.run.app cast chain-id --rpc-url https://hotel-anvil-proxy-173076294289.europe-west1.run.app </code>`<code> El número de bloque debe subir cada pocos segundos y </code>chain-id<code> debe ser </code>31337`.</li></ol>\n<p>Si las 4 están bien, el entorno está completo y operativo. Si alguna falla, ve a la sección «Qué hacer si algo falla» al final de este manual.</p>\n<p>&lt;!-- GENERAR_IMAGEN: arquitectura-txblv.png --&gt; ``<code>mermaid flowchart LR subgraph Cliente[&quot;Navegador / usuario&quot;] U[Web del hotel] end subgraph GCP[&quot;GCP plataforma-txbarlovento · europe-west1&quot;] WEB[hotel-mcp-web&lt;br/&gt;Cloud Run] MCP[hotel-mcp-mcp&lt;br/&gt;Cloud Run] WORKER[hotel-mcp-worker&lt;br/&gt;Cloud Run] PROXY[hotel-anvil-proxy&lt;br/&gt;Cloud Run nginx] MONITOR[hotel-mcp-monitor&lt;br/&gt;worker pool sin HTTP] PG[(Cloud SQL hotel-mcp-pg&lt;br/&gt;PostgreSQL 18 · IP privada)] REDIS[(Redis 7 en VM&lt;br/&gt;hotel-mcp-redis · 10.10.0.10)] VPC[VPC hotel-mcp-vpc] end subgraph Externo[&quot;VM externa vm-blockchain&quot;] PROXYTCP[Proxy TCP :8546] ANVIL[Anvil chainId 31337 :8545&lt;br/&gt;interfaz Tailscale] end U --&gt; WEB U -- RPC público --&gt; PROXY WEB --&gt; MCP WEB --&gt; PG WEB --&gt; REDIS MCP --&gt; PG MCP --&gt; REDIS WORKER --&gt; PG WORKER --&gt; REDIS WORKER -- lee bloques --&gt; ANVIL PROXY -- peering VPC --&gt; PROXYTCP PROXYTCP --&gt; ANVIL MONITOR -- sondea /health --&gt; WORKER MONITOR -- sondea /health --&gt; MCP MONITOR -- avisa por correo --&gt; MAIL[txbarlovento@gmail.com] </code>``</p>\n<hr />",
+      },
+      {
+        id: "tema-1-arquitectura-que-corre-y-donde",
+        title: "Tema 1 — Arquitectura: qué corre y dónde",
+        level: 2,
+        html: "",
+      },
+      {
+        id: "1-1-lo-que-hay-en-el-entorno-en-una-tabla",
+        title: "1.1 — Lo que hay en el entorno, en una tabla",
+        level: 3,
+        html: "<table>\n<thead><tr><th>Plano</th><th>Qué es</th><th>Dónde vive</th></tr></thead>\n<tbody>\n<tr><td>Página pública</td><td><code>hotel-mcp-web</code>, <code>hotel-mcp-mcp</code>, <code>hotel-anvil-proxy</code></td><td>Cloud Run, región <code>europe-west1</code></td></tr>\n<tr><td>Trabajos internos</td><td><code>hotel-mcp-worker</code> (revisa correos, quema de noches, indexador)</td><td>Cloud Run, <code>europe-west1</code></td></tr>\n<tr><td>Vigilancia</td><td><code>hotel-mcp-monitor</code> (mira las salud y avisa por correo)</td><td>Worker pool de Cloud Run</td></tr>\n<tr><td>Base de datos</td><td>Cloud SQL <code>hotel-mcp-pg</code> — PostgreSQL 18, solo IP privada</td><td>Red privada (PSA)</td></tr>\n<tr><td>Caché y sesiones</td><td>Redis 7.0.15 en una VM pequeña (<code>hotel-mcp-redis</code>, IP 10.10.0.10)</td><td>Red privada</td></tr>\n<tr><td>Cadena de bloques</td><td>Anvil (chainId <code>31337</code>) en una VM externa (<code>vm-blockchain</code>)</td><td>Tailscale + un proxy TCP</td></tr>\n<tr><td>Imágenes</td><td>Registro Docker del proyecto</td><td>Artifact Registry</td></tr>\n<tr><td>Claves y contraseñas</td><td>Secret Manager (nombres con prefijo <code>hotel-</code>)</td><td>GCP</td></tr>\n</tbody></table>",
+      },
+      {
+        id: "1-2-los-servicios-de-cloud-run-y-sus-urls",
+        title: "1.2 — Los servicios de Cloud Run y sus URLs",
+        level: 3,
+        html: "<p>Estado a 2026-11-11, release <code>v1-txblv</code>:</p>\n<table>\n<thead><tr><th>Servicio</th><th>URL</th><th>Cómo saber si está bien</th></tr></thead>\n<tbody>\n<tr><td>worker</td><td>&lt;https://hotel-mcp-worker-173076294289.europe-west1.run.app&gt;</td><td><code>/health</code> = <code>ok</code>, lag 0, <code>emailDegraded=false</code></td></tr>\n<tr><td>mcp</td><td>&lt;https://hotel-mcp-mcp-173076294289.europe-west1.run.app&gt;</td><td><code>/health</code> = <code>ok</code></td></tr>\n<tr><td>web</td><td>&lt;https://hotel-mcp-web-173076294289.europe-west1.run.app&gt;</td><td>carga y <code>READY</code> (postgres/redis/RPC UP)</td></tr>\n<tr><td>proxy de la cadena</td><td>&lt;https://hotel-anvil-proxy-173076294289.europe-west1.run.app&gt;</td><td>chainId 31337 y bloques avanzando</td></tr>\n</tbody></table>\n<p>Detalles sencillos:</p>\n<ul><li>Cada despliegue crea una <strong>revisión</strong> (una copia) del servicio.</li><li>Regla de la casa: cuando una revisión nueva va bien, <strong>borra la anterior</strong>. Así no se acumulan copias ni confusiones de tráfico.</li><li>Los servicios solo salen a internet por la red privada cuando toca (configuración &quot;Direct VPC egress&quot; restringida a rangos privados).</li><li>Escalado: el worker siempre está encendido (mínimo 1); mcp y web se apagan si no hay tráfico y arrancan solos.</li></ul>",
+      },
+      {
+        id: "1-3-la-red-explicada-facil",
+        title: "1.3 — La red, explicada fácil",
+        level: 3,
+        html: "<ol><li>Hay una <strong>red privada</strong> (VPC <code>hotel-mcp-vpc</code>) con una subred <code>10.10.0.0/24</code>. Ahí viven la VM de Redis y la base de datos.</li><li>La base de datos (Cloud SQL) usa un rango privado propio (PSA), IP <code>10.223.0.3</code>. <strong>No tiene IP pública</strong>: nadie la puede alcanzar desde internet.</li><li>Hay un <strong>puente</strong> con la red de la plataforma (<code>plataforma-vpc</code>). Ese puente (peering) es lo que deja llegar a Cloud Run hasta la cadena de bloques.</li><li>La cadena es un Anvil que corre en una VM externa (<code>vm-blockchain</code>) y solo escucha por Tailscale. Un pequeño proxy TCP (puerto 8546) la expone al puente, y el servicio <code>hotel-anvil-proxy</code> de Cloud Run la expone como HTTPS público. El navegador del cliente habla solo con ese HTTPS público.</li></ol>\n<p><strong>Lección importante</strong>: el puente de la base de datos (PSA) NO es transitivo. Desde otra red no puedes llegar a Cloud SQL &quot;de rebote&quot;; siempre hace falta un puente preparado a propósito (Auth Proxy + túnel IAP). Ver «Incidencias».</p>",
+      },
+      {
+        id: "1-4-la-base-de-datos-cloud-sql",
+        title: "1.4 — La base de datos (Cloud SQL)",
+        level: 3,
+        html: "<ul><li>Instancia <code>hotel-mcp-pg</code>, <strong>PostgreSQL 18</strong>, tamaño pequeño (<code>db-f1-micro</code>), 10 GB, sin IP pública. IP privada: <code>10.223.0.3</code>.</li><li>Base de datos <code>hotel_nft</code>, usuario <code>hotel_admin</code>.</li><li>La contraseña se genera localmente y se guarda en el secreto <code>hotel-db-password</code>.</li><li>Ventana de mantenimiento: <strong>domingo 03:00</strong>.</li><li>Los servicios la usan con el secreto <code>hotel-database-url</code> (todo el DSN privado).</li><li>Sin copias de seguridad automáticas (decisión del piloto): si necesitas copia, es manual.</li></ul>",
+      },
+      {
+        id: "1-5-redis",
+        title: "1.5 — Redis",
+        level: 3,
+        html: "<ul><li>VM pequeña <code>hotel-mcp-redis</code> (IP interna 10.10.0.10), sin IP pública.</li><li>Redis 7.0.15 con contraseña. Solo acepta conexiones desde la subred privada (puerto 6379).</li><li>La URL completa (con contraseña) vive en el secreto <code>hotel-redis-url</code>.</li><li>Para entrar por SSH se usa IAP (túnel de Google), no IP pública.</li><li>Anécdota: al principio Redis solo escuchaba &quot;en sí mismo&quot; (<code>bind 127.0.0.1</code>) y los servicios recibían &quot;conexión rechazada&quot;. Se cambió a <code>bind 0.0.0.0</code> manteniendo la contraseña: la única protección real es el firewall de la subred.</li></ul>",
+      },
+      {
+        id: "1-6-la-cadena-de-bloques-anvil-31337",
+        title: "1.6 — La cadena de bloques (Anvil 31337)",
+        level: 3,
+        html: "<ul><li>Decisión del responsable: se reutiliza el Anvil global de <code>vm-blockchain</code> con <code>chainId 31337</code> (antes el entorno original usaba Besu con 81234).</li><li>Contratos desplegados (registro <code>packages/shared/deployments/31337.json</code>):<ul><li><code>HotelNights</code>: <code>0xffA2Be06e28A43C9c7fA0329093e1302680bEedD</code> (bloque 32457).</li><li>Faucet de pruebas: <code>0xEA3243BABecD91ab0D0Dc4D8fc7A97828DF7a030</code> (100 ETH).</li><li>Roles: admin/minter/pauser = acct1, quemador = acct2, recepción = acct3. Las claves de estas cuentas están fuera del repositorio (archivo local con permisos 600).</li></ul></li><li>El navegador usa el RPC público del proxy (<code>hotel-anvil-proxy</code>), no la red privada.</li></ul>",
+      },
+      {
+        id: "1-7-secretos-nombres-nunca-contenido",
+        title: "1.7 — Secretos (nombres, nunca contenido)",
+        level: 3,
+        html: "<p>Todos viven en Secret Manager de este proyecto. Regla del script: si un secreto ya existe, NO se rota solo; la rotación es manual:</p>\n<p>``<code>bash gcloud secrets versions add &lt;NOMBRE&gt; --data-file=- </code>``</p>\n<p>Lista de secretos y para qué sirven:</p>\n<table>\n<thead><tr><th>Secreto</th><th>Para qué</th></tr></thead>\n<tbody>\n<tr><td><code>hotel-db-password</code></td><td>Contraseña de Cloud SQL</td></tr>\n<tr><td><code>hotel-database-url</code></td><td>URL completa de la base de datos (DSN privado)</td></tr>\n<tr><td><code>hotel-redis-url</code></td><td>URL de Redis con contraseña</td></tr>\n<tr><td><code>hotel-session-secret</code></td><td>Sesiones de la web</td></tr>\n<tr><td><code>hotel-jwt-secret</code></td><td>Tokens JWT</td></tr>\n<tr><td><code>hotel-ticket-signing-secret</code></td><td>Firma de resguardos</td></tr>\n<tr><td><code>hotel-checkin-secret-key</code></td><td>Clave de check-in</td></tr>\n<tr><td><code>hotel-aes-secret-key</code></td><td>Cifrado de credenciales MFA/TOTP (obligatoria)</td></tr>\n<tr><td><code>hotel-vapid-private-key</code></td><td>Notificaciones push web</td></tr>\n<tr><td><code>hotel-reception-private-key</code></td><td>Wallet de recepción (check-in)</td></tr>\n<tr><td><code>hotel-burner-private-key</code></td><td>Quema programada diaria</td></tr>\n<tr><td><code>hotel-relayer-private-key</code></td><td>Botón «Quemar» manual del panel</td></tr>\n<tr><td><code>hotel-minter-relayer-private-key</code></td><td>Relayer de minteo</td></tr>\n<tr><td><code>hotel-mcp-shared-secret</code></td><td>Autenticación web → MCP</td></tr>\n<tr><td><code>hotel-smtp-password</code></td><td>Token de correo (Mailtrap Sending)</td></tr>\n</tbody></table>\n<p><strong>Nunca</strong> pegues el contenido de un secreto en correos, tickets o este manual.</p>",
+      },
+      {
+        id: "1-8-identidades-cuentas-de-servicio",
+        title: "1.8 — Identidades (cuentas de servicio)",
+        level: 3,
+        html: "<ul><li><code>hotel-mcp-run</code>: la identidad que usan todos los servicios de Cloud Run. Puede tocar Cloud SQL, leer secretos y escribir logs.</li><li><code>ci-deployer</code>: la identidad que usan los despliegues automáticos (CI/CD). Puede publicar imágenes y desplegar en Cloud Run.</li><li>No hay claves JSON de estas cuentas: la CI entra por Workload Identity Federation (OIDC de GitHub/GitLab), solo para el repo <code>anlucorporations/hotel-room-mcp-trazable</code>.</li></ul>\n<hr />",
+      },
+      {
+        id: "tema-2-despliegue-paso-a-paso-con-los-comandos-reales",
+        title: "Tema 2 — Despliegue paso a paso (con los comandos reales)",
+        level: 2,
+        html: "",
+      },
+      {
+        id: "2-1-preparar-la-plataforma-una-vez-por-entorno",
+        title: "2.1 — Preparar la plataforma (una vez por entorno)",
+        level: 3,
+        html: "<p>Los scripts de <code>infra/gcp/</code> se configuran con variables. Para este entorno, los valores reales son:</p>\n<table>\n<thead><tr><th>Variable</th><th>Valor en txbarlovento</th></tr></thead>\n<tbody>\n<tr><td><code>GCP_PROJECT_ID</code></td><td><code>plataforma-txbarlovento</code></td></tr>\n<tr><td><code>GCP_PROJECT_NUMBER</code></td><td><code>173076294289</code></td></tr>\n<tr><td><code>GCP_REGION</code></td><td><code>europe-west1</code></td></tr>\n<tr><td><code>GCP_BILLING_ACCOUNT</code></td><td><code>01E9E1-5892F8-EC5643</code></td></tr>\n<tr><td><code>GCP_SQL_VERSION</code></td><td><code>POSTGRES_18</code></td></tr>\n<tr><td><code>GCP_CHAIN_ID</code></td><td><code>31337</code></td></tr>\n</tbody></table>\n<p>Pasos que se ejecutaron (en orden), y qué dejó cada uno:</p>\n<ol><li><code>00-bootstrap-project.sh</code> — <strong>se saltó</strong>: el proyecto ya existía con facturación.</li><li><code>10-enable-apis.sh</code> — activó las APIs necesarias (Cloud Run, Artifact Registry, Cloud Build, Secret Manager, VPC, Compute).</li><li><code>20-iam-and-wif.sh</code> — creó las cuentas <code>hotel-mcp-run</code> y <code>ci-deployer</code> y el acceso de la CI sin claves.</li><li><code>30-artifact-registry.sh</code> — creó el registro Docker <code>hotel-mcp</code>.</li><li><code>40-cloud-sql.sh</code> — red privada + Cloud SQL PostgreSQL 18 (IP 10.223.0.3).</li><li><code>50-secrets.sh</code> — creó los secretos base (ver lista del Tema 1).</li><li><code>60-cloud-run.sh</code> — servicio de prueba de plataforma (privado).</li></ol>\n<p>&lt;!-- GENERAR_IMAGEN: flujo-despliegue-txblv.png --&gt; ``<code>mermaid flowchart TD A[Variables de entorno&lt;br/&gt;proyecto + región + tag] --&gt; B[10-60&lt;br/&gt;APIs, IAM, registro, SQL, secretos] B --&gt; C[f8-build-images.sh --execute&lt;br/&gt;construye 4 imágenes con tag v1-txblv] C --&gt; D[70-deploy-apps.sh&lt;br/&gt;worker → mcp → web] D --&gt; E[deploy-monitor.sh&lt;br/&gt;crea/actualiza el vigilante] E --&gt; F[Verificar: 3 URLs de salud + bloques avanzando] F -- algo falla --&gt; G[Ver Tema 4 · Incidencias] F -- todo ok --&gt; H[Entorno operativo] </code>``</p>",
+      },
+      {
+        id: "2-2-construir-las-imagenes-cuando-cambia-el-codigo",
+        title: "2.2 — Construir las imágenes (cuando cambia el código)",
+        level: 3,
+        html: "<p>Las 4 imágenes (web, worker, mcp, monitor) se construyen con Cloud Build. Por defecto el script <strong>simula</strong>; añade <code>--execute</code> para construir de verdad.</p>\n<p>Comando real usado en la release <code>v1-txblv</code>, desde la raíz del repositorio:</p>\n<p>``<code>bash GCP_PROJECT_ID=plataforma-txbarlovento GCP_REGION=europe-west1 \\ GCP_CHAIN_ID=31337 \\ GCP_CHAIN_RPC_URL=https://hotel-anvil-proxy-173076294289.europe-west1.run.app \\ GCP_WEB_URL=https://hotel-mcp-web-173076294289.europe-west1.run.app \\ GCP_IMAGE_TAG=v1-txblv \\ bash infra/gcp/f8-build-images.sh --execute </code>``</p>\n<p>Notas:</p>\n<ul><li><code>--only=&lt;servicio&gt;</code> reconstruye solo lo que cambió.</li><li>Si no hay contrato de subastas, la web arranca sin subastas y la vista <code>/subastas</code> lo avisa. En este entorno no hay subastas.</li></ul>",
+      },
+      {
+        id: "2-3-desplegar-las-aplicaciones",
+        title: "2.3 — Desplegar las aplicaciones",
+        level: 3,
+        html: "<p>Despliega en orden: <strong>worker → mcp → web</strong> (la web necesita las URLs de los otros).</p>\n<p>Comando real del despliegue completo de la release, desde la raíz del repositorio:</p>\n<p>``<code>bash GCP_PROJECT_ID=plataforma-txbarlovento GCP_PROJECT_NUMBER=173076294289 \\ GCP_REGION=europe-west1 GCP_CHAIN_ID=31337 \\ GCP_CHAIN_RPC_URL=https://hotel-anvil-proxy-173076294289.europe-west1.run.app \\ GCP_WEB_URL=https://hotel-mcp-web-173076294289.europe-west1.run.app \\ GCP_IMAGE_TAG=v1-txblv GCP_ADMIN_EMAIL=txbarlovento@gmail.com \\ GCP_SMTP_MODE=live GCP_SMTP_USER=api \\ GCP_SMTP_FROM=&quot;Hotel Marina del Sol &lt;reservas@demomailtrap.co&gt;&quot; \\ ENABLE_BURN_SCHEDULER=1 ENABLE_RELAYER_BURN=1 \\ bash infra/gcp/70-deploy-apps.sh </code>``</p>\n<p>Qué activa cada cosa:</p>\n<ul><li><strong>Correo en vivo (SMTP)</strong>: usa Mailtrap con el token del secreto <code>hotel-smtp-password</code>. El remitente actual es demo (<code>reservas@demomailtrap.co</code>); ver Tema 3.</li><li><strong>Quema programada diaria</strong>: <code>ENABLE_BURN_SCHEDULER=1</code> exige el secreto <code>hotel-burner-private-key</code>. Si falta, el despliegue para con error (no sigue en silencio).</li><li><strong>Quema manual</strong>: <code>ENABLE_RELAYER_BURN=1</code> exige <code>hotel-relayer-private-key</code>.</li><li><strong>Check-in</strong>: se activa solo si existe <code>hotel-reception-private-key</code>. Sin ella, el check-in responde &quot;no configurado&quot; (503).</li><li><strong>Notificaciones push</strong>: exigen <code>hotel-vapid-private-key</code>.</li><li><strong>Asistente IA</strong>: usa Vertex con la cuenta del propio servicio, con un presupuesto máximo de 5 USD al mes.</li></ul>\n<p>Extras útiles del script: <code>--only=&lt;servicio&gt;</code> para desplegar uno solo, y <code>--canary</code> para publicar una revisión sin tráfico.</p>\n<p>Cada servicio monta solo los secretos que necesita (worker: base de datos, Redis, push, SMTP, quemadora; mcp: base de datos y Redis; web: casi todos).</p>",
+      },
+      {
+        id: "2-4-desplegar-el-vigilante-monitor",
+        title: "2.4 — Desplegar el vigilante (monitor)",
+        level: 3,
+        html: "<p>En este proyecto el vigilante <strong>no existía</strong> y hubo que crearlo (en el proyecto antiguo ya estaba). No tiene web: sondea los salud del worker y del mcp y avisa por correo a <code>txbarlovento@gmail.com</code> si algo cae.</p>\n<p>Comando real, desde la raíz del repositorio:</p>\n<p>``<code>bash bash infra/gcp/deploy-monitor.sh \\ europe-west1-docker.pkg.dev/plataforma-txbarlovento/hotel-mcp/monitor:v1-txblv </code>``</p>\n<p>(Detalle técnico: se hace por la API REST de Cloud Run porque el comando <code>gcloud run worker-pools update</code> falla con este SDK.)</p>",
+      },
+      {
+        id: "2-5-datos-operativos-habitaciones-operadores-noches",
+        title: "2.5 — Datos operativos (habitaciones, operadores, noches)",
+        level: 3,
+        html: "<p>La inyección de datos se completó el 2026-11-12 y dejó la plataforma <strong>completa</strong>: 50 habitaciones, 6 noches vendidas en primaria, 1 reventa con royalty, y los operadores <code>admin@hotel.es</code> y <code>recepcion@hotel.es</code> con contraseña + código TOTP + 8 códigos de rescate. Las credenciales de operadores se imprimieron <strong>una sola vez</strong>; no se pueden volver a mostrar.</p>\n<p>Cómo se hizo (resumen del patrón, si hiciera falta repetirlo):</p>\n<ol><li>RPC de la cadena: por el proxy público (chainId 31337).</li><li>Base de datos: Auth Proxy de Cloud SQL en modo privado montado temporalmente en la VM de Redis + túnel IAP hasta la máquina de trabajo. <strong>Retirar los recursos temporales al terminar.</strong></li><li><code>AES_SECRET_KEY</code> se toma del secreto <code>hotel-aes-secret-key</code>.</li><li>Siempre ejecutar primero en simulación (dry-run) y después en modo real.</li></ol>\n<p>El job <code>hotel-mcp-inject-data</code> de Cloud Run quedó creado pero <strong>sin usar</strong>: le falta <code>AES_SECRET_KEY</code> en su configuración y su acceso a la base de datos no está resuelto. Si se quiere usar, primero arregla eso.</p>\n<hr />",
+      },
+      {
+        id: "tema-3-operacion-diaria",
+        title: "Tema 3 — Operación diaria",
+        level: 2,
+        html: "<p>&lt;!-- GENERAR_IMAGEN: operacion-txblv.png --&gt; ``<code>mermaid flowchart TD M[(Cada día)] --&gt; A[Mirar las 3 URLs de salud&lt;br/&gt;y que los bloques avancen] A -- ok --&gt; B[¿Hay avisos del monitor&lt;br/&gt;en txbarlovento@gmail.com?] B -- no --&gt; C[No hay nada que hacer] A -- falla algo --&gt; D[Ver Tema 4 · Qué hacer si algo falla] subgraph Automatico[&quot;Ya funciona solo&quot;] Q1[12:00 Europe/Madrid&lt;br/&gt;quema programada de noches] Q2[Monitor sondea /health&lt;br/&gt;y avisa por correo] W[Worker indexa la cadena&lt;br/&gt;y envía correos] end </code>``</p>",
+      },
+      {
+        id: "3-1-comprobaciones-de-cada-dia",
+        title: "3.1 — Comprobaciones de cada día",
+        level: 3,
+        html: "<ol><li>Abre las 3 URLs de salud (ver «Empezar en 5 minutos»).</li><li>Comprueba que los bloques avanzan (comando <code>cast block-number</code>).</li><li>Revisa el correo <code>txbarlovento@gmail.com</code>: si el vigilante detectó algo, ahí avisa.</li><li>Si todo está bien, no hay nada más que hacer.</li></ol>\n<p>El <code>/health</code> del worker debe decir: <code>ok</code>, <code>lag 0</code> (la cadena está al día) y <code>emailDegraded=false</code> (el correo va bien).</p>",
+      },
+      {
+        id: "3-2-correo-saliente-importante-limitacion-actual",
+        title: "3.2 — Correo saliente (importante, limitación actual)",
+        level: 3,
+        html: "<ul><li>Proveedor: Mailtrap Sending, en modo <strong>live</strong> (real). Verificado y funcionando (revisión <code>hotel-mcp-worker-00004-5vg</code>).</li><li><strong>Limitación actual</strong>: el remitente es <code>reservas@demomailtrap.co</code>, un dominio demo de Mailtrap. Ese remitente <strong>solo entrega al correo dueño de la cuenta Mailtrap</strong> (<code>txbarlovento@gmail.com</code>). Los avisos de venta se envían y no se pierden, pero <strong>un cliente real no los recibe</strong> todavía.</li><li>Causa: el dominio del hotel (<code>hotelmarinadelsol.es</code>) no está verificado (a fecha 2026-11-12 ni siquiera está registrado).</li><li>Ritmo: el plan gratuito limita a ~1 correo cada 11 segundos. Es normal.</li></ul>\n<p><strong>Cómo arreglarlo cuando el cliente tenga el dominio (5 pasos):</strong></p>\n<ol><li>En Mailtrap (Settings → Sending → Domains): añadir el dominio del hotel y copiar los registros DNS que pide.</li><li>En el registrador del dominio: publicar esos registros DNS y esperar propagación (se comprueba con <code>dig</code>).</li><li>En Mailtrap: pulsar «Verify» hasta que quede verde.</li><li>Redesplegar el worker con el remitente real, desde la raíz del repositorio:</li></ol>\n<p>``<code>bash GCP_PROJECT_ID=plataforma-txbarlovento GCP_PROJECT_NUMBER=173076294289 \\ GCP_REGION=europe-west1 GCP_CHAIN_ID=31337 \\ GCP_CHAIN_RPC_URL=https://hotel-anvil-proxy-173076294289.europe-west1.run.app \\ GCP_WEB_URL=https://hotel-mcp-web-173076294289.europe-west1.run.app \\ GCP_IMAGE_TAG=v1-txblv GCP_ADMIN_EMAIL=txbarlovento@gmail.com GCP_SMTP_MODE=live \\ GCP_SMTP_USER=api GCP_SMTP_FROM=&quot;Hotel Marina del Sol &lt;reservas@hotelmarinadelsol.es&gt;&quot; \\ ENABLE_BURN_SCHEDULER=1 ENABLE_RELAYER_BURN=1 \\ bash infra/gcp/70-deploy-apps.sh --only=worker </code>``</p>\n<ol><li>Verificar: enviar una prueba y confirmar que llega a un buzón <strong>externo</strong> (no el de la cuenta). Y <code>/health</code> del worker con <code>emailDegraded=false</code>.</li></ol>",
+      },
+      {
+        id: "3-3-quema-de-noches",
+        title: "3.3 — Quema de noches",
+        level: 3,
+        html: "<ul><li><strong>Programada</strong>: todos los días a las <strong>12:00 (hora de Madrid)</strong>, con la wallet del secreto <code>hotel-burner-private-key</code>. Se ve en <code>/health</code> como <code>burn.scheduler=enabled</code>. La wallet guarda un mínimo de 1 ETH para pagar el gas.</li><li><strong>Manual</strong>: el botón «Quemar» del panel usa el secreto <code>hotel-relayer-private-key</code>. Si no estuviera configurado, el botón responde &quot;no configurado&quot; (503).</li></ul>",
+      },
+      {
+        id: "3-4-check-in",
+        title: "3.4 — Check-in",
+        level: 3,
+        html: "<ul><li>El check-in firma en la cadena con la wallet de recepción (<code>hotel-reception-private-key</code>, cuenta acct3). Se activa solo si el secreto existe.</li><li>Verificado funcionando de punta a punta el 2026-11-12 (publicación de habitación con doble control TOTP, mint on-chain y compra real desde la web).</li><li>Si el secreto faltara, la web arranca pero el check-in responde 503 «anclaje no configurado».</li></ul>",
+      },
+      {
+        id: "3-5-limites-conocidos-del-entorno-todos-decididos-para-el-pi",
+        title: "3.5 — Límites conocidos del entorno (todos decididos para el piloto)",
+        level: 3,
+        html: "<ul><li>La cadena es un <strong>Anvil de desarrollo</strong>, no una red de producción. Vive en una VM externa gestionada con systemd.</li><li><strong>Sin contrato de subastas</strong>: la vista <code>/subastas</code> lo indica; no es un error.</li><li><strong>Correo</strong>: solo llega al dueño de la cuenta Mailtrap hasta verificar el dominio del hotel.</li><li><strong>Máquinas pequeñas</strong> (Cloud SQL y Redis de gama baja, web máximo 3 instancias): dimensionadas para piloto, no para carga real.</li><li><strong>Sin copia de seguridad automática</strong> de la base de datos: si quieres copia, es manual.</li></ul>\n<p>Diferencias con el entorno antiguo (<code>hotel-mcp</code>) en una línea: el nuevo es propiedad de <code>txbarlovento@gmail.com</code> (el antiguo quedó inaccesible), usa Anvil 31337 en vez de Besu 81234, PostgreSQL 18 en vez de 16, correo en vivo desde el primer día, y aquí se <strong>creó</strong> el vigilante (el antiguo lo heredaba).</p>\n<hr />",
+      },
+      {
+        id: "tema-4-que-hacer-si-algo-falla-incidencias-ya-vividas",
+        title: "Tema 4 — Qué hacer si algo falla (incidencias ya vividas)",
+        level: 2,
+        html: "",
+      },
+      {
+        id: "4-1-el-worker-no-arranca-se-apaga-solo-al-iniciar",
+        title: "4.1 — El worker no arranca (se apaga solo al iniciar)",
+        level: 3,
+        html: "<ul><li><strong>Síntoma</strong>: el worker muere nada más arrancar.</li><li><strong>Causa</strong>: le falta la variable de correo <code>SMTP_USER</code>, que es obligatoria.</li><li><strong>Solución ya aplicada</strong>: poner <code>SMTP_USER=api</code> (el valor del modo live de Mailtrap). Sin correo real, los correos quedan en cola de reconciliación.</li><li><strong>Lección</strong>: al desplegar un worker nuevo, pon siempre las variables de correo (aunque sea el placeholder) o asume explícitamente la cola.</li></ul>",
+      },
+      {
+        id: "4-2-errores-de-conexion-rechazada-contra-redis",
+        title: "4.2 — Errores de \"conexión rechazada\" contra Redis",
+        level: 3,
+        html: "<ul><li><strong>Síntoma</strong>: los servicios no conectan a Redis (<code>ECONNREFUSED</code>).</li><li><strong>Causa</strong>: Redis solo escuchaba en la propia VM (<code>bind 127.0.0.1</code>).</li><li><strong>Solución ya aplicada</strong>: cambiar a <code>bind 0.0.0.0</code> en <code>/etc/redis/redis.conf</code>, con la contraseña intacta, y reiniciar.</li><li><strong>Lección</strong>: al montar una VM de Redis en red privada, el bind interno es parte del montaje. Comprueba un <code>PONG</code> real desde un servicio de la subred antes de dar el paso por cerrado.</li></ul>",
+      },
+      {
+        id: "4-3-no-llega-ningun-aviso-del-monitor",
+        title: "4.3 — No llega ningún aviso del monitor",
+        level: 3,
+        html: "<ul><li><strong>Síntoma</strong>: nada vigila el sistema; si algo cae, no se entera nadie.</li><li><strong>Causa</strong>: en un proyecto nuevo el vigilante NO se hereda del proyecto antiguo.</li><li><strong>Solución ya aplicada</strong>: crear el pool <code>hotel-mcp-monitor</code> (ver Tema 2.4) apuntando a los salud de ESTE proyecto y avisando a <code>txbarlovento@gmail.com</code>.</li><li><strong>Lección</strong>: en un entorno nuevo, comprueba que SU monitor existe y apunta a SUS URLs de salud.</li></ul>",
+      },
+      {
+        id: "4-4-no-se-puede-llegar-a-la-base-de-datos-desde-fuera",
+        title: "4.4 — No se puede llegar a la base de datos desde fuera",
+        level: 3,
+        html: "<ul><li><strong>Síntoma</strong>: desde la máquina de trabajo (o por el peering de redes) no hay manera de alcanzar Cloud SQL.</li><li><strong>Causa</strong>: el peering de la base de datos (PSA) no es transitivo. Es normal, no es un fallo.</li><li><strong>Solución ya aplicada (temporal y retirada)</strong>: Auth Proxy de Cloud SQL en modo privado dentro de la red + túnel IAP, y luego apuntar a <code>127.0.0.1</code>.</li><li><strong>Lección</strong>: el acceso externo a este Cloud SQL SIEMPRE necesita un puente preparado a propósito (Auth Proxy + IAP o VPN). No intentes rutas &quot;por peering&quot;. Es lo mismo que le pasa al job <code>hotel-mcp-inject-data</code>.</li></ul>",
+      },
+      {
+        id: "4-5-checklist-para-el-proximo-despliegue-de-un-entorno-nuevo",
+        title: "4.5 — Checklist para el próximo despliegue de un entorno nuevo",
+        level: 3,
+        html: "<ol><li>Variables de correo presentes (aunque sea placeholder) o cola aceptada.</li><li>Bind de Redis y firewall de la subred verificados con un <code>PONG</code> real.</li><li>Pool de monitor creado y apuntando a los <code>/health</code> del proyecto nuevo.</li><li>Acceso a Cloud SQL privado planificado de antemano (Auth Proxy + IAP).</li><li><code>AES_SECRET_KEY</code> incluido en cualquier trabajo que cree operadores con TOTP.</li></ol>\n<hr />\n<p><em>Versión literal del manual técnico <code>RepoTecnico/Manuales/04-Despliegue/09-entorno-txbarlovento.md</code> · Fase 5 (Manuales) · 2026-11-12 · valores reales del entorno <code>plataforma-txbarlovento</code>.</em></p>",
       },
     ],
   },
