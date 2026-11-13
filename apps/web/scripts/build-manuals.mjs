@@ -366,6 +366,31 @@ function toBlocks(lines) {
       continue;
     }
 
+    // Marcador del rol creativo (`<!-- GENERAR_IMAGEN: x.svg -->`): es una instrucción de
+    // generación, no contenido. La imagen ya se inserta con el markdown que va debajo.
+    if (/^\s*<!--[\s\S]*?-->\s*$/.test(line)) {
+      i += 1;
+      continue;
+    }
+
+    // Bloques cercados (```). Los `mermaid` son el código con el que se generó el gráfico: el
+    // lector ve la imagen, no el código, así que se descartan. Otros lenguajes se imprimen como
+    // bloque de código legible.
+    const fence = /^\s*```\s*([A-Za-z0-9_+-]*)\s*$/.exec(line);
+    if (fence) {
+      const lang = (fence[1] ?? "").toLowerCase();
+      const body = [];
+      i += 1;
+      while (i < lines.length && !/^\s*```\s*$/.test(lines[i])) {
+        body.push(lines[i]);
+        i += 1;
+      }
+      i += 1; // línea de cierre
+      if (lang === "mermaid") continue;
+      blocks.push({ kind: "code", text: body.join("\n") });
+      continue;
+    }
+
     if (/^\s*---+\s*$/.test(line)) {
       blocks.push({ kind: "rule" });
       i += 1;
@@ -446,7 +471,11 @@ function toBlocks(lines) {
       !/^\s*---+\s*$/.test(lines[i]) &&
       !/^\s*>/.test(lines[i]) &&
       !/^\s*\|/.test(lines[i]) &&
-      !/^(\s*)([-*]|\d+[.)])\s+/.test(lines[i])
+      !/^(\s*)([-*]|\d+[.)])\s+/.test(lines[i]) &&
+      // Un párrafo NO puede tragarse un bloque cercado (```mermaid … ```) ni un marcador:
+      // si no, el código del gráfico acababa impreso dentro de la frase.
+      !/^\s*```/.test(lines[i]) &&
+      !/^\s*<!--/.test(lines[i])
     ) {
       paragraph.push(lines[i].trim());
       i += 1;
@@ -554,6 +583,9 @@ function blocksToHtml(blocks, imageOf) {
       }
       case "blockquote":
         out.push(`<blockquote><p>${inlineToHtml(block.lines.join(" ").trim(), imageOf)}</p></blockquote>`);
+        break;
+      case "code":
+        out.push(`<pre><code>${escapeHtml(block.text)}</code></pre>`);
         break;
       case "ul":
       case "ol":
@@ -725,20 +757,48 @@ function parseManual(markdown, { slug, imageOf, file }) {
 
 // --- Documento imprimible (HTML A4) --------------------------------------------------------------
 
+/**
+ * Caras `@font-face` embebidas (woff2 → data URI) de la identidad «Atelier».
+ *
+ * El documento imprimible es **autocontenido** y se imprime desde `file://`; sin las caras dentro,
+ * Chromium caería en la tipografía del sistema y el PDF no tendría la marca. Solo se embeben los
+ * subconjuntos `latin` (los manuales se publican en ES/EN; el RU se sirve en la web con la cara
+ * cirílica, no en el PDF).
+ */
+function embeddedFontFace(family, weight, file) {
+  const path = join(WEB_ROOT, "public", "fonts", file);
+  if (!existsSync(path)) return "";
+  const base64 = readFileSync(path).toString("base64");
+  return `@font-face{font-family:'${family}';font-style:normal;font-weight:${weight};font-display:swap;` +
+    `src:url(data:font/woff2;base64,${base64}) format('woff2');}`;
+}
+
+const PRINT_FONTS =
+  embeddedFontFace("Manrope", "400 800", "manrope-latin-400-800.woff2") +
+  embeddedFontFace("Inter", "400 700", "inter-latin-400-700.woff2");
+
 /** CSS del documento imprimible: paleta y tipografías reales del proyecto. */
 const PRINT_CSS = `
+  ${PRINT_FONTS}
   :root {
-    --mist: #f4f9fc;
-    --mist-2: #e6f0f6;
+    --mist: #f7f9fb;
+    --mist-2: #f2f4f6;
     --shell: #ffffff;
-    --line: #dbe7ef;
-    --ink: #101f2c;
-    --ink-soft: #41566a;
-    --azure: #0f6c9c;
-    --azure-deep: #0a4f75;
-    --coral: #c4522c;
-    --fern: #276e4c;
-    --amber: #b98324;
+    --arena: #eceef0;
+    --line: #e0e3e5;
+    --line-strong: #74777f;
+    --ink: #000c1e;
+    --ink-soft: #505f76;
+    --azure: #000c1e;
+    --azure-deep: #1a2436;
+    --navy: #000c1e;
+    --pearl: #e9c176;
+    --gold: #a78541;
+    --coral: #7a5a1e;
+    --coral-text: #5d4201;
+    --fern: #2f6b4f;
+    --amber: #7a5a1e;
+    --success: #065f46;
   }
   @page { size: A4; }
   * { box-sizing: border-box; }
@@ -747,11 +807,11 @@ const PRINT_CSS = `
     margin: 0;
     background: var(--mist);
     color: var(--ink);
-    font-family: "Manrope", "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
     font-size: 11.5pt;
     line-height: 1.55;
   }
-  h1, h2, h3 { font-family: "Playfair Display", Georgia, "Times New Roman", serif; color: var(--ink); }
+  h1, h2, h3 { font-family: "Manrope", "Segoe UI", system-ui, sans-serif; color: var(--ink); font-weight: 800; letter-spacing: -0.02em; }
   a { color: var(--azure-deep); text-decoration: underline; text-decoration-thickness: 0.5px; }
 
   .cover {
@@ -766,13 +826,14 @@ const PRINT_CSS = `
   }
   .cover .eyebrow {
     font-size: 9.5pt;
+    font-weight: 700;
     letter-spacing: 0.22em;
     text-transform: uppercase;
-    color: var(--coral);
+    color: var(--coral-text);
     margin: 0 0 8mm;
   }
   .cover h1 { font-size: 28pt; line-height: 1.08; margin: 0 0 5mm; letter-spacing: -0.01em; }
-  .cover .rule { width: 32mm; height: 3px; background: var(--amber); margin: 0 0 6mm; }
+  .cover .rule { width: 32mm; height: 3px; background: var(--gold); margin: 0 0 6mm; }
   .cover .subtitle { font-size: 12pt; color: var(--azure-deep); margin: 0 0 3mm; font-weight: 600; }
   .cover .date { font-size: 10.5pt; color: var(--ink-soft); margin: 0; }
   .cover .lead {
@@ -789,6 +850,7 @@ const PRINT_CSS = `
   /* La ilustración de portada (segundo bloque del preámbulo) va tras la cita. */
   .cover .lead blockquote { margin-bottom: 4mm; }
   .cover .lead figure { margin: 0; }
+  .cover .lead img { max-height: 92mm; max-width: 100%; height: auto; }
   .cover .lead figcaption { font-style: italic; }
 
   .toc { page-break-after: always; break-after: page; padding: 18mm; }
@@ -797,7 +859,7 @@ const PRINT_CSS = `
   .toc li { margin: 0 0 2.4mm; }
   .toc li.level-3 { margin-left: 8mm; font-size: 10.5pt; color: var(--ink-soft); }
   .toc a { text-decoration: none; }
-  .toc .num { color: var(--coral); font-weight: 700; margin-right: 2mm; }
+  .toc .num { color: var(--coral-text); font-weight: 700; margin-right: 2mm; }
 
   .content { padding: 0 18mm 18mm; }
   .manual-section { break-inside: auto; }
@@ -815,12 +877,26 @@ const PRINT_CSS = `
   h3.section {
     font-size: 13pt;
     margin: 8mm 0 3mm;
-    color: var(--coral);
+    color: var(--coral-text);
     break-after: avoid;
     page-break-after: avoid;
   }
   p { margin: 0 0 3.4mm; }
   strong { color: var(--ink); }
+  pre {
+    margin: 0 0 4mm;
+    padding: 3mm 4mm;
+    background: var(--shell);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    font-size: 9.5pt;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  pre code { border: 0; background: transparent; padding: 0; white-space: pre-wrap; }
   code {
     font-family: "DejaVu Sans Mono", "Consolas", monospace;
     font-size: 0.92em;
@@ -834,7 +910,7 @@ const PRINT_CSS = `
     margin: 0 0 4mm;
     padding: 3mm 5mm;
     background: var(--shell);
-    border-left: 3px solid var(--amber);
+    border-left: 3px solid var(--gold);
     color: var(--ink-soft);
   }
   blockquote p { margin: 0; }
@@ -866,7 +942,16 @@ const PRINT_CSS = `
   }
   tbody tr:nth-child(even) td { background: var(--mist); }
   figure { margin: 0 0 5mm; break-inside: avoid; page-break-inside: avoid; }
-  p > img { max-width: 100%; height: auto; }
+  /* Una imagen dentro de un párrafo no debe partir la línea de texto: se pinta en bloque y se
+     deja respirar. (La portada incrustaba la ilustración en mitad de la frase.) */
+  p > img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 3mm auto;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
   figure img {
     display: block;
     max-width: 100%;
@@ -888,7 +973,7 @@ const PRINT_CSS = `
 
 /** Pie de página del PDF: título del manual + «Página X de Y». */
 function footerTemplate(title) {
-  return `<div style="width:100%;font-family:'Manrope','Segoe UI',sans-serif;font-size:8pt;color:#41566a;padding:0 14mm;display:flex;justify-content:space-between;">
+  return `<div style="width:100%;font-family:'Manrope','Segoe UI',sans-serif;font-size:8pt;color:#505f76;padding:0 14mm;display:flex;justify-content:space-between;">
     <span>${escapeHtml(title)}</span>
     <span>Página <span class="pageNumber"></span> de <span class="totalPages"></span></span>
   </div>`;
@@ -896,7 +981,7 @@ function footerTemplate(title) {
 
 /** Cabecera del PDF: nombre de la plataforma. */
 function headerTemplate() {
-  return `<div style="width:100%;font-family:'Manrope','Segoe UI',sans-serif;font-size:8pt;color:#41566a;padding:0 14mm;">
+  return `<div style="width:100%;font-family:'Manrope','Segoe UI',sans-serif;font-size:8pt;color:#505f76;padding:0 14mm;">
     <span>Hotel Marina del Sol · manuales</span>
   </div>`;
 }

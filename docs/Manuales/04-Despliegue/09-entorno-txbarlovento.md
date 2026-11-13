@@ -31,7 +31,7 @@ Con esto compruebas en un minuto que todo el entorno está vivo. Abre estas 4 UR
 Si las 4 están bien, el entorno está completo y operativo.
 Si alguna falla, ve a la sección «Qué hacer si algo falla» al final de este manual.
 
-<!-- GENERAR_IMAGEN: arquitectura-txblv.png -->
+<!-- GENERAR_IMAGEN: doc-arquitectura-txblv.png -->
 ```mermaid
 flowchart LR
   subgraph Cliente["Navegador / usuario"]
@@ -226,7 +226,7 @@ Pasos que se ejecutaron (en orden), y qué dejó cada uno:
 6. `50-secrets.sh` — creó los secretos base (ver lista del Tema 1).
 7. `60-cloud-run.sh` — servicio de prueba de plataforma (privado).
 
-<!-- GENERAR_IMAGEN: flujo-despliegue-txblv.png -->
+<!-- GENERAR_IMAGEN: doc-flujo-despliegue-txblv.png -->
 ```mermaid
 flowchart TD
   A[Variables de entorno<br/>proyecto + región + tag] --> B[10-60<br/>APIs, IAM, registro, SQL, secretos]
@@ -339,7 +339,7 @@ está resuelto. Si se quiere usar, primero arregla eso.
 
 ## Tema 3 — Operación diaria
 
-<!-- GENERAR_IMAGEN: operacion-txblv.png -->
+<!-- GENERAR_IMAGEN: doc-operacion-txblv.png -->
 ```mermaid
 flowchart TD
   M[(Cada día)] --> A[Mirar las 3 URLs de salud<br/>y que los bloques avancen]

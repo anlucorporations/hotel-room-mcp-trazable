@@ -6896,8 +6896,8 @@ Manuales generados por el equipo @manuales (5 roles) para el nuevo entorno:
   comparativa vs hotel-mcp). Índice actualizado en `RepoTecnico/Manuales/README.md`.
 - **Literal**: `docs/Manuales/04-Despliegue/09-entorno-txbarlovento.md` ("Empezar en 5 minutos",
   comandos copiables, sin secretos) con 3 marcadores de gráfico.
-- **Creativo**: `docs/imagenes/arquitectura-txblv.png`, `flujo-despliegue-txblv.png`,
-  `operacion-txblv.png` (mermaid-cli, paleta del hotel; regenerados tras corregir un defecto de
+- **Creativo**: `docs/imagenes/doc-arquitectura-txblv.png`, `doc-flujo-despliegue-txblv.png`,
+  `doc-operacion-txblv.png` (mermaid-cli, paleta del hotel; regenerados tras corregir un defecto de
   renderizado con transparencias).
 - **PDF**: `docs/Manuales/04-Despliegue/pdf/entorno-txbarlovento.pdf` (A4, ~23 págs, 636 KB, portada/
   TOC/headers con la identidad Cal & Sol; imágenes embebidas). Copia pública lista en

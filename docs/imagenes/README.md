@@ -251,6 +251,14 @@ nombres lo comprueba `apps/web/src/lib/images-naming.test.ts`.*
 | `doc-suite-gobernanza.svg` | 05 · Gobernanza y firmas | Permisos, firma y cola de anclajes |
 | `doc-suite-terminal-pin.svg` | 07 · Terminal con PIN | Entrada y trabajo en el terminal |
 
+## Infografías del entorno desplegado (txbarlovento)
+
+| Fichero | Manual | Contenido |
+|---|---|---|
+| `doc-arquitectura-txblv.png` | 09 · Entorno txbarlovento | Arquitectura del entorno desplegado en GCP |
+| `doc-flujo-despliegue-txblv.png` | 09 · Entorno txbarlovento | Flujo de despliegue paso a paso |
+| `doc-operacion-txblv.png` | 09 · Entorno txbarlovento | Operación y vigilancia del entorno |
+
 ---
 
 *Índice de imágenes · Hotel Marina del Sol · cualquier imagen nueva, con el mismo estilo y la

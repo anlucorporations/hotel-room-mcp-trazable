@@ -1,9 +1,9 @@
 # Cargos por daños: registrar, reclamar y resolver
 
-> **Para quién es esta guía:** recepción, ama de llaves (quien registra el daño) y huésped (quien recibe el
+> **Para quién es esta guía:** recepción, ama de llaves (quien registra el daño) y huésped (quien recibe el aviso).
 
 ![Portada: manuales del hotel Marina del Sol](imagenes/doc-portada-hotel.svg)
-aviso).
+
 
 ## Empezar en 5 minutos
 

@@ -1,9 +1,9 @@
 # Mantenimiento: guía del jefe y del técnico
 
-> **Para quién es esta guía:** jefe de mantenimiento (usa el ordenador) y técnico de mantenimiento (usa el
+> **Para quién es esta guía:** jefe de mantenimiento (usa el ordenador) y técnico de mantenimiento (usa el terminal fijo del taller).
 
 ![Portada: manuales del hotel Marina del Sol](imagenes/doc-portada-hotel.svg)
-terminal fijo del taller).
+
 
 ## Empezar en 5 minutos
 
