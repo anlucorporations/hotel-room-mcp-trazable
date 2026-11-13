@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -35,8 +35,20 @@ const SRC = resolve(here, "..");
 const REPO_ROOT = resolve(SRC, "..", "..", "..");
 
 const EXTENSIONS = [".ts", ".tsx"];
-/** Único fichero donde se permite escribir una dirección literal (configuración de la app). */
-const ADDRESS_LITERAL_ALLOWLIST = new Set(["config/chain.ts"]);
+/**
+ * Ficheros donde puede aparecer una dirección literal.
+ *
+ * · `config/chain.ts`: la configuración de la app (destino único de firma y faucet de pruebas).
+ * · `lib/help/manuals.generated.ts`: **contenido documental generado** por
+ *   `apps/web/scripts/build-manuals.mjs` a partir de `docs/Manuales/**`. No es un destino de
+ *   firma (nadie lo usa para construir transacciones) y sus direcciones quedan atadas al registro
+ *   de despliegue por el test «la ayuda generada solo publica direcciones del registro», de modo
+ *   que sigue siendo imposible colar por ahí un segundo destino inventado.
+ */
+const ADDRESS_LITERAL_ALLOWLIST = new Set(["config/chain.ts", "lib/help/manuals.generated.ts"]);
+
+/** Ayuda generada: su contenido viene de los manuales, no de la configuración de la red. */
+const GENERATED_HELP = "lib/help/manuals.generated.ts";
 
 /** Identificadores de la generación legacy (D-02). Ninguno puede sobrevivir en la web. */
 const LEGACY_IDENTIFIERS: ReadonlyArray<{ readonly name: string; readonly pattern: RegExp }> = [
@@ -123,6 +135,33 @@ describe("guardián de destino único y firma única (D-07)", () => {
       `Una dirección literal fuera de la configuración es un destino alternativo invisible para ` +
         `la revisión: usa \`contractAddress\`/\`faucetAddress\` de \`@/config/chain\`.\n  ` +
         offenders.join("\n  "),
+    ).toEqual([]);
+  });
+
+  it("la ayuda generada solo publica direcciones del registro de despliegue", () => {
+    const generated = join(SRC, GENERATED_HELP);
+    if (!existsSync(generated)) return;
+    const addresses = new Set(
+      (readFileSync(generated, "utf8").match(/0x[0-9a-fA-F]{40}/g) ?? []).map((hex) => hex.toLowerCase()),
+    );
+    if (addresses.size === 0) return;
+
+    // Registro de despliegue: la ÚNICA fuente de direcciones que la ayuda puede citar.
+    const deploymentsDir = join(REPO_ROOT, "packages", "shared", "deployments");
+    const known = new Set<string>();
+    for (const entry of readdirSync(deploymentsDir)) {
+      if (!entry.endsWith(".json")) continue;
+      const record = JSON.parse(readFileSync(join(deploymentsDir, entry), "utf8")) as Record<string, unknown>;
+      for (const value of Object.values(record)) {
+        if (typeof value === "string" && /^0x[0-9a-fA-F]{40}$/.test(value)) known.add(value.toLowerCase());
+      }
+    }
+
+    const unknown = [...addresses].filter((hex) => !known.has(hex));
+    expect(
+      unknown,
+      `La ayuda no puede citar direcciones que no estén en \`packages/shared/deployments/*.json\`: ` +
+        `sería un destino inventado dentro de la documentación.\n  ${unknown.join("\n  ")}`,
     ).toEqual([]);
   });
 

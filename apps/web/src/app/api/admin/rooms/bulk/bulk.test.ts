@@ -5,6 +5,9 @@ import type * as Shared from "@hotel/shared";
 
 vi.mock("@/lib/guard", () => guardMock);
 
+/** Noche objetivo de los lotes: siempre futura, para que el test no caduque con el calendario. */
+const TARGET_DATE = isoDate(5);
+
 const { mockRooms, mockAuth, mockReservations, mockMintJobs } = vi.hoisted(() => ({
   mockRooms: {
     findById: vi.fn(),
@@ -36,6 +39,7 @@ vi.mock("@hotel/shared", async (importOriginal) => {
   };
 });
 
+import { isoDate } from "@/lib/booking";
 import { POST as bulkPublishPOST } from "./publish/route";
 import { POST as bulkReleasePOST } from "./release/route";
 import { POST as bulkTogglePOST } from "./toggle/route";
@@ -214,14 +218,14 @@ describe("POST /api/admin/rooms/bulk/publish (2026-10-04, tablero Admin)", () =>
       request(`${BASE}/bulk/publish`, {
         roomIds: ["room-1", "room-2"],
         confirmTotpCode: "123456",
-        date: "2026-11-10",
+        date: TARGET_DATE,
       }),
     );
     expect(res.status).toBe(202);
     const data = await res.json();
-    expect(data).toMatchObject({ queued: 2, published: 0, date: "2026-11-10" });
+    expect(data).toMatchObject({ queued: 2, published: 0, date: TARGET_DATE });
     expect(mockMintJobs.enqueue).toHaveBeenCalledWith(
-      expect.objectContaining({ roomId: "room-1", targetDate: "2026-11-10" }),
+      expect.objectContaining({ roomId: "room-1", targetDate: TARGET_DATE }),
     );
     vi.unstubAllEnvs();
   });
@@ -284,9 +288,9 @@ describe("POST /api/admin/rooms/bulk/release (2026-10-04, acción «Liberar»)",
   it("libera solo el día indicado cuando llega `date` (tablero de disponibilidad)", async () => {
     mockRooms.findById.mockResolvedValue(room);
     mockRooms.listReleaseableReservationIds.mockResolvedValue(["res-1"]);
-    const res = await bulkReleasePOST(request(`${BASE}/bulk/release`, { roomIds: ["room-1"], date: "2026-11-20" }));
+    const res = await bulkReleasePOST(request(`${BASE}/bulk/release`, { roomIds: ["room-1"], date: TARGET_DATE }));
     expect(res.status).toBe(200);
-    expect(mockRooms.listReleaseableReservationIds).toHaveBeenCalledWith("room-1", "2026-11-20", "2026-11-20");
+    expect(mockRooms.listReleaseableReservationIds).toHaveBeenCalledWith("room-1", TARGET_DATE, TARGET_DATE);
   });
 
   it("devuelve released=0 si la habitación solo tiene noches vendidas (sin reservas)", async () => {
