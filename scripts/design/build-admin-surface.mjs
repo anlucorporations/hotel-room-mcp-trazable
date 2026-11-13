@@ -28,6 +28,7 @@ const SRC = join(ROOT, "apps", "web", "src");
 const OUT = join(SRC, "app", "admin-surface.css");
 
 const P = PROPOSAL_B.palette;
+const F = PROPOSAL_B.fonts;
 const TOKENS = new Set(Object.keys(P));
 const ALPHA = (token, percent) => {
   const hex = P[token].replace("#", "");
@@ -137,22 +138,22 @@ const vars = Object.entries(P)
   .join("\n");
 
 const css = `/**
- * PIEL «POSIDONIA» (B) DE LA SUITE ADMINISTRATIVA — generado por
+ * PIEL DE LA SUITE ADMINISTRATIVA (identidad unificada «Atelier») — generado por
  * \`scripts/design/build-admin-surface.mjs\`. NO editar a mano: regenerar el script.
  *
- * Se aplica dentro del scope \`.admin-surface\` (raíz de AdminLayout). La suite pública conserva
- * «Cal & Sal» del preset y de \`:root\`. El markup no cambia: solo se re-visten las mismas
- * utilidades y variables para que los componentes compartidos (DataTable, WalletMenu…) se pinten
- * con la identidad administrativa cuando están dentro del back-office.
+ * Se aplica dentro del scope \`.admin-surface\` (raíz de AdminLayout). Desde 2026-11-12 la suite
+ * administrativa comparte la MISMA paleta y tipografía que la pública (azul profundo, bruma
+ * neutra y oro; Manrope + Inter): el scope existe para poder aislar overrides puntuales del
+ * back-office sin duplicar el preset. El markup no cambia.
  *
  * Fuente de verdad de los valores: \`scripts/design/proposals-v3.data.mjs\` (PROPOSAL_B).
  */
 
 .admin-surface {
-  /* Tokens Posidonia para estilos en línea y anillo de foco. */
+  /* Tokens de la identidad unificada para estilos en línea y anillo de foco. */
 ${vars}
-  --font-display: "Spectral";
-  --font-sans: "Inter Tight";
+  --font-display: "${F.display.family}";
+  --font-sans: "${F.ui.family}";
   font-family: var(--font-sans), "Segoe UI", system-ui, -apple-system, sans-serif;
   color: var(--ink);
   background-color: var(--mist);
@@ -160,10 +161,10 @@ ${vars}
 
 /* Tipografía display dentro del scope (la clase usa la variable, pero se refuerza aquí). */
 .admin-surface [class~="font-display"] {
-  font-family: var(--font-display), "Iowan Old Style", Georgia, serif;
+  font-family: var(--font-display), "Segoe UI", system-ui, sans-serif;
 }
 
-/* Radios y elevación de Posidonia. */
+/* Radios y elevación de la identidad. */
 ${radii.join("\n")}
 ${shadows}
 

@@ -1,7 +1,7 @@
 /**
  * Utilidades de color de la paleta de marca: **tokens reales** del preset compartido
- * (`packages/config/tailwind/preset.cjs`) y del sistema visual «Brisa Marina»
- * de la identidad pública «Cal & Sal» (RepoTecnico/propuestas_v3_identidad/).
+ * (`packages/config/tailwind/preset.cjs`) y del sistema visual «Atelier» (identidad unificada
+ * 2026-11-12: azul profundo, bruma neutra y oro; referencia demo «Hotel Chain» de Chrome Labs).
  *
  * Por qué existe este espejo en TypeScript: el preset es un módulo CommonJS de build que el
  * cliente no debe empaquetar (Tailwind lo consume en tiempo de compilación), pero las gráficas
@@ -12,39 +12,41 @@
  * («la certificación WCAG se medía contra colores que no existen en el preset»).
  */
 export const PALETTE = {
-  // — Fondos luminosos (caliza) —
-  mist: "#F8F3E9",
-  "mist-2": "#EFE7D6",
+  // — Fondos luminosos —
+  mist: "#F7F9FB",
+  "mist-2": "#F2F4F6",
   shell: "#FFFFFF",
-  arena: "#E9DDC8",
+  arena: "#ECEEF0",
   // — Texto —
-  ink: "#15222C",
-  "ink-soft": "#495764",
-  // — Marca / acción (azul mar) —
-  azure: "#0B5C74",
-  "azure-deep": "#084659",
+  ink: "#000C1E",
+  "ink-soft": "#505F76",
+  // — Marca / acción (azul profundo) —
+  azure: "#000C1E",
+  "azure-deep": "#1A2436",
   // — Registro oscuro (hero, pie, velo) —
-  navy: "#0F2833",
-  "navy-soft": "#1A3B49",
-  pearl: "#D9E8EC",
-  // — Acento de atención (terracota) —
-  coral: "#AE4E2A",
-  "coral-text": "#8F3D1E",
+  navy: "#000C1E",
+  "navy-soft": "#1A2436",
+  pearl: "#E9C176",
+  gold: "#A78541",
+  "gold-pale": "#FFDEA5",
+  // — Acento de atención (oro profundo) —
+  coral: "#7A5A1E",
+  "coral-text": "#5D4201",
   // — Premium sobre claro y estados de habitación —
-  amber: "#9A6A12",
-  fern: "#56682F",
+  amber: "#7A5A1E",
+  fern: "#2F6B4F",
   // — Bordes —
-  line: "#E4D9C5",
-  "line-strong": "#8B7A62",
+  line: "#E0E3E5",
+  "line-strong": "#74777F",
   // — Estados semánticos —
-  success: "#1C6E48",
-  "success-bg": "#E2F0E8",
-  warning: "#875A0B",
-  "warning-bg": "#F9EFD4",
-  error: "#A62A1F",
-  "error-bg": "#F7E3DF",
-  info: "#1E6273",
-  "info-bg": "#E1EDF1",
+  success: "#065F46",
+  "success-bg": "#E3F5EE",
+  warning: "#7A5A0B",
+  "warning-bg": "#FDF3D9",
+  error: "#BA1A1A",
+  "error-bg": "#FDE9E9",
+  info: "#33547A",
+  "info-bg": "#E6EDF6",
 } as const;
 
 /** Token de color de la paleta de marca. */
@@ -72,8 +74,8 @@ export const NEUTRAL_HEX: Readonly<Record<string, string>> = {
   white: "#FFFFFF",
   black: "#000000",
   transparent: "#FFFFFF",
-  current: "#15222C",
-  inherit: "#15222C",
+  current: "#000C1E",
+  inherit: "#000C1E",
   none: "#FFFFFF",
 };
 

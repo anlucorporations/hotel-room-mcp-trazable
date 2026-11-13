@@ -101,27 +101,28 @@ export function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     if (!isHome) return;
-    const onScroll = () => setScrolled(window.scrollY > 28);
+    const onScroll = () => setScrolled(window.scrollY > 12);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, [isHome]);
-  const overlay = isHome && !scrolled;
-  const headerClass = isHome
-    ? "fixed"
-    : "sticky top-0";
-  const toneClass = overlay
-    ? "site-header--overlay border-line text-ink backdrop-blur tablet:border-transparent tablet:text-shell"
-    : "border-line bg-shell/95 text-ink backdrop-blur";
-  const brandTone = overlay ? "text-ink tablet:text-shell" : "text-ink";
-  const subTone = overlay ? "text-ink-soft tablet:text-shell/75" : "text-ink-soft";
-  const navTone = overlay
-    ? "text-shell/85 hover:text-shell"
-    : "text-ink-soft hover:text-ink";
-  const navActive = overlay ? "text-shell" : "text-ink";
+  const headerClass = isHome ? "fixed" : "sticky top-0";
+  // Distribución de referencia (demo «Hotel Chain»): cabecera translúcida blanca con `backdrop-blur`
+  // y filete inferior, fija en la home. El velo oscuro de la versión anterior se retiró: la
+  // legibilidad del wordmark y del menú viene del propio fondo claro translúcido.
+  const toneClass =
+    "border-line bg-shell/85 text-ink backdrop-blur-xl supports-[backdrop-filter]:bg-shell/70";
+  const brandTone = "text-ink";
+  const subTone = "text-ink-soft";
+  const navTone = "text-ink-soft hover:text-ink";
+  const navActive = "text-ink";
 
   return (
-    <header className={`${headerClass} top-0 z-40 border-b transition-colors duration-300 ${toneClass}`}>
+    <header
+      className={`${headerClass} top-0 z-40 border-b transition-[background-color,box-shadow] duration-300 ${toneClass} ${
+        scrolled ? "shadow-[0_10px_30px_-18px_rgba(0,12,30,0.35)]" : ""
+      }`}
+    >
       <div className="mx-auto flex h-[76px] w-full max-w-7xl items-center gap-4 px-5 tablet:px-8">
         <Link
           href="/"
@@ -133,7 +134,7 @@ export function SiteHeader() {
             className="h-[30px] w-[30px] flex-none rounded-full shadow-[inset_0_0_0_1.5px_rgba(255,255,255,0.4)] tablet:h-[34px] tablet:w-[34px]"
             style={{
               background:
-                "radial-gradient(circle at 32% 30%, var(--amber), var(--coral) 55%, var(--azure) 130%)",
+                "radial-gradient(circle at 32% 30%, var(--gold-pale), var(--gold) 58%, var(--navy) 130%)",
             }}
           />
           <span className="flex flex-col">
@@ -144,7 +145,7 @@ export function SiteHeader() {
           </span>
         </Link>
 
-        <nav aria-label={t("navLabel")} className="mx-auto hidden items-center gap-4 tablet:flex desktop:gap-6">
+        <nav aria-label={t("navLabel")} className="mx-auto hidden items-center gap-5 tablet:flex desktop:gap-8">
           {PRIMARY_ITEMS.map((item) => {
             const active = isActiveRoute(pathname, item.href);
             return (

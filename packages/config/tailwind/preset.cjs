@@ -4,9 +4,11 @@
  * Breakpoints: móvil <768 / tablet 768–1024 / desktop >1024.
  * Áreas táctiles mínimas de 44px (utilidades `*-touch`).
  *
- * Identidad 2026-10-23: «Cal & Sal» en la suite pública (caliza, azul mar, terracota, olivo) y
- * «Posidonia» en la suite administrativa (`/admin/**`, scope `.admin-surface`: verde-teal,
- * agua, arena y coral). Todos los pares están medidos en `RepoTecnico/propuestas_v3_identidad/`.
+ * Identidad unificada 2026-11-12 «Atelier»: azul profundo (#000C1E), bruma neutra (#F7F9FB),
+ * oro de marca (#A78541 / #E9C176) y tipografía Manrope (display) + Inter (UI). La suite
+ * administrativa comparte la MISMA paleta (se aplica en `app/admin-surface.css` dentro del scope
+ * `.admin-surface`). Referencia visual: demo «Hotel Chain» de Chrome Labs.
+ * Todos los pares están medidos en `RepoTecnico/Manual_Identidad_Visual.md`.
  *
  * IMPORTANTE: los breakpoints y el táctil reflejan las constantes de `@hotel/shared`
  * (`BREAKPOINT_TABLET_PX`, `BREAKPOINT_DESKTOP_PX`, `TOUCH_TARGET_MIN_PX`). Al ser un módulo
@@ -28,47 +30,49 @@ module.exports = {
       //     aplicada por `app/admin-surface.css` dentro del scope `.admin-surface` (sin duplicar
       //     el preset: los guardianes siguen midiendo la identidad pública, la de referencia).
       colors: {
-        // — Fondos luminosos (caliza) —
-        mist: "#F8F3E9", // lienzo de página (caliza tibia)
-        "mist-2": "#EFE7D6", // bandas, filas alternas, sidebar claro
+        // — Fondos luminosos —
+        mist: "#F7F9FB", // lienzo de página (bruma neutra)
+        "mist-2": "#F2F4F6", // bandas, filas alternas, sidebar claro
         shell: "#FFFFFF", // tarjetas, formularios, modales
-        arena: "#E9DDC8", // NUEVO: superficie elevada cálida / hover del sidebar
+        arena: "#ECEEF0", // superficie elevada / hover del sidebar
         // — Texto —
-        ink: "#15222C", // texto principal (16,19:1 sobre shell)
-        "ink-soft": "#495764", // texto secundario (7,42:1 sobre shell)
-        // — Marca / acción (azul mar) —
-        azure: "#0B5C74", // acción primaria, enlaces, foco (7,51:1 con blanco)
-        "azure-deep": "#084659", // hover y pulsado (10,34:1 con blanco)
-        // — Registro oscuro (hero, pie, velo, AdminLTE) —
-        navy: "#0F2833", // superficie oscura (15,31:1 con shell)
-        "navy-soft": "#1A3B49", // superficie oscura secundaria / hover (11,89:1 con shell)
-        pearl: "#D9E8EC", // detalle premium SOLO sobre oscuro (12,18:1 sobre navy)
-        // — Acento de atención (terracota) —
-        coral: "#AE4E2A", // relleno de atención con texto blanco (5,35:1)
-        "coral-text": "#8F3D1E", // acento como texto (7,36:1 sobre shell)
+        ink: "#000C1E", // texto principal y registro oscuro (19,60:1 sobre shell)
+        "ink-soft": "#505F76", // texto secundario (6,48:1 sobre shell)
+        // — Marca / acción (azul profundo) —
+        azure: "#000C1E", // acción primaria, enlaces, foco (19,60:1 con blanco)
+        "azure-deep": "#1A2436", // hover y pulsado (15,56:1 con blanco)
+        // — Registro oscuro (hero, pie, velo) —
+        navy: "#000C1E", // superficie oscura (19,60:1 con shell)
+        "navy-soft": "#1A2436", // superficie oscura secundaria / hover
+        pearl: "#E9C176", // detalle premium SOLO sobre oscuro (11,53:1 sobre navy)
+        gold: "#A78541", // dorado de marca: SOLO decorativo o sobre oscuro (5,67:1 sobre navy; 3,28:1 sobre claro = NO texto)
+        "gold-pale": "#FFDEA5", // dorado pálido decorativo sobre oscuro
+        // — Acento de atención (oro profundo) —
+        coral: "#7A5A1E", // relleno de atención con texto blanco (6,35:1)
+        "coral-text": "#5D4201", // acento como texto / overline (8,86:1 sobre mist)
         // — Premium sobre claro y estados de habitación —
-        amber: "#9A6A12", // detalle premium (Suite) con texto blanco (4,73:1)
-        fern: "#56682F", // etiqueta «disponible» (6,15:1 con blanco)
+        amber: "#7A5A1E", // detalle premium con texto blanco (6,35:1)
+        fern: "#2F6B4F", // etiqueta «disponible» (6,29:1 con blanco)
         // — Bordes —
-        line: "#E4D9C5", // filetes decorativos (no controles)
-        "line-strong": "#8B7A62", // frontera de controles (WCAG 1.4.11): 3,38–4,15:1
+        line: "#E0E3E5", // filetes decorativos (no controles)
+        "line-strong": "#74777F", // frontera de controles (WCAG 1.4.11): 4,24–4,48:1
         // — Estados semánticos (pares medidos ≥ 4,5:1) —
-        success: "#1C6E48",
-        "success-bg": "#E2F0E8",
-        warning: "#875A0B",
-        "warning-bg": "#F9EFD4",
-        error: "#A62A1F",
-        "error-bg": "#F7E3DF",
-        info: "#1E6273",
-        "info-bg": "#E1EDF1",
+        success: "#065F46",
+        "success-bg": "#E3F5EE",
+        warning: "#7A5A0B",
+        "warning-bg": "#FDF3D9",
+        error: "#BA1A1A",
+        "error-bg": "#FDE9E9",
+        info: "#33547A",
+        "info-bg": "#E6EDF6",
       },
       fontFamily: {
         // Identidad pública «Cal & Sal»: Cormorant Garamond (display) + Onest (UI).
         // La suite administrativa cambia estas variables a Spectral + Inter Tight en su scope
         // (`.admin-surface`), sin tocar el preset ni los componentes. Las CUATRO familias
         // publican cirílico (ver `cyrillic-fonts.test.ts`).
-        display: ["var(--font-display)", "Iowan Old Style", "Georgia", "serif"],
-        sans: ["var(--font-sans)", "Segoe UI", "system-ui", "-apple-system", "sans-serif"],
+        display: ["var(--font-display)", "Manrope", "Segoe UI", "system-ui", "sans-serif"],
+        sans: ["var(--font-sans)", "Inter", "Segoe UI", "system-ui", "-apple-system", "sans-serif"],
       },
       // Escala tipográfica con clamp (móvil → desktop, docs/SRS.md §7).
       fontSize: {

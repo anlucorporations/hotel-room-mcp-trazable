@@ -23,7 +23,7 @@ export async function SuiteCard({ suite, locale }: { suite: HomeSuite; locale: s
 
   return (
     <li className="group flex flex-col">
-      <div className="relative aspect-[4/5] overflow-hidden rounded-brand-sm bg-mist-2">
+      <div className="relative aspect-[4/5] overflow-hidden rounded-brand-lg bg-mist-2">
         {suite.cover ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -33,16 +33,20 @@ export async function SuiteCard({ suite, locale }: { suite: HomeSuite; locale: s
             className="h-full w-full object-cover transition-transform duration-500 ease-brand group-hover:scale-[1.03]"
           />
         ) : null}
-        <p className="absolute left-3 top-3 rounded-pill bg-shell/95 px-3 py-1.5 text-micro font-bold uppercase tracking-[0.12em] text-ink">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-navy/85 to-transparent"
+        />
+        <p className="absolute left-4 top-4 rounded-pill bg-shell/95 px-3 py-1.5 text-micro font-bold uppercase tracking-[0.12em] text-ink">
           {t("suites.roomLabel", { number: suite.roomNumber })}
+        </p>
+        <p className="absolute bottom-5 left-5 right-5 text-overline font-bold uppercase tracking-[0.2em] text-pearl">
+          {roomType(suite.roomType)}
         </p>
       </div>
 
       <div className="flex flex-1 flex-col gap-3 pt-4">
         <div>
-          <p className="text-micro font-bold uppercase tracking-[0.14em] text-coral-text">
-            {roomType(suite.roomType)}
-          </p>
           <h3 className="mt-1 font-display text-h3 font-semibold leading-tight">
             <Link href={`/habitaciones/${suite.roomNumber}`} className="transition-colors hover:text-azure">
               {t("suites.roomLabel", { number: suite.roomNumber })}

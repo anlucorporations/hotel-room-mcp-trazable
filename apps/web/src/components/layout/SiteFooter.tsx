@@ -2,21 +2,22 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 
 /**
- * Pie público editorial (2026-10-23): wordmark grande, contacto y tres columnas de enlaces,
- * siguiendo la distribución de la referencia Wix wh-1061. Conserva todos los destinos y el sello
+ * Pie público editorial (identidad «Atelier», 2026-11-12): wordmark grande, contacto y tres
+ * columnas de enlaces sobre banda `mist-2`, con rótulos en overline dorado y barra inferior en
+ * micro-mayúsculas, siguiendo la referencia «Hotel Chain». Conserva todos los destinos y el sello
  * de verificación on-chain; solo cambia la composición visual.
  */
 export function SiteFooter() {
   const t = useTranslations("shell");
   const column = "flex flex-col gap-3";
-  const heading = "text-micro font-bold uppercase tracking-[0.14em] text-ink-soft";
-  const link = "text-small text-ink/80 transition-colors hover:text-ink";
+  const heading = "text-overline font-bold uppercase tracking-[0.22em] text-coral-text";
+  const link = "text-small text-ink-soft transition-colors hover:text-ink";
 
   return (
-    <footer className="border-t border-line bg-shell">
+    <footer className="border-t border-line bg-mist-2">
       <div className="mx-auto grid w-full max-w-7xl gap-10 px-5 py-16 tablet:px-8 tablet:py-20 desktop:grid-cols-[1.5fr_1fr_1fr_1fr]">
         <div>
-          <p className="font-display text-[42px] font-semibold leading-none tracking-tight text-ink">
+          <p className="font-display text-[44px] font-extrabold leading-none tracking-tighter text-ink">
             {t("brandTitle")}
           </p>
           <p className="mt-5 max-w-[30ch] text-small leading-relaxed text-ink-soft">
@@ -59,7 +60,7 @@ export function SiteFooter() {
       </div>
 
       <div className="border-t border-line">
-        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-5 text-caption text-ink-soft tablet:px-8">
+        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-6 text-micro uppercase tracking-[0.14em] text-ink-soft tablet:px-8">
           <span>{t("footerCopyright")}</span>
           <span>ES · EN · RU</span>
           <span>{t("footerTagline")}</span>

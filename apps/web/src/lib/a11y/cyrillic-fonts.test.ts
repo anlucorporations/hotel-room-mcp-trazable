@@ -6,11 +6,11 @@ import { describe, expect, it } from "vitest";
 /**
  * Guardián de la tipografía cirílica por superficie (identidad 2026-10-23).
  *
- * Las cuatro familias de marca se **autohospedan** (`public/fonts/*.woff2`) y se declaran en
+ * Las dos familias de marca se **autohospedan** (`public/fonts/*.woff2`) y se declaran en
  * `app/fonts.css` con los subconjuntos `latin` y `cyrillic`, de modo que build y runtime no
- * dependen de `fonts.gstatic.com` y el locale RU queda cubierto por la propia marca:
- *   · pública «Cal & Sal»: Cormorant Garamond (display) + Onest (UI);
- *   · administrativa «Posidonia»: Spectral (display) + Inter Tight (UI).
+ * dependen de `fonts.gstatic.com` y el locale RU queda cubierto por la propia marca.
+ * Identidad unificada «Atelier» (2026-11-12): Manrope (display) + Inter (UI) en TODA la
+ * aplicación, incluida la suite administrativa.
  *
  * El test es estático: impide cargar una familia sin cirílico, que la pública herede la tipografía
  * administrativa o que las pilas del preset y de la hoja de estilos deriven.
@@ -28,14 +28,12 @@ const preset = require("../../../../../packages/config/tailwind/preset.cjs") as 
 };
 
 const FAMILIES = [
-  ["Cormorant Garamond", "500 700"],
-  ["Onest", "400 700"],
-  ["Spectral", "500"],
-  ["Inter Tight", "400 700"],
+  ["Manrope", "400 800"],
+  ["Inter", "400 700"],
 ] as const;
 
 describe("Accesibilidad tipográfica · cirílico cubierto por las fuentes de marca", () => {
-  it("las cuatro familias se declaran con latin Y cyrillic en fonts.css", () => {
+  it("las dos familias se declaran con latin Y cyrillic en fonts.css", () => {
     for (const [family] of FAMILIES) {
       expect(fontsCss, `${family} debe declarar su @font-face`).toContain(`font-family: '${family}';`);
     }
@@ -52,12 +50,8 @@ describe("Accesibilidad tipográfica · cirílico cubierto por las fuentes de ma
 
   it("las familias variable declaran el rango de pesos que usa la interfaz", () => {
     for (const [family, weight] of FAMILIES) {
-      if (family === "Spectral") continue; // estática: 500/600/700 en caras separadas
       const block = new RegExp(`@font-face \\{[^}]*font-family: '${family}';[^}]*font-weight: ${weight};`, "s");
       expect(block.test(fontsCss), `${family} debe declarar font-weight ${weight}`).toBe(true);
-    }
-    for (const weight of ["500", "600", "700"]) {
-      expect(fontsCss).toMatch(new RegExp(`font-family: 'Spectral';[^}]*font-weight: ${weight};`, "s"));
     }
   });
 
@@ -69,12 +63,14 @@ describe("Accesibilidad tipográfica · cirílico cubierto por las fuentes de ma
   it("las pilas del preset empiezan por las variables de superficie", () => {
     expect(preset.theme.extend.fontFamily.display).toEqual([
       "var(--font-display)",
-      "Iowan Old Style",
-      "Georgia",
-      "serif",
+      "Manrope",
+      "Segoe UI",
+      "system-ui",
+      "sans-serif",
     ]);
     expect(preset.theme.extend.fontFamily.sans).toEqual([
       "var(--font-sans)",
+      "Inter",
       "Segoe UI",
       "system-ui",
       "-apple-system",
@@ -83,9 +79,9 @@ describe("Accesibilidad tipográfica · cirílico cubierto por las fuentes de ma
   });
 
   it("la hoja base y el scope administrativo activan las familias correctas", () => {
-    expect(globalsSource).toMatch(/--font-display:\s*"Cormorant Garamond"/);
-    expect(globalsSource).toMatch(/--font-sans:\s*"Onest"/);
-    expect(adminSurface).toMatch(/\.admin-surface\s*\{[^}]*--font-display:\s*"Spectral"/s);
-    expect(adminSurface).toMatch(/\.admin-surface\s*\{[^}]*--font-sans:\s*"Inter Tight"/s);
+    expect(globalsSource).toMatch(/--font-display:\s*"Manrope"/);
+    expect(globalsSource).toMatch(/--font-sans:\s*"Inter"/);
+    expect(adminSurface).toMatch(/\.admin-surface\s*\{[^}]*--font-display:\s*"Manrope"/s);
+    expect(adminSurface).toMatch(/\.admin-surface\s*\{[^}]*--font-sans:\s*"Inter"/s);
   });
 });

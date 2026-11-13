@@ -8,13 +8,11 @@ import "./globals.css";
 import "./admin-surface.css";
 
 /**
- * Tipografías por superficie (2026-10-23):
- *   · Suite pública «Cal & Sal»: Cormorant Garamond (display) + Onest (UI).
- *   · Suite administrativa «Posidonia»: Spectral (display) + Inter Tight (UI), activadas en el
- *     scope `.admin-surface` (ver `app/admin-surface.css`).
+ * Tipografía de la identidad unificada «Atelier» (2026-11-12):
+ *   · Manrope (display) + Inter (UI) en la suite pública Y en la administrativa.
  * Los woff2 se **autohospedan** en `public/fonts/` y se declaran en `fonts.css` (latin + cyrillic),
  * de modo que build y runtime no dependen de `fonts.gstatic.com`. El guardián
- * `cyrillic-fonts.test.ts` exige las cuatro familias con ambos subconjuntos y las pilas correctas.
+ * `cyrillic-fonts.test.ts` exige ambas familias con los dos subconjuntos y las pilas correctas.
  */
 
 

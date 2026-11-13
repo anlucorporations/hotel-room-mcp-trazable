@@ -2,49 +2,49 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Identidad por superficie (2026-10-23).
-   · Suite pública: «Cal & Sal» — caliza tibia, azul mar, terracota y olivo.
-   · Suite administrativa (/admin/**): «Posidonia» — verde-teal, agua, arena y coral; se aplica
-     en `app/admin-surface.css` dentro del scope `.admin-surface` (mismos componentes y tokens).
-   Este `:root` es el espejo de runtime del preset para la identidad pública; el preset es la
-   fuente de verdad que miden los guardianes. */
+/* Identidad «Atelier» (unificada 2026-11-12).
+   Azul profundo (#000C1E), bruma neutra (#F7F9FB) y oro de marca (#A78541/#E9C176).
+   Este `:root` es el espejo de runtime del preset para TODA la aplicación; el preset es la
+   fuente de verdad que miden los guardianes. La suite administrativa aplica los mismos tokens
+   dentro del scope `.admin-surface` (ver `app/admin-surface.css`). */
 :root {
-  --mist: #f8f3e9;
-  --mist-2: #efe7d6;
+  --mist: #f7f9fb;
+  --mist-2: #f2f4f6;
   --shell: #ffffff;
-  --arena: #e9ddc8;
-  --line: #e4d9c5;
-  --line-strong: #8b7a62;
-  --ink: #15222c;
-  --ink-soft: #495764;
-  --azure: #0b5c74;
-  --azure-deep: #084659;
-  --navy: #0f2833;
-  --navy-soft: #1a3b49;
-  --pearl: #d9e8ec;
-  --coral: #ae4e2a;
-  --coral-text: #8f3d1e;
-  --amber: #9a6a12;
-  --fern: #56682f;
-  --success: #1c6e48;
-  --success-bg: #e2f0e8;
-  --warning: #875a0b;
-  --warning-bg: #f9efd4;
-  --error: #a62a1f;
-  --error-bg: #f7e3df;
-  --info: #1e6273;
-  --info-bg: #e1edf1;
+  --arena: #eceef0;
+  --line: #e0e3e5;
+  --line-strong: #74777f;
+  --ink: #000c1e;
+  --ink-soft: #505f76;
+  --azure: #000c1e;
+  --azure-deep: #1a2436;
+  --navy: #000c1e;
+  --navy-soft: #1a2436;
+  --pearl: #e9c176;
+  --gold: #a78541;
+  --gold-pale: #ffdea5;
+  --coral: #7a5a1e;
+  --coral-text: #5d4201;
+  --amber: #7a5a1e;
+  --fern: #2f6b4f;
+  --success: #065f46;
+  --success-bg: #e3f5ee;
+  --warning: #7a5a0b;
+  --warning-bg: #fdf3d9;
+  --error: #ba1a1a;
+  --error-bg: #fde9e9;
+  --info: #33547a;
+  --info-bg: #e6edf6;
   --ease: cubic-bezier(0.22, 0.68, 0.24, 1);
-  /* Identidad pública (Cal & Sal), autohospedada en `fonts.css`. La suite admin redefine estas
-     dos variables en su scope con Spectral + Inter Tight. */
-  --font-display: "Cormorant Garamond";
-  --font-sans: "Onest";
+  /* Identidad «Atelier», autohospedada en `fonts.css` (latin + cyrillic). */
+  --font-display: "Manrope";
+  --font-sans: "Inter";
 }
 
 @layer base {
   body {
     @apply bg-mist text-ink antialiased;
-    /* Onest cubre ES/EN/RU (subconjuntos latin + cyrillic cargados en layout.tsx). */
+    /* Inter cubre ES/EN/RU (subconjuntos latin + cyrillic cargados en fonts.css). */
     font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
     font-size: 1.0625rem;
     line-height: 1.5;
@@ -54,7 +54,7 @@
   h2,
   h3,
   h4 {
-    font-family: var(--font-display), Georgia, serif;
+    font-family: var(--font-display), "Segoe UI", system-ui, sans-serif;
     color: var(--ink);
   }
 
@@ -93,22 +93,20 @@
   }
 }
 
-/* Cabecera superpuesta al hero (home) desde tablet. El gradiente se declara aquí —no con utilidades
-   bg-gradient-* en el JSX— para que el escáner de contraste no lo confunda con un fondo de texto:
-   el texto blanco se mide sobre el velo de marca, no sobre el gradiente de la cabecera. */
-.site-header--overlay {
-  width: 100%;
-  background-color: rgb(255 255 255 / 0.95);
+/* Encabezado de sección con filete dorado decorativo (referencia «Hotel Chain»).
+   El filete es decoración pura (`--gold` sobre bruma no se usa como texto: 3,28:1 no cumple AA),
+   por eso no participa en la medición de pares texto/fondo. */
+.section-heading {
+  font-weight: 800;
+  letter-spacing: -0.03em;
 }
 
-@media (min-width: 768px) {
-  .site-header--overlay {
-    background-color: transparent;
-    background-image: linear-gradient(
-      180deg,
-      rgba(15, 40, 51, 0.8) 0%,
-      rgba(15, 40, 51, 0.4) 45%,
-      rgba(15, 40, 51, 0) 100%
-    );
-  }
+.section-heading::before {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 2px;
+  margin-bottom: 20px;
+  border-radius: 9999px;
+  background-color: var(--gold);
 }

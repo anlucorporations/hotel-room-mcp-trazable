@@ -263,31 +263,33 @@ export const PROPOSAL_B = {
     "separa el mando de la operación y el lienzo claro mantiene la frescura en el escaparate.",
   personality: ["fresca", "crisp", "sostenible", "precisa", "operativa"],
   palette: {
-    mist: "#F2F8F7",
-    "mist-2": "#E3EFEE",
+    mist: "#F7F9FB",
+    "mist-2": "#F2F4F6",
     shell: "#FFFFFF",
-    ink: "#0C2226",
-    "ink-soft": "#44605F",
-    azure: "#0B6A5A", // posidonia
-    "azure-deep": "#074B40",
-    navy: "#052528", // abismo
-    "navy-soft": "#0A3A3D",
-    pearl: "#BFD8D4",
-    coral: "#B44D33",
-    "coral-text": "#963C24",
-    amber: "#C9A66B", // arena dorada
-    fern: "#2F7A58", // disponible
-    agua: "#0C7A87", // NUEVO: apoyo interactivo / datos
-    line: "#D5E5E1",
-    "line-strong": "#5C7B76",
-    success: "#196A45",
-    "success-bg": "#DFF0E7",
-    warning: "#855A0C",
-    "warning-bg": "#F9EFD4",
-    error: "#A3291E",
-    "error-bg": "#F8E3DF",
-    info: "#0C6673",
-    "info-bg": "#DEEEF1",
+    arena: "#ECEEF0",
+    ink: "#000C1E",
+    "ink-soft": "#505F76",
+    azure: "#000C1E", // acción primaria (azul profundo)
+    "azure-deep": "#1A2436",
+    navy: "#000C1E", // abismo
+    "navy-soft": "#1A2436",
+    pearl: "#E9C176", // oro claro sobre oscuro
+    gold: "#A78541", // dorado de marca (decorativo / sobre oscuro)
+    "gold-pale": "#FFDEA5",
+    coral: "#7A5A1E", // relleno de atención con texto blanco
+    "coral-text": "#5D4201", // acento como texto
+    amber: "#7A5A1E", // arena dorada
+    fern: "#2F6B4F", // disponible
+    line: "#E0E3E5",
+    "line-strong": "#74777F",
+    success: "#065F46",
+    "success-bg": "#E3F5EE",
+    warning: "#7A5A0B",
+    "warning-bg": "#FDF3D9",
+    error: "#BA1A1A",
+    "error-bg": "#FDE9E9",
+    info: "#33547A",
+    "info-bg": "#E6EDF6",
   },
   roles: [
     { token: "mist", role: "background", use: "Lienzo de página: bruma de agua clara" },
@@ -368,20 +370,20 @@ export const PROPOSAL_B = {
   ],
   fonts: {
     display: {
-      family: "Spectral",
-      stack: 'Spectral, "Iowan Old Style", Georgia, serif',
-      google: "Spectral:wght@500;600;700",
+      family: "Manrope",
+      stack: 'Manrope, "Segoe UI", system-ui, sans-serif',
+      google: "Manrope:wght@400..800",
       variable: "--font-display",
-      weights: [500, 600, 700],
-      why: "Serif de pantalla con carácter contemporáneo y curva suave; cirílico nativo y buena lectura a sizes medios.",
+      weights: [400, 500, 600, 700, 800],
+      why: "Sans geométrica de rasgos abiertos y curvas suaves; cirílico nativo y pesos altos muy legibles en titulares.",
     },
     ui: {
-      family: "Inter Tight",
-      stack: '"Inter Tight", "Segoe UI", system-ui, -apple-system, sans-serif',
-      google: "Inter+Tight:wght@400;500;600;700",
+      family: "Inter",
+      stack: 'Inter, "Segoe UI", system-ui, -apple-system, sans-serif',
+      google: "Inter:wght@400..700",
       variable: "--font-sans",
       weights: [400, 500, 600, 700],
-      why: "Grotesca de alta densidad, métricas ajustadas y cifras tabulares: ideal para tablas, KPIs y APK.",
+      why: "Grotesca de alta densidad con cifras tabulares; referencia de legibilidad para interfaz y texto corrido.",
     },
   },
   typeScale: TYPE_SCALE.map((t) => ({

@@ -15,12 +15,12 @@ export const alt = "Hotel Marina del Sol — 50 habitaciones en Alicante, noches
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-/** Tokens del sistema visual (mismos valores que `packages/config/tailwind/preset.cjs`). */
-const OCEAN = "#0F2833";
-const OCEAN_SOFT = "#1A3B49";
-const SAND = "#F8F3E9";
-const CHAMPAGNE = "#D9E8EC";
-const TERRACOTTA = "#AE4E2A";
+/** Tokens del sistema visual «Atelier» (mismos valores que `packages/config/tailwind/preset.cjs`). */
+const NAVY = "#000C1E";
+const NAVY_SOFT = "#1A2436";
+const MIST = "#F7F9FB";
+const PEARL = "#E9C176";
+const GOLD = "#A78541";
 
 export default function OpengraphImage() {
   return new ImageResponse(
@@ -32,19 +32,19 @@ export default function OpengraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: `linear-gradient(160deg, ${OCEAN} 0%, ${OCEAN_SOFT} 100%)`,
+          background: `linear-gradient(160deg, ${NAVY} 0%, ${NAVY_SOFT} 100%)`,
           padding: "72px 80px",
-          color: SAND,
+          color: MIST,
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-          <div style={{ width: 56, height: 4, background: CHAMPAGNE }} />
+          <div style={{ width: 56, height: 4, background: PEARL }} />
           <span
             style={{
               fontSize: 26,
               letterSpacing: 6,
               textTransform: "uppercase",
-              color: CHAMPAGNE,
+              color: PEARL,
             }}
           >
             Hotel Marina del Sol
@@ -52,21 +52,21 @@ export default function OpengraphImage() {
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-          <span style={{ fontSize: 84, lineHeight: 1.05, color: SAND }}>
+          <span style={{ fontSize: 84, lineHeight: 1.05, color: MIST }}>
             Tus noches en el Mediterráneo,
           </span>
-          <span style={{ fontSize: 84, lineHeight: 1.05, color: CHAMPAGNE }}>
+          <span style={{ fontSize: 84, lineHeight: 1.05, color: PEARL }}>
             en propiedad y trazables.
           </span>
         </div>
 
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <span style={{ fontSize: 30, color: SAND, opacity: 0.9 }}>
+          <span style={{ fontSize: 30, color: MIST, opacity: 0.9 }}>
             50 habitaciones · Alicante · reserva desde la web
           </span>
           <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            <div style={{ width: 96, height: 6, background: TERRACOTTA }} />
-            <span style={{ fontSize: 28, color: SAND }}>marinadelsol.es</span>
+            <div style={{ width: 96, height: 6, background: GOLD }} />
+            <span style={{ fontSize: 28, color: MIST }}>marinadelsol.es</span>
           </div>
         </div>
       </div>

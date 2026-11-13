@@ -46,16 +46,16 @@ export async function HomeSections({ content, locale }: { content: HomeContent; 
       <Hero image={content.hero} locale={locale} />
 
       {/* 1b · Barra de reserva flotante: se solapa con el borde inferior del hero (Fase C.2) */}
-      <section aria-label={t("booking.title")} className="relative z-10 mx-auto -mt-8 w-full max-w-6xl px-5 tablet:-mt-10">
+      <section aria-label={t("booking.title")} className="relative z-10 mx-auto -mt-14 w-full max-w-6xl px-5 tablet:-mt-16">
         <h2 className="sr-only">{t("booking.title")}</h2>
         <BookingBar />
         <p className="mt-2 text-caption text-ink-soft">{t("booking.helper")}</p>
       </section>
 
       {/* 2 · Servicios */}
-      <section aria-labelledby="home-services" className="bg-mist-2/60 px-5 py-16 tablet:px-8 tablet:py-24">
+      <section aria-labelledby="home-services" className="bg-shell px-5 py-20 tablet:px-8 tablet:py-28">
         <div className="mx-auto w-full max-w-7xl">
-          <h2 id="home-services" className="max-w-[22ch] text-balance font-display text-h1 font-semibold tracking-tight">{t("services.title")}</h2>
+          <h2 id="home-services" className="max-w-[22ch] text-balance section-heading font-display text-h1">{t("services.title")}</h2>
           <p className="mt-3 max-w-prose text-body text-ink-soft">{t("services.subtitle")}</p>
           <ul className="mt-10 grid gap-8 tablet:grid-cols-3">
             {SERVICES.map((key) => (
@@ -70,9 +70,9 @@ export async function HomeSections({ content, locale }: { content: HomeContent; 
       </section>
 
       {/* 3 · Alojamiento: tarjetas reales de habitación (Fase C); sin fichas publicadas, texto de marca */}
-      <section aria-labelledby="home-styles" className="px-5 py-16 tablet:px-8 tablet:py-24">
+      <section aria-labelledby="home-styles" className="px-5 py-20 tablet:px-8 tablet:py-28">
         <div className="mx-auto w-full max-w-7xl">
-          <h2 id="home-styles" className="max-w-[22ch] text-balance font-display text-h1 font-semibold tracking-tight">{t("styles.title")}</h2>
+          <h2 id="home-styles" className="max-w-[22ch] text-balance section-heading font-display text-h1">{t("styles.title")}</h2>
           <p className="mt-3 max-w-prose text-body text-ink-soft">{t("styles.subtitle")}</p>
           {content.suites.length === 0 ? (
             <ul className="mt-10 grid gap-8 tablet:grid-cols-3">
@@ -95,30 +95,36 @@ export async function HomeSections({ content, locale }: { content: HomeContent; 
       </section>
 
       {/* 4 · Planes informativos (D-69) */}
-      <section aria-labelledby="home-plans" className="bg-mist-2/60 px-5 py-16 tablet:px-8 tablet:py-24">
+      <section aria-labelledby="home-plans" className="bg-shell px-5 py-20 tablet:px-8 tablet:py-28">
         <div className="mx-auto w-full max-w-7xl">
-          <h2 id="home-plans" className="max-w-[22ch] text-balance font-display text-h1 font-semibold tracking-tight">{t("plans.title")}</h2>
+          <h2 id="home-plans" className="max-w-[22ch] text-balance section-heading font-display text-h1">{t("plans.title")}</h2>
           <p className="mt-3 max-w-prose text-body text-ink-soft">{t("plans.subtitle")}</p>
           {content.offers.length === 0 ? (
             <p className="mt-6 text-small text-ink-soft">{t("plans.empty")}</p>
           ) : (
             <ul className="mt-10 grid gap-6 tablet:grid-cols-2">
               {content.offers.slice(0, 2).map((offer: HotelOfferRecord) => (
-                <li key={offer.id} className="group overflow-hidden">
-                  {offer.imageFileName && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={contentImageUrl(offer.imageFileName)}
-                      alt=""
-                      loading="lazy"
-                      className="aspect-[16/10] w-full object-cover"
+                <li key={offer.id} className="group">
+                  <div className="relative overflow-hidden rounded-brand-lg bg-mist-2">
+                    {offer.imageFileName && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={contentImageUrl(offer.imageFileName)}
+                        alt=""
+                        loading="lazy"
+                        className="aspect-[16/10] w-full object-cover transition-transform duration-500 ease-brand group-hover:scale-[1.03]"
+                      />
+                    )}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-navy/85 to-transparent"
                     />
-                  )}
-                  <div className="pt-4">
-                    <h3 className="font-display text-h3 font-semibold text-ink">
+                    <h3 className="absolute bottom-5 left-6 right-6 font-display text-h3 font-extrabold leading-tight tracking-tight text-shell">
                       {pick(locale, offer.titleEs, offer.titleEn, offer.titleRu)}
                     </h3>
-                    <p className="mt-2 text-body-sm text-ink-soft">
+                  </div>
+                  <div className="pt-4">
+                    <p className="text-body-sm text-ink-soft">
                       {pick(locale, offer.bodyEs, offer.bodyEn, offer.bodyRu)}
                     </p>
                   </div>
@@ -131,9 +137,9 @@ export async function HomeSections({ content, locale }: { content: HomeContent; 
       </section>
 
       {/* 5 · Actividades */}
-      <section aria-labelledby="home-activities" className="px-5 py-16 tablet:px-8 tablet:py-24">
+      <section aria-labelledby="home-activities" className="px-5 py-20 tablet:px-8 tablet:py-28">
         <div className="mx-auto w-full max-w-7xl">
-          <h2 id="home-activities" className="max-w-[22ch] text-balance font-display text-h1 font-semibold tracking-tight">{t("activities.title")}</h2>
+          <h2 id="home-activities" className="max-w-[22ch] text-balance section-heading font-display text-h1">{t("activities.title")}</h2>
           <p className="mt-3 max-w-prose text-body text-ink-soft">{t("activities.subtitle")}</p>
           {content.activities.length === 0 ? (
             <p className="mt-6 text-small text-ink-soft">{t("activities.empty")}</p>
@@ -161,9 +167,9 @@ export async function HomeSections({ content, locale }: { content: HomeContent; 
       </section>
 
       {/* 6 · Experiencia con galería (D-66, D-70) */}
-      <section aria-labelledby="home-experience" className="bg-mist-2/60 px-5 py-16 tablet:px-8 tablet:py-24">
+      <section aria-labelledby="home-experience" className="bg-shell px-5 py-20 tablet:px-8 tablet:py-28">
         <div className="mx-auto w-full max-w-7xl">
-          <h2 id="home-experience" className="max-w-[22ch] text-balance font-display text-h1 font-semibold tracking-tight">{t("experience.title")}</h2>
+          <h2 id="home-experience" className="max-w-[22ch] text-balance section-heading font-display text-h1">{t("experience.title")}</h2>
           <p className="mt-3 max-w-prose text-body text-ink-soft">{t("experience.subtitle")}</p>
           {content.gallery.length === 0 ? (
             <p className="mt-6 text-small text-ink-soft">{t("experience.empty")}</p>
@@ -188,9 +194,9 @@ export async function HomeSections({ content, locale }: { content: HomeContent; 
       </section>
 
       {/* 7 · Reseñas (D-68) */}
-      <section aria-labelledby="home-reviews" className="px-5 py-16 tablet:px-8 tablet:py-24">
+      <section aria-labelledby="home-reviews" className="px-5 py-20 tablet:px-8 tablet:py-28">
         <div className="mx-auto w-full max-w-7xl">
-          <h2 id="home-reviews" className="max-w-[22ch] text-balance font-display text-h1 font-semibold tracking-tight">{t("reviews.title")}</h2>
+          <h2 id="home-reviews" className="max-w-[22ch] text-balance section-heading font-display text-h1">{t("reviews.title")}</h2>
           <p className="mt-3 max-w-prose text-body text-ink-soft">{t("reviews.subtitle")}</p>
           {content.reviewsSummary.average !== null && (
             <p className="mt-3 font-display text-h3 font-semibold text-azure-deep" data-testid="reviews-average">
@@ -214,10 +220,10 @@ export async function HomeSections({ content, locale }: { content: HomeContent; 
       </section>
 
       {/* 8 · Contacto y mapa (D-67) */}
-      <section id="contacto" aria-labelledby="home-contact" className="bg-mist-2/60 px-5 py-16 tablet:px-8 tablet:py-24">
+      <section id="contacto" aria-labelledby="home-contact" className="bg-shell px-5 py-20 tablet:px-8 tablet:py-28">
         <div className="mx-auto grid w-full max-w-6xl gap-6 tablet:grid-cols-2">
           <div>
-            <h2 id="home-contact" className="max-w-[22ch] text-balance font-display text-h1 font-semibold tracking-tight">{t("contact.title")}</h2>
+            <h2 id="home-contact" className="max-w-[22ch] text-balance section-heading font-display text-h1">{t("contact.title")}</h2>
             <p className="mt-3 max-w-prose text-body text-ink-soft">{t("contact.subtitle")}</p>
             <address className="mt-4 flex flex-col gap-1 text-small not-italic text-ink">
               <span>{t("contact.address")}</span>

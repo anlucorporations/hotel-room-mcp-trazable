@@ -17,18 +17,22 @@ export async function ExperienceCard({ image, locale }: { image: HomeImage; loca
   const caption = pick(locale, image.altEs, image.altEn, image.altRu);
 
   return (
-    <li className="group overflow-hidden rounded-brand-sm bg-mist-2">
-      <div className="relative overflow-hidden">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={contentImageUrl(image.fileName)}
-          alt={caption === "" ? t("experience.imageAlt") : ""}
-          loading="lazy"
-          className="aspect-[4/3] w-full object-cover transition-transform duration-500 ease-brand group-hover:scale-[1.02]"
-        />
-      </div>
+    <li className="group relative overflow-hidden rounded-brand-lg bg-mist-2">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={contentImageUrl(image.fileName)}
+        alt={caption === "" ? t("experience.imageAlt") : ""}
+        loading="lazy"
+        className="aspect-[4/3] w-full object-cover transition-transform duration-500 ease-brand group-hover:scale-[1.02]"
+      />
       {caption !== "" && (
-        <p className="px-4 py-3 text-caption text-ink-soft">{caption}</p>
+        <>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-navy/90 to-transparent"
+          />
+          <p className="absolute bottom-4 left-5 right-5 text-caption font-medium text-shell">{caption}</p>
+        </>
       )}
     </li>
   );

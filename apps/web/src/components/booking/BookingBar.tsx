@@ -52,12 +52,12 @@ export function BookingBar({ variant = "floating" }: { variant?: "floating" | "i
       onSubmit={submit}
       aria-label={t("ariaLabel")}
       data-testid="booking-bar"
-      className={`grid gap-3 rounded-brand-lg border border-line bg-shell p-4 shadow-card tablet:grid-cols-[repeat(3,minmax(0,1fr))_auto] tablet:items-end ${
+      className={`grid gap-4 rounded-brand-lg border border-line bg-shell p-5 shadow-modal tablet:grid-cols-[repeat(3,minmax(0,1fr))_auto] tablet:items-end tablet:gap-3 tablet:p-6 ${
         variant === "floating" ? "" : "tablet:shadow-none"
       }`.trim()}
     >
       <label className="flex flex-col gap-1 text-small">
-        <span className="font-medium text-ink">{t("checkIn")}</span>
+        <span className="text-micro font-bold uppercase tracking-[0.16em] text-ink-soft">{t("checkIn")}</span>
         <input
           type="date"
           required
@@ -74,7 +74,7 @@ export function BookingBar({ variant = "floating" }: { variant?: "floating" | "i
       </label>
 
       <label className="flex flex-col gap-1 text-small">
-        <span className="font-medium text-ink">{t("checkOut")}</span>
+        <span className="text-micro font-bold uppercase tracking-[0.16em] text-ink-soft">{t("checkOut")}</span>
         <input
           type="date"
           required
@@ -86,7 +86,7 @@ export function BookingBar({ variant = "floating" }: { variant?: "floating" | "i
       </label>
 
       <label className="flex flex-col gap-1 text-small">
-        <span className="font-medium text-ink">{t("guests")}</span>
+        <span className="text-micro font-bold uppercase tracking-[0.16em] text-ink-soft">{t("guests")}</span>
         <select
           value={guests}
           onChange={(event) => setGuests(Number(event.target.value))}
@@ -102,8 +102,12 @@ export function BookingBar({ variant = "floating" }: { variant?: "floating" | "i
 
       <button
         type="submit"
-        className="min-h-touch rounded-pill bg-azure px-5 text-small font-semibold text-shell transition-colors hover:bg-azure-deep"
+        className="inline-flex min-h-touch items-center justify-center gap-2 rounded-brand-sm bg-azure px-6 text-small font-bold uppercase tracking-[0.1em] text-shell transition-colors hover:bg-azure-deep"
       >
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-4 w-4">
+          <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="2" />
+          <path d="m16.5 16.5 4.5 4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        </svg>
         {t("submit")}
       </button>
 

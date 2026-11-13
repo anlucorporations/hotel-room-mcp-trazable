@@ -1,90 +1,115 @@
 # Manual de identidad visual — Hotel Marina del Sol
 
-> **Sistema**: **«Cal & Sal»** (suite pública) + **«Posidonia»** (suite administrativa) ·
-> **Versión**: **3.0.0** · **Fecha**: 2026-10-23
-> **Alcance**: suite pública (27 rutas + layout editorial) y `/admin/**` (AdminLTE con Posidonia) ·
-> Web responsive (ES/EN/RU) · **Alcance del rediseño**: `apps/web` (la app nativa queda fuera, D-49/D-50).
-> **Sustituye a**: «Brisa Marina» v2.0.0. Las tablas de §2–§7 se conservan como **histórico de v2**;
-> la fuente vigente de cada identidad son los manuales candidatos
-> [`propuesta-A-cal-y-sal.md`](./propuestas_v3_identidad/propuesta-A-cal-y-sal.md) y
-> [`propuesta-B-posidonia.md`](./propuestas_v3_identidad/propuesta-B-posidonia.md), el preset
-> (público) y `apps/web/src/app/admin-surface.css` (administración).
+> **Sistema**: **«Atelier»** — identidad **única** para toda la aplicación ·
+> **Versión**: **3.0.0** · **Fecha**: **2026-11-12**
+> **Alcance**: `apps/web` completo — escaparate público (home, catálogo, ficha, reserva, reventa,
+> mis noches), Front Office, Housekeeping/Mantenimiento y `/admin/**` (back-office con scope
+> `.admin-surface`). Web responsive ES/EN/RU. La app nativa queda fuera (D-49/D-50).
+>
+> **Sustituye a**: **«Cal & Sal»** (suite pública) y **«Posidonia»** (suite administrativa), edición
+> **2.0.0**. Desde esta versión hay **una sola** paleta, **una sola** pareja tipográfica y **un solo**
+> juego de componentes para toda la app: el scope `.admin-surface` deja de ser una segunda identidad
+> y solo aísla overrides puntuales del back-office.
 >
 > **Fuentes de verdad** (este manual **no** las sustituye, las explica):
-> `packages/config/tailwind/preset.cjs` (tokens) · `apps/web/src/lib/a11y/palette.ts` (espejo medible)
-> · `apps/web/src/app/globals.css` (`:root` de runtime) · `docs/DISENO-UX.md` (guía de producto)
-> · `docs/ACCESIBILIDAD-WCAG.md` (certificación) · [`analisis_visual.md`](./analisis_visual.md) (Fase 1).
+> `packages/config/tailwind/preset.cjs` (tokens) · `apps/web/src/lib/a11y/palette.ts` (espejo
+> medible) · `apps/web/src/app/globals.css` (`:root` de runtime) ·
+> `apps/web/src/app/admin-surface.css` (scope del back-office) ·
+> `apps/web/src/app/fonts.css` + `apps/web/public/fonts/` (tipografías autohospedadas) ·
+> `docs/DISENO-UX.md` (guía de producto) · `docs/ACCESIBILIDAD-WCAG.md` (certificación) ·
+> [`analisis_visual.md`](./analisis_visual.md) (Fase 1).
 >
-> **Cómo se verifica**: `node scripts/design/contrast-audit.mjs` (**50 pares** medidos con WCAG 2.1,
-> 0 por debajo de su mínimo) · `pnpm --filter @hotel/web exec vitest run src/lib` (guardianes de
-> paleta, contraste, frontera de controles, tipografía cirílica, tablas, paridad i18n y piezas de
-> marca) · `pnpm --filter @hotel/web exec playwright test e2e/a11y.spec.ts` (axe en navegador real).
+> **Cómo se verifica**: `node scripts/design/contrast-audit.mjs` (pares WCAG 2.1 con veredicto y
+> corrección) · `pnpm --filter @hotel/web exec vitest run src/lib` (guardianes de paleta, contraste,
+> frontera de controles, tipografía cirílica, tablas, paridad i18n y piezas de marca) ·
+> `pnpm --filter @hotel/web exec playwright test e2e/a11y.spec.ts` (axe en navegador real) ·
+> `node scripts/design/brand-sheet.mjs` (hoja de identidad generada desde el preset).
 >
-> Las tablas de este manual se **derivan del código**: si un token cambia, cambian el preset, el
-> espejo y el guardián — y este documento se actualiza en el mismo commit.
+> **Regla de sincronía**: las tablas de este manual se **derivan del código**. Si un token cambia,
+> cambian el preset, el espejo y el guardián — y este documento se actualiza en el mismo commit.
 
 ---
 
-## 0. Identidad por superficie (v3.0.0 · 2026-10-23)
+## 0. La identidad en una página
 
-La aplicación usa **dos identidades simultáneas** sobre el mismo sistema de componentes y guardianes.
-No se duplica el preset: la suite pública conserva el preset y `:root`; la suite administrativa
-re-viste las mismas utilidades dentro de `.admin-surface` (generado por
-`scripts/design/build-admin-surface.mjs`).
+**«Atelier»** es un taller de hospitalidad: preciso, sereno y matérico. El azul profundo pone la
+estructura, la bruma neutra deja respirar la fotografía y el oro aparece como un hilo fino —un
+filete, un *overline*, un detalle— nunca como relleno. La referencia visual es la demo **«Hotel
+Chain» de Chrome Labs** ([ver demo](https://googlechromelabs.github.io/webmcp-tools/demos/hotel-chain/)),
+de la que se adoptan la paleta azul profundo + bruma + oro, la pareja Manrope/Inter, la cabecera
+fija con desenfoque, el hero a sangre, el sobre-título dorado y las tarjetas de imagen con título
+blanco.
 
-| Superficie | Identidad | Lienzo / acción / oscuro | Tipografías | Dónde se aplica |
-|---|---|---|---|---|
-| Suite pública | **Cal & Sal** | `#F8F3E9` / `#0B5C74` / `#0F2833` | Cormorant Garamond + Onest | `packages/config/tailwind/preset.cjs`, `palette.ts`, `globals.css`, home editorial |
-| Suite administrativa | **Posidonia** | `#F2F8F7` / `#0B6A5A` / `#052528` | Spectral + Inter Tight | `apps/web/src/app/admin-surface.css` + `.admin-surface` en `AdminLayout` |
+| Atributo | Decisión de esta versión (3.0.0) |
+|---|---|
+| **Nombre** | «Atelier» |
+| **Idea** | El taller donde se prepara la estancia: orden, luz neutra y un detalle dorado |
+| **Lienzo** | `mist` `#F7F9FB` (bruma neutra) |
+| **Tinta** | `ink` `#000C1E` (azul profundo, casi negro) |
+| **Acción** | `azure` `#000C1E`; hover `azure-deep` `#1A2436` |
+| **Registro oscuro** | `navy` `#000C1E` / `navy-soft` `#1A2436` (hero, pie, sidebar) |
+| **Detalle** | `gold` `#A78541` (decorativo), `pearl` `#E9C176` y `gold-pale` `#FFDEA5` (solo sobre oscuro) |
+| **Tipografía** | **Manrope** (display, 600–800) + **Inter** (UI, 400–700), autohospedadas |
+| **Distribución** | Cabecera fija translúcida, hero a sangre, buscador flotante, contenedor 1440 px |
+| **Alcance** | Toda la app, incluida la administración (`/admin/**`) |
+| **Sustituye a** | «Cal & Sal» + «Posidonia» (v2.0.0); ambas quedan como histórico |
 
-- **Medición**: 26 pares de layout × 3 identidades y los pares completos de cada manual candidato;
-  `a11y.test.ts` sigue midiendo la identidad pública contra el preset (fuente única) y el generador
-  de la piel administrativa mide B. **0 fallos** en las tres.
-- **Distribución pública**: «Marina Editorial» (referencia Wix wh-1061) documentada en
-  [`RepoTecnico/propuesta_suite_publica/README.md`](./propuesta_suite_publica/README.md).
-- **Tipografías**: las cuatro familias se autohospedan en `apps/web/public/fonts/` y se declaran en `apps/web/src/app/fonts.css` (latin + cyrillic); build y runtime no dependen de Google Fonts.
-- **Rutas**: todas las rutas y su lógica se conservan; el cambio es presentacional. Se añade la ficha pública `/habitaciones/[room]` (presentacional, con datos publicables y fallback al maestro) y **las tarjetas de una noche la enlazan** desde el título y desde el filete «Ver la habitación» (`NightCard`, catálogo y reventa).
-- **Ficha pública**: galería editorial (16/10 + dos 4/3), relato, servicios, políticas y reseñas del tipo a la izquierda, tarjeta de reserva **sticky 7/4** a la derecha; sin precio inventado (remite al catálogo, donde se comprueba contra la cadena). Namespace `roomDetail` en ES/EN/RU.
-- **Back-office**: capturada la **piel Posidonia con sesión de shell** (sidebar con acordeón, cabecera de contenido, bloque de sesión y cifras en estado degradado honesto) en [`evidencias/admin-posidonia-dashboard.png`](./evidencias/admin-posidonia-dashboard.png) y su versión móvil.
-- **Pendiente declarado**: el resto de plantillas editoriales de **contenido institucional** (heredan ya cabecera y pie) y el **modo noche** del personal (propuesto, no aprobado). El detalle por fases vive en [`02-propuesta-suite-publica.md`](./propuesta_suite_publica/02-propuesta-suite-publica.md) §11.
+**Qué cambia.** Desaparecen las dos identidades simultáneas: la suite pública y la administrativa
+comparten **la misma paleta, la misma tipografía y los mismos componentes**. Se retiran la caliza
+cálida, el verde-teal, las cuatro familias serif y el detalle champagne de la edición anterior. La
+administración conserva su distribución (sidebar, navbar, migas, `content-wrapper`) y su densidad,
+pero se pinta con los tokens de Atelier.
 
-**Verificación de esta versión**: `pnpm --filter @hotel/web exec tsc --noEmit` OK · `vitest run src/lib`
-**620/620** · `next build` **EXIT 0** · `contrast-audit` **51 pares, 0 fallos** · rutas
-`/habitaciones/201`, `/catalogo` y `/admin/dashboard` **200** · capturas de home, catálogo, ficha,
-back-office y móvil en `RepoTecnico/evidencias/`.
+**Qué no cambia.** Las rutas, los datos, la lógica de reserva, los estados honestos de degradación,
+los guardianes de accesibilidad y las áreas táctiles de 44 px. El rediseño es **presentacional**.
+
+### 0.1 Una identidad, dos superficies, un solo sistema
+
+| Superficie | Identidad | Dónde se aplica | Qué la distingue |
+|---|---|---|---|
+| Suite pública | **Atelier** | `preset.cjs` + `globals.css` + componentes públicos | Narrativa editorial: hero a sangre, buscador flotante, tarjetas de imagen |
+| Suite administrativa (`/admin/**`) | **Atelier** | Los mismos tokens dentro de `.admin-surface` (`app/admin-surface.css`) | Densidad operativa: sidebar, tablas, formularios y cifras |
+
+El scope `.admin-surface` **no define una paleta distinta**: re-declara los mismos valores para
+permitir overrides puntuales del back-office. Cualquier color nuevo se declara en el preset, no en
+el scope.
 
 ---
 
 ## 1. Brief y concepto
 
-**Qué es.** La plataforma de reservas del Hotel Marina del Sol (50 habitaciones, Alicante): noches en
-propiedad y trazables, con reserva directa desde la web y suites operativas para el personal.
+**Qué es.** La plataforma de reservas del Hotel Marina del Sol (50 habitaciones, Alicante): noches
+en propiedad y trazables, reserva directa desde la web y suites operativas para el personal.
 
-**Personalidad.** *Fresca, luminosa y profesional.* La marca no grita: usa la **luz del amanecer en
-la costa** (porcelana fría), el **azur del agua** para lo accionable y el **marino profundo** para lo
-que debe pesar (hero, pie y la suite de administración). El coral aparece poco y con intención; la
-perla y el ámbar son detalle premium, nunca decoración de relleno.
+**Personalidad.** *Serena, precisa y hospitalaria.* Atelier no decora: **compone**. El azul profundo
+sostiene la jerarquía, la bruma neutra deja que la fotografía sea la protagonista y el oro marca el
+detalle que merece atención (una categoría, una cita, un filete). La marca no grita y no usa el lujo
+como ruido: lo usa como **una línea**.
 
-**Tono.** Claro, hospitalario y sin jerga técnica delante del huésped — pero **honesto**: cuando algo
-no se puede comprobar (RPC caído, contrato en pausa, tarifa no publicada), la interfaz lo dice; nunca
-ofrece una acción que vaya a fallar (ADR-23, D-11).
+**Tono.** Claro, directo y sin jerga delante del huésped — pero **honesto**: cuando algo no se puede
+comprobar (RPC caído, contrato en pausa, tarifa no publicada), la interfaz lo dice; nunca ofrece una
+acción que vaya a fallar (ADR-23, D-11).
 
 **Público y contextos de uso.**
 
 | Contexto | Quién | Qué necesita del sistema visual |
 |---|---|---|
-| Escaparate (`/`, `/catalogo`, `/reservar`, `/reventa`, `/mis-noches`) | Huésped, comprador | Confianza, fotografía, jerarquía editorial, reserva sin fricción |
+| Escaparate (`/`, `/catalogo`, `/habitaciones/[room]`, `/reservar`, `/reventa`, `/mis-noches`) | Huésped, comprador | Confianza, fotografía, jerarquía editorial, reserva sin fricción |
 | Front Office (`/recepcion`) | Recepcionista | Densidad legible, estados claros, tablero del día |
 | Housekeeping / Mantenimiento | Personal en movilidad | Un toque por acción, áreas de 44 px, contraste alto |
-| Administración (`/admin/**`, **AdminLTE**) | Propietario | Sidebar estable, formularios seguros, cifras verificables |
+| Administración (`/admin/**`) | Propietario | Sidebar estable, formularios seguros, cifras verificables |
 
 **Referencias y qué se tomó de cada una.**
 
 | Referencia | Se adoptó | Se descartó |
 |---|---|---|
-| El sistema anterior («Mediterráneo editorial» v1.2.2) | El **registro oscuro editorial** para hero/pie/administración, la narrativa de **hero a sangre + barra de reserva flotante**, la **distribución AdminLTE** del back-office (D-78/D-80/D-81/D-82: sidebar plegable, navbar, migas, `content-wrapper`, KPI `small-box`), la escala tipográfica con `clamp`, las áreas de 44 px y toda la batería de guardianes | Sus **12 tokens cálidos** (arena/teal/terracota), el detalle champagne, la fuente Fraunces y la cascada cirílica de respaldo |
-| `propuestaVisual-Hotel.md` («Marina Sol») | El **marino editorial** como superficie oscura y el inventario de componentes de la suite pública | Terracotas claras como color interactivo, champagne como texto en claro, gris `#6B7280` sobre lienzo |
-| Dirección del responsable (2026-10) | **Rediseño completo**, más **luminoso y aéreo**, AdminLTE en administración y landing en la principal | Nada: es el encargo |
+| **«Hotel Chain»** de Chrome Labs ([demo](https://googlechromelabs.github.io/webmcp-tools/demos/hotel-chain/)) | El **azul profundo + bruma + oro** como trío cromático; **Manrope/Inter**; la **cabecera fija** con fondo translúcido y `backdrop-blur`; el **hero a sangre** con velo oscuro y sobre-título dorado; el **buscador flotante** superpuesto al hero; las **tarjetas de imagen** con radio grande y título blanco sobre degradado | Su condición de demo (datos de juguete, sin flujo de reserva real, sin estados degradados), su inventario de componentes limitado y la fotografía genérica de stock |
+| **«Cal & Sal» + «Posidonia»** (v2.0.0) | El inventario de componentes y sus estados, la distribución AdminLTE del back-office (D-78/D-80/D-82), la narrativa de hero a sangre + barra de reserva flotante, la escala con `clamp`, las áreas de 44 px y toda la batería de guardianes | La **doble identidad**, la caliza cálida, el azul mar, el verde-teal, las cuatro familias serif (Cormorant, Onest, Spectral, Inter Tight) y el detalle champagne |
+| **«Mediterráneo editorial»** (v1.x) | El registro oscuro editorial, la escala tipográfica modular y los guardianes de accesibilidad | Los 12 tokens cálidos, la fuente Fraunces y la cascada cirílica de respaldo |
+
+**Lo que se toma de la referencia, en una frase.** De «Hotel Chain» se toma **la actitud**: una
+interfaz de hotel que se apoya en una foto grande, un azul profundo que ordena y un dorado que
+señala; no se copia su contenido ni su arquitectura de información.
 
 ---
 
@@ -92,176 +117,365 @@ ofrece una acción que vaya a fallar (ADR-23, D-11).
 
 ### 2.1 Color por roles semánticos
 
-Los roles son los que usa el código; el **token** es el nombre con el que se escribe la clase
-(`bg-mist`, `text-ink-soft`…).
+Los roles son los que usa el producto; el **token** es el nombre con el que se escribe la clase
+(`bg-mist`, `text-ink-soft`…). Los ratios están medidos con WCAG 2.1 (luminancia relativa) sobre los
+valores reales del preset; se indica el fondo de cada medición.
 
-| Rol | Token | HEX | HSL | Uso |
-|---|---|---|---|---|
-| `background` | `mist` | `#F4F9FC` | hsl(203 57% 97%) | Lienzo de página (porcelana fría) |
-| `background-alt` | `mist-2` | `#E6F0F6` | hsl(203 47% 93%) | Bandas, filas alternas, estados suaves |
-| `surface` | `shell` | `#FFFFFF` | hsl(0 0% 100%) | Tarjetas, formularios, modales |
-| `surface-dark` | `navy` | `#0E2A3F` | hsl(206 64% 15%) | Hero, pie y **sidebar de administración (AdminLTE)** |
-| `surface-dark-alt` | `navy-soft` | `#1A4160` | hsl(207 57% 24%) | Secundaria oscura, hover sobre oscuro |
-| `text-primary` | `ink` | `#101F2C` | hsl(208 47% 12%) | Texto principal |
-| `text-secondary` | `ink-soft` | `#41566A` | hsl(209 24% 34%) | Texto secundario y ayudas |
-| `text-inverse` | `shell` / `mist` | `#FFFFFF` / `#F4F9FC` | — | Texto sobre `navy`/`navy-soft` |
-| `border` / `divider` | `line` | `#DBE7EF` | hsl(204 38% 90%) | Filetes **decorativos** (no controles) |
-| `border-strong` | `line-strong` | `#6B8296` | hsl(208 17% 50%) | **Frontera de controles** (WCAG 1.4.11) |
-| `primary-brand` / `interactive` | `azure` | `#0F6C9C` | hsl(200 82% 34%) | Acción primaria, enlaces, foco |
-| `interactive-hover` | `azure-deep` | `#0A4F75` | hsl(201 84% 25%) | Hover y pulsado |
-| `accent-fill` | `coral` | `#C4522C` | hsl(15 63% 47%) | Relleno de atención **con texto blanco** |
-| `accent-text` | `coral-text` | `#A34222` | hsl(15 65% 39%) | Acento como **texto** |
-| `premium-light` | `amber` | `#B98324` | hsl(38 67% 43%) | Detalle sobre claro, **con `ink` encima** |
-| `premium-dark` | `pearl` | `#C3D4E0` | hsl(205 32% 82%) | Detalle **solo sobre oscuro** |
-| `available` | `fern` | `#276E4C` | hsl(151 47% 29%) | Estado «disponible» |
-| `success` / `success-bg` | — | `#1F7A4D` / `#E2F2E9` | hsl(150 59% 30%) / hsl(146 38% 92%) | Confirmaciones |
-| `warning` / `warning-bg` | — | `#8A5F0C` / `#FBF0D6` | hsl(40 83% 32%) / hsl(42 82% 91%) | Avisos |
-| `error` / `error-bg` | — | `#B3261E` / `#FAE5E3` | hsl(3 71% 41%) / hsl(5 70% 94%) | Errores y bloqueos |
-| `info` / `info-bg` | — | `#0F6380` / `#E0EFF5` | hsl(195 79% 28%) / hsl(197 51% 92%) | Información y ayuda |
+| Rol | Token | Muestra | HEX | HSL | Contraste | Uso |
+|---|---|---|---|---|---|---|
+| `background` | `mist` | <span style="display:inline-block;width:18px;height:12px;border-radius:2px;background:#F7F9FB;border:1px solid rgba(0,0,0,.18)"></span> | `#F7F9FB` | `hsl(210 33% 98%)` | 18,57:1 con `ink` | Lienzo de página |
+| `background-alt` | `mist-2` | <span style="display:inline-block;width:18px;height:12px;border-radius:2px;background:#F2F4F6;border:1px solid rgba(0,0,0,.18)"></span> | `#F2F4F6` | `hsl(210 18% 96%)` | 17,78:1 con `ink` | Bandas, filas alternas, sidebar claro |
+| `surface` | `shell` | <span style="display:inline-block;width:18px;height:12px;border-radius:2px;background:#FFFFFF;border:1px solid rgba(0,0,0,.18)"></span> | `#FFFFFF` | `hsl(0 0% 100%)` | 19,60:1 con `ink` | Tarjetas, formularios, modales |
+| `surface-raised` | `arena` | <span style="display:inline-block;width:18px;height:12px;border-radius:2px;background:#ECEEF0;border:1px solid rgba(0,0,0,.18)"></span> | `#ECEEF0` | `hsl(210 12% 93%)` | 16,85:1 con `ink` | Superficie elevada y hover del sidebar |
+| `text-primary` | `ink` | <span style="display:inline-block;width:18px;height:12px;border-radius:2px;background:#000C1E;border:1px solid rgba(0,0,0,.18)"></span> | `#000C1E` | `hsl(216 100% 6%)` | 19,60 / 18,57:1 | Texto principal y registro oscuro |
+| `text-secondary` | `ink-soft` | <span style="display:inline-block;width:18px;height:12px;border-radius:2px;background:#505F76;border:1px solid rgba(0,0,0,.18)"></span> | `#505F76` | `hsl(216 19% 39%)` | 6,48 / 6,14 / 5,88:1 | Texto secundario, ayudas, metadatos |
+| `primary-brand` / `interactive` / `focus-ring` | `azure` | <span style="display:inline-block;width:18px;height:12px;border-radius:2px;background:#000C1E;border:1px solid rgba(0,0,0,.18)"></span> | `#000C1E` | `hsl(216 100% 6%)` | 19,60:1 con `shell` | Acción primaria, enlaces, foco |
+| `interactive-hover` | `azure-deep` | <span style="display:inline-block;width:18px;height:12px;border-radius:2px;background:#1A2436;border:1px solid rgba(0,0,0,.18)"></span> | `#1A2436` | `hsl(219 35% 16%)` | 15,56:1 con `shell` | Hover y pulsado |
+| `surface-dark` | `navy` | <span style="display:inline-block;width:18px;height:12px;border-radius:2px;background:#000C1E;border:1px solid rgba(0,0,0,.18)"></span> | `#000C1E` | `hsl(216 100% 6%)` | 19,60:1 con `shell` | Hero, pie y sidebar de administración |
+| `surface-dark-alt` | `navy-soft` | <span style="display:inline-block;width:18px;height:12px;border-radius:2px;background:#1A2436;border:1px solid rgba(0,0,0,.18)"></span> | `#1A2436` | `hsl(219 35% 16%)` | 15,56:1 con `shell` | Superficie oscura secundaria y hover |
+| `premium-dark` | `pearl` | <span style="display:inline-block;width:18px;height:12px;border-radius:2px;background:#E9C176;border:1px solid rgba(0,0,0,.18)"></span> | `#E9C176` | `hsl(39 72% 69%)` | 11,53 / 9,15:1 | Detalle premium **solo** sobre oscuro |
+| `brand-gold` | `gold` | <span style="display:inline-block;width:18px;height:12px;border-radius:2px;background:#A78541;border:1px solid rgba(0,0,0,.18)"></span> | `#A78541` | `hsl(40 44% 45%)` | **3,28:1 sobre `mist`** | Filetes, iconos y decoración; **nunca texto sobre claro** |
+| `brand-gold-pale` | `gold-pale` | <span style="display:inline-block;width:18px;height:12px;border-radius:2px;background:#FFDEA5;border:1px solid rgba(0,0,0,.18)"></span> | `#FFDEA5` | `hsl(38 100% 82%)` | 15,16:1 sobre `navy` | Dorado pálido decorativo sobre oscuro |
+| `accent-fill` | `coral` | <span style="display:inline-block;width:18px;height:12px;border-radius:2px;background:#7A5A1E;border:1px solid rgba(0,0,0,.18)"></span> | `#7A5A1E` | `hsl(39 61% 30%)` | 6,35:1 con `shell` | Relleno de atención con texto blanco |
+| `accent-text` | `coral-text` | <span style="display:inline-block;width:18px;height:12px;border-radius:2px;background:#5D4201;border:1px solid rgba(0,0,0,.18)"></span> | `#5D4201` | `hsl(42 98% 18%)` | 9,35 / 8,86:1 | Acento y **overline** sobre claro |
+| `premium-light` | `amber` | <span style="display:inline-block;width:18px;height:12px;border-radius:2px;background:#7A5A1E;border:1px solid rgba(0,0,0,.18)"></span> | `#7A5A1E` | `hsl(39 61% 30%)` | 6,35:1 con `shell` | Etiqueta premium con texto blanco |
+| `available` | `fern` | <span style="display:inline-block;width:18px;height:12px;border-radius:2px;background:#2F6B4F;border:1px solid rgba(0,0,0,.18)"></span> | `#2F6B4F` | `hsl(152 39% 30%)` | 6,29:1 con `shell` | Estado «disponible» |
+| `border` / `divider` | `line` | <span style="display:inline-block;width:18px;height:12px;border-radius:2px;background:#E0E3E5;border:1px solid rgba(0,0,0,.18)"></span> | `#E0E3E5` | `hsl(204 9% 89%)` | 1,29 / 1,22:1 | Filetes **decorativos** (no controles) |
+| `border-strong` | `line-strong` | <span style="display:inline-block;width:18px;height:12px;border-radius:2px;background:#74777F;border:1px solid rgba(0,0,0,.18)"></span> | `#74777F` | `hsl(224 5% 48%)` | 4,48 / 4,24 / 4,06:1 | **Frontera de controles** (WCAG 1.4.11) |
+| `success` / `success-bg` | — | <span style="display:inline-block;width:18px;height:12px;border-radius:2px;background:#065F46;border:1px solid rgba(0,0,0,.18)"></span> | `#065F46` / `#E3F5EE` | `hsl(163 88% 20%)` / `hsl(157 47% 93%)` | 6,79:1 | Confirmaciones |
+| `warning` / `warning-bg` | — | <span style="display:inline-block;width:18px;height:12px;border-radius:2px;background:#7A5A0B;border:1px solid rgba(0,0,0,.18)"></span> | `#7A5A0B` / `#FDF3D9` | `hsl(43 84% 26%)` / `hsl(43 90% 92%)` | 5,77:1 | Avisos |
+| `error` / `error-bg` | — | <span style="display:inline-block;width:18px;height:12px;border-radius:2px;background:#BA1A1A;border:1px solid rgba(0,0,0,.18)"></span> | `#BA1A1A` / `#FDE9E9` | `hsl(0 76% 42%)` / `hsl(0 83% 95%)` | 5,54:1 | Errores y bloqueos |
+| `info` / `info-bg` | — | <span style="display:inline-block;width:18px;height:12px;border-radius:2px;background:#33547A;border:1px solid rgba(0,0,0,.18)"></span> | `#33547A` / `#E6EDF6` | `hsl(212 41% 34%)` / `hsl(214 47% 93%)` | 6,62:1 | Información y ayuda |
 
-**Estado de aplicación (v2.0.0):** todos los tokens de esta tabla están **en uso** en el producto. El
-registro marino se aplica en el **hero**, el **pie**, el **sidebar de administración** y la **vista
-previa social**; el azur es la acción en las cinco suites; el coral es la atención y el helecho el
-estado «disponible» del tablero de recepción.
+**Notas de la tabla.**
 
-**Regla de oro del color:** el **azur** es la **acción**; el **coral** (relleno) y `coral-text`
-(texto) son la **atención**; el **marino** es el **registro oscuro**; la **perla** solo existe sobre
-oscuro y el **ámbar** nunca es texto sobre claro.
+- **El azul profundo es uno solo.** `ink`, `azure` y `navy` comparten el mismo HEX `#000C1E` porque
+  el mismo azul es tinta, acción y registro oscuro. Son **roles distintos** con el mismo valor —no
+  alias— y el guardián los mide por separado. Lo mismo ocurre con `azure-deep` / `navy-soft`
+  (`#1A2436`).
+- **`coral` y `amber` comparten valor** (`#7A5A1E`) por decisión de paleta, pero **no son
+  intercambiables**: `coral` es relleno de atención y `amber` etiqueta premium. El rol manda.
+- **El oro de marca `gold #A78541` no vale como texto sobre claro.** Sobre `mist` mide **3,28:1** y
+  sobre `shell` **3,46:1**: incumple AA para texto normal (4,5:1) y la marca lo reserva a
+  decoración. Para texto en claro se usa `coral-text #5D4201` (9,35:1 sobre `shell`; 8,86:1 sobre
+  `mist`), que es el token del **overline**.
+- **El overline nunca es `gold` sobre claro.** Sobre lienzo claro va con `coral-text`; sobre hero o
+  pie oscuro puede ir con `pearl` (11,53:1 sobre `navy`) o `gold-pale` (15,16:1 sobre `navy`).
+- **Los estados entran siempre con su banda**: `text-success` sobre `success-bg`, `text-warning`
+  sobre `warning-bg`, etc. No se usa el color de estado suelto sobre un fondo arbitrario.
 
 ### 2.2 Tipografía
 
-- **Display**: `Playfair Display` (serif elegante, variable) — titulares, precios, nombres de
-  habitación.
-- **UI/cuerpo**: `Manrope` (geométrica fresca, variable) — navegación, texto, formularios, botones.
-- **Cobertura cirílica**: ambas familias publican el subconjunto `cyrillic` y se cargan con
-  `subsets: ["latin", "cyrillic"]`, así que **RU se pinta con las fuentes de marca**. La cascada
-  glifo a glifo con respaldos del sistema anterior **se retiró** (era deuda técnica: dos fuentes
-  extra cargadas sin precarga para un solo locale).
-- **Cuerpo mínimo 16 px** (17 px reales), interlineado 1,5, medida de línea ≤ 66 ch.
+Dos familias, **una sola pareja en toda la app**, autohospedadas en `apps/web/public/fonts/` y
+declaradas en `apps/web/src/app/fonts.css`:
 
-| Nivel | Tamaño | Interlineado / tracking | Uso |
-|---|---|---|---|
-| `display` | `clamp(2.8rem, 1.7rem + 4.4vw, 5rem)` | 0,98 · −0,03em | Hero de la landing |
-| `h1` | `clamp(2.3rem, 1.55rem + 3.2vw, 4.1rem)` | 1,04 · −0,02em | Título de página |
-| `h2` | `clamp(1.6rem, 1.25rem + 1.6vw, 2.2rem)` | 1,10 · −0,01em | Sección |
-| `h3` | `1.3rem` | 1,20 | Subtítulo / tarjeta destacada |
-| `h4` | `1.075rem` | 1,30 | Cabecera de tarjeta |
-| `body-lg` | `1.1875rem` | 1,55 | Entradilla editorial |
-| `body` | `1.0625rem` (17 px) | 1,50 | Texto base |
-| `body-sm` | `0.95rem` | 1,50 | Tablas densas de personal |
-| `small` | `0.9rem` | 1,45 | Ayudas y etiquetas |
-| `caption` | `0.82rem` | 1,40 · 0,01em | Pie de foto, metadatos |
-| `overline` | `0.78rem` | 1,40 · **0,14em** | *Eyebrow* en mayúsculas |
-| `micro` | `0.78rem` | 1,40 · 0,04em | Etiquetas |
-| `code` | `0.9rem` | 1,45 · monoespaciada | Hash, `tokenId`, direcciones |
+- **Display/titulares — Manrope** (variable, 400–800). Se usa en **600–800** para titulares, precios
+  y nombres de habitación. Trazo geométrico y hospitalario, con tracking negativo en tamaños
+  grandes.
+- **UI/texto — Inter** (variable, 400–700). Navegación, párrafos, formularios, botones, tablas y
+  metadatos. Cuerpo base de **17 px**.
+- **Cirílico**: ambas publican `latin` + `cyrillic` en los mismos ficheros variables
+  (`manrope-*-400-800.woff2`, `inter-*-400-700.woff2`), de modo que **RU se pinta con las fuentes de
+  marca**. Lo vigila `apps/web/src/lib/a11y/cyrillic-fonts.test.ts`.
+- **Fallback**: `Manrope, "Segoe UI", system-ui, sans-serif` para display e
+  `Inter, system-ui, -apple-system, sans-serif` para UI. Ningún build depende de
+  `fonts.gstatic.com`.
+- **Legibilidad**: cuerpo ≥ 16 px (17 px reales), interlineado ≥ 1,5 y medida de línea ≤ 66 ch
+  (`max-w-prose`).
+
+| Nivel | Familia | Tamaño rem | Tamaño px | Peso | Line-height | Letter-spacing | Uso |
+|---|---|---|---|---|---|---|---|
+| `display` | Manrope | `clamp(2.75rem, 1.85rem + 4.2vw, 5rem)` | 44 → 80 | 700 (600–800) | 0,98 | −0,02em | Titular del hero a sangre |
+| `h1` | Manrope | `clamp(2.25rem, 1.6rem + 2.9vw, 3.875rem)` | 36 → 62 | 700 (600–800) | 1,03 | −0,015em | Título de página |
+| `h2` | Manrope | `clamp(1.625rem, 1.3rem + 1.45vw, 2.375rem)` | 26 → 38 | 700 | 1,10 | −0,01em | Sección |
+| `h3` | Manrope | `1.3125rem` | 21 | 600 | 1,25 | — | Subtítulo y tarjeta destacada |
+| `h4` | Manrope | `1.0625rem` | 17 | 600 | 1,35 | — | Cabecera de tarjeta |
+| `body-lg` | Inter | `1.1875rem` | 19 | 400 | 1,60 | — | Entradilla editorial |
+| `body` | Inter | `1.0625rem` | 17 | 400 | 1,55 | — | Texto base |
+| `body-sm` | Inter | `0.9375rem` | 15 | 400 | 1,55 | — | Tablas densas y ayudas de personal |
+| `small` | Inter | `0.875rem` | 14 | 400 / 500 | 1,50 | — | Etiquetas y ayudas |
+| `caption` | Inter | `0.8125rem` | 13 | 400 | 1,40 | 0,01em | Pie de foto y metadatos |
+| `overline` | Inter | `0.75rem` | 12 | 600 / 700 | 1,40 | **0,16em** | *Eyebrow* en mayúsculas (`coral-text`) |
+| `micro` | Inter | `0.75rem` | 12 | 500 / 600 | 1,40 | 0,04em | Etiquetas y contadores |
+| `code` | Mono del sistema | `0.875rem` | 14 | 400 | 1,40 | — | Hash, `tokenId`, direcciones (monoespaciada) |
+
+**Reglas tipográficas.**
+
+1. **Un `<h1>` por página** y jerarquía `h2` → `h3` sin saltos.
+2. **Manrope solo en titulares y cifras de marca**; los párrafos largos van en Inter. No se usa
+   Manrope para textos corridos ni Inter para el hero.
+3. **No se añaden familias nuevas** (ni serif decorativas, ni una tercera sans). La identidad tiene
+   dos.
+4. **El overline va en mayúsculas, con 0,16em de tracking y `coral-text`** sobre claro. Su prima
+   sobre oscuro es `pearl` o `gold-pale`.
+5. **Los números de precio y ocupación usan `font-display` + `tabular-nums`** si están en tabla,
+   para que las columnas no bailen.
 
 ### 2.3 Espaciado, radios, elevación y movimiento
 
-- **Espaciado** (base 4 px): 4 · 8 · 12 · 16 · 20 · 24 · 28 · 32 · 40 · 48 · 64 · 96.
-- **Radios**: `brand-xs` 6 px (chips y campos densos) · `brand-sm` 10 px · `brand` 16 px ·
-  `brand-lg` 22 px · `pill` 9999 px. El **área táctil mínima es 44 px** (`min-h-touch`).
-- **Elevación** (fría y difusa, teñida de marino/azur): `card` `0 1px 2px rgba(14,42,63,.05), 0 4px 12px rgba(15,108,156,.07)` ·
-  `card-hover` `0 12px 28px rgba(14,42,63,.12)` · `modal` `0 24px 64px rgba(10,42,63,.22)`.
-  No hay sombras duras ni negras.
-- **Movimiento**: `cubic-bezier(.21,.68,.27,.99)`, revelado escalonado ≤ 0,6 s, hover de tarjeta
-  `translateY(-5px)` + zoom de foto. **Se respeta `prefers-reduced-motion`** (los retardos también se
-  anulan).
+**Espaciado (base 4 px).** Escala cerrada; no se inventan pasos intermedios (`10`, `18`, `36`…).
+
+| Paso | Valor | Uso |
+|---|---|---|
+| `1` | 4 px | Separación de icono y texto, ajustes ópticos |
+| `2` | 8 px | Interior de chips y botones pequeños |
+| `3` | 12 px | Separación entre etiqueta y campo |
+| `4` | 16 px | Gap de listas, padding de tarjetas compactas |
+| `6` | 24 px | Gap de rejilla y padding de tarjeta |
+| `8` | 32 px | Separación entre bloques de una sección |
+| `12` | 48 px | Padding vertical de sección en tablet |
+| `16` | 64 px | Padding vertical de sección en desktop |
+
+**Radios de borde.**
+
+| Token | Valor | Uso |
+|---|---|---|
+| `rounded-brand-xs` | 6 px | Chips, etiquetas densas y campos compactos |
+| `rounded-brand-sm` | 12 px | Inputs, selects y botones |
+| `rounded-brand` | 18 px | Tarjetas pequeñas y paneles |
+| `rounded-brand-lg` | 28 px | Tarjetas de imagen, hero cards y modales |
+| `rounded-pill` | 9999 px | Pastillas, filtros y avatares |
+
+**Elevación.** Sombras difusas y teñidas de tinta y arena; nunca negras ni duras.
+
+| Token | Valor | Uso |
+|---|---|---|
+| `shadow-card` | `0 1px 2px rgba(21,34,44,.05), 0 8px 24px rgba(139,122,98,.12)` | Tarjetas en reposo |
+| `shadow-card-hover` | `0 16px 36px rgba(21,34,44,.14)` | Hover de tarjeta |
+| `shadow-modal` | `0 28px 72px rgba(15,40,51,.24)` | Modales y buscador flotante |
+
+**Movimiento.** Curva `ease-brand` `cubic-bezier(.21,.68,.27,.99)`, revelado escalonado ≤ 0,6 s,
+hover de tarjeta `translateY(-5px)` + zoom suave de la foto. **Se respeta
+`prefers-reduced-motion`**: animaciones y retardos se anulan.
 
 ### 2.4 Rejilla y breakpoints
 
-| Nombre | Ancho | Catálogo | Suites de personal |
-|---|---|---|---|
-| Móvil | < 768 px (base 320) | 1 columna | Una tarjeta por pantalla, acciones grandes |
-| Tablet | 768–1023 px | 2 columnas | Tablas densas, barra lateral plegable |
-| Desktop | ≥ 1024 px | 3 columnas | Sidebar fija, dos columnas de contenido |
+La app es **mobile-first**. El contenedor máximo es **1440 px**; el hero es a sangre y no se limita.
 
-Contenido máximo `max-w-6xl` (excepto hero a sangre) y medida de lectura ≤ 66 ch.
+| Rango | Breakpoint | Columnas | Gutter | Margen lateral | Uso |
+|---|---|---|---|---|---|
+| Móvil | < 768 px (base 320) | 4 | 16 px | 20 px | Una columna, acciones a ancho completo |
+| Tablet | ≥ 768 px (`tablet:`) | 8 | 24 px | 32 px | Dos columnas, tablas densas, sidebar plegable |
+| Desktop | ≥ 1024 px (`desktop:`) | 12 | 32 px | 40 px | Contenedor 1440 px, sidebar fija, dos columnas de contenido |
 
-### 2.5 Superficies oscuras y velo del hero
+- **Contenedor**: `mx-auto w-full max-w-[1440px] px-5 tablet:px-8 desktop:px-10`.
+- **Lectura**: `max-w-prose` (66 ch) para párrafos; el texto nunca ocupa todo el ancho de 1440 px.
+- **Rejilla de tarjetas**: 1 columna en móvil, 2 en tablet, 3 en desktop (4 solo en catálogos
+  amplios y con tarjetas de proporción 4/3).
+- **Área táctil mínima**: 44 × 44 px en toda acción (`min-h-touch`, `min-w-touch`).
 
-- El **hero** de la landing es el bloque oscuro del escaparate: foto a sangre con **velo `bg-navy/65`**.
-  Medido: el compuesto sobre blanco es `#627582` → **4,79:1** con texto blanco y **4,51:1** con
-  porcelana. Al 35 % cae a **2,10:1** — **prohibido** incluso para texto grande.
-- Sin portada en la base, el hero cae a `bg-navy` plano (14,77:1 con blanco) y **no** desaparece.
-- La **perla** solo se usa sobre `navy`/`navy-soft` (9,72:1 / 7,02:1); sobre claro **nunca** (1,52:1).
+### 2.5 Estructura y distribución de referencia (home)
 
----
-
-## 3. Tokens: dónde viven y cómo se consumen
-
-| Pieza | Fichero | Para qué |
+| Bloque | Composición | Reglas de implementación |
 |---|---|---|
-| Tokens de Tailwind | `packages/config/tailwind/preset.cjs` | Clases (`bg-mist`, `text-ink-soft`, `text-h4`, `rounded-brand`, `shadow-card`…) |
-| Espejo medible | `apps/web/src/lib/a11y/palette.ts` | Tests de contraste y colores de las gráficas (SVG con valores, no clases) |
-| Runtime | `apps/web/src/app/globals.css` (`:root`) | Variables CSS (`var(--navy)`) y estilos base (foco, tipografía, formularios) |
-| Tokens de tipografía | `preset.cjs` (`fontSize`, `fontFamily`) + `layout.tsx` (`next/font`) | Escala modular y fuentes (Playfair Display + Manrope, latin + cyrillic) |
-| Documentación del manual en PDF | `apps/web/scripts/build-manuals.mjs` | Hoja de estilo de los manuales generados (misma paleta, plano) |
+| **Cabecera fija** | Logo, navegación, cuenta; fondo blanco translúcido y desenfoque | `fixed` en la home y `sticky` en el resto; `bg-shell/85 backdrop-blur-xl supports-[backdrop-filter]:bg-shell/70` + filete `border-line`, texto `ink`. El hero compensa la altura con `pt-36`/`pt-40`. Se retiró el antiguo velo `.site-header--overlay`: la legibilidad viene del fondo claro translúcido |
+| **Hero a sangre** | Foto, velo oscuro, overline dorado, titular `display` y entradilla, **alineado a la izquierda** | `relative min-h-[640px] tablet:min-h-[86vh]`; imagen `absolute inset-0 object-cover`; velo `bg-navy/75` (mínimo 75 %); contenedor `max-w-7xl`; overline `text-overline font-bold uppercase tracking-[0.3em] text-pearl`; titular `text-display font-extrabold leading-[0.95] tracking-tighter text-shell` con `max-w-[16ch]` |
+| **Buscador flotante** | Barra de reserva superpuesta al borde inferior del hero | `relative z-10 -mt-14 tablet:-mt-16 mx-auto max-w-6xl`, `rounded-brand-lg bg-shell shadow-modal`; rótulos en `text-micro uppercase tracking-[0.16em] text-ink-soft`; campos con `border-line-strong` y `min-h-touch`; botón `bg-azure text-shell rounded-brand-sm` con icono de lupa |
+| **Secciones** | Título `h2` con filete dorado, entradilla `body` en `ink-soft`, contenido en rejilla | Contenedor 1440 px y padding `py-20 tablet:py-28`; bandas alternas `bg-shell` sobre el lienzo `mist`; el título usa `.section-heading` (Manrope 800, tracking −0,03em) con filete `::before` de 56 × 2 px en `gold` (decorativo, nunca texto) |
+| **Tarjetas con imagen** | Foto, radio grande, título blanco sobre degradado | `rounded-brand-lg overflow-hidden`; degradado `from-navy/85 to-transparent` (planes y habitaciones) y `from-navy/90` (galería); título `text-shell` y overline `text-pearl`; la foto escala a `1.03` en hover |
+| **Banda de marca** | Dos columnas: imagen + contenido con lista de iconos circulares y CTA oscuro | `grid gap-8 tablet:grid-cols-2 items-center`; iconos `h-11 w-11 rounded-pill bg-arena text-azure`; CTA `bg-azure text-shell hover:bg-azure-deep` |
+| **Cita centrada** | Texto grande, filete dorado y overline | `mx-auto max-w-prose text-center`; filete de 48 × 1 px con `bg-gold` (decorativo); overline en `coral-text` sobre claro |
+| **Pie en 4 columnas** | Marca, tres columnas de enlaces y barra inferior | `bg-mist-2 border-t border-line`; wordmark `font-display text-[44px] font-extrabold tracking-tighter`; rótulos `text-overline font-bold uppercase tracking-[0.22em] text-coral-text`; enlaces `text-ink-soft hover:text-ink`; barra inferior `text-micro uppercase tracking-[0.14em]` |
 
-**Reglas de token:**
+**Proporción y ritmo.** El hero ocupa el 86 % del viewport como máximo; el buscador invade 56–64 px
+del hero (`-mt-14`/`-mt-16`); las secciones respiran 80 px en móvil y 112 px en desktop
+(`py-20 tablet:py-28`); las tarjetas usan 28 px de radio y el contenido interior 24 px. La home no
+lleva más de **una** banda oscura completa (hero).
 
-1. **Un solo origen**: un color nuevo se declara en el **preset** y en el **espejo** (`palette.ts`) en
-   el **mismo commit**; el test `a11y.test.ts` compara los dos objetos y se pone rojo si divergen.
-2. **Sin valores mágicos**: ni `#0E2A3F` ni `text-[#123456]` en un componente. Todo sale de un token.
-3. **Sin alias redundantes**: si un rol ya tiene token, se usa ese (por eso no hay `--primary` ni
-   `--brand-blue`).
-4. **Un token nuevo entra con su par**: si se va a usar como texto, se declara la combinación
-   texto/fondo en `DECLARED_TEXT_ON_BACKGROUND` (con su ratio medido) en el mismo commit.
-5. **Un color de estado entra con su banda**: si se usa como texto sobre su propio tinte
-   (`bg-fern/10`), se mide también ese compuesto (fue el caso del chip «LIBRE»).
+### 2.6 Superficies oscuras y velo del hero
 
-**Ejemplos.**
+- El **hero** es el bloque oscuro del escaparate: fotografía a sangre con **velo `navy` al 75 %**
+  (`bg-navy/75`). Sobre una foto clara (peor caso, blanco) el compuesto es `#404956` → **9,11:1**
+  con `shell`, **8,63:1** con `mist` y **5,36:1** con `pearl` (el sobre-título). Todos ≥ AA.
+- **Mínimo admitido: 75 %.** Al 70 % el `pearl` cae a **4,43:1** (justo por debajo de AA para texto
+  normal) y al 65 % a **3,68:1**; al 60 % el propio `mist` baja a **4,95:1** y el `pearl` a
+  **3,07:1**. Por eso el velo no se reduce.
+- Encima se aplica un *scrim* superior (`from-navy/80 via-navy/40 to-transparent`, 208 px) que
+  garantiza la lectura de la cabecera sobre cualquier fotografía.
+- Sin portada en la base, el hero cae a `bg-navy` plano (19,60:1 con blanco) y **no** desaparece.
+- El **pie** ya **no** es oscuro: usa `bg-mist-2` con texto `ink` (17,78:1) y rótulos `coral-text`
+  (8,48:1 sobre `mist-2`).
+- La **cabecera translúcida** (`bg-shell/85` y `bg-shell/70` con `backdrop-filter`) mantiene el
+  texto `ink` por encima de 19:1; el `backdrop-blur` es estético y **no sustituye** al velo del hero.
+- La **perla** solo existe sobre `navy`/`navy-soft` (11,53 / 9,15:1); sobre claro **nunca** (1,70:1).
+- El **oro `gold`** sobre `navy` mide **5,67:1**: vale como filete, icono o detalle, no como texto
+  pequeño de interfaz. Sobre `navy-soft` baja a **4,50:1** (justo en el límite): solo decorativo.
 
-```tsx
-// ✅ correcto: rol semántico, frontera de control de 3:1 y foco de marca
-<input className="min-h-touch rounded-brand-sm border border-line-strong bg-mist px-3 text-ink" />
+## 3. Tokens: rol → valor → uso → token de código
 
-// ❌ incorrecto: color fuera de la paleta, frontera decorativa y valor mágico
-<input className="border border-[#DBE7EF] bg-[#f5f5f5] text-[#333]" />
-```
+| Rol | Valor | Uso | Token de código |
+|---|---|---|---|
+| `background` | `mist` `#F7F9FB` | Lienzo de página | `bg-mist` |
+| `background-alt` | `mist-2` `#F2F4F6` | Bandas, filas alternas, sidebar claro | `bg-mist-2` |
+| `surface` | `shell` `#FFFFFF` | Tarjetas, formularios, modales | `bg-shell` |
+| `surface-raised` | `arena` `#ECEEF0` | Superficie elevada, hover del sidebar | `bg-arena` |
+| `text-primary` | `ink` `#000C1E` | Texto principal | `text-ink` |
+| `text-secondary` | `ink-soft` `#505F76` | Texto secundario y ayudas | `text-ink-soft` |
+| `text-inverse` | `shell` / `mist` | Texto sobre `navy`/`navy-soft` | `text-shell`, `text-mist` |
+| `primary-brand` / `interactive` | `azure` `#000C1E` | Acción primaria, enlace, foco | `bg-azure`, `text-azure`, `outline-azure` |
+| `interactive-hover` | `azure-deep` `#1A2436` | Hover y pulsado | `hover:bg-azure-deep` |
+| `surface-dark` | `navy` `#000C1E` | Hero, pie, sidebar | `bg-navy` |
+| `surface-dark-alt` | `navy-soft` `#1A2436` | Oscuro secundario y hover | `bg-navy-soft` |
+| `premium-dark` | `pearl` `#E9C176` | Detalle premium sobre oscuro | `text-pearl`, `border-pearl/30` |
+| `brand-gold` | `gold` `#A78541` | Filete/icono decorativo | `bg-gold`, `border-gold` |
+| `brand-gold-pale` | `gold-pale` `#FFDEA5` | Dorado pálido sobre oscuro | `text-gold-pale`, `bg-gold-pale` |
+| `accent-fill` | `coral` `#7A5A1E` | Relleno de atención | `bg-coral` |
+| `accent-text` | `coral-text` `#5D4201` | Acento y overline sobre claro | `text-coral-text`, `bg-coral-text` |
+| `premium-light` | `amber` `#7A5A1E` | Etiqueta premium con blanco | `bg-amber` |
+| `available` | `fern` `#2F6B4F` | Estado «disponible» | `bg-fern`, `text-fern` |
+| `border` / `divider` | `line` `#E0E3E5` | Filete decorativo | `border-line`, `divide-line` |
+| `border-strong` | `line-strong` `#74777F` | Frontera de control | `border-line-strong` |
+| `success` / `success-bg` | `#065F46` / `#E3F5EE` | Confirmación | `text-success`, `bg-success-bg` |
+| `warning` / `warning-bg` | `#7A5A0B` / `#FDF3D9` | Aviso | `text-warning`, `bg-warning-bg` |
+| `error` / `error-bg` | `#BA1A1A` / `#FDE9E9` | Error | `text-error`, `bg-error-bg` |
+| `info` / `info-bg` | `#33547A` / `#E6EDF6` | Información | `text-info`, `bg-info-bg` |
+| `focus-ring` | `azure` + `mist-2` | Doble anillo de foco | `outline-azure` + `ring-mist-2` (global) |
+| `container` | 1440 px | Ancho máximo de contenido | `max-w-[1440px]` |
+| `measure` | 66 ch | Medida de lectura | `max-w-prose` |
+| `touch` | 44 px | Área táctil mínima | `min-h-touch`, `min-w-touch` |
+
+**Tokens no cromáticos.**
+
+| Grupo | Tokens | Dónde se declaran |
+|---|---|---|
+| Tipografía | `display`, `h1`…`h4`, `body-lg`, `body`, `body-sm`, `small`, `caption`, `overline`, `micro`, `code` | `preset.cjs` → `fontSize` |
+| Familias | `font-display` (Manrope), `font-sans` (Inter) | `preset.cjs` → `fontFamily`; runtime en `:root` |
+| Radios | `brand-xs` 6 · `brand-sm` 12 · `brand` 18 · `brand-lg` 28 · `pill` 9999 | `preset.cjs` → `borderRadius` |
+| Elevación | `card` · `card-hover` · `modal` | `preset.cjs` → `boxShadow` |
+| Breakpoints | `tablet` 768 px · `desktop` 1024 px | `preset.cjs` → `screens` |
+| Movimiento | `ease-brand` | `preset.cjs` → `transitionTimingFunction` |
 
 ---
 
 ## 4. Inventario de componentes (Atomic Design)
 
-| Nivel | Componentes | Estados obligatorios |
+| Nivel | Componentes | Variantes y estados obligatorios |
 |---|---|---|
-| **Átomos** | `Button` (primario/ghost/peligro, 3 tamaños) · `Link` · `Badge` (reventa, tipo, suite) · `Chip` de filtro (`aria-pressed`) · `Input`/`Select`/`Textarea` (frontera `line-strong`) · `Checkbox`/`Toggle` · **`Stars`** (`role="img"` + `aria-label`) · `Divider` · `Icon` (trazo 2 px) · `Money` (ETH/EUR) | default · hover · **focus-visible** (doble anillo porcelana + azur) · active · **disabled** · loading · error |
-| **Moléculas** | `Field` (etiqueta + ayuda + error) · `SearchBar` · `FilterBar` · `DateRangePicker` · `GuestSelector` · `NightCard` · `SuiteCard` · `ExperienceCard` · `TestimonialCard` · `BookingBar` · `StickySummary` · `ReservationSummary` · `OTPStep` · `QRPanel` · `LiveBadge` · `RoomStatusChip` · `SupplyRow` · `IncidentRow` · `MetricCard` · `ChatBubble`/`ChatComposer` | default · hover · focus · **vacío** · **degradado** |
-| **Organismos** | `SiteHeader` · `PublicShell` · `Footer` · **`Hero`** (landing) · `CatalogGrid` · `HistoryTable` · **`DataTable`** (tablas densas) · `DashboardGrid` · `MintForm` · **`AdminSidebar`/`AdminLayout`** · `DayBoard` · `HousekeepingBoard` · `MaintenanceBoard` · `ResaleManager` · `TxModal` · `OnboardingSheet` · `EmptyState` / `DegradedState` | default · cargando · vacío · **degradado** · error |
-| **Plantillas** | `PublicShell` (pública) · `FrontOfficeShell` (recepción) · `StaffShell` (housekeeping/mantenimiento, móvil) · `AdminLayout` (**distribución AdminLTE**: sidebar izquierda fija en `navy` —plegable a mini— con acordeón y bloque de sesión, navbar superior reservado a **Ayuda**, cabecera de contenido con migas, `content-wrapper` y pie; con `gate`, la pantalla de acceso se pinta bajo esta misma plantilla, D-82) | — |
-| **Páginas** | **48 rutas** (22 públicas/institucionales, 2 de recepción, 1 de housekeeping, 1 de mantenimiento, 22 de administración) | — |
+| **Átomos** | `Button` (primario, secundario, ghost, peligro; `sm`/`md`/`lg`) · `Link` · `Badge` (suite, reventa, disponible) · `Chip` de filtro (`aria-pressed`) · `Input`/`Select`/`Textarea` (frontera `line-strong`) · `Checkbox`/`Toggle` · `Stars` (`role="img"` + `aria-label`) · `Overline` · `GoldRule` (filete decorativo) · `Divider` · `Icon` (trazo 2 px) · `Money` (ETH/EUR) | default · hover · **focus-visible** (doble anillo porcelana + azur) · active · **disabled** · loading · error |
+| **Moléculas** | `Field` (etiqueta + ayuda + error) · `SearchBar` · `FilterBar` · `DateRangePicker` · `GuestSelector` · `NightCard` · `SuiteCard` · `ExperienceCard` · `TestimonialCard` · `QuoteBlock` · `BookingBar` · `StickySummary` · `ReservationSummary` · `OTPStep` · `QRPanel` · `LiveBadge` · `RoomStatusChip` · `IconList` · `SupplyRow` · `IncidentRow` · `MetricCard` · `ChatBubble`/`ChatComposer` | default · hover · focus · **vacío** · **degradado** |
+| **Organismos** | `SiteHeader` · `PublicShell` · `Footer` · **`Hero`** · `CatalogGrid` · `HistoryTable` · **`DataTable`** · `DashboardGrid` · `MintForm` · **`AdminSidebar`/`AdminLayout`** · `DayBoard` · `HousekeepingBoard` · `MaintenanceBoard` · `ResaleManager` · `TxModal` · `OnboardingSheet` · `BrandBand` · `EmptyState` / `DegradedState` | default · cargando · vacío · **degradado** · error |
+| **Plantillas** | `PublicShell` (escaparate) · `FrontOfficeShell` (recepción) · `StaffShell` (housekeeping/mantenimiento, móvil) · `AdminLayout` (sidebar fija en `navy`, navbar de Ayuda, cabecera con migas, `content-wrapper` y pie; con `gate`, el acceso se pinta bajo la misma plantilla, D-82) | — |
+| **Páginas** | Home `/`, `/habitaciones` y `/habitaciones/[room]`, `/catalogo`, `/reservar`, `/reventa`, `/mis-noches`, `/recepcion`, `/admin/**` y las institucionales | — |
 
-**Componentes clave de la identidad visual** (con su contrato):
+**Componentes clave de la identidad y su contrato.**
 
 | Componente | Ficheros | Reglas que respeta |
 |---|---|---|
-| `Hero` | `components/home/Hero.tsx` | Velo `bg-navy/65` (4,79:1); portada de `hotel_images(HERO)`; sin `lazy` (es el LCP); cae a `bg-navy` sin foto |
-| `BookingBar` | `components/booking/BookingBar.tsx` + `lib/booking.ts` | Noche de hoy no vendible (D-4); salida > entrada; errores en línea (`role="alert"`); búsqueda en la URL |
-| `StickySummary` | `components/reserve/StickySummary.tsx` | Importe con la **misma tasa** que el cobro; sin tarifa no inventa cifra |
+| `SiteHeader` | `components/layout/SiteHeader.tsx` | `fixed` en la home y `sticky` en el resto; `bg-shell/85 backdrop-blur-xl` + filete `line`; navegación con foco visible y contraste `ink-soft`/`ink` |
+| `Hero` | `components/home/Hero.tsx` | Velo `bg-navy/75` (peor caso: `shell` 9,11:1 y `pearl` 5,36:1); imagen de portada sin `lazy` (es el LCP); overline `pearl`; titular a la izquierda; cae a `bg-navy` sin foto |
+| `BookingBar` | `components/booking/BookingBar.tsx` + `lib/booking.ts` | Flotante (`-mt-8`), `shadow-modal`, radio `brand-lg`; noche de hoy no vendible (D-4); salida > entrada; errores en línea (`role="alert"`); búsqueda en la URL |
+| `NightCard` | `components/catalog/NightCard.tsx` | Imagen 4/3, `rounded-brand-lg`, título `shell` sobre degradado `navy`; enlace a ficha desde título y filete |
+| `BrandBand` | `components/home/HomeSections.tsx` | Dos columnas, `IconList` con iconos circulares en `arena`, CTA `bg-azure`; se apila en móvil |
+| `QuoteBlock` | `components/home/HomeSections.tsx` | Centrado, `max-w-prose`, filete `bg-gold` de 48 px y overline `coral-text` |
 | `DataTable` | `components/ui/DataTable.tsx` | `<caption>` + `scope` col/row + región desplazable con nombre y `tabIndex={0}` |
-| `AdminLayout` | `components/admin/AdminLayout.tsx` | Las cinco piezas de AdminLTE (sidebar, navbar, cabecera con migas, `main`, pie); plegado **por clase**, nunca por `hidden` (`admin-shell.test.ts`) |
+| `AdminLayout` | `components/admin/AdminLayout.tsx` | Scope `.admin-surface`; cinco piezas (sidebar, navbar, cabecera con migas, `main`, pie); plegado por clase, nunca por `hidden` (`admin-shell.test.ts`) |
 
 ---
 
 ## 5. Directrices de implementación
 
-1. **Añadir un color**: preset → espejo → `:root` → par declarado (si es texto) →
-   `docs/DISENO-UX.md` §2.1 y `docs/ACCESIBILIDAD-WCAG.md` §0. Un solo commit, y los guardianes en
-   verde.
-2. **Añadir un nivel tipográfico**: `preset.cjs` (`fontSize`). Si el nombre colisiona con un color
-   (`text-<algo>`), el guardián de la escala lo detecta: la lista de exclusión del escáner se
-   **deriva del preset**, así que no hay que tocar el escáner.
-3. **Un control de formulario**: `border-line-strong` (nunca `line`) y `min-h-touch`. Lo vigila
+### 5.1 Dónde vive cada token
+
+| Pieza | Fichero | Para qué |
+|---|---|---|
+| **Tokens de Tailwind** | `packages/config/tailwind/preset.cjs` | **Fuente de verdad** de color, tipografía, radios, sombras, breakpoints y áreas táctiles. Genera clases (`bg-mist`, `text-h3`, `rounded-brand-lg`, `shadow-card`…) |
+| **Espejo medible** | `apps/web/src/lib/a11y/palette.ts` | Mismos valores en TypeScript para tests de contraste y para SVG/gráficas que pintan valores, no clases. `a11y.test.ts` compara preset y espejo |
+| **Runtime** | `apps/web/src/app/globals.css` (`:root`) | Variables CSS (`var(--navy)`), estilos base, foco global y `.section-heading` (filete dorado de sección) |
+| **Scope del back-office** | `apps/web/src/app/admin-surface.css` (`.admin-surface`) | Re-declara los tokens de Atelier dentro del back-office y aísla overrides puntuales. **Generado**: no editar a mano; regenerar con `scripts/design/build-admin-surface.mjs` |
+| **Tipografías** | `apps/web/src/app/fonts.css` + `apps/web/public/fonts/*.woff2` | `@font-face` de Manrope e Inter (latin + cyrillic), autohospedados |
+| **Shell** | `apps/web/src/app/layout.tsx` | Importa `fonts.css`; declara `lang` y la estructura base |
+| **Guardianes** | `apps/web/src/lib/**/*.test.ts` | Paleta, contraste, frontera de controles, cirílico, tablas, marca, i18n y shell admin |
+| **Impresión y PDF** | `apps/web/scripts/build-manuals.mjs` (`PRINT_CSS`) | Paleta y tipografías del documento imprimible A4 y del PDF descargable. Las caras Manrope/Inter se **embeben como data URI** (el HTML es autocontenido y se imprime desde `file://`), para que el PDF salga con la marca aunque no haya fuentes en el sistema |
+| **Ayuda de la plataforma** | `apps/web/src/lib/help/manuals.generated.ts` | **Generado** por el mismo script: navegación temas → secciones → subsecciones y descarga de PDF. Los marcadores `<!-- GENERAR_IMAGEN -->` y los bloques `mermaid` no llegan al lector |
+
+### 5.2 Reglas de token
+
+1. **Un solo origen.** Un color nuevo se declara en el **preset** y en el **espejo** (`palette.ts`)
+   en el **mismo commit**; el test comparativo se pone rojo si divergen.
+2. **Sin valores mágicos.** Ni `#000C1E` ni `text-[#123456]` en un componente. Todo sale de un
+   token. La única excepción son los SVG generados, que leen `PALETTE` o `var(--…)`.
+3. **Sin alias redundantes.** Si un rol ya tiene token, se usa ese: no hay `--primary`,
+   `--brand-blue` ni `--dark`. `azure`, `ink` y `navy` comparten valor pero son roles distintos y se
+   usan por su función, no por su parecido.
+4. **Un token nuevo entra con su par.** Si va a usarse como texto, se declara la combinación
+   texto/fondo en `DECLARED_TEXT_ON_BACKGROUND` con su ratio medido.
+5. **El canal de impresión no es una segunda paleta.** `PRINT_CSS` repite los **mismos** valores
+   HEX de este manual (no tiene tokens propios): si cambia un token, se actualiza también ahí y se
+   regeneran los PDF (`node apps/web/scripts/build-manuals.mjs`). Los PDF publicados en
+   `apps/web/public/manual/` son la copia que descarga la Ayuda.
+6. **Un estado entra con su banda.** Si se usa como texto sobre su propio tinte
+   (`bg-success-bg`), se mide también ese compuesto.
+7. **Frontera de control siempre `line-strong`.** Nunca `line` (1,22–1,29:1). Lo vigila
    `control-boundary.test.ts`.
-4. **Una tabla de datos**: usa `DataTable`; si escribes una `<table>` a mano, necesita nombre
-   accesible y `scope="col"` (`table-semantics.test.ts`).
-5. **Un texto nuevo**: las tres lenguas a la vez (`i18n-parity.test.ts` compara claves, valores no
-   vacíos y **marcadores de interpolación**).
-6. **Una ilustración o pieza de marca**: solo colores de la paleta y `role="img"` + `<title>`
-   (`brand-pieces.test.ts`); el registro marino se lee desde `colors.navy` del preset, no escrito a
-   mano.
-7. **Una fuente nueva**: debe declarar `subsets: ["latin", "cyrillic"]` (locale RU) o el guardián
-   `cyrillic-fonts.test.ts` se pone rojo.
+8. **Un nivel tipográfico nuevo** se añade en `preset.cjs` (`fontSize`); el escáner de la escala
+   deriva sus exclusiones del propio preset.
+9. **Una fuente nueva** debe declarar `subsets: ["latin", "cyrillic"]` o el guardián
+   `cyrillic-fonts.test.ts` falla (locale RU).
+10. **Una tabla de datos** usa `DataTable`; una `<table>` a mano necesita nombre accesible y
+   `scope` (`table-semantics.test.ts`).
+11. **Una ilustración o pieza de marca** usa solo colores de la paleta y `role="img"` + `<title>`
+    (`brand-pieces.test.ts`).
+12. **Un texto nuevo** entra en ES/EN/RU a la vez (`i18n-parity.test.ts`).
+
+### 5.3 Ejemplo correcto
+
+```tsx
+// ✅ Acción primaria: token de marca, radio del preset y área táctil de 44 px.
+<button className="min-h-touch rounded-brand-sm bg-azure px-4 text-body-sm font-semibold text-shell transition-colors hover:bg-azure-deep">
+  Reservar
+</button>
+
+// ✅ Campo: frontera de CONTROL (line-strong, no line) y texto secundario legible.
+<label className="block text-small font-medium text-ink">
+  Correo electrónico
+  <input
+    type="email"
+    className="mt-1 min-h-touch w-full rounded-brand-sm border border-line-strong bg-shell px-3 text-body text-ink placeholder:text-ink-soft"
+  />
+</label>
+
+// ✅ Tarjeta de imagen: radio grande, elevación y degradado que protege el título blanco.
+<article className="overflow-hidden rounded-brand-lg bg-shell shadow-card transition-shadow hover:shadow-card-hover">
+  <div className="relative aspect-[4/3]">
+    <Image src={photo} alt="" fill className="object-cover" sizes="(min-width: 1024px) 33vw, 100vw" />
+    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy/80 via-navy/40 to-transparent p-5">
+      <h3 className="text-h3 font-semibold text-shell">{room.name}</h3>
+    </div>
+  </div>
+</article>
+
+// ✅ Overline sobre claro: coral-text, nunca gold.
+<p className="text-overline font-semibold uppercase text-coral-text">Colección</p>
+```
+
+**Uso de tokens desde TypeScript o SVG.**
+
+```ts
+import { PALETTE } from "@/lib/a11y/palette";
+
+// Gráficas: los valores se pintan, no se escriben a mano.
+const stroke = PALETTE.gold;        // decorativo
+const textFill = PALETTE.ink;       // texto y cifras
+```
+
+```css
+/* Runtime: variables del :root para estilos en línea o SVG inline. */
+.chart-rule { stroke: var(--gold); }
+```
+
+### 5.4 Ejemplo incorrecto
+
+```tsx
+// ❌ Valor mágico, radio inventado y oro como texto sobre claro.
+<button className="rounded-[20px] bg-[#0B5C74] text-[#A78541]">Reservar</button>
+
+// ❌ `line` como frontera de un control (1,22:1) y una altura que no llega a 44 px.
+<input className="h-8 border border-line bg-white text-[#333]" />
+
+// ❌ Perla sobre lienzo claro y overline con el oro de marca.
+<span className="text-pearl">Premium</span>
+<p className="text-overline text-gold">Colección</p>
+```
 
 ---
 
@@ -269,14 +483,19 @@ Contenido máximo `max-w-6xl` (excepto hero a sangre) y medida de lectura ≤ 66
 
 | ✅ Hazlo | ❌ No lo hagas |
 |---|---|
-| Usa `azure` para la acción principal y `coral`/`coral-text` para la atención | Pintar un CTA con coral como texto sobre blanco (4,29:1) o con `pearl` sobre claro (1,52:1) |
-| Texto secundario con `ink-soft` (7,16:1 sobre porcelana) | Introducir grises nuevos tipo `#6B7280` (4,49:1 sobre `mist`) |
-| Detalles premium en claro con `amber` + `ink` encima (5,05:1) | Usar `amber` (3,31:1) o `pearl` (1,52:1) como texto sobre blanco |
-| El registro oscuro, con `navy`, y texto `mist`/`shell` | Texto `ink` sobre `navy` (1,10:1) |
-| Frontera de controles con `line-strong` (3,99:1 sobre `shell`) | Usar `line` como frontera de un control (1,19:1) |
-| El velo del hero al **65 %** o más | Bajar el velo al 35 % (2,10:1) aunque el titular sea grande |
-| Un `<h1>` por página y jerarquía `h2`/`h3` | Saltar de `h1` a `h4` o usar la serif en párrafos largos |
-| Degradar con honestidad (decir «no se pudo comprobar») | Mostrar una acción que va a revertir o cifras que no se pueden verificar |
+| Usa `azure` para la acción principal y `azure-deep` para hover/pulsado | Inventar azules (`#0B5C74`, `#1D4ED8`) o usar `gold` como color de acción |
+| Escribe el overline con `coral-text` `#5D4201` (9,35:1 sobre `shell`) | Pintar el overline con `gold` (3,28–3,46:1) sobre claro |
+| Usa `pearl` y `gold-pale` **solo** sobre `navy`/`navy-soft` (11,53 / 15,16:1) | Usar `pearl` sobre `shell` (1,70:1) o `gold-pale` sobre `mist` |
+| Reserva `gold` para filetes, iconos y detalles de 1 px | Escribir texto, precios o etiquetas en `gold` sobre fondo claro |
+| Texto principal `ink`, secundario `ink-soft` (6,48:1 sobre `shell`) | Introducir grises nuevos tipo `#6B7280` o `text-black/60` |
+| Frontera de controles con `line-strong` (4,48:1) y `min-h-touch` | Usar `line` como frontera de un input, select o botón (1,22–1,29:1) |
+| Registro oscuro con `navy` y texto `shell`/`mist` (19,60 / 18,57:1) | Texto `ink` sobre `navy` (1,00:1) o `coral-text` sobre `navy` (2,10:1) |
+| Velo del hero al **60 % o más** (65 % recomendado: 6,25:1) | Bajar el velo al 35 % (2,34:1) aunque el titular sea grande |
+| Un `<h1>` por página y jerarquía `h2`/`h3` sin saltos | Saltar de `h1` a `h4`, o usar Manrope en párrafos largos |
+| Tarjetas con radio 18–28 px y título blanco sobre degradado ≥ 60 % | Títulos blancos sobre foto sin velo ni degradado |
+| Estados con su banda (`text-error` sobre `error-bg`) | Color de estado suelto sobre un fondo arbitrario |
+| Degradar con honestidad («no se pudo comprobar») | Mostrar una acción que va a fallar o cifras no verificables |
+| Una sola pareja tipográfica: Manrope + Inter | Terceras familias, serif decorativas o cargar 9 pesos |
 
 ---
 
@@ -286,112 +505,106 @@ Contenido máximo `max-w-6xl` (excepto hero a sangre) y medida de lectura ≤ 66
 
 | Texto | Fondo | Ratio | Uso |
 |---|---|---|---|
-| `ink` | `shell` / `mist` / `mist-2` | 16,74 · 15,79 · 14,48:1 | Texto principal |
-| `ink-soft` | `shell` / `mist` / `mist-2` | 7,60 · 7,16 · 6,57:1 | Texto secundario |
-| `azure` / `azure-deep` | `shell` | 5,76 · 8,79:1 | Enlaces y títulos de marca |
-| `coral-text` | `shell` / `mist` | 6,25 · 5,89:1 | Avisos y etiquetas |
-| `shell` | `azure` / `azure-deep` / `coral` / `coral-text` / `fern` | 5,76 · 8,79 · 4,57 · 6,25 · 6,14:1 | Texto sobre acciones y etiquetas |
-| `ink` | `amber` | 5,05:1 | Etiqueta premium «Suite» |
-| `mist` / `shell` / `navy` | `navy` / `navy` / `shell` | 13,93 · 14,77 · 14,77:1 | Registro oscuro (hero, pie, AdminLTE) |
-| `shell` / `pearl` | `navy-soft` | 10,67 · 7,02:1 | Hover del sidebar y detalle premium |
-| `pearl` | `navy` | 9,72:1 | Iconos y cifras sobre el sidebar |
-| `success` / `warning` / `error` / `info` | `mist` | 5,01 · 5,32 · 6,16 · 6,35:1 | Estados como texto |
-| `success` / `warning` / `error` / `info` | su `*-bg` | 4,59 · 4,98 · 5,41 · 5,72:1 | Bandas de estado |
-| `ink` | `success-bg` / `warning-bg` / `error-bg` / `info-bg` | 14,44 · 14,78 · 13,86 · 14,22:1 | Texto principal sobre banda |
-| `shell` | `success` / `error` | 5,32 · 6,54:1 | Texto sobre relleno de estado |
-| `fern` | tinte `fern` al 10 % | 5,04:1 | Chip «LIBRE» del tablero de recepción |
-| `shell` / `mist` | velo `navy` al 65 % | 4,79 · 4,51:1 | Texto del hero sobre fotografía |
-| `line-strong` | `shell` / `mist` / `mist-2` | 3,99 · 3,77 · 3,45:1 | **Fronteras de control** (mínimo 3:1) |
+| `ink` | `shell` / `mist` / `mist-2` | 19,60 · 18,57 · 17,78:1 | Texto principal |
+| `ink` | `arena` | 16,85:1 | Texto sobre superficie elevada y hover del sidebar |
+| `ink-soft` | `shell` / `mist` / `mist-2` / `arena` | 6,48 · 6,14 · 5,88 · 5,57:1 | Texto secundario |
+| `azure` / `azure-deep` | `shell` | 19,60 · 15,56:1 | Enlaces, acciones y títulos de marca |
+| `coral-text` | `shell` / `mist` / `mist-2` | 9,35 · 8,86 · 8,48:1 | Acento, overline y avisos como texto |
+| `shell` | `azure` / `azure-deep` | 19,60 · 15,56:1 | Texto sobre acción primaria |
+| `shell` | `coral` / `amber` / `fern` | 6,35 · 6,35 · 6,29:1 | Texto sobre rellenos de atención y etiqueta disponible |
+| `pearl` | `navy` / `navy-soft` | 11,53 · 9,15:1 | Detalle premium sobre oscuro |
+| `gold-pale` | `navy` | 15,16:1 | Dorado pálido decorativo sobre oscuro |
+| `shell` / `mist` | `navy` | 19,60 · 18,57:1 | Registro oscuro (hero, pie) |
+| `shell` | `navy-soft` | 15,56:1 | Hover y superficie oscura secundaria |
+| `gold` | `navy` | 5,67:1 | Filete/icono de marca; no texto pequeño de interfaz |
+| `success` / `warning` / `error` / `info` | su `*-bg` | 6,79 · 5,77 · 5,54 · 6,62:1 | Bandas de estado |
+| `success` / `warning` / `error` / `info` | `mist` | 7,28 · 6,04 · 6,12 · 7,40:1 | Estados como texto sobre lienzo |
+| `ink` | `success-bg` / `warning-bg` / `error-bg` / `info-bg` | 17,33 · 17,73 · 16,81 · 16,62:1 | Texto principal sobre banda de estado |
+| `shell` | `success` / `warning` / `error` / `info` | 7,68 · 6,37 · 6,46 · 7,81:1 | Texto sobre relleno de estado |
+| `line-strong` | `shell` / `mist` / `mist-2` | 4,48 · 4,24 · 4,06:1 | Fronteras de control (mínimo 3:1) |
+| `shell` / `mist` / `pearl` | velo `navy` al 75 % (peor caso `#404956`) | 9,11 · 8,63 · 5,36:1 | Texto del hero sobre fotografía |
 
 ### 7.2 Pares prohibidos (medidos)
 
 | Combinación | Ratio | Por qué se prohíbe |
 |---|---|---|
-| `#FFFFFF` sobre velo `navy` al 35 % (`#ABB4BC`) | 2,10:1 | Ni siquiera vale para texto grande |
-| `pearl` (`#C3D4E0`) sobre blanco | 1,52:1 | El detalle premium solo existe sobre oscuro |
-| `amber` (`#B98324`) sobre blanco | 3,31:1 | Detalle decorativo: nunca texto en claro |
-| `line` (`#DBE7EF`) como frontera de control sobre `mist` | 1,19:1 | Incumple WCAG 1.4.11 (mínimo 3:1) |
+| `gold` `#A78541` sobre `mist` | **3,28:1** | Incumple AA de texto normal (4,5:1); el oro es decoración |
+| `gold` `#A78541` sobre `shell` | **3,46:1** | Igual: no se usa como texto sobre claro |
+| `gold` `#A78541` sobre `arena` | 2,97:1 | Decorativo; nunca texto |
+| `pearl` `#E9C176` sobre `shell` | **1,70:1** | El detalle premium solo existe sobre oscuro |
+| `pearl` sobre `mist` | 1,61:1 | Ídem |
+| `ink` / `azure` sobre `navy` | **1,00:1** | Mismo valor: el texto desaparece |
+| `coral-text` sobre `navy` | 2,10:1 | El acento de texto es para fondos claros |
+| `line` `#E0E3E5` como frontera de control sobre `shell` / `mist` | **1,29 · 1,22:1** | Incumple WCAG 1.4.11 (mínimo 3:1) |
+| `shell` sobre velo `navy` al 35 % (`#A6AAB0`) | **2,34:1** | Ni siquiera vale para texto grande (3:1) |
+| `shell` sobre velo `navy` al 55 % (`#737983`) | 4,37:1 / 4,14:1 (`mist`) | Solo texto grande; por debajo del mínimo de velo (60 %) |
 | Texto deshabilitado | — | **Exento** por WCAG 2.1 · 1.4.3 (componentes inactivos) |
 
 ### 7.3 Teclado, foco y semántica
 
-- **Foco visible**: doble anillo porcelana + azur (`outline` 2 px `azure` + `box-shadow` 4 px
-  `mist-2`), ≥ 3:1 contra los colores adyacentes (WCAG 1.4.11 / 2.4.7).
-- **Área táctil** ≥ 44 × 44 px en toda acción (`min-h-touch`).
-- **Formularios**: etiqueta asociada, error junto al campo y `role="alert"`; los controles declaran su
-  frontera con `line-strong`.
-- **Tablas**: `<caption>` (visible solo para lectores), `scope="col"` y `scope="row"`, región
-  desplazable con nombre y `tabIndex={0}`.
+- **Foco visible global**: doble anillo `outline: 2px solid var(--azure)` + `box-shadow: 0 0 0 4px
+  var(--mist-2)`, con `outline-offset: 2px`. Contraste ≥ 3:1 contra los colores adyacentes
+  (WCAG 1.4.11 / 2.4.7). **No se elimina** con `outline-none` sin sustituto.
+- **Área táctil** ≥ 44 × 44 px en toda acción (`min-h-touch`, `min-w-touch`).
+- **Cabecera fija**: los destinos de ancla llevan `scroll-margin-top` (≥ 96 px) para que el foco no
+  quede oculto bajo la cabecera; el primer elemento del DOM es un enlace «Saltar al contenido».
+- **Formularios**: etiqueta asociada (`htmlFor`/`id`), ayuda con `aria-describedby`, error junto al
+  campo con `role="alert"` y `aria-invalid`; nunca se usa el placeholder como etiqueta.
+- **Buscador y reserva**: el resultado de la búsqueda se anuncia con `aria-live="polite"`; los
+  errores no borran lo escrito.
+- **Tablas**: `<caption>` (visible o solo para lectores), `scope="col"` y `scope="row"`, región
+  desplazable con nombre accesible y `tabIndex={0}`.
 - **Gráficas**: `role="img"` con nombre accesible, leyenda en HTML y **tabla de datos equivalente**
   dentro de un `<details>`.
-- **Idioma**: `<html lang>` según la preferencia (ES/EN/RU) y cirílico cubierto por las fuentes de
-  marca (Playfair Display + Manrope).
-- **Escaneo real**: axe + Playwright en `chromium` y `mobile` sobre las rutas públicas y de personal,
+- **Modales**: `aria-modal="true"`, foco atrapado, `Esc` para cerrar, devolución del foco al
+  disparador y bloqueo del scroll de fondo.
+- **Carruseles y citas**: sin autoplay; controles accesibles y pausa si hay movimiento.
+- **Idioma**: `<html lang>` según la preferencia (ES/EN/RU); el cirílico lo cubren Manrope e Inter.
+- **Movimiento reducido**: `prefers-reduced-motion` anula animaciones, retardos y zoom.
+- **Escaneo real**: axe + Playwright en chromium y móvil sobre las rutas públicas y de personal,
   sin violaciones `critical`/`serious`.
 
 ---
 
-## 8. Versionado
+## 8. Versionado y changelog
 
 | Versión | Fecha | Cambios |
 |---|---|---|
-| **3.0.0** | 2026-10-23 | **Identidad por superficie**: suite pública «Cal & Sal» (caliza/azul mar/terracota, Cormorant Garamond + Onest) + suite administrativa «Posidonia» (verde-teal/agua, Spectral + Inter Tight) aplicada con `.admin-surface`; distribución editorial de la suite pública basada en Wix wh-1061; 4 familias con cirílico; guardianes de paleta, contraste, cirílico, piezas de marca y piel admin actualizados; **0 fallos WCAG** en las tres identidades. La app nativa queda fuera (D-49/D-50). |
-| **2.0.0** | 2026-10 | **Rediseño completo «Brisa Marina»** (sustituye a «Mediterráneo editorial»): vocabulario de tokens nuevo (`mist`, `mist-2`, `azure`, `azure-deep`, `navy`, `navy-soft`, `pearl`, `coral`, `coral-text`, `amber`, `fern` + `shell`, `line`, `line-strong`, `ink`, `ink-soft` y los cuatro estados con valores nuevos); tipografías **Playfair Display + Manrope** con cirílico nativo (se retira la cascada de respaldo Fraunces/Hanken/Playfair/Inter); **sombras frías**; velo del hero al 65 % (4,79:1); frontera de controles `line-strong #6B8296`; migración token a token en **142 ficheros** (código, guardianes, `docs/imagenes/*.svg`, maqueta del catálogo, generador de manuales y documentación); `contrast-audit.mjs` reescrito (**50 pares**, 0 fallos); guardián `cyrillic-fonts.test.ts` reescrito para la nueva arquitectura. **Verificado**: 584/584 pruebas de `apps/web`, `pnpm typecheck` y `next build` en verde. **Dos ajustes de diseño por medición**: `warning` `#96690E`→`#8A5F0C` (4,29→4,98:1 sobre su banda) y `fern` `#2E7D57`→`#276E4C` (chip sobre tinte al 10 %: 4,18→5,04:1). |
-| **1.2.2** | 2026-09-29 | Acceso unificado bajo la plantilla (D-82): `AdminSignInScreen` se compone a través de `AdminLayout` con el prop `gate`; se retira `WalletBar` del acceso. |
-| **1.2.1** | 2026-09-29 | Reparto de las barras del back-office (D-80/D-81): la navbar queda para **Ayuda** y el bloque de sesión pasa al panel **Administración**. |
-| **1.2.0** | 2026-09-29 | **Redistribución del back-office al estilo AdminLTE** (D-78/D-79): sidebar izquierda plegable a mini, navbar, `content-header` con migas, `content-wrapper`, KPI `small-box` y guardián `admin-shell.test.ts`. |
-| **1.1.0** | 2026-09-27 | Aplicación al producto: sidebar de administración en registro marino y migración de los 30 estilos de estado improvisados a los tokens semánticos. |
-| **1.0.0** | 2026-09-27 | Primera edición de «Mediterráneo editorial»: 12 tokens aditivos, 7 niveles tipográficos, radio `brand-xs`, cascada cirílica, componentes de las suites pública y de personal, frontera de controles (H-7) y guardianes. |
+| **3.0.0** | **2026-11-12** | **Identidad única «Atelier»** para toda la app, inspirada en la demo «Hotel Chain» de Chrome Labs: azul profundo `#000C1E`, bruma neutra `#F7F9FB` y oro de marca `#A78541`/`#E9C176`; **Manrope + Inter** autohospedadas (latin + cyrillic) en toda la app; cabecera fija con blur, hero a sangre con velo y overline dorado, buscador flotante, contenedor 1440 px y tarjetas de imagen con radio 18–28 px; **se retiran «Cal & Sal» y «Posidonia»** como identidades simultáneas y el scope `.admin-surface` pasa a ser solo un aislamiento de overrides del back-office; escala, radios, sombras y breakpoints del preset se conservan; pares de §7 medidos con WCAG 2.1. |
+| **2.0.0** | 2026-10-23 | **Dos identidades simultáneas**: suite pública «Cal & Sal» (caliza cálida, azul mar, terracota; Cormorant Garamond + Onest) y suite administrativa «Posidonia» (verde-teal, agua; Spectral + Inter Tight) aplicada con `.admin-surface`; cuatro familias con cirílico; distribución editorial de la suite pública (Wix wh-1061) y AdminLTE en el back-office. **Edición anterior, sustituida por 3.0.0.** |
+| **1.x** | 2026-09 | «Mediterráneo editorial»: 12 tokens cálidos, escala con `clamp`, radio `brand-xs`, cascada cirílica de respaldo, frontera de controles y primeros guardianes; redistribución del back-office al estilo AdminLTE (D-78/D-80/D-82). **Histórico.** |
+
+**Nota de migración.** Esta edición **reescribe el manual completo**. No queda ninguna referencia
+vigente a «Cal & Sal» ni a «Posidonia» fuera de este changelog: sus manuales candidatos, sus
+tipografías y sus tokens quedan como histórico y no deben citarse como fuente. La fuente vigente es
+el preset y los ficheros que este manual enumera en §5.1.
 
 ---
 
 ## 9. Verificación y límites declarados
 
 ```bash
-node scripts/design/contrast-audit.mjs                 # 50 pares WCAG con veredicto y corrección
+node scripts/design/contrast-audit.mjs                 # pares WCAG con veredicto y corrección
 node scripts/design/brand-sheet.mjs                    # hoja de identidad (HTML + PNG) desde el preset
 pnpm --filter @hotel/web exec vitest run src/lib       # guardianes de la identidad visual
-pnpm --filter @hotel/web test                          # suite completa (584 pruebas)
 pnpm --filter @hotel/web exec playwright test e2e/a11y.spec.ts   # axe en navegador real
 ```
 
-**Evidencia visual (artefacto, no maqueta)**:
-
-| Pieza | Fichero | Qué demuestra |
-|---|---|---|
-| Hoja de identidad | [`evidencias/identidad-brisa-marina.png`](./evidencias/identidad-brisa-marina.png) · [`.html`](./evidencias/identidad-brisa-marina.html) | Paleta por roles, tipografías con cirílico, componentes, elevación y pares aprobados/prohibidos. **Generada** con el CSS del preset real y las fuentes del build ([`scripts/design/brand-sheet.mjs`](../scripts/design/brand-sheet.mjs)); los ratios se calculan al vuelo. |
-| Landing real | [`evidencias/pantalla-landing.png`](./evidencias/pantalla-landing.png) | Hero con velo `navy/65`, CTA coral, barra de reserva azur y secciones en porcelana (servidor real, `/`). |
-| Catálogo | [`evidencias/pantalla-catalogo.png`](./evidencias/pantalla-catalogo.png) | Suite pública con los tokens nuevos. |
-| Contacto (después) | [`evidencias/pantalla-contacto.png`](./evidencias/pantalla-contacto.png) | Página donde se corrigió el defecto de claves i18n (§9): muestra «Cómo llegar» y «Registro de viajeros». |
-| Contacto (antes) | [`evidencias/pantalla-contacto-antes-del-arreglo.png`](./evidencias/pantalla-contacto-antes-del-arreglo.png) | Evidencia del defecto: la página pintaba `home.howToArrive.title` y `home.travelers.title`. |
-| Back-office AdminLTE | [`evidencias/pantalla-admin-dashboard.png`](./evidencias/pantalla-admin-dashboard.png) · [`pantalla-admin-minteo.png`](./evidencias/pantalla-admin-minteo.png) | Sidebar `navy` con secciones `pearl`, pastilla activa `bg-shell text-navy`, navbar con **Ayuda**, migas y `content-wrapper`; sesión real (login + TOTP) y estado degradado honesto. |
-| **Back-office Posidonia (v3)** | [`evidencias/admin-posidonia-dashboard.png`](./evidencias/admin-posidonia-dashboard.png) · [`admin-posidonia-dashboard-movil.png`](./evidencias/admin-posidonia-dashboard-movil.png) | Dashboard con la piel **Posidonia** (sidebar verde-teal, Spectral + Inter Tight), cabecera de contenido, bloque de sesión OWNER y **estado degradado honesto** sin worker; escritorio 1440 y móvil 390. |
-| Recepción | [`evidencias/pantalla-recepcion.png`](./evidencias/pantalla-recepcion.png) | Suite de personal: 50 habitaciones con chip `fern` («Libre») y pestaña activa azur. |
-
-**Resultado de la verificación del rediseño (2026-10):**
-
-| Verificación | Resultado |
-|---|---|
-| `node scripts/design/contrast-audit.mjs` | 50 pares · **0** por debajo de su mínimo |
-| `pnpm --filter @hotel/web exec vitest run src/lib src/components/admin` | guardianes de identidad, frontera, cirílico, tablas, marca, i18n y shell AdminLTE en verde |
-| `pnpm --filter @hotel/web test` | **584 pruebas en verde** (más el guardián nuevo de claves i18n) |
-| `pnpm --filter @hotel/web typecheck` | verde (6/6 en el workspace) |
-| `pnpm --filter @hotel/web build` | verde, fuentes descargadas (`woff2` en `.next/static/media`) |
-| `pnpm --filter @hotel/web exec playwright test e2e/a11y.spec.ts` | **70/70** (35 rutas × chromium + Pixel 5) **sin violaciones `critical`/`serious`**, sobre el build de producción y PostgreSQL/Redis reales |
-| `pnpm --filter @hotel/web manuals` | **35 manuales · 428 secciones** regenerados con la paleta nueva (0 restos de la anterior) |
-| `node scripts/design/brand-sheet.mjs` | hoja de identidad generada (PNG a 2x + HTML con fuentes incluidas) |
+**Evidencia visual.** La hoja de identidad se genera con el CSS del preset real y las fuentes del
+build; los ratios se calculan al vuelo. Las capturas de home, catálogo, ficha, back-office y móvil
+viven en `RepoTecnico/evidencias/`.
 
 **Límites declarados** (no se certifican):
 
-- El escaneo axe **con datos reales** en el dashboard sigue pendiente (el spec fuerza vistas
-  degradadas): heredado de M8 y ajeno a la identidad visual.
-- El guardián de **claves i18n referenciadas** (`src/lib/i18n-keys.test.ts`) no puede resolver las
-  claves construidas con plantilla (**49** en el producto, acotadas y declaradas en el propio test).
-- La **cobertura de `apps/web`** (~25 % medido en M8) sigue siendo el hueco grande: los invariantes
-  visuales se comprueban sobre el código y la paleta, no renderizando cada componente (Vitest corre
-  en Node, sin DOM).
-- La **app nativa** (llave NFC, conserjería) queda fuera de esta entrega (3.ª versión, D-49/D-50) y el
-  **modo noche** del personal sigue **propuesto y no aprobado**.
-- Los pares de este manual son los **declarados en el código**; una combinación nueva que aparezca en
-  un `className` se mide automáticamente, pero una **imagen** con texto incrustado no se puede medir
-  (por eso las piezas de marca se generan o se editan sobre la paleta, con guardián propio).
+- El escaneo axe **con datos reales** del dashboard sigue pendiente (el spec fuerza vistas
+  degradadas): es ajeno a la identidad visual.
+- El guardián de **claves i18n referenciadas** no puede resolver las claves construidas con
+  plantilla; están acotadas y declaradas en su propio test.
+- La **cobertura de `apps/web`** no renderiza cada componente (Vitest corre en Node, sin DOM): los
+  invariantes visuales se comprueban sobre el código y la paleta.
+- La **app nativa** (llave NFC, conserjería) queda fuera de esta entrega (D-49/D-50) y el **modo
+  noche** del personal sigue **propuesto y no aprobado**.
+- Los pares de este manual son los **declarados en el código**; una imagen con texto incrustado no
+  se puede medir (por eso las piezas de marca se generan sobre la paleta, con guardián propio).
+- El scope `.admin-surface` es **generado**: cualquier ajuste manual se pierde en la siguiente
+  regeneración de `scripts/design/build-admin-surface.mjs`.
