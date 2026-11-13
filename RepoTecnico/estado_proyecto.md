@@ -6916,3 +6916,29 @@ Manuales generados por el equipo @manuales (5 roles) para el nuevo entorno:
   `/manual/manual-09-entorno-txbarlovento.pdf` 200.
 - **Pushes**: evidencias F4 + manuales F5 (`eaaac4e..ba5a8db`) e integración de Ayuda
   (`ba5a8db..21056b9`) en `origin/Hotel-DSH-GCP-v3`.
+
+### 2026-11-12 — Release `v3-atelier`: identidad visual unificada y push
+
+- **Identidad «Atelier»** (inspirada en la demo «Hotel Chain» de Chrome Labs): azul profundo
+  `#000C1E`, bruma neutra `#F7F9FB` y oro `#A78541`/`#E9C176`; Manrope (display) + Inter (UI)
+  autohospedadas con latin + cirílico. Los tokens conservan sus nombres (remap de valores), así que
+  los componentes no cambian de API; el back-office comparte la paleta vía `admin-surface.css`.
+  Home rediseñada (cabecera fija translúcida con blur, hero a sangre alineado a la izquierda,
+  secciones con filete dorado, tarjetas de imagen con radio grande y pie en 4 columnas).
+- **Manual de identidad v3.0.0** (`RepoTecnico/Manual_Identidad_Visual.md`): paleta por roles con
+  ratios medidos (47 pares AA), tipografía, distribución, tokens, componentes y accesibilidad.
+  Evidencias de escritorio/móvil/PDF en `RepoTecnico/evidencias/identidad-atelier/`.
+- **PDF y Ayuda** regenerados con la identidad nueva (45 manuales · 512 secciones, 46 PDF). Se
+  corrigieron tres defectos del canal de impresión: paleta propia ajena al preset, ilustración de
+  portada que partía una frase y bloques `mermaid`/marcadores `<!-- GENERAR_IMAGEN -->` impresos
+  como texto. Las fuentes se embeben como data URI para que el PDF salga con la marca.
+- **Tests**: se cerraron los 5 fallos previos (3 de `images-naming` por los PNG txblv, 1 de D-07
+  acotando la ayuda generada al registro de despliegue, 1 de `bulk.publish` por una fecha fija).
+  Suite completa **1213/1213** y `tsc` limpio.
+- **Despliegue** (proyecto `plataforma-txbarlovento`, `europe-west1`): imagen `web:v3-atelier`
+  construida en Cloud Build (SUCCESS) y desplegada como canario (revisión `hotel-mcp-web-00003-zoy`,
+  0 % de tráfico), verificada por su URL con etiqueta y **promovida al 100 %**. Verificado en
+  producción: `/` 200 con los tokens nuevos en el CSS, `/ayuda` 200, `/manual/manual-01-mantenimiento.pdf`
+  200 (SHA-256 idéntico al regenerado) y `/api/health` 200.
+- **Push**: `ba2b3b8..a42f383` en `origin/Hotel-DSH-GCP-v3` (4 commits: identidad, manuales/PDF,
+  tests y manuales de wallet).
