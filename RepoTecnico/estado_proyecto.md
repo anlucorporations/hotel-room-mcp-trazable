@@ -7167,3 +7167,36 @@ completamente el proyecto y actualiza todos los casos de usos»):
 **Suite completa tras el cambio**: shared 780/780, web 1213/1213, worker 209/209, mcp 86/86,
 monitor 42/42, forge 202/202. Despliegue vigente: web `00007-vrb` (`v4-txblv-5`), worker
 `00009-vdp` (`v4-txblv-3`), mcp `00002-cuc` (`v4-txblv`), monitor `00002-xsc` (`v4-txblv-3`).
+
+### 2026-11-16 (continuación 7) — BD migrada de Cloud SQL a la VM `vm-databases` (PostgreSQL 18 en Docker)
+
+Con orden del responsable: la BD ya no se sirve desde Cloud SQL; ahora vive en la VM
+`vm-databases` (10.140.0.2, VPC `plataforma-vpc`) en un contenedor Docker dedicado:
+
+| Elemento | Valor |
+|---|---|
+| Contenedor | `hotel-postgres` (imagen `postgres:18`, `--restart unless-stopped`, volumen `hotel-pgdata`) |
+| Puerto | `10.140.0.2:5433` (el `:5432` del VM lo ocupa el `postgres:16` compartido de otros proyectos) |
+| BD / usuario | `hotel_nft` / `hotel_admin` (misma contraseña del secreto `hotel-db-password`) |
+| Extensión | `pgcrypto` instalada por superusuario (requisito del migrador; en Cloud SQL lo aportaba el rol `cloudsqlsuperuser`) |
+| Ruta desde Cloud Run | egress directo en `hotel-mcp-vpc` → peering `peer-plataforma` → firewall `allow-hotel-pg-5433` (tcp:5433 desde `10.10.0.0/24`, tag `hotel-db`) |
+| Secret | `hotel-database-url` v2 = `postgresql://hotel_admin:…@10.140.0.2:5433/hotel_nft` |
+
+**Migración de datos**: `gcloud sql export` server-side (bucket `plataforma-txbarlovento-db-export`,
+con el SA de Cloud SQL con `objectAdmin`) → restaurado en el contenedor (único ERROR del restore:
+el rol `cloudsqlsuperuser` de Cloud SQL, resuelto con `REASSIGN OWNED BY … TO hotel_admin` + grants
++ `ALTER SCHEMA public OWNER`). Verificado en la BD nueva: 56 noches, 50 habitaciones,
+`admin_users` 2, 18 correos `SENT`, 50 publicaciones ancladas.
+
+**Despliegue actualizado**: worker `00011-qnj` (mismo código, `DATABASE_URL` nuevo; arrancó cuando
+se instaló `pgcrypto`), mcp `00003-6mj`, web `00007-vrb` (sin cambio de imagen). Verificado en
+producción contra la BD nueva: worker `ok lag 0 aggLag 2`, web `READY postgres UP`, 50 publicadas,
+catálogo sirviendo noches, MCP ok (bloque 161777), agregados cuadrando (0,85 ETH primaria).
+Hallazgo del cambio: `update-traffic` en cada servicio sigue siendo imprescindible (un primer
+despliegue intentó una imagen inexistente por el `GCP_WORKER_IMAGE_TAG`, ya corregido usando el
+mismo `GCP_IMAGE_TAG`).
+
+**Limpieza**: dump del export borrado del bucket (contiene datos personales), copias temporales
+locales eliminadas, revisión fallida `00010-xxp` y revisión sustituida `00007-six` retiradas.
+Pendiente operativo: cron de dumps desde el contenedor hacia el bucket (el backup automático de
+Cloud SQL ya no aplica a esta BD).
