@@ -6,48 +6,57 @@
  *   2. Aunque firme el hotel, la noche debe seguir siendo inventario de la tesorería: la noche de un
  *      huésped (ya vendida) revierte `NightNotHotelInventory`.
  *
- * Se usa `simulateContract` (no se envía ninguna transacción) y se guarda el error decodificado.
+ * Usa `simulateContract` (no se envía ninguna transacción) y `cast call` para decodificar el revert.
+ * Dirección del contrato desde el registro (`31337-auction.json`), chainId 31337, claves del fichero
+ * de cuentas de la VM (vm-dsh-dev). Falla rápido si faltan; nunca inventa claves.
+ *
+ * Uso: node verify-hotel-only-auctions.mjs [tokenId] [out.json]
  */
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { createPublicClient, createWalletClient, defineChain, http } from "viem";
+import { createPublicClient, createWalletClient, http, parseAbi } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
+import { AUCTION_ADDRESS, pub, chain, auctionAbi, adminWallet } from "./lib/auction.mjs";
+import { RPC_URL } from "./lib/secrets.mjs";
+import { ADMIN_ACCOUNT, TEST_ACCOUNTS, requireAccounts } from "./accounts.mjs";
 
-const RPC = "https://besu.alumnos.codecrypto.academy";
-const AUCTION = "0x42E5a852Aa5cd4284227796Bc5d2461189A65b8a";
-const GUEST_KEY = "0x8b3a350cf5c34c9194ca85829a2df0ec3153be0318b5e2d3348e872092edffba"; // cuenta 5
-const HOTEL_KEY = "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80"; // cuenta 0
+const GUEST_TOKEN = BigInt(process.argv[2] ?? process.env.GUEST_TOKEN ?? "");
+const OUT = process.argv[3] ?? "RepoTecnico/evidencias/e2e-pool-asistente/flujos/verificacion-solo-hotel-subasta.json";
 
-const abi = [
-  { type: "function", name: "createAuction", stateMutability: "nonpayable", inputs: [
-    { name: "tokenId", type: "uint256" }, { name: "reservePrice", type: "uint256" },
-    { name: "startTime", type: "uint64" }, { name: "endTime", type: "uint64" }], outputs: [] },
-  { type: "function", name: "AUCTION_ADMIN_ROLE", stateMutability: "view", inputs: [], outputs: [{ type: "bytes32" }] },
-  { type: "function", name: "hasRole", stateMutability: "view", inputs: [{ name: "role", type: "bytes32" }, { name: "account", type: "address" }], outputs: [{ type: "bool" }] },
-];
+if (!GUEST_TOKEN) throw new Error("verify-hotel-only-auctions.mjs: se requiere un tokenId de un huésped (ya vendido).");
 
-const chain = defineChain({ id: 81234, name: "Codecrypto Besu", nativeCurrency: { name: "CC", symbol: "CC", decimals: 18 }, rpcUrls: { default: { http: [RPC] } } });
-const pub = createPublicClient({ chain, transport: http(RPC) });
-const guest = createWalletClient({ account: privateKeyToAccount(GUEST_KEY), chain, transport: http(RPC) });
-const hotel = createWalletClient({ account: privateKeyToAccount(HOTEL_KEY), chain, transport: http(RPC) });
+const abi = parseAbi([
+  "function createAuction(uint256 tokenId, uint256 reservePrice, uint64 startTime, uint64 endTime)",
+  "function AUCTION_ADMIN_ROLE() view returns (bytes32)",
+  "function hasRole(bytes32 role, address account) view returns (bool)",
+]);
 
-const guestAddress = guest.account.address;
-const hotelAddress = hotel.account.address;
+requireAccounts("verify-hotel-only-auctions.mjs");
+if (!ADMIN_ACCOUNT) throw new Error("ADMIN_ACCOUNT no disponible");
+const guest = TEST_ACCOUNTS[0]; // cuenta 5 del pool
+if (!guest) throw new Error("TEST_ACCOUNTS[0] no disponible");
+
+const guestWallet = createWalletClient({ account: privateKeyToAccount(guest.privateKey), chain, transport: http(RPC_URL) });
+const hotelWallet = adminWallet(); // usa acct1 con AUCTION_ADMIN_ROLE
+
+const guestAddress = guestWallet.account.address;
+const hotelAddress = hotelWallet.account.address;
+
 const block = await pub.getBlock({ blockTag: "latest" });
 const start = block.timestamp + 60n;
 const end = start + 3600n;
-const GUEST_TOKEN = 11620261110n; // noche comprada por la cuenta 5 (no es inventario del hotel)
-const role = await pub.readContract({ address: AUCTION, abi, functionName: "AUCTION_ADMIN_ROLE" });
-const guestHasRole = await pub.readContract({ address: AUCTION, abi, functionName: "hasRole", args: [role, guestAddress] });
-const hotelHasRole = await pub.readContract({ address: AUCTION, abi, functionName: "hasRole", args: [role, hotelAddress] });
 
-/** Motivo decodificado con `cast call` (Besu devuelve el error custom en texto legible). */
+const role = await pub.readContract({ address: AUCTION_ADDRESS, abi, functionName: "AUCTION_ADMIN_ROLE" });
+const guestHasRole = await pub.readContract({ address: AUCTION_ADDRESS, abi, functionName: "hasRole", args: [role, guestAddress] });
+const hotelHasRole = await pub.readContract({ address: AUCTION_ADDRESS, abi, functionName: "hasRole", args: [role, hotelAddress] });
+
+/** Motivo decodificado con `cast call` (el RPC devuelve el error custom en texto legible). */
 function decodedRevertReason(from, tokenId) {
   try {
     return execFileSync(
       "cast",
-      ["call", AUCTION, "createAuction(uint256,uint256,uint64,uint64)", tokenId.toString(), "250000000000000000", start.toString(), end.toString(), "--from", from, "--rpc-url", RPC],
+      ["call", AUCTION_ADDRESS, "createAuction(uint256,uint256,uint64,uint64)", tokenId.toString(), "250000000000000000", start.toString(), end.toString(), "--from", from, "--rpc-url", RPC_URL],
       { encoding: "utf8", env: { ...process.env, PATH: `${process.env.HOME}/.foundry/bin:${process.env.PATH}` } },
     );
   } catch (error) {
@@ -59,7 +68,7 @@ function decodedRevertReason(from, tokenId) {
 
 async function tryCreate(client, tokenId, label) {
   try {
-    await pub.simulateContract({ address: AUCTION, abi, functionName: "createAuction", args: [tokenId, 250000000000000000n, start, end], account: client.account });
+    await pub.simulateContract({ address: AUCTION_ADDRESS, abi, functionName: "createAuction", args: [tokenId, 250000000000000000n, start, end], account: client.account });
     return { label, from: client.account.address, allowed: true, decodedRevertReason: null };
   } catch {
     return { label, from: client.account.address, allowed: false, decodedRevertReason: decodedRevertReason(client.account.address, tokenId) };
@@ -68,15 +77,15 @@ async function tryCreate(client, tokenId, label) {
 
 const result = {
   capturedAt: new Date().toISOString(),
-  chainId: 81234,
-  auctionContract: AUCTION,
+  chainId: 31337,
+  auctionContract: AUCTION_ADDRESS,
   roles: { guestAddress, hotelAddress, AUCTION_ADMIN_ROLE: role, guestHasRole, hotelHasRole },
   attempts: [
-    await tryCreate(guest, GUEST_TOKEN, "huésped intenta abrir subasta de su propia noche"),
-    await tryCreate(hotel, GUEST_TOKEN, "hotel intenta subastar una noche que ya es de un huésped"),
+    await tryCreate(guestWallet, GUEST_TOKEN, "huésped intenta abrir subasta de su propia noche"),
+    await tryCreate(hotelWallet, GUEST_TOKEN, "hotel intenta subastar una noche que ya es de un huésped"),
   ],
 };
-const out = process.argv[2] ?? "RepoTecnico/evidencias/e2e-pool-asistente-2026-10-24/flujos/verificacion-solo-hotel-subasta.json";
-fs.mkdirSync(path.dirname(out), { recursive: true });
-fs.writeFileSync(out, JSON.stringify(result, null, 2));
+
+fs.mkdirSync(path.dirname(OUT), { recursive: true });
+fs.writeFileSync(OUT, JSON.stringify(result, null, 2));
 console.log(JSON.stringify(result, null, 2));

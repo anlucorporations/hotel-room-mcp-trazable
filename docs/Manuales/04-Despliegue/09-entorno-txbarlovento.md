@@ -149,8 +149,8 @@ puente preparado a propósito (Auth Proxy + túnel IAP). Ver «Incidencias».
 - Decisión del responsable: se reutiliza el Anvil global de `vm-blockchain`
   con `chainId 31337` (antes el entorno original usaba Besu con 81234).
 - Contratos desplegados (registro `packages/shared/deployments/31337.json`):
-  - `HotelNights`: `0xffA2Be06e28A43C9c7fA0329093e1302680bEedD` (bloque 32457).
-  - Faucet de pruebas: `0xEA3243BABecD91ab0D0Dc4D8fc7A97828DF7a030` (100 ETH).
+  - `HotelNights`: `0xC28A41F67436047D26bEa3C167eEd56A9cA80866` (bloque 112677).
+  - Faucet de pruebas: `0x25C1bdB4aeCfe75Dd5e80A62dd46d7146457b476` (100 ETH).
   - Roles: admin/minter/pauser = acct1, quemador = acct2, recepción = acct3.
   Las claves de estas cuentas están fuera del repositorio (archivo local con permisos 600).
 - El navegador usa el RPC público del proxy (`hotel-anvil-proxy`), no la red privada.

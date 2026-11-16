@@ -6,9 +6,10 @@
 # del worker y del MCP). El monitor se trata aparte (no expone HTTP).
 #
 # Servicios globales consumidos:
-#   - Red:      **Besu de Codecrypto** https://besu.alumnos.codecrypto.academy (chainId 81234)
-#               (Anvil solo como espejo local de dev/CI; se cambia con GCP_CHAIN_RPC_URL/GCP_CHAIN_ID)
-#   - Postgres: Cloud SQL hotel-mcp-pg (IP privada 10.104.0.3)
+#   - Red:      **Anvil** en vm-blockchain, chainId 31337; RPC interno http://10.140.0.4:8546
+#               (proxy en la VM, alcanzable desde la VPC). El navegador usa el proxy público
+#               (GCP_PUBLIC_RPC_URL, inyectado en el BUILD de la web por f8-build-images.sh).
+#   - Postgres: Cloud SQL hotel-mcp-pg (IP privada)
 #   - Redis:    VM hotel-mcp-redis (10.10.0.10)
 # ---------------------------------------------------------------------------
 set -euo pipefail
@@ -35,9 +36,9 @@ if [[ "$CANARY" == "1" ]]; then CANARY_FLAGS="--no-traffic --tag=canary"; fi
 
 should() { [[ ",${ONLY}," == *",$1,"* ]]; }
 
-# Red del proyecto: Besu (testnet de Codecrypto). `GCP_ANVIL_*` se mantiene como alias heredado.
-CHAIN_URL="${GCP_CHAIN_RPC_URL:-${GCP_ANVIL_URL:-https://besu.alumnos.codecrypto.academy}}"
-CHAIN_ID="${GCP_CHAIN_ID:-${GCP_ANVIL_CHAIN_ID:-81234}}"
+# Red del proyecto: Anvil espejo (chainId 31337). `GCP_ANVIL_*` se mantiene como alias heredado.
+CHAIN_URL="${GCP_CHAIN_RPC_URL:-${GCP_ANVIL_URL:-http://10.140.0.4:8546}}"
+CHAIN_ID="${GCP_CHAIN_ID:-${GCP_ANVIL_CHAIN_ID:-31337}}"
 IMAGE_TAG="${GCP_IMAGE_TAG:-v1}"
 REGISTRY="${GCP_REGION}-docker.pkg.dev/${GCP_PROJECT_ID}/hotel-mcp"
 NETWORK="hotel-mcp-vpc"
@@ -59,6 +60,31 @@ fi
 
 COMMON_ENV="RPC_URL=${CHAIN_URL},CHAIN_ID=${CHAIN_ID},CONTRACT_ADDRESS=${CONTRACT},DEPLOYMENT_BLOCK=${DEPLOY_BLOCK}"
 COMMON_SECRETS="DATABASE_URL=hotel-database-url:latest,REDIS_URL=hotel-redis-url:latest"
+# Claves de cifrado del worker (hallazgo v9-txblv · igual que en el entorno hotel-mcp):
+# el listener cifra el secreto de check-in al consolidar cada `Sale` (auth/crypto.ts) y falla en
+# cerrado sin ellas: cada `NFTSold` abortaba ANTES de escribir y el índice quedaba `CONFIRMING`
+# con `sale_events` vacío. Sin esto, CADA redespliegue del worker perdía la consolidación de ventas.
+if gcloud secrets describe hotel-checkin-secret-key --project="$GCP_PROJECT_ID" >/dev/null 2>&1; then
+  COMMON_SECRETS="${COMMON_SECRETS},CHECKIN_SECRET_KEY=hotel-checkin-secret-key:latest"
+  echo "==> CHECKIN_SECRET_KEY cableado al worker"
+else
+  echo "AVISO: falta el secreto hotel-checkin-secret-key; el listener NO podrá consolidar ventas"
+fi
+if gcloud secrets describe hotel-aes-secret-key --project="$GCP_PROJECT_ID" >/dev/null 2>&1; then
+  COMMON_SECRETS="${COMMON_SECRETS},AES_SECRET_KEY=hotel-aes-secret-key:latest"
+  echo "==> AES_SECRET_KEY cableado al worker"
+else
+  echo "AVISO: falta el secreto hotel-aes-secret-key"
+fi
+# ── Minter relayer (worker): publicación con minteo on-chain (room_mint_jobs) ──────────────────
+# Sin él el worker arranca pero deja de procesar los jobs de minteo (aviso en log, main.ts:395).
+if gcloud secrets describe hotel-minter-relayer-private-key --project="$GCP_PROJECT_ID" >/dev/null 2>&1; then
+  MINTER_RELAYER_SECRET="MINTER_RELAYER_PRIVATE_KEY=hotel-minter-relayer-private-key:latest"
+  echo "==> Minter relayer ACTIVO (hotel-minter-relayer-private-key)"
+else
+  MINTER_RELAYER_SECRET=""
+  echo "AVISO: falta hotel-minter-relayer-private-key; room_mint_jobs no se procesarán."
+fi
 # ── Correo saliente (avisos de venta, CU-10) ────────────────────────────────────────────────────
 # Dos modos, elegidos con GCP_SMTP_MODE:
 #   · `sandbox` (por defecto) — Mailtrap **sandbox**: captura los correos (no los entrega) y los deja
@@ -202,8 +228,8 @@ gcloud run deploy hotel-mcp-worker \
   --service-account="$GCP_RUN_SA" \
   --port=8080 --no-cpu-throttling --min-instances=1 --max-instances=1 \
   --allow-unauthenticated \
-  --set-env-vars="$(join_nonempty "$COMMON_ENV" "WORKER_HOST=0.0.0.0" "WORKER_PORT=8080" "$SMTP_ENV" "$VAPID_ENV" "$BURN_ENV" "ADMIN_EMAIL=${ADMIN_EMAIL_VALUE}")" \
-  --set-secrets="$(join_nonempty "$COMMON_SECRETS" "$VAPID_SECRETS" "$SMTP_SECRETS" "$BURN_SECRETS")" \
+  --set-env-vars="$(join_nonempty "$COMMON_ENV" "WORKER_HOST=0.0.0.0" "WORKER_PORT=8080" "$SMTP_ENV" "$VAPID_ENV" "$BURN_ENV" "ADMIN_EMAIL=${ADMIN_EMAIL_VALUE}" "CARLOS_NOTIFICATION_EMAIL=${CARLOS_NOTIFICATION_EMAIL:-${ADMIN_EMAIL_VALUE}}")" \
+  --set-secrets="$(join_nonempty "$COMMON_SECRETS" "$MINTER_RELAYER_SECRET" "$VAPID_SECRETS" "$SMTP_SECRETS" "$BURN_SECRETS")" \
   --network="$NETWORK" --subnet="$SUBNET" --vpc-egress=private-ranges-only \
   $CANARY_FLAGS \
   --quiet
@@ -238,7 +264,7 @@ gcloud run deploy hotel-mcp-web \
   --service-account="$GCP_RUN_SA" \
   --port=3000 --allow-unauthenticated \
   --min-instances=0 --max-instances=3 --cpu=1 --memory=1Gi \
-  --set-env-vars="$(join_nonempty "$COMMON_ENV" "MCP_BASE_URL=${MCP_URL}/mcp" "WORKER_BASE_URL=${WORKER_URL}" "LOG_LEVEL=info" "$VAPID_ENV" "$ASSISTANT_ENV" "$RELAYER_ENV")" \
+  --set-env-vars="$(join_nonempty "$COMMON_ENV" "MCP_BASE_URL=${MCP_URL}/mcp" "WORKER_BASE_URL=${WORKER_URL}" "LOG_LEVEL=info" "$VAPID_ENV" "$ASSISTANT_ENV" "$RELAYER_ENV" "MINT_ON_PUBLISH_ENABLED=${MINT_ON_PUBLISH_ENABLED:-true}")" \
   --set-secrets="$(join_nonempty "$COMMON_SECRETS" "$VAPID_SECRETS" "$RECEPTION_SECRETS" "SESSION_SECRET=hotel-session-secret:latest" "JWT_SECRET=hotel-jwt-secret:latest" "TICKET_SIGNING_SECRET=hotel-ticket-signing-secret:latest" "CHECKIN_SECRET_KEY=hotel-checkin-secret-key:latest" "AES_SECRET_KEY=hotel-aes-secret-key:latest" "MCP_SHARED_SECRET=hotel-mcp-shared-secret:latest" "$RELAYER_SECRETS")" \
   --network="$NETWORK" --subnet="$SUBNET" --vpc-egress=private-ranges-only \
   $CANARY_FLAGS \

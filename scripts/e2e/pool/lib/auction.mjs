@@ -1,17 +1,27 @@
+import { readFileSync } from "node:fs";
 import { createPublicClient, createWalletClient, defineChain, http, parseAbi } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
+import { HOTEL_NIGHTS } from "./chain.mjs";
+import { ADMIN_ACCOUNT, requireAccounts } from "../accounts.mjs";
 
-const RPC = "https://besu.alumnos.codecrypto.academy";
-export const AUCTION_ADDRESS = "0x42E5a852Aa5cd4284227796Bc5d2461189A65b8a";
-const HOTEL_ADMIN_KEY = "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80";
+/**
+ * Dirección de NightAuction: única fuente el registro de despliegue (31337-auction.json), no se
+ * duplica en scripts.
+ */
+const REG_AUCTION = new URL("../../../../packages/contracts/deployments/31337-auction.json", import.meta.url);
+export const AUCTION_ADDRESS = JSON.parse(readFileSync(REG_AUCTION, "utf8")).address;
+
+export const RPC_URL = "https://hotel-anvil-proxy-173076294289.europe-west1.run.app";
 
 export const chain = defineChain({
-  id: 81234,
-  name: "Codecrypto Besu",
-  nativeCurrency: { name: "CC", symbol: "CC", decimals: 18 },
-  rpcUrls: { default: { http: [RPC] } },
+  id: 31337,
+  name: "Anvil vm-blockchain (pool E2E)",
+  nativeCurrency: { name: "ETH", symbol: "ETH", decimals: 18 },
+  rpcUrls: { default: { http: [RPC_URL] } },
 });
-export const pub = createPublicClient({ chain, transport: http(RPC) });
+
+export const pub = createPublicClient({ chain, transport: http(RPC_URL) });
+
 export const auctionAbi = parseAbi([
   "function createAuction(uint256 tokenId, uint256 reservePrice, uint64 startTime, uint64 endTime)",
   "function cancel(uint256 tokenId)",
@@ -26,6 +36,19 @@ export const auctionAbi = parseAbi([
   "function withdraw()",
 ]);
 
+/**
+ * Cartera del admin del hotel (cuenta 1, `AUCTION_ADMIN_ROLE` verificado on-chain).
+ * Su clave vive en ~/.config/hotel-mcp/anvil-accounts.txt (vm-dsh-dev), nunca en el repo.
+ */
 export function adminWallet() {
-  return createWalletClient({ account: privateKeyToAccount(HOTEL_ADMIN_KEY), chain, transport: http(RPC) });
+  requireAccounts("adminWallet()");
+  const acct = ADMIN_ACCOUNT;
+  if (!acct) throw new Error("adminWallet(): ADMIN_ACCOUNT no disponible");
+  return createWalletClient({ account: privateKeyToAccount(acct.privateKey), chain, transport: http(RPC_URL) });
+}
+
+/** Comprueba que el contrato existe (bytecode) antes de usarlo. */
+export async function auctionExists() {
+  const code = await pub.getBytecode({ address: AUCTION_ADDRESS });
+  return code !== null && code.length > 2;
 }

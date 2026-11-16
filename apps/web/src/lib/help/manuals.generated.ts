@@ -2,7 +2,7 @@
  * GENERADO por `apps/web/scripts/build-manuals.mjs` — NO EDITAR A MANO.
  *
  * Regenerar con: `pnpm --filter @hotel/web run manuals` (o `pnpm build:manuals`).
- * Última generación: 13 de noviembre de 2026
+ * Última generación: 15 de noviembre de 2026
  *
  * Fuentes: 45 manuales — 3 generales (docs/manual-*.md) + 34 casos de uso (docs/Manuales/05-casos-de-uso/**) + 7 de suites vNext (docs/Manuales/07-suites-vnext/**) + 1 de despliegue (docs/Manuales/04-Despliegue/**)
  */
@@ -3424,7 +3424,7 @@ export const MANUALS: readonly ManualDoc[] = [
         id: "1-6-la-cadena-de-bloques-anvil-31337",
         title: "1.6 — La cadena de bloques (Anvil 31337)",
         level: 3,
-        html: "<ul><li>Decisión del responsable: se reutiliza el Anvil global de <code>vm-blockchain</code> con <code>chainId 31337</code> (antes el entorno original usaba Besu con 81234).</li><li>Contratos desplegados (registro <code>packages/shared/deployments/31337.json</code>):<ul><li><code>HotelNights</code>: <code>0xffA2Be06e28A43C9c7fA0329093e1302680bEedD</code> (bloque 32457).</li><li>Faucet de pruebas: <code>0xEA3243BABecD91ab0D0Dc4D8fc7A97828DF7a030</code> (100 ETH).</li><li>Roles: admin/minter/pauser = acct1, quemador = acct2, recepción = acct3. Las claves de estas cuentas están fuera del repositorio (archivo local con permisos 600).</li></ul></li><li>El navegador usa el RPC público del proxy (<code>hotel-anvil-proxy</code>), no la red privada.</li></ul>",
+        html: "<ul><li>Decisión del responsable: se reutiliza el Anvil global de <code>vm-blockchain</code> con <code>chainId 31337</code> (antes el entorno original usaba Besu con 81234).</li><li>Contratos desplegados (registro <code>packages/shared/deployments/31337.json</code>):<ul><li><code>HotelNights</code>: <code>0xC28A41F67436047D26bEa3C167eEd56A9cA80866</code> (bloque 112677).</li><li>Faucet de pruebas: <code>0x25C1bdB4aeCfe75Dd5e80A62dd46d7146457b476</code> (100 ETH).</li><li>Roles: admin/minter/pauser = acct1, quemador = acct2, recepción = acct3. Las claves de estas cuentas están fuera del repositorio (archivo local con permisos 600).</li></ul></li><li>El navegador usa el RPC público del proxy (<code>hotel-anvil-proxy</code>), no la red privada.</li></ul>",
       },
       {
         id: "1-7-secretos-nombres-nunca-contenido",

@@ -1,0 +1,116 @@
+.                                        |  WARN  Unsupported engine: wanted: {"node":">=24"} (current: {"node":"v22.23.4","pnpm":"10.32.1"})
+Inyeccion de datos de la plataforma (@inyectaDatos)
+Modo: SIMULACION (no firma nada)
+
+Topologia de cuentas:
+  #0  0xb4eCE9a93c2d400e4322EfFF9Ae9dA284aD200DF  desplegador y tesoreria (sin rol on-chain tras el handover)
+  #1  0x9423e32e170E36dD5B33819629fB33bdaAA15cEF  administrador con wallet: DEFAULT_ADMIN + MINTER + PAUSER + TREASURER
+  #2  0x89Dd06d6f8b0CC425Eff702fE7b026e829AB4eBe  hot-wallet de quema (BURNER_ROLE)
+  #3  0xc4d47529Cf91Fab4dF069D2014C9B11065FdFB41  hot-wallet de recepcion (RECEPTION_ROLE)
+  #4  0xf100d77F47B9ffF6a42C8b69Fe28295100B2C828  huesped simulado #4
+  #5  0x2AeC7ad2C612BF3F4F09DD8d845DBaE673621f40  huesped simulado #5
+  #6  0xcE6E11e1260a16e1F92eA4F7DABF5D8b2f10C7EC  huesped simulado #6
+  #7  0x4d847937C12B289c2e3D6F3F08564c5ed008AE3a  huesped simulado #7
+  #8  0x63D6F5fCf959e1464544Be8cBB71D19c710EbFe6  huesped simulado #8
+  #9  0x7fE1B8BBFb363208104F396CDA095aA44ef1EA51  huesped simulado #9
+
+=== 1. Entorno ===
+  Red            Codecrypto Besu (red del proyecto)
+  RPC            https://hotel-anvil-proxy-173076294289.europe-west1.run.app (chainId 31337)
+  Contrato       0xC28A41F67436047D26bEa3C167eEd56A9cA80866
+  Tesoreria      0xb4eCE9a93c2d400e4322EfFF9Ae9dA284aD200DF
+  Gas            legacy · gasPrice 1000 wei · gas 500000
+  Cuenta 0       0xb4eCE9a93c2d400e4322EfFF9Ae9dA284aD200DF · desplegador y tesoreria (sin rol on-chain tras el handover) · 9899.999397271313342363 ETH
+  Cuenta 1       0x9423e32e170E36dD5B33819629fB33bdaAA15cEF · administrador con wallet: DEFAULT_ADMIN + MINTER + PAUSER + TREASURER · 9999.999999999985778264 ETH
+  Cuenta 2       0x89Dd06d6f8b0CC425Eff702fE7b026e829AB4eBe · hot-wallet de quema (BURNER_ROLE) · 10000 ETH
+  Cuenta 3       0xc4d47529Cf91Fab4dF069D2014C9B11065FdFB41 · hot-wallet de recepcion (RECEPTION_ROLE) · 10000 ETH
+  Cuenta 4       0xf100d77F47B9ffF6a42C8b69Fe28295100B2C828 · huesped simulado #4 · 10000 ETH
+  Cuenta 5       0x2AeC7ad2C612BF3F4F09DD8d845DBaE673621f40 · huesped simulado #5 · 10000 ETH
+  Cuenta 6       0xcE6E11e1260a16e1F92eA4F7DABF5D8b2f10C7EC · huesped simulado #6 · 10000 ETH
+  Cuenta 7       0x4d847937C12B289c2e3D6F3F08564c5ed008AE3a · huesped simulado #7 · 10000 ETH
+  Cuenta 8       0x63D6F5fCf959e1464544Be8cBB71D19c710EbFe6 · huesped simulado #8 · 10000 ETH
+  Cuenta 9       0x7fE1B8BBFb363208104F396CDA095aA44ef1EA51 · huesped simulado #9 · 10000 ETH
+
+(AVISO: en una red no local, si las cuentas no tienen fondos usa --fund-accounts)
+
+=== 2. Roles on-chain ===
+  Concedente     cuenta 1 (0x9423e32e170E36dD5B33819629fB33bdaAA15cEF)
+  ya tenia       cuenta 1 (administrador con wallet: DEFAULT_ADMIN + MINTER + PAUSER + TREASURER) · DEFAULT_ADMIN_ROLE · gobierno del contrato (conceder/revocar roles)
+  ya tenia       cuenta 1 (administrador con wallet: DEFAULT_ADMIN + MINTER + PAUSER + TREASURER) · MINTER_ROLE · publicar noches desde el back-office
+  ya tenia       cuenta 1 (administrador con wallet: DEFAULT_ADMIN + MINTER + PAUSER + TREASURER) · PAUSER_ROLE · pausar y reanudar el sistema
+  [dry-run]      concederia cuenta 1 (administrador con wallet: DEFAULT_ADMIN + MINTER + PAUSER + TREASURER) · TREASURER_ROLE · retirar los fondos de la tesoreria
+  ya tenia       cuenta 2 (hot-wallet de quema (BURNER_ROLE)) · BURNER_ROLE · quema programada de noches caducadas
+  ya tenia       cuenta 3 (hot-wallet de recepcion (RECEPTION_ROLE)) · RECEPTION_ROLE · ancla on-chain del check-in
+
+=== 3. Operadores de la base de datos ===
+  [dry-run]      aprovisionaria el operador de administracion y el de recepcion
+
+=== 3.5 Registro on-chain de habitaciones (F8) ===
+  [dry-run]      registraria hab. 101 (simple)
+  [dry-run]      registraria hab. 102 (simple)
+  [dry-run]      registraria hab. 103 (simple)
+  [dry-run]      registraria hab. 104 (simple)
+  [dry-run]      registraria hab. 105 (simple)
+  [dry-run]      registraria hab. 106 (simple)
+  [dry-run]      registraria hab. 107 (simple)
+  [dry-run]      registraria hab. 108 (simple)
+  [dry-run]      registraria hab. 109 (simple)
+  [dry-run]      registraria hab. 110 (simple)
+  [dry-run]      registraria hab. 111 (simple)
+  [dry-run]      registraria hab. 112 (simple)
+  [dry-run]      registraria hab. 113 (simple)
+  [dry-run]      registraria hab. 114 (simple)
+  [dry-run]      registraria hab. 115 (simple)
+  [dry-run]      registraria hab. 116 (doble)
+  [dry-run]      registraria hab. 117 (doble)
+  [dry-run]      registraria hab. 118 (doble)
+  [dry-run]      registraria hab. 119 (doble)
+  [dry-run]      registraria hab. 120 (doble)
+  [dry-run]      registraria hab. 121 (doble)
+  [dry-run]      registraria hab. 122 (doble)
+  [dry-run]      registraria hab. 123 (doble)
+  [dry-run]      registraria hab. 124 (doble)
+  [dry-run]      registraria hab. 125 (doble)
+  [dry-run]      registraria hab. 126 (doble)
+  [dry-run]      registraria hab. 127 (doble)
+  [dry-run]      registraria hab. 128 (doble)
+  [dry-run]      registraria hab. 129 (doble)
+  [dry-run]      registraria hab. 130 (doble)
+  [dry-run]      registraria hab. 201 (suite)
+  [dry-run]      registraria hab. 202 (suite)
+  [dry-run]      registraria hab. 203 (suite)
+  [dry-run]      registraria hab. 204 (suite)
+  [dry-run]      registraria hab. 205 (suite)
+  [dry-run]      registraria hab. 206 (suite)
+  [dry-run]      registraria hab. 207 (suite)
+  [dry-run]      registraria hab. 208 (suite)
+  [dry-run]      registraria hab. 209 (suite)
+  [dry-run]      registraria hab. 210 (suite)
+  [dry-run]      registraria hab. 211 (suite)
+  [dry-run]      registraria hab. 212 (suite)
+  [dry-run]      registraria hab. 213 (suite)
+  [dry-run]      registraria hab. 214 (suite)
+  [dry-run]      registraria hab. 215 (suite)
+  [dry-run]      registraria hab. 216 (suite)
+  [dry-run]      registraria hab. 217 (suite)
+  [dry-run]      registraria hab. 218 (suite)
+  [dry-run]      registraria hab. 219 (suite)
+  [dry-run]      registraria hab. 220 (suite)
+  total          0 registradas de 50 en el plan
+
+=== 4. Inventario y reservas ===
+  [dry-run]      mintearia 10120261216 (hab. 101 simple) a 0.05 ETH
+                 metadata: "Hotel Marina del Sol — Hab. 101 · 2026-12-16" · imagen ipfs://bafkreialyiktnrmy3kvdjebdndkc4tynjw63ghx4pw7mg2hznz3jema2qy
+  [dry-run]      mintearia 10820261223 (hab. 108 simple) a 0.06 ETH
+                 metadata: "Hotel Marina del Sol — Hab. 108 · 2026-12-23" · imagen ipfs://bafkreialyiktnrmy3kvdjebdndkc4tynjw63ghx4pw7mg2hznz3jema2qy
+  [dry-run]      mintearia 11820261230 (hab. 118 doble) a 0.09 ETH
+                 metadata: "Hotel Marina del Sol — Hab. 118 · 2026-12-30" · imagen ipfs://bafkreid5x5rjq7xjo4e7jejtoagifqxsapqa4utiwlysyzddzhdnrtrm7u
+  [dry-run]      mintearia 12420270106 (hab. 124 doble) a 0.1 ETH
+                 metadata: "Hotel Marina del Sol — Hab. 124 · 2027-01-06" · imagen ipfs://bafkreid5x5rjq7xjo4e7jejtoagifqxsapqa4utiwlysyzddzhdnrtrm7u
+  [dry-run]      mintearia 20220270113 (hab. 202 suite) a 0.25 ETH
+                 metadata: "Hotel Marina del Sol — Hab. 202 · 2027-01-13" · imagen ipfs://bafkreigedvpfrnvaoiceno5v4qtrkibhxzzatmsfrinyalx5wzzk6anfne
+  [dry-run]      mintearia 21020270120 (hab. 210 suite) a 0.3 ETH
+                 metadata: "Hotel Marina del Sol — Hab. 210 · 2027-01-20" · imagen ipfs://bafkreigedvpfrnvaoiceno5v4qtrkibhxzzatmsfrinyalx5wzzk6anfne
+  [dry-run]      compraria en primaria y publicaria una reventa
+
+=== Simulacion terminada (nada modificado) ===

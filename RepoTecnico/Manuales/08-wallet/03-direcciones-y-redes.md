@@ -29,7 +29,7 @@ Referencias de código:
 Para arrancar el nodo local con esta cadena (referencia, no se modifica nada aquí):
 
 ```bash
-anvil --chain-id 81234 --port 8545
+anvil --chain-id 31337 --port 8545
 ```
 
 > El repositorio tiene también un script de ensayo que arranca Anvil con `--chain-id 31337` (`scripts/dev/f8-rehearsal.sh:39`). Ese **no** es el `chainId` de este manual: ver la sección de discrepancias.
@@ -42,36 +42,36 @@ anvil --chain-id 81234 --port 8545
 
 | Elemento | Dirección | Uso | Fuente |
 |---|---|---|---|
-| **HotelNights** (contrato dev) | `0x5FbDB2315678afecb367f032d93F642f64180aa3` | Contrato de noches al que apunta la aplicación en dev | `apps/web/src/config/chain.ts:11` (`DEV_CONTRACT`) |
-| **Faucet de dev** | `0xEA3243BABecD91ab0D0Dc4D8fc7A97828DF7a030` | Grifo de ETH de prueba (**pendiente de confirmar**, ver discrepancia D-1) | `packages/shared/deployments/31337.json:7` (`faucet`) |
-| **Owner / treasury de dev** (cuenta 0 de Anvil) | `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266` | Dueño del contrato y tesorería en dev | Cuenta 0 estándar de Anvil; usada como owner en tests (`apps/web/src/lib/auction-view.test.ts:19`) |
+| **HotelNights** (contrato desplegado) | `0xC28A41F67436047D26bEa3C167eEd56A9cA80866` | Contrato de noches al que apunta la aplicación (bloque 112677) | `packages/shared/deployments/31337.json` |
+| **Faucet de pruebas** | `0x25C1bdB4aeCfe75Dd5e80A62dd46d7146457b476` | Grifo de ETH de pruebas (100 ETH, **verificado** con `cast code`) | `packages/shared/deployments/31337.json` (`faucet`) |
+| **NightAuction** (subastas, C2) | `0x74Cfa4576797Ca3430F6bF236BcBb251DF4a9b1e` | Subastas premium; `AUCTION_ROLE` concedido en HotelNights | `packages/contracts/deployments/31337-auction.json` |
+| **Owner / treasury** (cuenta 0 de Anvil) | `0xb4eCE9a93c2d400e4322EfFF9Ae9dA284aD200DF` | Dueño del contrato y tesorería | Cuenta 0 estándar de Anvil |
 
 > La dirección `HotelNights` de dev la **inyecta** la variable `NEXT_PUBLIC_CONTRACT_ADDRESS`; si no está definida se usa `DEV_CONTRACT` (`apps/web/src/config/chain.ts:15-16`).
 
-### Sección: Dirección del faucet — discrepancia pendiente
+### Sección: Dirección del faucet — verificada (2026-11-15)
 
-El archivo `packages/shared/deployments/31337.json` contiene **dos direcciones distintas** y el repositorio no permite confirmar cuál es la correcta para la wallet:
+El archivo `packages/shared/deployments/31337.json` contiene el despliegue vigente:
 
 ```json
 {
   "chainId": 31337,
-  "address": "0xffA2Be06e28A43C9c7fA0329093e1302680bEedD",
-  "faucet": "0xEA3243BABecD91ab0D0Dc4D8fc7A97828DF7a030"
+  "address": "0xC28A41F67436047D26bEa3C167eEd56A9cA80866",
+  "deploymentBlock": 112677,
+  "faucet": "0x25C1bdB4aeCfe75Dd5e80A62dd46d7146457b476"
 }
 ```
 
-- `address` (`0xffA2Be06e28A43C9c7fA0329093e1302680bEedD`) es la dirección del **contrato de noches** registrada en ese fichero.
-- `faucet` (`0xEA3243BABecD91ab0D0Dc4D8fc7A97828DF7a030`) es la dirección del **grifo**.
+- `address` (`0xC28A41F67436047D26bEa3C167eEd56A9cA80866`) es la dirección del **contrato de noches**.
+- `faucet` (`0x25C1bdB4aeCfe75Dd5e80A62dd46d7146457b476`) es la dirección del **grifo** (100 ETH).
 
-**Estado: pendiente de confirmar.** Este manual usa `0xEA3243BABecD91ab0D0Dc4D8fc7A97828DF7a030` como faucet de dev, tal como lo indica la especificación. **No se ha verificado** que esta dirección tenga código desplegado en la Anvil local con `chainId 81234`. Antes de depender de ella, comprobar con:
+**Estado: confirmado.** El 2026-11-15 el Anvil de `vm-blockchain` fue reiniciado (la cadena anterior, con el despliegue del 10-Nov en el bloque 32457, dejó de servirse) y se redesplegaron `HotelNights` + faucet + `NightAuction` con la misma topología de cuentas (admin/minter/pauser/royalty = acct1, quemador = acct2, recepción = acct3, tesorería/desplegador = acct0 con el admin revocado). Verificado con `cast`:
 
 ```bash
-cast code 0xEA3243BABecD91ab0D0Dc4D8fc7A97828DF7a030 --rpc-url http://127.0.0.1:8545
+cast code 0x25C1bdB4aeCfe75Dd5e80A62dd46d7146457b476 --rpc-url http://100.85.239.67:8545
 ```
 
-Si devuelve `0x` el faucet no está desplegado en esa cadena.
-
-Además, el `chainId` del fichero es **31337** y no **81234**: el despliegue registrado corresponde a otra cadena (ver D-2).
+Devuelve bytecode (no `0x`). Las discrepancias D-1 y D-2 de este manual quedan resueltas.
 
 ### Sección: Dónde se configuran las direcciones
 
@@ -80,7 +80,7 @@ Además, el `chainId` del fichero es **31337** y no **81234**: el despliegue reg
 | `NEXT_PUBLIC_CONTRACT_ADDRESS` | Dirección de HotelNights | `apps/web/src/config/chain.ts:15-16` |
 | `NEXT_PUBLIC_FAUCET_ADDRESS` | Dirección del faucet (solo dev/test; si falta, el botón se oculta) | `apps/web/src/config/chain.ts:31-32`; `.env.example:130` |
 | `NEXT_PUBLIC_RPC_URL` | RPC (por defecto local) | `apps/web/src/config/chain.ts:13` |
-| `NEXT_PUBLIC_CHAIN_ID` | `chainId` de la red (por defecto 81234) | `apps/web/src/config/chain.ts:66` |
+| `NEXT_PUBLIC_CHAIN_ID` | `chainId` de la red (por defecto 81234; en producción se inyecta 31337) | `apps/web/src/config/chain.ts:66` |
 | `NEXT_PUBLIC_DEPLOYMENT_BLOCK` | Bloque de inicio de escaneo de logs (0 válido solo en Anvil) | `apps/web/src/config/chain.ts:42` |
 | `HOTEL_OPERATIONS_CONTRACT_ADDRESS` | Contrato `HotelOperations` (roles de operadores, lado servidor) | `apps/web/src/lib/chain-admin.ts:28-31` |
 | `RPC_URL` / `BESU_RPC_URL` | RPC del servidor para verificar transacciones | `apps/web/src/lib/chain-admin.ts:23` |

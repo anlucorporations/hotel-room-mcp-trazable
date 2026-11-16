@@ -4,12 +4,13 @@
 # Uso:  source infra/gcp/gcp-env.sh
 # Todos los valores se pueden sobrescribir exportándolos antes del source.
 # ---------------------------------------------------------------------------
-export GCP_PROJECT_ID="${GCP_PROJECT_ID:-hotel-mcp}"
-export GCP_PROJECT_NAME="${GCP_PROJECT_NAME:-hotelMCP}"
-export GCP_PROJECT_NUMBER="${GCP_PROJECT_NUMBER:-475955050238}"
-export GCP_ORG_ID="${GCP_ORG_ID:-253767381125}"
-export GCP_FOLDER_ID="${GCP_FOLDER_ID:-583743482796}"          # carpeta Development
-export GCP_BILLING_ACCOUNT="${GCP_BILLING_ACCOUNT:-013B00-B9A67C-014A43}"
+export GCP_PROJECT_ID="${GCP_PROJECT_ID:-plataforma-txbarlovento}"
+export GCP_PROJECT_NAME="${GCP_PROJECT_NAME:-plataforma-txbarlovento}"
+export GCP_PROJECT_NUMBER="${GCP_PROJECT_NUMBER:-173076294289}"
+# El proyecto no pertenece a organización ni carpeta (cuenta standalone de txbarlovento).
+export GCP_ORG_ID="${GCP_ORG_ID:-}"
+export GCP_FOLDER_ID="${GCP_FOLDER_ID:-}"
+export GCP_BILLING_ACCOUNT="${GCP_BILLING_ACCOUNT:-01E9E1-5892F8-EC5643}"
 export GCP_REGION="${GCP_REGION:-europe-west1}"
 
 # Artifact Registry
@@ -39,22 +40,25 @@ export GCP_SECRET_DB_PASSWORD="${GCP_SECRET_DB_PASSWORD:-hotel-db-password}"
 export GCP_LOCAL_SECRETS_DIR="${GCP_LOCAL_SECRETS_DIR:-$HOME/.config/hotel-mcp}"
 
 # ---------------------------------------------------------------------------
-# Red del proyecto: **Besu de Codecrypto** (testnet, chainId 81234)
+# Red del proyecto: **Anvil** en `vm-blockchain` (espejo de la Besu privada, chainId 31337)
 # ---------------------------------------------------------------------------
-# Anvil queda como **espejo local** de desarrollo/CI (mismo chainId): el código elige la cadena por
-# la URL del RPC (localhost ⇒ Anvil), de modo que cambiar de red es cambiar estas variables.
+# El nodo solo es accesible por Tailscale (100.85.239.67:8545) y por el proxy interno de la VM
+# (10.140.0.4:8546). Los servicios de Cloud Run alcanzan el proxy interno por la VPC + peering;
+# el navegador del cliente usa el proxy público (Cloud Run). Elegir la cadena es cambiar estas
+# variables.
+export GCP_CHAIN_RPC_URL="${GCP_CHAIN_RPC_URL:-http://10.140.0.4:8546}"      # servidor (VPC)
+export GCP_PUBLIC_RPC_URL="${GCP_PUBLIC_RPC_URL:-https://hotel-anvil-proxy-173076294289.europe-west1.run.app}"  # navegador (build web)
 # URL pública de la web (metadata Open Graph/Twitter). Se inyecta en el BUILD de la imagen.
-export GCP_WEB_URL="${GCP_WEB_URL:-https://hotel-mcp-web-475955050238.europe-west1.run.app}"
+export GCP_WEB_URL="${GCP_WEB_URL:-https://hotel-mcp-web-173076294289.europe-west1.run.app}"
 
 # WalletConnect Cloud (RF-11 · ADR-29 · B-4). El **projectId es público** (viaja en el bundle del
 # cliente), no es un secreto; se inyecta en el BUILD de la web y lo consume `f8-build-images.sh`.
 # Valor por defecto: projectId del piloto (el que ya usa producción). Sobrescribible por entorno.
 export WALLETCONNECT_PROJECT_ID="${WALLETCONNECT_PROJECT_ID:-de053d144ca84cbf4eab76fad97f200a}"
 
-export GCP_CHAIN_RPC_URL="${GCP_CHAIN_RPC_URL:-https://besu.alumnos.codecrypto.academy}"
-export GCP_CHAIN_ID="${GCP_CHAIN_ID:-81234}"
-# Compatibilidad: los scripts/runbooks antiguos leían `GCP_ANVIL_*`; ahora apuntan a Besu salvo que
-# se fijen explícitamente (p. ej. para un ensayo contra un Anvil local).
+export GCP_CHAIN_ID="${GCP_CHAIN_ID:-31337}"
+# Compatibilidad: los scripts/runbooks antiguos leían `GCP_ANVIL_*`; ahora apuntan al RPC interno
+# salvo que se fijen explícitamente (p. ej. para un ensayo contra un Anvil local).
 export GCP_ANVIL_URL="${GCP_ANVIL_URL:-$GCP_CHAIN_RPC_URL}"
 export GCP_ANVIL_CHAIN_ID="${GCP_ANVIL_CHAIN_ID:-$GCP_CHAIN_ID}"
 

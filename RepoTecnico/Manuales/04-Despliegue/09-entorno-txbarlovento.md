@@ -140,8 +140,8 @@ Registro de despliegue: `packages/shared/deployments/31337.json`:
 
 | Elemento | Valor |
 |---|---|
-| `HotelNights` | `0xffA2Be06e28A43C9c7fA0329093e1302680bEedD` · bloque `32457` |
-| Faucet (pruebas) | `0xEA3243BABecD91ab0D0Dc4D8fc7A97828DF7a030` (100 ETH) |
+| `HotelNights` | `0xC28A41F67436047D26bEa3C167eEd56A9cA80866` · bloque `112677` |
+| Faucet (pruebas) | `0x25C1bdB4aeCfe75Dd5e80A62dd46d7146457b476` (100 ETH) |
 | abiHash | `0x17ba1919…dfd6e2` (recalculado con el método de `sync-deployment.ts`) |
 | Tesorería / desplegador | acct0 (`0xb4eC…200DF`; revocado como DEFAULT_ADMIN tras el deploy) |
 | Admin/Minter/Pauser/Treasurer/Royalty | acct1 `0x9423…5cEF` |
@@ -609,6 +609,36 @@ Para el próximo despliegue de un entorno nuevo:
 3. Pool de monitor creado y apuntando a los `/health` del PROYECTO nuevo.
 4. Acceso a Cloud SQL privado planificado de antemano (Auth Proxy + IAP).
 5. `AES_SECRET_KEY` incluido en cualquier job que provisione operadores con TOTP.
+
+---
+
+## Parámetros globales de la plataforma (cuenta txbarlovento@gmail.com)
+
+Este entorno consume los **servicios globales** de `plataforma-txbarlovento`. Fuente de verdad:
+`PlataformaGlobal/PARAMETROS_GLOBALES.md` (`/home/lucci/workspace/PlataformaGlobal/` en
+`vm-dsh-dev`), derivada de `03_credenciales.md`, `MANUAL_OPERACION_UNICO.md` y
+`MANUAL_ASISTENTES_V2.md`.
+
+```bash
+source /home/lucci/workspace/PlataformaGlobal/plataforma-env.sh
+PLATAFORMA_SECRETS=1 source /home/lucci/workspace/PlataformaGlobal/plataforma-env.sh
+bash /home/lucci/workspace/PlataformaGlobal/plataforma-env.sh --check   # 15/15 OK (2026-11-15)
+```
+
+| Parámetro global | Valor |
+|---|---|
+| Proyecto / región | `plataforma-txbarlovento` / `europe-west1` |
+| Anvil global | `http://100.85.239.67:8545` · chainId `31337` (proxy TCP `:8546` desde `hotel-mcp-vpc`) |
+| PostgreSQL global | `100.89.28.1:5432` · `pg-user` / `pg-password` (Cloud SQL propio `hotel-mcp-pg` sigue vigente) |
+| MongoDB global | `100.89.28.1:27017` · `mongo-user` / `mongo-password` |
+| Gateway LLM | `http://100.125.94.21:4090` · `opencode-go/claude-haiku-5-5` |
+| Coolify API | `http://100.113.94.52:8000/api/v1` · `coolify-api-token` |
+
+**Reglas:** los secretos del proyecto (`hotel-*`) y los globales (`pg-*`, `mongo-*`,
+`opcode-gateway-api-key`, `coolify-api-token`) viven solo en Secret Manager (RS-2). La base de
+proyecto sigue `proj_<nombre>` en el PostgreSQL global cuando aplique; los puertos preview van
+en `8100–8999`.
+
 
 ---
 

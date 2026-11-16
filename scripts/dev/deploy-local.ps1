@@ -8,7 +8,7 @@
 #
 # Que levanta:  worker (8787) . MCP (MCP_PORT) . monitor . web (3000)
 # Que NO levanta (dependencias del entorno, se comprueban):
-#   PostgreSQL 5432 . Redis 6379 . Anvil 8545 (chainId 81234)
+#   PostgreSQL 5432 . Redis 6379 . Anvil 8545 (chainId 31337)
 #
 # Notas:
 #   - Mantener este fichero en ASCII puro: PowerShell 5.1 lee los .ps1 sin BOM como ANSI y los

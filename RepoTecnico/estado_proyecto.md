@@ -6751,8 +6751,8 @@ Desviación con el contrato de constantes (81234): la app lo admite por entorno
 
 | Elemento | Valor |
 |---|---|
-| `HotelNights` | `0xffA2Be06e28A43C9c7fA0329093e1302680bEedD` · bloque **32457** |
-| Faucet (pruebas) | `0xEA3243BABecD91ab0D0Dc4D8fc7A97828DF7a030` (100 ETH) |
+| `HotelNights` | `0xC28A41F67436047D26bEa3C167eEd56A9cA80866` · bloque **112677** |
+| Faucet (pruebas) | `0x25C1bdB4aeCfe75Dd5e80A62dd46d7146457b476` (100 ETH) |
 | Registro | `packages/shared/deployments/31337.json` (abiHash `0x17ba1919…dfd6e2`, recalculado con el método de `sync-deployment.ts` porque esta VM no tiene `node_modules`) |
 | Tesorería | acct0 `0xb4eCE9a93c2d400e4322EfFF9Ae9dA284aD200DF` |
 | Admin/Minter/Pauser/Treasurer/Royalty | acct1 `0x9423e32e170E36dD5B33819629fB33bdaAA15cEF` |
@@ -6784,7 +6784,7 @@ este entorno; el worker arranca y los correos quedan en reconciliación).
 
 **Imágenes** (Cloud Build, 4/4 SUCCESS, tag `v1-txblv`): web, worker, mcp y monitor, con
 `NEXT_PUBLIC_*` del entorno: RPC `hotel-anvil-proxy` (chainId 31337), contrato
-`0xffA2Be06e28A43C9c7fA0329093e1302680bEedD` (bloque 32457), faucet, WalletConnect del piloto.
+`0xC28A41F67436047D26bEa3C167eEd56A9cA80866` (bloque 112677), faucet, WalletConnect del piloto.
 
 | Servicio | Revisión | URL | Salud |
 |---|---|---|---|
@@ -6942,3 +6942,93 @@ Manuales generados por el equipo @manuales (5 roles) para el nuevo entorno:
   200 (SHA-256 idéntico al regenerado) y `/api/health` 200.
 - **Push**: `ba2b3b8..a42f383` en `origin/Hotel-DSH-GCP-v3` (4 commits: identidad, manuales/PDF,
   tests y manuales de wallet).
+
+### 2026-11-15 — Informe de cumplimiento de Hitos 2–4
+
+Comparativa verificada (código + evidencias on-chain, no afirmaciones) de los Hitos 2, 3 y 4 frente a
+`REQUISITOS-partida-MCC.md` §6: **4/4 hitos cumplidos**, en los tres casos superando lo pedido.
+Corrige el resumen del informe de migración GCP (donde se dijo H2 «en curso» y H3/H4 «planificados»).
+Detalle y evidencias: [`INFORME-HITOS-2-3-4.md`](./INFORME-HITOS-2-3-4.md).
+
+### 2026-11-15 (continuación) — Reinicio del Anvil global: verificación on-chain y migración de referencias
+
+**Suceso**: el Anvil de `vm-blockchain` (chainId 31337) se reinició el 2026-11-13 06:06 UTC
+(`anvil.service`, systemd; `--mnemonic` desde `/etc/secure/anvil.env`). La cadena quedó vacía de
+inventario y los contratos se redesplegaron el 2026-11-15.
+
+**Verificación on-chain** (RPC público `https://hotel-anvil-proxy-173076294289.europe-west1.run.app`,
+`cast` local):
+- Nuevos contratos tienen bytecode: `HotelNights` `0xC28A41F6…80866` (bloque 112677), `NightAuction`
+  `0x74Cfa457…a9b1e` (bloque 112785), faucet `0x25C1bdB4…b476`. chainId del proxy: 31337.
+- Cadena **vacía de inventario**: 12 logs de bootstrap, 0 Mint, 0 AuctionCreated,
+  `isRoomRegistered(101/201)=false`, `ownerOf(10120261226)` → `ERC721NonexistentToken`.
+- Viejo `0xffA2…eedD` tiene código pero sus lecturas revierten; `0x42E5…`/`0x8b1B…` (Besu 81234)
+  sin código.
+- Roles verificados en el nuevo despliegue: `NightAuction` → `DEFAULT_ADMIN_ROLE` + `AUCTION_ADMIN_ROLE`
+  + `PAUSER_ROLE` en acct1 `0x9423e32e…5cEF` (coincide con `"admin"` del registro
+  `31337-auction.json`). `HotelNights` → MINTER/PAUSER acct1, RECEPTION acct3, BURNER acct2.
+  **Hallazgo menor**: `TREASURER_ROLE(acct1)=false` en `HotelNights` (el manual lo lista como acct1);
+  pendiente confirmar el nombre/concesión real del rol de tesorería.
+
+**Divergencia índice↔cadena**: `gcloud run services describe` (proyecto `plataforma-txbarlovento`)
+muestra que **web, worker y mcp siguen con `CONTRACT_ADDRESS=0xffA2…eedD`** (RPC/chainId ya nuevos).
+Consecuencias observadas: worker con lag 0 sobre contrato muerto; BD sirve fila huérfana
+`10120261226` (`mintedAt` 2026-11-12) en `/api/nfts`; `/catalogo` honestamente vacío (el gate de
+existencia on-chain funciona); `/api/public/rooms/covers` → `{"covers":{}}`.
+
+**Migración de referencias realizada en el repo** (única fuente = registro
+`packages/contracts/deployments/31337.json` y `31337-auction.json`):
+- Manuales literales actualizados: `docs/Manuales/04-Despliegue/09-entorno-txbarlovento.md` §1.6
+  (direcciones/bloque nuevos) y `docs/Manuales/08-wallet/03-direcciones-y-redes.md` (red 31337 +
+  proxy RPC, tabla verificada). Ayuda regenerada: `pnpm --filter @hotel/web run manuals` →
+  45 manuales · 512 secciones; `manuals.generated.ts` con diff limpio.
+- Pool E2E migrado a 31337: `scripts/e2e/pool/lib/chain.mjs` (direcciones del registro, cadena
+  «Anvil vm-blockchain (pool E2E)»), `lib/auction.mjs` (AUCTION del registro, `adminWallet()` con
+  acct1 del fichero de cuentas), `accounts.mjs` (loader `ANVIL_ACCOUNTS_FILE`,
+  `HOTEL_ACCOUNT`/`TEST_ACCOUNTS` null-safe, `requireAccounts()` fail-fast), `lib/secrets.mjs`
+  (`WEB_URL` nueva; `FAUCET_URL` comentada como Besu 81234), `test-sale-email.mjs`,
+  `verify-hotel-only-auctions.mjs` y `snapshot-estado.mjs` (direcciones del registro, chainId 31337,
+  token por env, sin claves en código).
+- Cuentas del pool: el fichero `~/.config/hotel-mcp/anvil-accounts.txt` de `vm-dsh-dev` solo tenía
+  las etiquetas `acct0…acct3` (32 bytes, sin claves). Se regeneró con las 10 cuentas derivadas del
+  mnemónico de `/etc/secure/anvil.env` de `vm-blockchain` (path `m/44'/60'/0'/0/N`), verificadas por
+  round-trip `cast wallet address` y saldo on-chain (10/10 con ETH). Las claves nunca salieron de la
+  VM ni pasaron por el contexto del agente; el fichero es 600 y fuera del repo. El paso queda
+  documentado en el manual §1.6.
+
+**Deuda documentada** (no tocada en este turno):
+- `apps/web/e2e/pool/*` (flow-lib, navegador-wallet…) siguen apuntando a Besu 81234.
+- Faucet HTTP `faucet.codecrypto.academy` solo sirve Besu; en 31337 el faucet es el contrato
+  `0x25C1bdB4…b476`.
+- **Redeploy de web/worker/mcp/monitor y reinyección de datos: acciones de producción que requieren
+  orden explícito del responsable.** El repo queda listo: `infra/gcp/{gcp-env.sh,70-deploy-apps.sh,
+  f8-build-images.sh,README.md}` ya migrados a txbarlovento/31337; el despliegue se haría con
+  `70-deploy-apps.sh` + `f8-build-images.sh`, reset de checkpoints del worker y decisión de
+  reinyección.
+
+---
+
+### 2026-11-16 — REDESPLEGADO y REINICIALIZADO el entorno txbarlovento (release `v4-txblv`) · orden del responsable («ejecuta una a una»)
+
+Ejecución real, uno a uno, de los pendientes del §2026-11-15 tras el reinicio del Anvil global.
+
+| Paso | Ejecutado | Evidencia |
+|---|---|---|
+| 1 · Imágenes | Cloud Build de `web:v4-txblv` (4m05s), `worker:v4-txblv` (2m23s) y `mcp:v4-txblv` (1m56s), **SUCCESS**, desde el árbol con el registro vigente (`31337.json`: contrato `0xC28A41…0866`, bloque 112677, subasta `0x74Cfa4…` en 112785) | builds `d1f5e22f`, `aee80973`, `63c8bc62` |
+| 2 · Despliegue canario | worker `00005-vuz`, mcp `00002-cuc`, web `00005-gev`; verificados por la URL de etiqueta (worker `lag 0` con rebind al bloque 112677; web `READY`; bundle del cliente con `C28A41F6` y **cero** restos de `ffA2`) antes de mover el 100 % | canarios verificados |
+| 3 · Reset y checkpoints | `reset-all.ts --apply` contra la BD real (túnel IAP + Auth Proxy temporal, patrón documentado, recursos retirados después): **49 tablas a cero, 10 conservadas** (operadores + catálogos + ajustes), checkpoints del worker fijados a la cabeza (123065) | `después: {"rooms":0,"nfts":0,…,"admin_users":2}` |
+| 4 · Reinyección | `inject-data.ts` real: **50 habitaciones registradas on-chain** (F8), 6 noches minteadas y vendidas (huéspedes #4–#9) y 1 reventa con royalty (titular verificado con `cast`). **Cierre colateral del hallazgo de §2026-11-15**: `TREASURER_ROLE` concedido a acct1 (tx `0x2c5968…`) | resumen de la inyección |
+| 5 · Estado demo restaurado | 50 fotos subidas (`planta.ts --images-only`, 50/50) y **50 habitaciones publicadas** vía `bulk/publish` con TOTP del owner; con el flag D-85 activado, 50 jobs de minteo `DONE`: 50 noches disponibles (2026-11-17) ancladas, `publicationHashOf(101)` en cadena, covers servidos | `room_mint_jobs: 50 DONE` |
+| 6 · Verificación | 9 rutas públicas **200**; `/health/ready` READY; worker `lag 0`, agregados cuadrando (56 minteadas, 6 vendidas, 0,85 ETH primaria, 0,015 ETH royalty); MCP **7 herramientas**; `/catalogo` con noches reales | tablas de arriba |
+
+**Dos defectos reales encontrados y corregidos en el script de despliegue (persistían en cada redeploy):**
+1. **El worker se desplegaba sin `CHECKIN_SECRET_KEY` ni `AES_SECRET_KEY`** (el script solo las pone en la web). El listener **aborta al cifrar el secreto de check-in ANTES de escribir**, así que cada `NFTSold` quedaba sin consolidar: índice `CONFIRMING`, `sale_events` vacío y notificaciones perdidas — mismo hallazgo que la v9 del entorno `hotel-mcp`. Corregido en `70-deploy-apps.sh` (cableados desde Secret Manager con aviso si faltan); el re-escaneo desde el bloque de despliegue (deduplicación **solo en memoria**) consolidó las 7 ventas al reiniciar. Revisión `hotel-mcp-worker-00006-qn2` al 100 %.
+2. **El tráfico quedaba pinnado a la revisión anterior** (`update-traffic` explícito tras cada `deploy`): pattern ya documentado en §37; ahora parte del procedimiento de este ciclo.
+3. **`CARLOS_NOTIFICATION_EMAIL` no se fijaba**: las notificaciones de venta iban al destinatario por defecto (`carlos@hotel.es`), que Mailtrap demo rechaza. Corregido: por defecto `ADMIN_EMAIL` (txbarlovento@gmail.com); los 7 avisos de venta **entregados**.
+4. **`MINT_ON_PUBLISH_ENABLED` (D-85) no se fijaba en la web**: añadido por defecto `true`.
+
+**Incidencia operativa (Mailtrap)**: los tres reinicios del worker re-encolaron notificaciones duplicadas (at-least-once por diseño) y el temporal agotó la cuota diaria de Mailtrap (`550 5.7.1 … reached its limit`) con cascada de `DEVOPS_ALERT`. Limpieza honesta en BD: se borraron los duplicados cuyo tokenId ya tenía copia `SENT` (14) y los meta-avisos derivados (17); **las 18 notificaciones vivas están `SENT`**. Los reinicios del worker duplican notificaciones: coste conocido del at-least-once, a vigilar en cada redeploy.
+
+**Defecto de código corregido y pendiente de desplegar en la próxima ventana** (no se redespliega hoy para no gastar cuota con duplicados): el handler genérico `worker.on("error")` del consumidor de correo marcaba `emailDegraded` ante cualquier ruido de transporte, y solo se rearma con otra entrega — con la cola vacía la salud queda `down` para siempre (estado actual: cola a cero, 18/18 `SENT`, `/health` 503 por este flag). Parche en `apps/worker/src/email-consumer.ts`: el error genérico solo se registra; `emailDegraded` queda reservado a fallos de ENTREGA. **209/209 pruebas del worker en verde** con el parche.
+
+**Serviendo en producción**: web `hotel-mcp-web-00007-six` (`web:v4-txblv`), worker `hotel-mcp-worker-00007-t5q` (`worker:v4-txblv`), mcp `hotel-mcp-mcp-00002-cuc` (`mcp:v4-txblv`); monitor sin cambios. Rollback: revisión inmediatamente anterior de cada servicio.

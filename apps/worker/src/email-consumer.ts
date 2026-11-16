@@ -217,8 +217,11 @@ export function startEmailConsumer(deps: EmailConsumerDeps): EmailConsumer {
     }
   });
   worker.on("error", (error: Error) => {
+    // Ruido de transporte (p. ej. reconexión de Redis en idle): solo se registra. NO marca
+    // `emailDegraded`: ese flag solo lo activa un fallo de ENTREGA y solo se rearma con una
+    // entrega correcta; si el ruido lo activara con la cola vacía, la salud quedaría `down`
+    // para siempre (observado en producción el 2026-11-16: cola a cero, todo `SENT`, /health 503).
     logger.error({ error: error.message }, "error del consumidor de la cola de correo");
-    onFailed?.();
   });
 
   return {

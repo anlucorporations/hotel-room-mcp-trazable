@@ -1,8 +1,8 @@
 # Infraestructura GCP — hotelMCP
 
 Infraestructura como código (scripts `gcloud` idempotentes) del proyecto GCP
-**hotelMCP** (`hotel-mcp`), creado en la carpeta *Development* de la
-organización `anlucorporations-org`.
+**plataforma-txbarlovento** (nº `173076294289`, cuenta de txbarlovento@gmail.com,
+sin organización ni carpeta padre, facturación `01E9E1-5892F8-EC5643`).
 
 > Estado: **preparado, desplegado y verificado** el 2026-09-25. Detalle completo en
 > [`RepoTecnico/infraestructura_gcp.md`](../../RepoTecnico/infraestructura_gcp.md)
@@ -24,14 +24,14 @@ Las imágenes se construyen con Cloud Build
 
 | Recurso | Identificador |
 |---|---|
-| Proyecto | `hotel-mcp` (nombre visible `hotelMCP`, nº `475955050238`) |
-| Carpeta | `Development` (`583743482796`) |
+| Proyecto | `plataforma-txbarlovento` (nº `173076294289`) |
 | Región | `europe-west1` |
-| Artifact Registry | `europe-west1-docker.pkg.dev/hotel-mcp/hotel-mcp` (Docker) |
+| Artifact Registry | `europe-west1-docker.pkg.dev/plataforma-txbarlovento/hotel-mcp` (Docker) |
 | Cloud SQL | `hotel-mcp-pg` — PostgreSQL 18, IP privada, base `hotel_nft`, usuario `hotel_admin` |
 | VPC | `hotel-mcp-vpc` + subred `hotel-mcp-euw1` (10.10.0.0/24) + Private Service Access |
-| Cloud Run (runtime) | `hotel-mcp-run@hotel-mcp.iam.gserviceaccount.com` |
-| CI/CD | `ci-deployer@hotel-mcp.iam.gserviceaccount.com` |
+| Cloud Run (runtime) | `hotel-mcp-run@plataforma-txbarlovento.iam.gserviceaccount.com` |
+| CI/CD | `ci-deployer@plataforma-txbarlovento.iam.gserviceaccount.com` |
+| Red blockchain | Anvil en `vm-blockchain` (chainId **31337**): RPC interno `http://10.140.0.4:8546` (servidores) y proxy público `https://hotel-anvil-proxy-173076294289.europe-west1.run.app` (navegador) |
 | Secret Manager | `hotel-db-password`, `hotel-session-secret`, `hotel-jwt-secret`, `hotel-ticket-signing-secret`, `hotel-checkin-secret-key`, `hotel-aes-secret-key` |
 | Workload Identity | pool `github-pool` (provider `github-provider`), pool `gitlab-pool` (provider `gitlab-provider`) |
 
@@ -74,8 +74,8 @@ jobs:
     steps:
       - uses: google-github-actions/auth@v2
         with:
-          workload_identity_provider: projects/475955050238/locations/global/workloadIdentityPools/github-pool/providers/github-provider
-          service_account: ci-deployer@hotel-mcp.iam.gserviceaccount.com
+          workload_identity_provider: projects/173076294289/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+          service_account: ci-deployer@plataforma-txbarlovento.iam.gserviceaccount.com
 ```
 
 ### GitLab CI (autoalojado `gitlab.codecrypto.academy`)
@@ -84,12 +84,12 @@ jobs:
 deploy:
   id_tokens:
     GCP_ID_TOKEN:
-      aud: https://iam.googleapis.com/projects/475955050238/locations/global/workloadIdentityPools/gitlab-pool/providers/gitlab-provider
+      aud: https://iam.googleapis.com/projects/173076294289/locations/global/workloadIdentityPools/gitlab-pool/providers/gitlab-provider
   script:
     - echo "$GCP_ID_TOKEN" > /tmp/token
     - gcloud iam workload-identity-pools create-cred-config \
-        projects/475955050238/locations/global/workloadIdentityPools/gitlab-pool/providers/gitlab-provider \
-        --service-account=ci-deployer@hotel-mcp.iam.gserviceaccount.com \
+        projects/173076294289/locations/global/workloadIdentityPools/gitlab-pool/providers/gitlab-provider \
+        --service-account=ci-deployer@plataforma-txbarlovento.iam.gserviceaccount.com \
         --output-file=/tmp/creds.json \
         --credential-source-file=/tmp/token
     - export GOOGLE_APPLICATION_CREDENTIALS=/tmp/creds.json

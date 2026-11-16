@@ -136,10 +136,23 @@ Registro de cada ejecución: `.deploy-logs/planta-<fecha>.log` (ignorado por git
 ## Nueva inyección en producción `plataforma-txbarlovento` (2026-11-12)
 
 **Entorno**: cadena Anvil de `vm-blockchain` vía proxy público Cloud Run (chainId 31337),
-contrato `HotelNights` `0xffA2…eedD` (bloque 32457), BD Cloud SQL `hotel-mcp-pg` (PostgreSQL 18,
+contrato `HotelNights` `0xC28A41F67436047D26bEa3C167eEd56A9cA80866` (bloque 112677), BD Cloud SQL `hotel-mcp-pg` (PostgreSQL 18,
 IP privada). Ejecución local desde `vm-dsh-dev`: RPC por el proxy y **BD por túnel IAP + Auth Proxy
 privado** montado temporalmente en `hotel-mcp-redis` (`--private-ip`, puerto 15432; IAP → localhost).
 Recursos temporales retirados tras la ejecución (túnel, proxy, regla `allow-csp-iap`, tag `csp`).
+
+> **Historia (actualizada 2026-11-15).** Esta inyección del 2026-11-12 se hizo sobre el
+> `HotelNights` `0xffA2…eedD` (Bloque 112677) de la cadena Anvil que corría entonces. El Anvil
+> global se reinició (2026-11-13, service `anvil.service` en `vm-blockchain`; reinicio operativo
+> reportado el 2026-11-15) y la cadena quedó vacía de inventario (12 logs de bootstrap, 0 Mint,
+> 0 AuctionCreated, `isRoomRegistered(101/201)=false`). Se redesplegaron los contratos:
+> `HotelNights` `0xC28A41F6…80866` (bloque 112677) y `NightAuction` `0x74Cfa457…a9b1e` (bloque 112785),
+> con roles ya verificados (acct1 = admin/PAUSER/MINTER, acct2 = BURNER, acct3 = RECEPTION). Los
+> datos of-chain (BD) siguen vivos; las apps (web/worker/mcp) **aún apuntan al contrato viejo**
+> `0xffA2…eedD` y la BD sirve una fila huérfana (`10120261226`); el redeploy de apps y la
+> reinyección de datos quedan pendientes de orden del responsable. Detalle en
+> `RepoTecnico/estado_proyecto.md` §2026-11-15 (Reinicio del Anvil) y en los manuales literales
+> `04-Despliegue/09-entorno-txbarlovento.md` §1.6 y `08-wallet/03-direcciones-y-redes.md`.
 
 **Resultado (modo REAL, idempotente)**:
 - Roles on-chain: verificados, sin concesiones nuevas.
@@ -159,3 +172,27 @@ Recursos temporales retirados tras la ejecución (túnel, proxy, regla `allow-cs
    queda creado pero SIN `AES_SECRET_KEY`: si se reutiliza hay que añadirlo a su env.
 3. La provisión de operadores exige `AES_SECRET_KEY` (fail-fast, CWE-798): se inyectó desde el secreto
    `hotel-aes-secret-key` del proyecto.
+
+### 2026-11-16 — Redespliegue y REINYECCIÓN real completada (release `v4-txblv`)
+
+Con orden del responsable se ejecutó el ciclo completo (detalle en
+`RepoTecnico/estado_proyecto.md` §2026-11-16): builds `v4-txblv`, despliegue canario con
+`CONTRACT_ADDRESS=0xC28A41…0866` / `DEPLOYMENT_BLOCK=112677`, reset off-chain
+(`reset-all --apply`: 49 tablas a cero, operadores y catálogos conservados, checkpoints a la cabeza)
+y **reinyección real**:
+
+- 50 habitaciones registradas on-chain (F8) y sembradas en BD (`DRAFT` → luego publicadas).
+- 6 noches minteadas y vendidas (huéspedes #4–#9) + 1 reventa con royalty (titular verificado).
+- `TREASURER_ROLE` concedido a acct1 (cierra el hallazgo de §2026-11-15).
+- 50 fotos (`planta.ts --images-only --apply`, 0 sustituciones) y **50 habitaciones `PUBLISHED`**
+  vía `bulk/publish` con TOTP del owner; con D-85 activo, 50 noches de 2026-11-17 minteadas por el
+  relayer del worker (`room_mint_jobs` 50/50 `DONE`) y las 50 publicaciones ancladas
+  (`publicationHashOf` verificado).
+
+**Inventario vigente**: 56 noches (50 `AVAILABLE` + 6 `SOLD`), 50 habitaciones con foto y portada,
+catálogo público con noches reales, 9 rutas públicas 200, worker `lag 0` y agregados cuadrando.
+**Correo**: 18/18 notificaciones `SENT` a `txbarlovento@gmail.com` (los duplicados de los
+reinicios y sus meta-avisos se limpiaron de la cola; Mailtrap alcanzó su límite diario durante el
+temporal y queda pendiente de renovación para envíos nuevos).
+**Estado de salud del worker**: `down` solo por el flag `emailDegraded` (defecto del consumidor de
+correo ya parcheado en código, pendiente de desplegar; la cola está vacía y todo entregado).

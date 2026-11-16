@@ -1,18 +1,22 @@
 /**
- * Compra una noche de prueba (cuenta Anvil #5) para disparar el aviso de venta del worker
- * y comprobar que el SMTP de Mailtrap entrega el correo (health.emailDegraded vuelve a false).
+ * Compra una noche de prueba (cuenta #5 del pool) para disparar el aviso de venta del worker
+ * y comprobar que el correo de venta se entrega (health.emailDegraded vuelve a false).
+ *
+ * Usa el contrato del registro (HotelNights del chainId 31337) y claves del fichero de cuentas
+ * de la VM (vm-dsh-dev). Falla rápido sin claves; nunca inventa una.
+ *
+ * Uso: node test-sale-email.mjs <tokenId>
  */
-import { createPublicClient, createWalletClient, defineChain, http, parseAbi } from "viem";
+import { createWalletClient, http, parseAbi } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
+import { HOTEL_NIGHTS, hotelAbi, client as pub, chain } from "./lib/chain.mjs";
+import { RPC_URL } from "./lib/secrets.mjs";
+import { TEST_ACCOUNTS, requireAccounts } from "./accounts.mjs";
 
-const RPC = "https://besu.alumnos.codecrypto.academy";
-const HOTEL = "0x8b1B398b9c49AFE6394aaE438f6F2E8039120253";
-const KEY = "0x8b3a350cf5c34c9194ca85829a2df0ec3153be0318b5e2d3348e872092edffba"; // cuenta 5
-const TOKEN = 10720261215n; // simple 104 · 17/11/2026, aún del hotel
+const TOKEN = BigInt(process.argv[2] ?? process.env.TOKEN_ID ?? "");
 
-const chain = defineChain({ id: 81234, name: "Codecrypto Besu", nativeCurrency: { name: "CC", symbol: "CC", decimals: 18 }, rpcUrls: { default: { http: [RPC] } } });
-const pub = createPublicClient({ chain, transport: http(RPC) });
-const wallet = createWalletClient({ account: privateKeyToAccount(KEY), chain, transport: http(RPC) });
+if (!TOKEN) throw new Error("test-sale-email.mjs: se requiere un tokenId (el pool de la cadena nueva está vacía).");
+
 const abi = parseAbi([
   "function buy(uint256 tokenId) payable",
   "function priceOf(uint256 tokenId) view returns (uint256)",
@@ -20,11 +24,21 @@ const abi = parseAbi([
   "function ownerOf(uint256 tokenId) view returns (address)",
 ]);
 
-const sold = await pub.readContract({ address: HOTEL, abi, functionName: "soldOnce", args: [TOKEN] });
-if (sold) { console.log("La noche ya está vendida, no se dispara venta."); process.exit(0); }
-const price = await pub.readContract({ address: HOTEL, abi, functionName: "priceOf", args: [TOKEN] });
-console.log("compra", TOKEN.toString(), "precio", price.toString());
-const hash = await wallet.writeContract({ address: HOTEL, abi, functionName: "buy", args: [TOKEN], value: price });
-await pub.waitForTransactionReceipt({ hash });
-const owner = await pub.readContract({ address: HOTEL, abi, functionName: "ownerOf", args: [TOKEN] });
-console.log("tx", hash, "owner", owner);
+requireAccounts("test-sale-email.mjs");
+const buyer = TEST_ACCOUNTS[0]; // cuenta 5 del pool (invitado)
+if (!buyer) throw new Error("test-sale-email.mjs: TEST_ACCOUNTS no disponible");
+
+const wallet = createWalletClient({ account: privateKeyToAccount(buyer.privateKey), chain, transport: http(RPC_URL) });
+
+async function main() {
+  const sold = await pub.readContract({ address: HOTEL_NIGHTS, abi, functionName: "soldOnce", args: [TOKEN] });
+  if (sold) { console.log("La noche ya está vendida, no se dispara venta."); process.exit(0); }
+  const price = await pub.readContract({ address: HOTEL_NIGHTS, abi, functionName: "priceOf", args: [TOKEN] });
+  console.log("compra", TOKEN.toString(), "precio", price.toString());
+  const hash = await wallet.writeContract({ address: HOTEL_NIGHTS, abi, functionName: "buy", args: [TOKEN], value: price });
+  const receipt = await pub.waitForTransactionReceipt({ hash });
+  const owner = await pub.readContract({ address: HOTEL_NIGHTS, abi, functionName: "ownerOf", args: [TOKEN] });
+  console.log("tx", hash, "status", receipt.status, "owner", owner);
+}
+
+main().catch((error) => { console.error(error); process.exit(1); });

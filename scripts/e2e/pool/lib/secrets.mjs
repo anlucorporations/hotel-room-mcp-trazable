@@ -21,7 +21,18 @@ export function readGcpDocField(field) {
   return m ? m[1].trim() : null;
 }
 
-export const WEB_URL = process.env.WEB_URL ?? "https://hotel-mcp-web-d6jlzeq5yq-ew.a.run.app";
-export const RPC_URL = process.env.RPC_URL ?? "https://besu.alumnos.codecrypto.academy";
+/**
+ * URL del frontend de producción (Cloud Run, proyecto `plataforma-txbarlovento`).
+ * El RPC público es el proxy de Anvil (`hotel-anvil-proxy`); la web lo expone como
+ * `NEXT_PUBLIC_RPC_URL` y el pool lo consume vía `RPC_URL`.
+ */
+export const WEB_URL = process.env.WEB_URL ?? "https://hotel-mcp-web-173076294289.europe-west1.run.app";
+export const RPC_URL = process.env.RPC_URL ?? "https://hotel-anvil-proxy-173076294289.europe-west1.run.app";
+/**
+ * `FAUCET_URL` apunta al faucet de Codecrypto (red Besu 81234, `https://faucet.codecrypto.academy`).
+ * El entorno txbarlovento (Anvil 31337) tiene su propio faucet on-chain (`0x25C1bdB4…b476`,
+ * 100 ETH, verificado); para pedir ETH nativa se usa directamente el contrato o `cast send` con
+ * una clave del pool. No se puede usar este faucet HTTP en 31337.
+ */
 export const FAUCET_URL = process.env.FAUCET_URL ?? "https://faucet.codecrypto.academy";
-export const CHAIN_ID = Number(process.env.CHAIN_ID ?? 81234);
+export const CHAIN_ID = Number(process.env.CHAIN_ID ?? 31337);

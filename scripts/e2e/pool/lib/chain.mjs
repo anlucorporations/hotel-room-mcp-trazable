@@ -1,17 +1,25 @@
+import { readFileSync } from "node:fs";
 import { createPublicClient, http, defineChain } from "viem";
 import { RPC_URL, CHAIN_ID } from "./secrets.mjs";
 
-export const besu = defineChain({
+/**
+ * Dirección de los contratos del entorno: se lee del registro de despliegue para NO tener una
+ * segunda copia que pueda quedarse caduca (el 2026-11-15 el Anvil se reinició y se redesplegó).
+ *   · HotelNights  → packages/contracts/deployments/31337.json
+ *   · NightAuction → packages/contracts/deployments/31337-auction.json
+ */
+const REG = new URL("../../../../packages/contracts/deployments/31337.json", import.meta.url);
+const REG_AUCTION = new URL("../../../../packages/contracts/deployments/31337-auction.json", import.meta.url);
+export const HOTEL_NIGHTS = JSON.parse(readFileSync(REG, "utf8")).address;
+export const AUCTION = JSON.parse(readFileSync(REG_AUCTION, "utf8")).address;
+
+export const chain = defineChain({
   id: CHAIN_ID,
-  name: "Codecrypto Besu (pool E2E)",
-  nativeCurrency: { name: "CC", symbol: "CC", decimals: 18 },
+  name: "Anvil vm-blockchain (pool E2E)",
+  nativeCurrency: { name: "ETH", symbol: "ETH", decimals: 18 },
   rpcUrls: { default: { http: [RPC_URL] } },
 });
-
-export const HOTEL_NIGHTS = "0x8b1B398b9c49AFE6394aaE438f6F2E8039120253";
-export const AUCTION = "0x42E5a852Aa5cd4284227796Bc5d2461189A65b8a";
-
-export const client = createPublicClient({ chain: besu, transport: http(RPC_URL) });
+export const client = createPublicClient({ chain, transport: http(RPC_URL) });
 
 export const hotelAbi = [
   { type: "function", name: "ownerOf", stateMutability: "view", inputs: [{ name: "tokenId", type: "uint256" }], outputs: [{ type: "address" }] },
