@@ -7000,11 +7000,8 @@ existencia on-chain funciona); `/api/public/rooms/covers` → `{"covers":{}}`.
 - ~~`apps/web/e2e/pool/*` (flow-lib, navegador-wallet…) siguen apuntando a Besu 81234.~~ **Cerrada el 2026-11-16**: ver §2026-11-16 (continuación 3).
 - Faucet HTTP `faucet.codecrypto.academy` solo sirve Besu; en 31337 el faucet es el contrato
   `0x25C1bdB4…b476`.
-- **Redeploy de web/worker/mcp/monitor y reinyección de datos: acciones de producción que requieren
-  orden explícito del responsable.** El repo queda listo: `infra/gcp/{gcp-env.sh,70-deploy-apps.sh,
-  f8-build-images.sh,README.md}` ya migrados a txbarlovento/31337; el despliegue se haría con
-  `70-deploy-apps.sh` + `f8-build-images.sh`, reset de checkpoints del worker y decisión de
-  reinyección.
+- ~~Redeploy de web/worker/mcp/monitor y reinyección de datos…~~ **Ejecutado el 2026-11-16 con orden
+  del responsable**: ver §2026-11-16 (release `v4-txblv`).
 
 ---
 
@@ -7095,3 +7092,21 @@ viejos). Cambios:
 Verificación: humo de solo-lectura contra la cadena real (ownerOf de 101-20261117 por el proxy) y
 **Playwright 6/6** (`wallet-publicacion` + `asistente`, escritorio y móvil) sobre build de
 producción con env de E2E.
+
+### 2026-11-16 (continuación 4) — Monitor al día y deudas de la §2026-11-15 cerradas
+
+- **Monitor**: el worker pool `hotel-mcp-monitor` quedó del despliegue previo (revisión `00001` con
+  imagen del 11-11, anterior al reset del Anvil). Reconstruido `monitor:v4-txblv-3` (build
+  `254ee10f`, 2m28s) y actualizado el pool con `deploy-monitor.sh` (HTTP 200, 8 env/secretos
+  conservados): revisión `hotel-mcp-monitor-00002-xsc`, `CONDITION_SUCCEEDED`. Su env ya apuntaba
+  al proxy 31337 y a `txbarlovento@gmail.com`; sus sondeos al `/health` del worker son los logs
+  HTTP que aparecen como 503 cuando el worker reportaba `emailDegraded` (comportamiento esperado).
+- **Estado de deudas**: la lista de §2026-11-15 queda con el E2E del pool cerrado (§ continuación 3)
+  y el redeploy/reinicialización ejecutado (§ release `v4-txblv`). Restan fuera del alcance de este
+  agente: (a) el faucet HTTP de codecrypto solo sirve Besu (en 31337 el faucet es el contrato
+  `0x25C1bdB4…b476`) y (b) la CI canónica sin runners de GitLab — ambas requieren acción de
+  infraestructura/cuenta que el agente no puede ejecutar.
+
+**Cuadro de vigencia (todas las piezas de la release)**: web `00007-six` (`v4-txblv`), worker
+`00009-vdp` (`v4-txblv-3`, dedupe + reintento de correo), mcp `00002-cuc` (`v4-txblv`), monitor
+`00002-xsc` (`v4-txblv-3`), proxy del Anvil `00001-zwb` (`anvil-proxy:v1`).
