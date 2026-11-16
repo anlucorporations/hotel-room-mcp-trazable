@@ -72,7 +72,7 @@ const monitorEnvSchema = z.object({
   // ── Cadena y gas (D-12) ──────────────────────────────────────────────────────
   /** RPC a vigilar (por defecto, el de la aplicación). Vacío (`VAR=`) = no definido. */
   CHAIN_RPC_URL: emptyAsUndefined(z.string().url()),
-  CHAIN_ID: z.coerce.number().int().positive().default(81234),
+  CHAIN_ID: z.coerce.number().int().positive().default(31337),
   /**
    * Wallets a vigilar, en formato `nombre=dirección[,nombre=dirección]`. Sin valor, el monitor solo
    * comprueba la viveza de la cadena.

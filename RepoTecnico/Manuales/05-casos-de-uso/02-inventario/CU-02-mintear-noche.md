@@ -31,6 +31,18 @@
 
 ## 2. Recorrido técnico
 
+> **Vigencia 2026-11-16 (D-85, `MINT_ON_PUBLISH_ENABLED=true`).** En producción el minteo de la
+> primera noche ya no lo firma el operador desde el navegador: la **publicación de la habitación**
+> (`POST /api/admin/rooms/bulk/publish`, con TOTP del owner y foto obligatoria —
+> `PUBLISH_REQUIRES_IMAGE`, D-20) encola un job en `room_mint_jobs`
+> (`packages/shared/src/db/migrator.ts:479`) con respuesta best-effort 202, y el relayer del worker
+> (`apps/worker/src/mint-publish-processor.ts:15`, `apps/worker/src/main.ts:232`, `:388`) ejecuta
+> `registerRoom` → `publishRoom` → `mint` con la wallet relayer; solo entonces la habitación pasa a
+> `PUBLISHED`. Si el minteo falla, el job queda `FAILED` y la habitación sigue en DRAFT
+> (`mint-publish-processor.ts:13`–`:14`). Este CU describe el camino manual `/admin/mint`, que
+> sigue disponible en el código (`apps/web/src/app/api/admin/mint/route.ts`); el flujo de
+> publicación es el que alimenta el inventario vigente (50 habitaciones publicadas con foto,
+> noches reales sirviéndose en el catálogo público).
 ### 2.1 Camino principal
 
 1. El operador abre `/admin/mint`. El panel se declara gateado por `MINTER_ROLE`

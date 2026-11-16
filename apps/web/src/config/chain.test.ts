@@ -2,11 +2,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type * as ChainConfig from "./chain";
 
 /**
- * Selección de red del cliente (objetivo 2026-10-13: «usar Besu en vez de Anvil»).
+ * Selección de red del cliente (migración a 31337, 2026-11-16).
  *
- * La red del proyecto es **Besu** (testnet de Codecrypto, `chainId 81234`); Anvil solo es el
- * espejo local de desarrollo/CI con el **mismo** `chainId`. Por eso la cadena se decide por la
- * URL del RPC (localhost ⇒ Anvil) y no por el `chainId`, que es compartido.
+ * La red del proyecto es el **Anvil de producción** (`vm-blockchain`, chainId **31337**). El RPC
+ * local de desarrollo/CI se resuelve por URL (localhost) apuntando a la misma cadena. La red
+ * histórica de Codecrypto (Besu, 81234) solo se activa si se pide explícitamente con
+ * `NEXT_PUBLIC_NETWORK=besu`.
  */
 
 const MANAGED = ["NEXT_PUBLIC_RPC_URL", "NEXT_PUBLIC_NETWORK", "NEXT_PUBLIC_CHAIN_ID"] as const;
@@ -36,46 +37,49 @@ afterEach(() => {
   vi.resetModules();
 });
 
-describe("config/chain · Besu por defecto, Anvil solo en local", () => {
-  it("con RPC remoto (Besu) la cadena activa es la red del proyecto", async () => {
+describe("config/chain · Anvil 31337 por defecto, Besu solo por entorno", () => {
+  it("con RPC remoto del proyecto (Anvil) la cadena activa es la red vigente", async () => {
     setEnv({
-      NEXT_PUBLIC_RPC_URL: "https://besu.alumnos.codecrypto.academy",
+      NEXT_PUBLIC_RPC_URL: "https://hotel-anvil-proxy-173076294289.europe-west1.run.app",
       NEXT_PUBLIC_NETWORK: undefined,
-      NEXT_PUBLIC_CHAIN_ID: "81234",
+      NEXT_PUBLIC_CHAIN_ID: "31337",
     });
 
     const { activeChain, isLocalRpc } = await loadChain();
 
-    expect(isLocalRpc("https://besu.alumnos.codecrypto.academy")).toBe(false);
-    expect(activeChain.id).toBe(81234);
-    expect(activeChain.name).toBe("Codecrypto Besu");
-    expect(activeChain.rpcUrls.default.http[0]).toBe("https://besu.alumnos.codecrypto.academy");
+    expect(isLocalRpc("https://hotel-anvil-proxy-173076294289.europe-west1.run.app")).toBe(false);
+    expect(activeChain.id).toBe(31337);
+    expect(activeChain.name).toBe("Anvil Hotel Marina del Sol");
+    expect(activeChain.rpcUrls.default.http[0]).toBe(
+      "https://hotel-anvil-proxy-173076294289.europe-west1.run.app",
+    );
   });
 
-  it("con RPC local se usa el espejo Anvil (mismo chainId)", async () => {
+  it("con RPC local se usa la misma cadena apuntando al RPC local", async () => {
     setEnv({
       NEXT_PUBLIC_RPC_URL: "http://127.0.0.1:8545",
       NEXT_PUBLIC_NETWORK: undefined,
+      NEXT_PUBLIC_CHAIN_ID: "31337",
+    });
+
+    const { activeChain } = await loadChain();
+
+    expect(activeChain.id).toBe(31337);
+    expect(activeChain.name).toBe("Anvil Hotel Marina del Sol");
+    expect(activeChain.rpcUrls.default.http[0]).toBe("http://127.0.0.1:8545");
+  });
+
+  it("NEXT_PUBLIC_NETWORK=besu activa la red histórica de Codecrypto (81234)", async () => {
+    setEnv({
+      NEXT_PUBLIC_RPC_URL: "https://besu.alumnos.codecrypto.academy",
+      NEXT_PUBLIC_NETWORK: "besu",
       NEXT_PUBLIC_CHAIN_ID: "81234",
     });
 
     const { activeChain } = await loadChain();
 
     expect(activeChain.id).toBe(81234);
-    expect(activeChain.name).toContain("Anvil");
-    expect(activeChain.rpcUrls.default.http[0]).toBe("http://127.0.0.1:8545");
-  });
-
-  it("NEXT_PUBLIC_NETWORK=anvil fuerza el modo desarrollo aunque el RPC sea remoto", async () => {
-    setEnv({
-      NEXT_PUBLIC_RPC_URL: "https://besu.alumnos.codecrypto.academy",
-      NEXT_PUBLIC_NETWORK: "anvil",
-      NEXT_PUBLIC_CHAIN_ID: "81234",
-    });
-
-    const { activeChain } = await loadChain();
-
-    expect(activeChain.name).toContain("Anvil");
+    expect(activeChain.name).toBe("Codecrypto Besu");
   });
 
   it("una chainId distinta (p. ej. Polygon) se declara por entorno", async () => {

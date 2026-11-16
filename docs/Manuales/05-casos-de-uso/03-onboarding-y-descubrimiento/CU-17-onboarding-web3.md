@@ -32,7 +32,8 @@ La misma barra de conexión se usa en el panel del hotel. Allí sirve para entra
 - Instala la cartera en el navegador si aún no la tienes. El sistema te muestra un enlace de descarga.
 - Crea una cartera nueva o abre una que ya uses.
 - Guarda bien la frase de recuperación. Es la llave maestra de tu cartera. No la compartas con nadie.
-- Ten a mano la red del hotel. Si no la tienes añadida, el sistema intentará añadirla al cambiarte.
+- Ten a mano la red del hotel: **Anvil, chainId 31337**, con moneda **ETH**. Si no la tienes
+  añadida, el sistema intentará añadirla al cambiarte.
 - Comprueba que la cartera no está bloqueada. Algunas piden una contraseña al abrir el navegador.
 - No necesitas dinero real. La red del proyecto es de pruebas.
 

@@ -12,7 +12,7 @@
  *   5. **RPC caído** (`http://127.0.0.1:1`): el anclaje falla y la fila se reprograma con el backoff
  *      (30 s) sin perderse.
  *
- * Requisitos: Anvil en 81234 con `HotelOperations` desplegado y el rol del jefe concedido (lo hace
+ * Requisitos: Anvil en 31337 (red vigente) con `HotelOperations` desplegado y el rol del jefe concedido (lo hace
  * `scripts/smoke-operations.sh`). Evidencia en `RepoTecnico/evidencias/f3-anchor-outbox-e2e.json`.
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";

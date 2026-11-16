@@ -47,7 +47,7 @@
  *
  * ── Red del proyecto (Besu de Codecrypto) ───────────────────────────────────────────────────────
  *
- *   RPC_URL=https://besu.alumnos.codecrypto.academy CHAIN_ID=81234 \
+ *   RPC_URL=https://hotel-anvil-proxy-173076294289.europe-west1.run.app CHAIN_ID=31337 \
  *   CONTRACT_ADDRESS=0x676f…d9C DATABASE_URL=postgres://… DEPLOYER_PRIVATE_KEY=0x… \
  *   pnpm --filter @hotel/contracts exec tsx scripts/inject-data.ts --dry-run
  *

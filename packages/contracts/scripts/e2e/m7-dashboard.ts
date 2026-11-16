@@ -55,7 +55,7 @@ import { startWorkerHttpServer } from "../../../../apps/worker/src/http-server";
  *   E. **Titularidad on-chain (deuda de M5 asignada a M7)**: tras la reventa manda el dueño nuevo y
  *      `ownerOf` de una noche quemada revierte (clasificación «no existe»).
  *
- * Uso: `pnpm test:e2e:m7` (Anvil 81234 con el contrato desplegado y PostgreSQL levantados).
+ * Uso: `pnpm test:e2e:m7` (Anvil 31337 con el contrato desplegado y PostgreSQL levantados).
  */
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, "..", "..", "..", "..");

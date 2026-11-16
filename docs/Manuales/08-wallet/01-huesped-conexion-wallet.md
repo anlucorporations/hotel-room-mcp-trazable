@@ -25,7 +25,7 @@
 1. Pulsa el icono de tu cartera y abre el selector de redes.
 2. Si ves la red del hotel en la lista, selecciónala.
 3. Si no la ves, la web la añade por ti: al pulsar **Cambiar de red**, tu cartera te pide permiso para añadirla.
-4. Acepta. La red se llama **Codecrypto Besu (Anvil dev)**.
+4. Acepta. La red se llama **Anvil Hotel Marina del Sol** (chainId 31337).
 
 ### Parte 3: conectar
 

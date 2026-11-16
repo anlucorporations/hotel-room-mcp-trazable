@@ -47,8 +47,8 @@ flowchart LR
 - Las dudas sobre el faucet y el contrato de noches quedaron resueltas el 2026-11-15: el registro
   `packages/shared/deployments/31337.json` es la única fuente, y sus direcciones se verificaron con
   `cast` (devuelven bytecode, no `0x`).
-- La red local de desarrollo (Anvil en tu máquina, chainId 81234) es **otra red distinta**: no
-  mezcles sus direcciones con las del entorno de pruebas.
+- La red histórica de la plataforma anterior (Codecrypto Besu, chainId 81234) es **otra red
+  distinta**: no mezcles sus direcciones con las de la red vigente (Anvil, 31337).
 
 ## Si algo no funciona
 

@@ -13,7 +13,7 @@
  * es la premisa de D-07 y aquí se comprueba on-chain: se lee la transacción minada y se compara su
  * `input` byte a byte con el calldata que se había verificado.
  *
- * Uso (con Anvil en 81234 y el contrato desplegado):
+ * Uso (con Anvil en 31337 y el contrato desplegado):
  *   pnpm test:e2e:m4        (desde la raíz del monorepo)
  *
  * Escribe la evidencia (hashes, importes, direcciones) en

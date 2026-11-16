@@ -3,10 +3,10 @@ import { defineChain, type Address, type Chain } from "viem";
 
 /**
  * Configuración de cadena/contrato para el cliente (CU-17, docs/SRS.md §9). Dirigida por `NEXT_PUBLIC_*`
- * (inyectadas en build). La **red del proyecto es Besu** (testnet de Codecrypto, `chainId 81234`): si
- * el RPC configurado es remoto, el cliente usa `besuChain`. En desarrollo/CI el RPC es local
- * (Anvil, arrancado con el mismo `chainId` para que nada dependa de la red) y se usa `anvilChain`;
- * `NEXT_PUBLIC_NETWORK=anvil` fuerza ese modo también con un RPC remoto.
+ * (inyectadas en build). La **red del proyecto es el Anvil de producción** (chainId **31337**,
+ * `vm-blockchain`): si el RPC configurado es remoto, el cliente usa `anvilChain`. En desarrollo/CI
+ * el RPC es local y se usa la misma cadena apuntando al RPC local; `NEXT_PUBLIC_NETWORK=besu`
+ * mantiene soporte explícito de la red histórica de Codecrypto (81234).
  */
 const DEV_CONTRACT: Address = "0x5FbDB2315678afecb367f032d93F642f64180aa3";
 
@@ -77,9 +77,8 @@ const blockExplorers: Chain["blockExplorers"] = explorerUrl
   : undefined;
 
 /**
- * ¿El RPC es una red **local de desarrollo**? Misma regla que el worker, el MCP y el monitor: la
- * red del proyecto es **Besu** y Anvil solo es el espejo local (ambos con `chainId 81234`), así que
- * la cadena se distingue por la URL del RPC y no por el `chainId`, que es compartido.
+ * ¿El RPC es una red **local de desarrollo**? Misma regla que el worker, el MCP y el monitor:
+ * la cadena es única (Anvil, 31337) y el RPC local se distingue por la URL, no por el `chainId`.
  */
 export function isLocalRpc(url: string): boolean {
   return url.includes("127.0.0.1") || url.includes("localhost");
@@ -87,17 +86,20 @@ export function isLocalRpc(url: string): boolean {
 
 function resolveChain(): Chain {
   const base: Chain =
-    process.env.NEXT_PUBLIC_NETWORK === "anvil" || isLocalRpc(rpcUrl)
-      ? // Desarrollo/CI: Anvil local con el chainId canónico (espejo de Besu).
+    isLocalRpc(rpcUrl)
+      ? // Desarrollo/CI: RPC local sobre la cadena vigente (Anvil, 31337).
         { ...anvilChain, rpcUrls: { default: { http: [rpcUrl] } } }
-      : envChainId === CHAIN_ID
-        ? // Red del proyecto: Besu de Codecrypto.
+      : process.env.NEXT_PUBLIC_NETWORK === "besu"
+        ? // Red histórica de Codecrypto (Besu, 81234), solo si se pide por entorno.
           { ...besuChain, rpcUrls: { default: { http: [rpcUrl] } } }
-        : // Otra red EVM declarada por entorno (p. ej. Polygon en una fase posterior).
-          defineChain({
-            id: envChainId,
-            name: `Red EVM (${envChainId})`,
-            nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
+        : envChainId === CHAIN_ID
+          ? // Red del proyecto: Anvil de producción (31337).
+            { ...anvilChain, rpcUrls: { default: { http: [rpcUrl] } } }
+          : // Otra red EVM declarada por entorno (p. ej. Polygon en una fase posterior).
+            defineChain({
+              id: envChainId,
+              name: `Red EVM (${envChainId})`,
+              nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
             rpcUrls: { default: { http: [rpcUrl] } },
           });
   // Solo añadimos `blockExplorers` si hay uno configurado (degradación honesta sin él).

@@ -29,7 +29,7 @@ export function readGcpDocField(field) {
 export const WEB_URL = process.env.WEB_URL ?? "https://hotel-mcp-web-173076294289.europe-west1.run.app";
 export const RPC_URL = process.env.RPC_URL ?? "https://hotel-anvil-proxy-173076294289.europe-west1.run.app";
 /**
- * `FAUCET_URL` apunta al faucet de Codecrypto (red Besu 81234, `https://faucet.codecrypto.academy`).
+ * `FAUCET_URL` (opcional): el faucet HTTP de Codecrypto solo sirve Besu; en la red vigente (Anvil 31337) el faucet es el contrato `0x25C1bdB4…b476` y no se define esta variable.
  * El entorno txbarlovento (Anvil 31337) tiene su propio faucet on-chain (`0x25C1bdB4…b476`,
  * 100 ETH, verificado); para pedir ETH nativa se usa directamente el contrato o `cast send` con
  * una clave del pool. No se puede usar este faucet HTTP en 31337.

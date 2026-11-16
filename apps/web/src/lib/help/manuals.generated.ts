@@ -2,7 +2,7 @@
  * GENERADO por `apps/web/scripts/build-manuals.mjs` — NO EDITAR A MANO.
  *
  * Regenerar con: `pnpm --filter @hotel/web run manuals` (o `pnpm build:manuals`).
- * Última generación: 15 de noviembre de 2026
+ * Última generación: 16 de noviembre de 2026
  *
  * Fuentes: 45 manuales — 3 generales (docs/manual-*.md) + 34 casos de uso (docs/Manuales/05-casos-de-uso/**) + 7 de suites vNext (docs/Manuales/07-suites-vnext/**) + 1 de despliegue (docs/Manuales/04-Despliegue/**)
  */
@@ -441,6 +441,12 @@ export const MANUALS: readonly ManualDoc[] = [
         html: "<p>Es el código de seis dígitos que cambia cada poco tiempo en tu aplicación de autenticación. Es el segundo cerrojo de la puerta.</p>",
       },
       {
+        id: "como-escaneo-el-qr-del-totp-si-me-toca-renovarlo",
+        title: "¿Cómo escaneo el QR del TOTP si me toca renovarlo?",
+        level: 3,
+        html: "<p>No lo escribas a mano. Con tu sesión abierta, entra en la página de ayuda <strong><code>/ayuda/totp-qr</code></strong> del panel: verás un QR que tu app del móvil escanea con la cámara y enlaza el segundo factor. También puedes copiar la semilla en texto desde <strong>Seguridad y mis datos</strong> y enlazarla a mano.</p>",
+      },
+      {
         id: "por-que-no-veo-una-seccion-que-si-ve-mi-companero",
         title: "¿Por qué no veo una sección que sí ve mi compañero?",
         level: 3,
@@ -560,7 +566,7 @@ export const MANUALS: readonly ManualDoc[] = [
         id: "1-para-que-sirve",
         title: "1. Para qué sirve",
         level: 2,
-        html: "<p>Una noche de hotel se vende como una ficha digital única. Esa ficha junta dos datos: la habitación y la fecha. No hay dos fichas iguales.</p>\n<p>Crear la ficha se llama <em>mintear</em>. Piensa en ello como dar de alta un producto en el almacén. Hasta que no existe la ficha, esa noche no se puede comprar.</p>\n<p>El sistema hace el trabajo en dos partes. Primero guarda los datos de la noche en su base de datos. Después, tu cartera firma la creación de verdad en la red.</p>\n<p>La red es de pruebas. Aquí el dinero no vale nada real. Sirve para practicar sin riesgo.</p>\n<p>Cuando termina todo, tendrás una noche nueva en el catálogo, lista para que la compre un cliente.</p>",
+        html: "<p>Una noche de hotel se vende como una ficha digital única. Esa ficha junta dos datos: la habitación y la fecha. No hay dos fichas iguales.</p>\n<p>Crear la ficha se llama <em>mintear</em>. Piensa en ello como dar de alta un producto en el almacén. Hasta que no existe la ficha, esa noche no se puede comprar.</p>\n<p>El sistema hace el trabajo en dos partes. Primero guarda los datos de la noche en su base de datos. Después, tu cartera firma la creación de verdad en la red.</p>\n<p>La red es de pruebas. Aquí el dinero no vale nada real. Sirve para practicar sin riesgo.</p>\n<p>Cuando termina todo, tendrás una noche nueva en el catálogo, lista para que la compre un cliente.</p>\n<blockquote><p><strong>Nota de 2026-11:</strong> hay otra vía, más automática. Al <strong>publicar una habitación</strong> (con foto obligatoria y el código de seis dígitos del dueño), el sistema encola por su cuenta la acuñación de la <strong>primera noche</strong> de esa habitación y la ejecuta el relayer del worker; la publicación responde al momento con un «aceptado, pendiente de red» (202) y el anclaje llega después. Esa pantalla de emisión manual sirve para crear noches extra a mano cuando las necesites.</p></blockquote>",
       },
       {
         id: "2-quien-puede-hacerlo",
@@ -611,6 +617,12 @@ export const MANUALS: readonly ManualDoc[] = [
         html: "<p>Una ficha digital única de una noche. Guarda la habitación, la fecha y el precio. Esa ficha es la que después se vende y se puede revender.</p>",
       },
       {
+        id: "tengo-que-mintear-a-mano-la-primera-noche-de-cada-habitacion",
+        title: "¿Tengo que mintear a mano la primera noche de cada habitación?",
+        level: 3,
+        html: "<p>No. Al publicar una habitación (con su foto obligatoria), el sistema encola la acuñación de su primera noche y la ejecuta el relayer del worker sin que firmes nada. Tu cartera solo firma aquí, en la emisión manual, para noches extra.</p>",
+      },
+      {
         id: "por-que-me-pide-el-codigo-de-seis-digitos-si-ya-estoy-dentro",
         title: "¿Por qué me pide el código de seis dígitos si ya estoy dentro?",
         level: 3,
@@ -654,7 +666,7 @@ export const MANUALS: readonly ManualDoc[] = [
         id: "3-antes-de-empezar",
         title: "3. Antes de empezar",
         level: 2,
-        html: "<ul><li>Instala la cartera en el navegador si aún no la tienes. El sistema te muestra un enlace de descarga.</li><li>Crea una cartera nueva o abre una que ya uses.</li><li>Guarda bien la frase de recuperación. Es la llave maestra de tu cartera. No la compartas con nadie.</li><li>Ten a mano la red del hotel. Si no la tienes añadida, el sistema intentará añadirla al cambiarte.</li><li>Comprueba que la cartera no está bloqueada. Algunas piden una contraseña al abrir el navegador.</li><li>No necesitas dinero real. La red del proyecto es de pruebas.</li></ul>",
+        html: "<ul><li>Instala la cartera en el navegador si aún no la tienes. El sistema te muestra un enlace de descarga.</li><li>Crea una cartera nueva o abre una que ya uses.</li><li>Guarda bien la frase de recuperación. Es la llave maestra de tu cartera. No la compartas con nadie.</li><li>Ten a mano la red del hotel: <strong>Anvil, chainId 31337</strong>, con moneda <strong>ETH</strong>. Si no la tienes añadida, el sistema intentará añadirla al cambiarte.</li><li>Comprueba que la cartera no está bloqueada. Algunas piden una contraseña al abrir el navegador.</li><li>No necesitas dinero real. La red del proyecto es de pruebas.</li></ul>",
       },
       {
         id: "4-paso-a-paso",
@@ -3014,13 +3026,13 @@ export const MANUALS: readonly ManualDoc[] = [
         id: "3-antes-de-empezar",
         title: "3. Antes de empezar",
         level: 2,
-        html: "<ul><li>Ten tu sesión de back-office abierta con tu contraseña y tu código.</li><li>Ten instalada en el móvil una app de códigos de autenticación.</li><li>Busca un sitio seguro para guardar la semilla y los ocho códigos.</li><li>Ten a mano tu contraseña actual si vas a cambiarla.</li><li>Prepara una contraseña nueva de <strong>12 caracteres o más</strong>.</li><li>Recuerda que la semilla y los códigos <strong>no se vuelven a mostrar</strong>.</li></ul>",
+        html: "<ul><li>Ten tu sesión de back-office abierta con tu contraseña y tu código.</li><li>Ten instalada en el móvil una app de códigos de autenticación.</li><li>Separa la dirección de la página de ayuda <strong><code>/ayuda/totp-qr</code></strong>, donde puedes escanear el QR del segundo factor con tu sesión abierta.</li><li>Busca un sitio seguro para guardar la semilla y los ocho códigos.</li><li>Ten a mano tu contraseña actual si vas a cambiarla.</li><li>Prepara una contraseña nueva de <strong>12 caracteres o más</strong>.</li><li>Recuerda que la semilla y los códigos <strong>no se vuelven a mostrar</strong>.</li></ul>",
       },
       {
         id: "4-paso-a-paso",
         title: "4. Paso a paso",
         level: 2,
-        html: "<ol><li>Entra al panel con tu cuenta.</li><li>Abre el menú de tu cuenta, arriba, y elige <strong>Seguridad y mis datos</strong>.</li><li>Comprueba arriba en qué cuenta estás actuando.</li><li>Para renovar el segundo factor, pulsa <strong>Rotar MFA</strong>.</li><li>El sistema genera una semilla nueva y ocho códigos de rescate.</li><li>Verás un aviso: se muestran una sola vez. Guárdalos ahora.</li><li>Pulsa el botón <strong>Copiar</strong> para llevártelo todo al portapapeles.</li><li>Si funciona, la etiqueta cambia a <strong>Copiado</strong>.</li><li>Abre tu app de códigos y enlaza la semilla nueva. La vieja ya no sirve.</li><li>Guarda también los ocho códigos de rescate en un sitio aparte.</li><li>Para cambiar la contraseña, baja al formulario.</li><li>Escribe tu contraseña actual.</li><li>Escribe la nueva, con 12 caracteres o más.</li><li>Repítela en el tercer campo.</li><li>Pulsa el botón de guardar.</li><li>Si las dos nuevas no coinciden, la pantalla te avisa y no llama al servidor.</li><li>Si todo cuadra, verás el mensaje de contraseña actualizada.</li><li>Los tres campos se vacían solos.</li></ol>\n<p>El recorrido, de un vistazo:</p>",
+        html: "<ol><li>Entra al panel con tu cuenta.</li><li>Abre el menú de tu cuenta, arriba, y elige <strong>Seguridad y mis datos</strong>.</li><li>Comprueba arriba en qué cuenta estás actuando.</li><li>Para renovar el segundo factor, pulsa <strong>Rotar MFA</strong>.</li><li>El sistema genera una semilla nueva y ocho códigos de rescate.</li><li>Verás un aviso: se muestran una sola vez. Guárdalos ahora.</li><li>Pulsa el botón <strong>Copiar</strong> para llevártelo todo al portapapeles.</li><li>Si funciona, la etiqueta cambia a <strong>Copiado</strong>.</li><li>Abre tu app de códigos y enlaza la semilla nueva. La vieja ya no sirve. Si enlazarla a mano te resulta lioso, entra con tu sesión en la página de ayuda <strong><code>/ayuda/totp-qr</code></strong> del panel: ahí ves un <strong>QR</strong> que tu app escanea con la cámara y enlaza el segundo factor solo.</li><li>Guarda también los ocho códigos de rescate en un sitio aparte.</li><li>Para cambiar la contraseña, baja al formulario.</li><li>Escribe tu contraseña actual.</li><li>Escribe la nueva, con 12 caracteres o más.</li><li>Repítela en el tercer campo.</li><li>Pulsa el botón de guardar.</li><li>Si las dos nuevas no coinciden, la pantalla te avisa y no llama al servidor.</li><li>Si todo cuadra, verás el mensaje de contraseña actualizada.</li><li>Los tres campos se vacían solos.</li></ol>\n<p>El recorrido, de un vistazo:</p>",
       },
       {
         id: "5-que-ves-cuando-sale-bien",
@@ -3050,7 +3062,7 @@ export const MANUALS: readonly ManualDoc[] = [
         id: "donde-esta-el-codigo-qr",
         title: "¿Dónde está el código QR?",
         level: 3,
-        html: "<p>No hay. La pantalla solo imprime el enlace y la semilla en texto. Cópialos y enlázalos a mano en tu app. Si pierdes el móvil, entra con un código de rescate o pide que te roten el alta.</p>",
+        html: "<p>En la página de ayuda <strong><code>/ayuda/totp-qr</code></strong>. Entras con tu sesión abierta (contraseña + código) y la página te enseña un QR que escaneas con la app de autenticación del móvil. Al escanearlo, se rota el segundo factor y el anterior deja de valer.</p>\n<p>En la pantalla de <strong>Seguridad y mis datos</strong> el QR no se muestra: ahí solo se imprime el enlace y la semilla en texto. Cópialos y enlázalos a mano, o usa la página de ayuda. Si pierdes el móvil, entra con un código de rescate o pide que te roten el alta.</p>",
       },
       {
         id: "la-contrasena-antigua-deja-de-valer-al-cambiarla",

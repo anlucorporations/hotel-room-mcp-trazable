@@ -11,7 +11,7 @@ function solvePow(challenge, difficulty = 4) {
 }
 
 /**
- * Pide moneda nativa al faucet de Codecrypto (red 81234).
+ * Pide moneda nativa al faucet de la red vigente (Anvil 31337: contrato faucet; el HTTP de Codecrypto solo sirve Besu).
  * @param {string} recipientAddress
  * @param {string|number} amount cantidad en CC (máx. 100 por petición)
  */

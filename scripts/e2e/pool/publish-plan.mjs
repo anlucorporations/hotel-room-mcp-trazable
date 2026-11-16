@@ -2,7 +2,7 @@ import { loginAdmin, listRooms, publishForDate } from "./lib/publish.mjs";
 
 /**
  * Plan de publicación del pool (requisito 2): 2 simples, 2 dobles y 2 suites en fechas
- * aleatorias dentro de los próximos 2 meses contados desde el 2026-10-24 (red Besu 81234).
+ * aleatorias dentro de los próximos 2 meses contados desde el 2026-10-24 (red Anvil 31337).
  * Cada habitación recibe varias fechas para que las 5 cuentas tengan inventario suficiente
  * (15+ reservas, subastas/reventa y usos).
  */

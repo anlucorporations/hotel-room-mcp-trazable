@@ -95,6 +95,10 @@ No. Para entrar bastan el usuario, la contraseña y el código de seis dígitos.
 
 Es el código de seis dígitos que cambia cada poco tiempo en tu aplicación de autenticación. Es el segundo cerrojo de la puerta.
 
+### ¿Cómo escaneo el QR del TOTP si me toca renovarlo?
+
+No lo escribas a mano. Con tu sesión abierta, entra en la página de ayuda **`/ayuda/totp-qr`** del panel: verás un QR que tu app del móvil escanea con la cámara y enlaza el segundo factor. También puedes copiar la semilla en texto desde **Seguridad y mis datos** y enlazarla a mano.
+
 ### ¿Por qué no veo una sección que sí ve mi compañero?
 
 Porque tu rol no la incluye. Cada panel pide un rol concreto. Pide el cambio al super-admin si la necesitas.

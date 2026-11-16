@@ -16,6 +16,8 @@ La red es de pruebas. Aquí el dinero no vale nada real. Sirve para practicar si
 
 Cuando termina todo, tendrás una noche nueva en el catálogo, lista para que la compre un cliente.
 
+> **Nota de 2026-11:** hay otra vía, más automática. Al **publicar una habitación** (con foto obligatoria y el código de seis dígitos del dueño), el sistema encola por su cuenta la acuñación de la **primera noche** de esa habitación y la ejecuta el relayer del worker; la publicación responde al momento con un «aceptado, pendiente de red» (202) y el anclaje llega después. Esa pantalla de emisión manual sirve para crear noches extra a mano cuando las necesites.
+
 ## 2. Quién puede hacerlo
 
 Lo hace un operador del hotel con el rol de emisor. En el sistema ese rol se llama **MINTER**. Sin él, la pantalla no te deja actuar.
@@ -114,6 +116,10 @@ Entonces decide ir más rápido. Activa el lote y prepara cinco noches seguidas 
 ### ¿Qué es exactamente lo que se crea?
 
 Una ficha digital única de una noche. Guarda la habitación, la fecha y el precio. Esa ficha es la que después se vende y se puede revender.
+
+### ¿Tengo que mintear a mano la primera noche de cada habitación?
+
+No. Al publicar una habitación (con su foto obligatoria), el sistema encola la acuñación de su primera noche y la ejecuta el relayer del worker sin que firmes nada. Tu cartera solo firma aquí, en la emisión manual, para noches extra.
 
 ### ¿Por qué me pide el código de seis dígitos si ya estoy dentro?
 

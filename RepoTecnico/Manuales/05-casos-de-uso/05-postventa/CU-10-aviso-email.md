@@ -97,7 +97,10 @@
   (`checkpoint-store.ts:31`–`:39`).
 - **Reconciliación.** Cada `EMAIL_RECONCILE_INTERVAL_MS` (5 min, `config.ts:64`) se re-encolan las
   filas `PENDING` de más de 5 minutos con el mismo `jobId` (`main.ts:158`–`:162`,
-  `email-consumer.ts:208`, `notifications.ts:142`–`:165`).
+  `email-consumer.ts:208`, `notifications.ts:142`–`:165`). La misma pasada re-encola con jobId
+  nuevo (`<id>_r<attempts>`) las filas `FAILED` con intentos vitales restantes
+  (`notifications.ts:199`–`:205`, `email-consumer.ts:242`): reintento acotado de `FAILED` (M8);
+  agotado el tope (`maxAttempts = 5`) quedan `FAILED` definitivos.
 - **Retención.** Los correos enviados se borran pasados `NOTIFICATIONS_RETENTION_DAYS` = 90 días
   (`config.ts:70`, `main.ts:189`–`:194`).
 - **Sin PII.** El cuerpo lleva habitación, tipo, precio, comprador y transacción; no nombre, email
@@ -128,7 +131,9 @@ No hay endpoint HTTP que dispare el aviso: el disparador es siempre un evento on
   (`sale-processor.ts:228`–`:235`).
 - BullMQ reintenta 3 intentos con backoff exponencial de 1 s (`notifications.ts:39`–`:41`); agotados,
   la fila queda `FAILED` y se encola un `DEVOPS_ALERT` a `DEVOPS_ALERT_EMAIL`
-  (`email-consumer.ts:177`–`:193`, `:141`). Nunca se alerta sobre una alerta (`:134`).
+  (`email-consumer.ts:177`–`:193`, `:141`). Nunca se alerta sobre una alerta (`:134`). Las filas
+  `FAILED` con intentos restantes (< 5) se re-encolan en cada reconciliación
+  (`notifications.ts:199`–`:205`).
 
 ### 4.3 Estructuras de datos y almacenamiento
 
@@ -149,6 +154,7 @@ No hay endpoint HTTP que dispare el aviso: el disparador es siempre un evento on
 | Correo no entregado en medio del rango | Checkpoint se fija a `blockNumber - 1` | `sale-processor.ts:191`–`:199`; test `:213` |
 | Primer evento no entregado | Checkpoint no baja de 0 | `sale-processor.ts:194`–`:198`; test `:252` |
 | Un correo agota 3 intentos de BullMQ | Fila `FAILED` + `DEVOPS_ALERT` | `email-consumer.ts:177`–`:193`; test `email-consumer.test.ts:144` |
+| `FAILED` con intentos vitales restantes (< 5) | Re-encolado con jobId nuevo en la reconciliación | `notifications.ts:199`–`:205`; `email-consumer.ts:242` |
 | Redis caído con filas `PENDING` | Reconciliación re-encola con el mismo `jobId` | `notifications.ts:142`–`:165`; test `notifications.test.ts:92` |
 | RPC no responde | Se registra fallo y no avanza el checkpoint | `run-worker.ts:311`–`:315`, `:326`–`:329` |
 | Cierre con backoff en curso (MINOR 12) | Aborta sin marcar como entregado | `sale-processor.ts:293`–`:299`; test `:284` |
@@ -191,4 +197,7 @@ No hay endpoint HTTP que dispare el aviso: el disparador es siempre un evento on
   (`docs/CASOS-DE-USO.md:579`); en la plantilla viva (`email-consumer.ts:54`–`:63`) la fecha va en
   el asunto, no en el cuerpo, y el precio se muestra en wei. Confirmar el formato deseado.
 - **Reintentos.** El fuente habla de «backoff SMTP» (10b); tras la cola única (D-03), el backoff
-  del `SaleProcessor` cubre el encolado y los reintentos SMTP son de BullMQ. Confirmar el texto.
+  del `SaleProcessor` cubre el encolado y los reintentos SMTP son de BullMQ, con la red de
+  seguridad del reintento acotado de `FAILED` (`notifications.ts:199`–`:205`, M8), ya vigente en
+  producción (worker v4-txblv-3). Confirmar si el texto del fuente quiere reflejar también esa
+  red de seguridad.

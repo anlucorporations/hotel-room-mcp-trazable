@@ -14,7 +14,7 @@ describe("mcp config", () => {
   it("aplica defaults y valida lo requerido", () => {
     const config = loadMcpConfig(valid);
     expect(config.MCP_PORT).toBe(8788);
-    expect(config.CHAIN_ID).toBe(81234);
+    expect(config.CHAIN_ID).toBe(31337);
   });
 
   it("falla fail-fast si falta la configuración requerida", () => {
@@ -24,7 +24,7 @@ describe("mcp config", () => {
 
 describe("mcp server factory", () => {
   const reader = {} as ChainReader; // las herramientas no se invocan al construir el server.
-  const config = { contractAddress: valid.CONTRACT_ADDRESS as Address, chainId: 81234 };
+  const config = { contractAddress: valid.CONTRACT_ADDRESS as Address, chainId: 31337 };
 
   it("crea un MCP server con las herramientas registradas", () => {
     expect(createMcpServer({ reader, config })).toBeDefined();

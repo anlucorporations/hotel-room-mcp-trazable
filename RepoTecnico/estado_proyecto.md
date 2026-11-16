@@ -7133,3 +7133,37 @@ Verificación: pruebas de web **1213/1213**, typecheck limpio; despliegue `web:v
 revisión `hotel-mcp-web-00006-4rt` al 100 %; `/ayuda` 200 con la nueva sección y `/ayuda/totp-qr`
 200. La conexión temporal a la BD (proxy+firewall+túnel) se abrió para el registro y **se retiró**
 al terminar.
+
+### 2026-11-16 (continuación 6) — `@manuales`: casos de uso actualizados + deuda de red saldada en el código
+
+Ejecución del equipo de manuales (5 roles, orquestado) a petición del responsable («analiza
+completamente el proyecto y actualiza todos los casos de usos»):
+
+**Manuales por caso de uso** (34 CU en 9 bloques, árboles técnico y literal espejados):
+- Actualizados los desalineados con la realidad: CU-01 (acceso), CU-02 (mintear/publicar con foto +
+  TOTP + D-85), CU-09 (histórico), CU-10 (aviso de venta), CU-17 (onboarding Web3), CU-46
+  (seguridad del operador: ahora también el QR del TOTP desde `/ayuda/totp-qr`).
+- **Nuevos** los manuales técnicos de CU-38 (liberar habitación, RF-50) y CU-39 (ficha de detalle,
+  RF-51…55) que no existían en el árbol técnico.
+- Regenerado el índice + PDFs + copia pública (`build-manuals.mjs`: 45 manuales, 514 secciones) y
+  corregidos los manuales de wallet al nombre de red vigente (`Anvil Hotel Marina del Sol`,
+  31337). Desplegado en producción: `web:v4-txblv-5` → revisión `hotel-mcp-web-00007-vrb` al 100 %
+  (`/ayuda` 200 con el contenido nuevo; verificador adversarial: 0 menciones a Besu/81234/CC en los
+  manuales por caso de uso).
+
+**Deuda de red saldada en el código** (hallada por la verificación del equipo): la red vigente era
+"cosméticamente" Besu en el núcleo. Alineado con 31337 y verificado en toda la suite:
+- `packages/shared/src/constants.ts`: `CHAIN_ID=31337`, `NETWORK_NAME="Anvil Hotel Marina del Sol"`
+  (los RPC de Besu quedan como referencia histórica).
+- `packages/shared/src/network.ts`: `anvilChain` (31337) es la cadena vigente; `besuChain` (81234)
+  queda como referencia.
+- `apps/web/src/config/chain.ts`: la red del proyecto es el Anvil de producción; Besu solo con
+  `NEXT_PUBLIC_NETWORK=besu`.
+- Monitor (default 31337), comentarios de `operations/domain.ts`, y scripts E2E
+  (`f2-operations`, `m4–m7`, `inject-data`, `pool/*`, `e2e-wallet-buy`, `f3-anchor-outbox`).
+- Tests actualizados: `config/chain.test.ts` reescrito a la semántica nueva (4 casos: 31337
+  remoto/local, besu explícito, red externa).
+
+**Suite completa tras el cambio**: shared 780/780, web 1213/1213, worker 209/209, mcp 86/86,
+monitor 42/42, forge 202/202. Despliegue vigente: web `00007-vrb` (`v4-txblv-5`), worker
+`00009-vdp` (`v4-txblv-3`), mcp `00002-cuc` (`v4-txblv`), monitor `00002-xsc` (`v4-txblv-3`).

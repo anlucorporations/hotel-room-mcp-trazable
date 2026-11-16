@@ -10,7 +10,7 @@ import {
  *
  * `name` y `version` son constantes de protocolo: cambiarlos invalida TODAS las firmas antiguas
  * (el `domainSeparator` entra en el digest). `chainId` y `verifyingContract` se reciben por parámetro
- * porque el dominio se fija por despliegue (Besu 81234 en producción, Anvil en desarrollo) y la
+ * porque el dominio se fija por despliegue (Anvil 31337 en producción, el RPC local en desarrollo) y la
  * verificación off-chain tiene que usar exactamente el mismo que el contrato.
  *
  * La **fuente única** del nombre y la versión es `constants.ts` (junto al resto de constantes de red):

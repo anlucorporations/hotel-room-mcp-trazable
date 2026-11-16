@@ -178,10 +178,13 @@
   `totp_secret_enc` (`apps/web/src/app/api/auth/mfa/setup/route.ts:34`), lo que en la práctica la
   invalida, pero **no hay prueba que lo verifique**; queda sin confirmar en ejecución.
 - El escalado dice que el formulario MFA de `/admin/seguridad` «muestra `otpauth`» (CU-40,
-  `RepoTecnico/incremento_v3/casos_uso_incremento.md:222`), pero **no se dibuja ningún código QR**:
-  la pantalla solo imprime el texto del enlace y la semilla
-  (`apps/web/src/components/admin/AdminSecurity.tsx:125`–`:126`). No se ha confirmado si falta el QR
-  o si el enlace en texto es la decisión definitiva.
+  `RepoTecnico/incremento_v3/casos_uso_incremento.md:222`); en el panel la pantalla solo imprime el
+  texto del enlace y la semilla (`apps/web/src/components/admin/AdminSecurity.tsx:125`–`:126`).
+  **Resuelto en 2026-11-16:** existe la página de ayuda `/ayuda/totp-qr`
+  (`apps/web/src/app/ayuda/totp-qr/page.tsx:1`) donde el operador con sesión genera y **escanea el
+  QR** de su segundo factor (render con `qrcode`), llamando al mismo endpoint de rotación
+  `POST /api/auth/mfa/setup` (`apps/web/src/app/api/auth/mfa/setup/route.ts:27`). Cuidado: rotar
+  genera semilla y 8 códigos de rescate NUEVOS e invalida la semilla anterior.
 - La restricción EARS dice que la rotación de MFA está disponible para «cualquier rol de
   back-office» (`RepoTecnico/incremento_v3/casos_uso_incremento.md:242`). El guard solo admite roles
   de **gestión** (`apps/web/src/lib/guard.ts:38`), de modo que `HOUSEKEEPING` y `MAINTENANCE` —que

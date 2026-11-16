@@ -65,7 +65,7 @@ const logger = {
  *      local que **verifica el JWT VAPID y descifra** el contenido (RFC 8291/8292).
  *   E. Alerta de silencio: el listener avisa a DevOps y la alerta queda en la cola única.
  *
- * Uso: `pnpm test:e2e:m6` (Anvil 81234 con el contrato desplegado, PostgreSQL y Redis levantados).
+ * Uso: `pnpm test:e2e:m6` (Anvil 31337 con el contrato desplegado, PostgreSQL y Redis levantados).
  */
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, "..", "..", "..", "..");

@@ -6,7 +6,7 @@ import { TEST_ACCOUNTS, requireAccounts } from "./accounts.mjs";
 const OUT = process.argv[2] ?? "RepoTecnico/evidencias/e2e-pool-asistente/flujos/estado-cadena.json";
 
 /**
- * Tokens de inventario del pool (lista histórica del plan Besu, 81234). En la cadena nueva
+ * Tokens de inventario del pool (lista histórica del plan Besu; en la cadena vigente 31337
  * (Anvil 31337, post-reinicio 2026-11-15) el inventario está vacío: cada token aparecerá como
  * `null`, documentando la divergencia índice↔cadena.
  */

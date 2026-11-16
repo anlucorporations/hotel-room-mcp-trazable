@@ -61,7 +61,7 @@ export interface ChainMonitor {
 
 export function startChainMonitor(deps: ChainMonitorDeps): ChainMonitor {
   const { config, alerter, logger, signal } = deps;
-  // Besu y Anvil comparten `chainId` (81234): se distinguen por la URL del RPC, igual que el
+  // Anvil (31337) es la red vigente; el RPC local de dev se distingue por la URL, igual que el
   // worker y el MCP. El transporte usa siempre `config.rpcUrl`; el objeto `chain` solo aporta
   // metadatos (nombre y moneda nativa).
   const chain = isLocalRpc(config.rpcUrl) ? anvilChain : besuChain;

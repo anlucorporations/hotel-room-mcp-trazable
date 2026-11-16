@@ -1,5 +1,5 @@
 /**
- * E2E REAL de F2 contra Anvil (chainId 81234): demuestra el desacoplamiento entre la **hot wallet del
+ * E2E REAL de F2 contra Anvil (chainId 31337, red vigente del proyecto): demuestra el desacoplamiento entre la **hot wallet del
  * relayer** y la **wallet del jefe que firma**.
  *
  * Qué se ejecuta de verdad (nada simulado):
@@ -12,7 +12,7 @@
  *   - el nonce queda consumido on-chain y el reenvío de la misma firma se rechaza;
  *   - `domainSeparator` del contrato coincide con el del motor.
  *
- * Requisitos: Anvil en `RPC_URL` (81234) y `HotelOperations` desplegado (`deployments/latest-operations.json`).
+ * Requisitos: Anvil en `RPC_URL` (31337) y `HotelOperations` desplegado (`deployments/latest-operations.json`).
  * Uso: `pnpm --filter @hotel/contracts smoke:operations`.
  * Evidencia: `RepoTecnico/evidencias/f2-operations-e2e.json`.
  */
@@ -80,7 +80,7 @@ const relayerClient = createWalletClient({
 });
 
 const chainId = await publicClient.getChainId();
-if (chainId !== 81234) fail(`chainId inesperado: ${chainId} (se esperaba 81234)`);
+if (chainId !== 31337) fail(`chainId inesperado: ${chainId} (se esperaba 31337)`);
 
 // ── 1. Construcción del mensaje con el motor compartido ──────────────────────
 const domain = operationsDomain(chainId, address);

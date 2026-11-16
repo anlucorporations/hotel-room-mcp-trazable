@@ -50,8 +50,8 @@
 9. `HistoryTable` muestra tarjetas apiladas en móvil (`HistoryTable.tsx:53`–`:84`) y tabla completa
    desde tablet (`:87`–`:117`); cada fila lleva `data-testid="history-row"` (`:57` y `:104`).
 10. El hash de la transacción enlaza al explorador si la red tiene uno configurado; si no
-    (Anvil/Besu privada), degrada a texto con el hash en el `title`
-    (`HistoryTable.tsx:13`–`:34`).
+    (redes sin `NEXT_PUBLIC_BLOCK_EXPLORER_URL`, como la Anvil 31337 de producción), degrada a
+    texto con el hash en el `title` (`HistoryTable.tsx:13`–`:34`).
 11. El CSV: `GET /api/sales/history?format=csv` vuelve a llamar a `fetchHistory`, serializa **todas**
     las filas con 12 columnas y responde `text/csv` con `Content-Disposition: attachment`
     (`apps/web/src/app/api/sales/history/route.ts:38`–`:79`).

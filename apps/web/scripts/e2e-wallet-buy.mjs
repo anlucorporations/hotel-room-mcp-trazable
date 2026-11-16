@@ -35,7 +35,7 @@
  *     SIN cuentas desbloqueadas (Besu, aceptación FASE 5 TC-ACC-001/002).
  *
  * Requisitos del demo (los arranca el operador, NO este script):
- *   - Nodo en `RPC_URL` (Anvil 31337 o Besu 81234) con el contrato sembrado con noches.
+ *   - Nodo en `RPC_URL` (Anvil 31337, o Besu 81234 para la red histórica) con el contrato sembrado con noches.
  *   - Web (Next dev) en `WEB_URL`, arrancada con `NEXT_PUBLIC_CHAIN_ID`/`NEXT_PUBLIC_CONTRACT_ADDRESS`
  *     coherentes con la wallet (en Besu: el bloque Besu de `.env.local`).
  *
@@ -46,7 +46,7 @@
  *   BUYER        (def. 0x23618e81E3f5cdF7f54C3d65f7FBc0aBf5B21E8f, cuenta #8 de Anvil)
  *   BUYER_PK     (opcional) clave privada del comprador → activa la firma cliente; `BUYER` se
  *                deriva de ella (se ignora el env BUYER).
- *   CHAIN_ID_HEX (def. 0x7a69) — 0x13d52 para Besu 81234.
+ *   CHAIN_ID_HEX (def. 0x7a79 = 31337; 0x13d52 era el de Besu 81234).
  *
  * Uso (Anvil):
  *   node apps/web/scripts/e2e-wallet-buy.mjs
@@ -80,7 +80,7 @@ const BUYER = (
 /**
  * chainId que reporta la wallet inyectada, en hex (lo espera `eth_chainId`). Por defecto el de
  * Anvil (31337 → `0x7a69`); configurable por env `CHAIN_ID_HEX` para correr contra Besu
- * (81234 → `0x13d52`, aceptación TC-ACC-002). Debe coincidir con `NEXT_PUBLIC_CHAIN_ID` de la web.
+ * (31337 → `0x7a79`; TC-ACC-002 originalmente verificó 81234 → `0x13d52`). Debe coincidir con `NEXT_PUBLIC_CHAIN_ID` de la web.
  */
 const CHAIN_ID_HEX = process.env.CHAIN_ID_HEX ?? "0x7a69";
 

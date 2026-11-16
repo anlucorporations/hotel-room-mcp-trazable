@@ -30,6 +30,7 @@ Y siempre sobre **tu propia cuenta**. El sistema no acepta que le digas el usuar
 
 - Ten tu sesión de back-office abierta con tu contraseña y tu código.
 - Ten instalada en el móvil una app de códigos de autenticación.
+- Separa la dirección de la página de ayuda **`/ayuda/totp-qr`**, donde puedes escanear el QR del segundo factor con tu sesión abierta.
 - Busca un sitio seguro para guardar la semilla y los ocho códigos.
 - Ten a mano tu contraseña actual si vas a cambiarla.
 - Prepara una contraseña nueva de **12 caracteres o más**.
@@ -45,7 +46,7 @@ Y siempre sobre **tu propia cuenta**. El sistema no acepta que le digas el usuar
 6. Verás un aviso: se muestran una sola vez. Guárdalos ahora.
 7. Pulsa el botón **Copiar** para llevártelo todo al portapapeles.
 8. Si funciona, la etiqueta cambia a **Copiado**.
-9. Abre tu app de códigos y enlaza la semilla nueva. La vieja ya no sirve.
+9. Abre tu app de códigos y enlaza la semilla nueva. La vieja ya no sirve. Si enlazarla a mano te resulta lioso, entra con tu sesión en la página de ayuda **`/ayuda/totp-qr`** del panel: ahí ves un **QR** que tu app escanea con la cámara y enlaza el segundo factor solo.
 10. Guarda también los ocho códigos de rescate en un sitio aparte.
 11. Para cambiar la contraseña, baja al formulario.
 12. Escribe tu contraseña actual.
@@ -112,7 +113,9 @@ Un mes después, Lucas pierde el móvil. Como tenía los códigos de rescate gua
 
 ### ¿Dónde está el código QR?
 
-No hay. La pantalla solo imprime el enlace y la semilla en texto. Cópialos y enlázalos a mano en tu app. Si pierdes el móvil, entra con un código de rescate o pide que te roten el alta.
+En la página de ayuda **`/ayuda/totp-qr`**. Entras con tu sesión abierta (contraseña + código) y la página te enseña un QR que escaneas con la app de autenticación del móvil. Al escanearlo, se rota el segundo factor y el anterior deja de valer.
+
+En la pantalla de **Seguridad y mis datos** el QR no se muestra: ahí solo se imprime el enlace y la semilla en texto. Cópialos y enlázalos a mano, o usa la página de ayuda. Si pierdes el móvil, entra con un código de rescate o pide que te roten el alta.
 
 ### ¿La contraseña antigua deja de valer al cambiarla?
 

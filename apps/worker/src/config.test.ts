@@ -20,7 +20,7 @@ describe("worker config", () => {
     const config = loadWorkerConfig(valid);
     expect(config.WORKER_PORT).toBe(8787);
     expect(config.WORKER_HOST).toBe("0.0.0.0");
-    expect(config.CHAIN_ID).toBe(81234);
+    expect(config.CHAIN_ID).toBe(31337);
     expect(config.SMTP_PORT).toBe(587);
     expect(config.POLL_INTERVAL_MS).toBe(4000);
     expect(config.DEPLOYMENT_BLOCK).toBeUndefined();
