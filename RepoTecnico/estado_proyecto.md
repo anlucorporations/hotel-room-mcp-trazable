@@ -6997,7 +6997,7 @@ existencia on-chain funciona); `/api/public/rooms/covers` → `{"covers":{}}`.
   documentado en el manual §1.6.
 
 **Deuda documentada** (no tocada en este turno):
-- `apps/web/e2e/pool/*` (flow-lib, navegador-wallet…) siguen apuntando a Besu 81234.
+- ~~`apps/web/e2e/pool/*` (flow-lib, navegador-wallet…) siguen apuntando a Besu 81234.~~ **Cerrada el 2026-11-16**: ver §2026-11-16 (continuación 3).
 - Faucet HTTP `faucet.codecrypto.academy` solo sirve Besu; en 31337 el faucet es el contrato
   `0x25C1bdB4…b476`.
 - **Redeploy de web/worker/mcp/monitor y reinyección de datos: acciones de producción que requieren
@@ -7072,3 +7072,26 @@ Pruebas: shared **780/780**, worker **209/209** (incluye 4 tests nuevos del dedu
 Health del worker: `ok`, `lag 0`, `emailDegraded=false` (rearmado con una entrega efectiva tras el
 despliegue). Inventario intacto: 56 noches, 50 publicaciones ancladas, 7 ventas únicas.
 Servicios vigentes: web `00007-six`, worker `00009-vdp`, mcp `00002-cuc`.
+
+### 2026-11-16 (continuación 3) — E2E del pool y specs de Playwright migrados a la red 31337
+
+Cerrada la deuda declarada en §2026-11-15 (`apps/web/e2e/pool/*` en Besu 81234 con los contratos
+viejos). Cambios:
+
+- **`flow-lib.mjs`**: RPC por el proxy público del Anvil del proyecto, chainId 31337, moneda ETH,
+  `HotelNights 0xC28A41…0866` y `NightAuction 0x74Cfa4…9b1e` (registros vigentes), WEB_URL de
+  producción por defecto. **Las claves ya NO van en el repo**: `loadAccountKeys()` las carga del
+  fichero de cuentas del operador (600, fuera del repo; ruta sobre-escribible con
+  `ANVIL_ACCOUNTS_FILE`) y verifica por round-trip que la clave deriva la dirección declarada.
+- **`pool-spec.mjs`**: direcciones reales de acct5–acct9 (huéspedes); sin claves en el código.
+- **`navegador-wallet.mjs`**: misma red/moneda; rdns `es.hotel.navegador`.
+- **`run-checkin.mjs`**: hot-wallet de recepción = acct3 del fichero de cuentas (RECEPTION_ROLE), sin
+  clave en duro; WEB_URL configurable.
+- **`debug-ticket.mjs`**: clave por fichero de cuentas (cuenta seleccionable con `POOL_ACCOUNT`).
+- **`wallet-publicacion.spec.ts` y `asistente.spec.ts`**: chainId interceptado `0x7a79` (31337) y
+  contrato vigente — sin esto el spec desalineaba con la web, que lleva
+  `NEXT_PUBLIC_CHAIN_ID=31337` horneado.
+
+Verificación: humo de solo-lectura contra la cadena real (ownerOf de 101-20261117 por el proxy) y
+**Playwright 6/6** (`wallet-publicacion` + `asistente`, escritorio y móvil) sobre build de
+producción con env de E2E.

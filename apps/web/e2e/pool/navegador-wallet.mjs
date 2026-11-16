@@ -4,20 +4,22 @@ import { privateKeyToAccount } from "viem/accounts";
 
 /**
  * "Navegador Wallet": cartera EIP-6963 inyectada en el navegador real (Playwright/Chromium) que
- * firma con una cuenta de Anvil contra la red de despliegue (Besu 81234).
+ * firma con una cuenta de Anvil contra la red de despliegue del proyecto (Anvil 31337).
  *
  * Las firmas y los envíos se ejecutan en Node (viem) para no manejar claves dentro de la página;
  * la página solo ve un proveedor EIP-1193 estándar, igual que vería MetaMask. Todas las lecturas
- * se reenvían al RPC real de Besu.
+ * se reenvían al RPC real del Anvil del proyecto.
  */
+export const RPC_URL = process.env.RPC_URL ?? "https://hotel-anvil-proxy-173076294289.europe-west1.run.app";
+
 export const CHAIN = defineChain({
-  id: 81234,
-  name: "Codecrypto Besu",
-  nativeCurrency: { name: "CC", symbol: "CC", decimals: 18 },
-  rpcUrls: { default: { http: ["https://besu.alumnos.codecrypto.academy"] } },
+  id: 31337,
+  name: "Anvil Hotel Marina del Sol",
+  nativeCurrency: { name: "ETH", symbol: "ETH", decimals: 18 },
+  rpcUrls: { default: { http: [RPC_URL] } },
 });
 
-export const publicClient = createPublicClient({ chain: CHAIN, transport: http() });
+export const publicClient = createPublicClient({ chain: CHAIN, transport: http(RPC_URL) });
 
 /** Nombres de métodos que el proveedor debe atender con una cuenta (el resto va al RPC). */
 const ACCOUNT_METHODS = new Set([
@@ -34,7 +36,7 @@ const CHAIN_METHODS = new Set(["wallet_switchEthereumChain", "wallet_addEthereum
  * Instala el proveedor en la página. `page.exposeBinding("__navegadorRpc", ...)` debe existir antes
  * de llamar a esta función (ver `installNavegadorWallet`).
  */
-export async function installNavegadorWallet(context, { privateKey, name = "Navegador Wallet", rdns = "academy.codecrypto.navegador" }) {
+export async function installNavegadorWallet(context, { privateKey, name = "Navegador Wallet", rdns = "es.hotel.navegador" }) {
   const account = privateKeyToAccount(privateKey);
   const walletClient = createWalletClient({ account, chain: CHAIN, transport: http() });
 

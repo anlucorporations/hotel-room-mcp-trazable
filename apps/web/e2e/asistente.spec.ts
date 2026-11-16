@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { buildPurchaseTxData } from "@hotel/shared";
 
-const CONTRACT = "0x5FbDB2315678afecb367f032d93F642f64180aa3" as const;
+const CONTRACT = "0xC28A41F67436047D26bEa3C167eEd56A9cA80866" as const; // HotelNights vigente en 31337
 const TOKEN = "12920260622";
 
 /**

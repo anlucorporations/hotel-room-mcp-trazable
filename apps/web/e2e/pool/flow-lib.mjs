@@ -3,17 +3,20 @@ import { ACCOUNTS } from "./pool-spec.mjs";
 export { ACCOUNTS };
 import { createPublicClient, createWalletClient, defineChain, http, parseAbi } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 
-export const WEB_URL = process.env.WEB_URL ?? "https://hotel-mcp-web-d6jlzeq5yq-ew.a.run.app";
-export const RPC_URL = "https://besu.alumnos.codecrypto.academy";
-export const HOTEL_ADDRESS = "0x8b1B398b9c49AFE6394aaE438f6F2E8039120253";
-export const AUCTION_ADDRESS = "0x42E5a852Aa5cd4284227796Bc5d2461189A65b8a";
-export const CURRENCY = "CC";
+export const WEB_URL = process.env.WEB_URL ?? "https://hotel-mcp-web-szrmcf2hja-ew.a.run.app";
+export const RPC_URL = process.env.RPC_URL ?? "https://hotel-anvil-proxy-173076294289.europe-west1.run.app";
+export const HOTEL_ADDRESS = "0xC28A41F67436047D26bEa3C167eEd56A9cA80866";
+export const AUCTION_ADDRESS = "0x74Cfa4576797Ca3430F6bF236BcBb251DF4a9b1e";
+export const CURRENCY = "ETH";
 
 export const chain = defineChain({
-  id: 81234,
-  name: "Codecrypto Besu",
-  nativeCurrency: { name: "CC", symbol: "CC", decimals: 18 },
+  id: 31337,
+  name: "Anvil Hotel Marina del Sol",
+  nativeCurrency: { name: "ETH", symbol: "ETH", decimals: 18 },
   rpcUrls: { default: { http: [RPC_URL] } },
 });
 export const pub = createPublicClient({ chain, transport: http(RPC_URL) });
@@ -41,6 +44,48 @@ export function accountByIndex(index) {
   if (!account) throw new Error(`cuenta ${index} no está en el pool`);
   return account;
 }
+
+/**
+ * Claves del pool: NO van en el repo (regla vigente desde la migración a 31337). Se cargan del
+ * fichero de cuentas del operador (600, fuera del repo; ruta sobre-escribible con
+ * `ANVIL_ACCOUNTS_FILE`), formato `etiqueta direccion privateKey` por línea (`acctN` → index N).
+ * Rellena `privateKey` en el mismo objeto `ACCOUNTS` reexportado y verifica que la dirección
+ * derivada coincide; si no hay fichero, avisa y las cuentas quedan sin clave (los scripts que
+ * firman fallarán con un mensaje claro en vez de usar claves de otra red).
+ */
+export function loadAccountKeys() {
+  const file = process.env.ANVIL_ACCOUNTS_FILE ?? path.join(os.homedir(), ".config/hotel-mcp/anvil-accounts.txt");
+  let raw;
+  try {
+    raw = fs.readFileSync(file, "utf8");
+  } catch {
+    console.warn(`[pool] no se pudo leer ${file}: las cuentas quedan sin privateKey`);
+    return ACCOUNTS;
+  }
+  const byIndex = new Map();
+  for (const line of raw.split("\n")) {
+    const m = line.trim().match(/^(acct(\d+))\s+(0x[0-9a-fA-F]{40})\s+(0x[0-9a-fA-F]{64})$/);
+    if (m) byIndex.set(Number(m[2]), { address: m[3], key: m[4] });
+  }
+  for (const account of ACCOUNTS) {
+    const entry = byIndex.get(account.index);
+    if (!entry) {
+      console.warn(`[pool] acct${account.index} no está en ${file}`);
+      continue;
+    }
+    const derived = privateKeyToAccount(entry.key).address;
+    if (derived.toLowerCase() !== account.address.toLowerCase()) {
+      throw new Error(
+        `acct${account.index}: la clave del fichero deriva ${derived} pero pool-spec declara ${account.address} ` +
+        "(actualiza pool-spec.mjs con las direcciones de la cadena 31337 vigente)",
+      );
+    }
+    account.privateKey = entry.key;
+  }
+  return ACCOUNTS;
+}
+
+loadAccountKeys();
 
 export function walletFor(account) {
   return createWalletClient({

@@ -5,13 +5,15 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 import {
   ACCOUNTS, tokenIdFor, openAccountBrowser, gotoAndConnect, pub, HOTEL_ADDRESS, hotelAbi,
+  chain, RPC_URL, loadAccountKeys,
 } from "./flow-lib.mjs";
+import { privateKeyToAccount } from "viem/accounts";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, "../../../..");
 const OUT_DIR = process.env.POOL_OUT ?? path.join(REPO_ROOT, "RepoTecnico/evidencias/e2e-pool-asistente-2026-10-24");
 const FLOWS_DIR = path.join(OUT_DIR, "flujos");
-const WEB_URL = "https://hotel-mcp-web-d6jlzeq5yq-ew.a.run.app";
+const WEB_URL = process.env.WEB_URL ?? "https://hotel-mcp-web-szrmcf2hja-ew.a.run.app";
 const STAGE = process.argv.find((a) => a.startsWith("--stage="))?.split("=")[1] ?? "reserved";
 const ONLY = process.argv.find((a) => a.startsWith("--accounts="))?.split("=")[1]?.split(",").map(Number) ?? null;
 const accounts = ACCOUNTS.filter((a) => !ONLY || ONLY.includes(a.index));
@@ -128,11 +130,11 @@ async function runCheckin(browser) {
         body: JSON.stringify({ ticketJws: ticket.jws }),
       });
       const body = await res.json().catch(() => ({}));
-      const receptionKey = "0x7c852118294e51e653712a81e05800f419141751be58f605c371e15141b007a6";
-      const { createWalletClient, http, defineChain } = await import("viem");
-      const { privateKeyToAccount } = await import("viem/accounts");
-      const chain = defineChain({ id: 81234, name: "Codecrypto Besu", nativeCurrency: { name: "CC", symbol: "CC", decimals: 18 }, rpcUrls: { default: { http: ["https://besu.alumnos.codecrypto.academy"] } } });
-      const receptionWallet = createWalletClient({ account: privateKeyToAccount(receptionKey), chain, transport: http() });
+      // Hot-wallet de recepción: acct3 del fichero de cuentas del operador (RECEPTION_ROLE en 31337).
+      const receptionKey = loadAccountKeys().find((a) => a.index === 3)?.privateKey
+        ?? process.env.RECEPTION_PRIVATE_KEY;
+      if (!receptionKey) throw new Error("falta la clave de recepción (ANVIL_ACCOUNTS_FILE con acct3 o RECEPTION_PRIVATE_KEY)");
+      const receptionWallet = createWalletClient({ account: privateKeyToAccount(receptionKey), chain, transport: http(RPC_URL) });
       const markAbi = [{ type: "function", name: "markCheckedIn", stateMutability: "nonpayable", inputs: [{ name: "tokenId", type: "uint256" }], outputs: [] }];
       let tx = null;
       let onchainError = null;

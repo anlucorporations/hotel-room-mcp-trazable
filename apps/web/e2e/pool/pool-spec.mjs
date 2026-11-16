@@ -1,5 +1,5 @@
 /**
- * Pool de pruebas E2E del asistente (red Besu 81234, 5 cuentas de Anvil #5–#9).
+ * Pool de pruebas E2E del asistente (red Anvil 31337 del proyecto (cuentas reales acct5–acct9 del mnemónico; las claves se cargan en runtime desde el fichero de cuentas del operador, ver flow-lib.loadAccountKeys)).
  *
  * Cada cuenta hace COMO MÁXIMO 4 preguntas "de apoyo" que cubren los 7 flujos pedidos y, además,
  * 5 consultas erradas/ambiguas (el objetivo es probar el modelo LLM, no el camino feliz).
@@ -11,8 +11,8 @@ export const ACCOUNTS = [
   {
     id: "cuenta-5",
     index: 5,
-    address: "0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc",
-    privateKey: "0x8b3a350cf5c34c9194ca85829a2df0ec3153be0318b5e2d3348e872092edffba",
+    address: "0x2AeC7ad2C612BF3F4F09DD8d845DBaE673621f40",
+    // La clave se carga en runtime (flow-lib.loadAccountKeys): no va en el repo.
     reservations: [
       { room: 104, type: "simple", date: "2026-11-17", dateLabel: "17 de noviembre de 2026" },
       { room: 118, type: "doble", date: "2026-11-20", dateLabel: "20 de noviembre de 2026" },
@@ -28,8 +28,8 @@ export const ACCOUNTS = [
   {
     id: "cuenta-6",
     index: 6,
-    address: "0x976EA74026E726554dB657fA54763abd0C3a0aa9",
-    privateKey: "0x92db14e403b83dfe3df233f83dfa3a0d7096f21ca9b0d6d6b8d88b2b4ec1564e",
+    address: "0xcE6E11e1260a16e1F92eA4F7DABF5D8b2f10C7EC",
+    // La clave se carga en runtime (flow-lib.loadAccountKeys): no va en el repo.
     reservations: [
       { room: 105, type: "simple", date: "2026-11-26", dateLabel: "26 de noviembre de 2026" },
       { room: 119, type: "doble", date: "2026-11-28", dateLabel: "28 de noviembre de 2026" },
@@ -45,8 +45,8 @@ export const ACCOUNTS = [
   {
     id: "cuenta-7",
     index: 7,
-    address: "0x14dC79964da2C08b23698B3D3cc7Ca32193d9955",
-    privateKey: "0x4bbbf85ce3377467afe5d46f804f221813b2bb87f24d81f60f1fcdbf7cbf4356",
+    address: "0x4d847937C12B289c2e3D6F3F08564c5ed008AE3a",
+    // La clave se carga en runtime (flow-lib.loadAccountKeys): no va en el repo.
     reservations: [
       { room: 106, type: "simple", date: "2026-12-04", dateLabel: "4 de diciembre de 2026" },
       { room: 120, type: "doble", date: "2026-12-07", dateLabel: "7 de diciembre de 2026" },
@@ -62,8 +62,8 @@ export const ACCOUNTS = [
   {
     id: "cuenta-8",
     index: 8,
-    address: "0x23618e81E3f5cdF7f54C3d65f7FBc0aBf5B21E8f",
-    privateKey: "0xdbda1821b80551c9d65939329250298aa3472ba22feea921c0cf5d620ea67b97",
+    address: "0x63D6F5fCf959e1464544Be8cBB71D19c710EbFe6",
+    // La clave se carga en runtime (flow-lib.loadAccountKeys): no va en el repo.
     reservations: [
       { room: 107, type: "simple", date: "2026-12-15", dateLabel: "15 de diciembre de 2026" },
       { room: 121, type: "doble", date: "2026-12-17", dateLabel: "17 de diciembre de 2026" },
@@ -79,8 +79,8 @@ export const ACCOUNTS = [
   {
     id: "cuenta-9",
     index: 9,
-    address: "0xa0Ee7A142d267C1f36714E4a8F75612F20a79720",
-    privateKey: "0x2a871d0798f97d79848a013d4936a73bf4cc922c825d33c1cf7073dff6d409c6",
+    address: "0x7fE1B8BBFb363208104F396CDA095aA44ef1EA51",
+    // La clave se carga en runtime (flow-lib.loadAccountKeys): no va en el repo.
     reservations: [
       { room: 108, type: "simple", date: "2026-12-23", dateLabel: "23 de diciembre de 2026" },
       { room: 122, type: "doble", date: "2026-12-24", dateLabel: "24 de diciembre de 2026" },

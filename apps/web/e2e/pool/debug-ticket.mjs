@@ -1,8 +1,14 @@
 import { chromium } from "@playwright/test";
 import { installNavegadorWallet } from "./navegador-wallet.mjs";
+import { ACCOUNTS } from "./pool-spec.mjs";
 const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext({ viewport: { width: 1440, height: 960 }, locale: "es-ES" });
-await installNavegadorWallet(context, { privateKey: "0x8b3a350cf5c34c9194ca85829a2df0ec3153be0318b5e2d3348e872092edffba" });
+// La clave sale del fichero de cuentas del operador (cuenta 5 del pool; ver flow-lib.loadAccountKeys).
+const { default: {  } = {} } = {};
+const { loadAccountKeys } = await import("./flow-lib.mjs");
+const account = loadAccountKeys().find((a) => a.index === (Number(process.env.POOL_ACCOUNT) || 5));
+if (!account?.privateKey) throw new Error("sin privateKey: revisa ANVIL_ACCOUNTS_FILE");
+await installNavegadorWallet(context, { privateKey: account.privateKey });
 const page = await context.newPage();
 page.on("console", m => { if (m.type()==="error") console.log("[console]", m.text().slice(0,150)); });
 page.on("response", async r => { if (r.url().includes("/api/qr/")) console.log("[qr res]", r.status(), (await r.text().catch(()=>"")).slice(0,200)); });

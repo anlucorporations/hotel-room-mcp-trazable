@@ -35,14 +35,14 @@ import {
  * mismo flujo debe funcionar en los dos viewports (RNF-18).
  */
 
-const CHAIN_ID_HEX = "0x13d52"; // 81234 — red del proyecto (Anvil espejo / Besu)
+const CHAIN_ID_HEX = "0x7a79"; // 31337 — red del proyecto (Anvil); la web lleva NEXT_PUBLIC_CHAIN_ID=31337
 const RDNS = "es.e2e.wallet";
 const ROOM_ID = "0b000000-0000-4000-8000-000000000201";
 const ROOM_NUMBER = 201;
 const CONTENT_HASH = `0x${"a".repeat(64)}`;
 const WALLET_HASH = `0x${"b".repeat(64)}`;
 const BLOCK_HASH = `0x${"c".repeat(64)}`;
-const CONTRACT_ADDRESS = "0x5FbDB2315678afecb367f032d93F642f64180aa3";
+const CONTRACT_ADDRESS = "0xC28A41F67436047D26bEa3C167eEd56A9cA80866"; // HotelNights vigente en 31337
 
 /** Cartera de prueba (clave de Anvil #1): nunca se usa fuera de este E2E. */
 const WALLET = privateKeyToAccount("0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d");
@@ -96,7 +96,7 @@ function rpcResult(method: string, params: unknown): unknown {
     case "eth_chainId":
       return CHAIN_ID_HEX;
     case "net_version":
-      return "81234";
+      return "31337";
     case "eth_blockNumber":
       return "0x1";
     case "eth_getBalance":
