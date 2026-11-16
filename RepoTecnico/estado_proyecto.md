@@ -7032,3 +7032,22 @@ Ejecución real, uno a uno, de los pendientes del §2026-11-15 tras el reinicio 
 **Defecto de código corregido y pendiente de desplegar en la próxima ventana** (no se redespliega hoy para no gastar cuota con duplicados): el handler genérico `worker.on("error")` del consumidor de correo marcaba `emailDegraded` ante cualquier ruido de transporte, y solo se rearma con otra entrega — con la cola vacía la salud queda `down` para siempre (estado actual: cola a cero, 18/18 `SENT`, `/health` 503 por este flag). Parche en `apps/worker/src/email-consumer.ts`: el error genérico solo se registra; `emailDegraded` queda reservado a fallos de ENTREGA. **209/209 pruebas del worker en verde** con el parche.
 
 **Serviendo en producción**: web `hotel-mcp-web-00007-six` (`web:v4-txblv`), worker `hotel-mcp-worker-00007-t5q` (`worker:v4-txblv`), mcp `hotel-mcp-mcp-00002-cuc` (`mcp:v4-txblv`); monitor sin cambios. Rollback: revisión inmediatamente anterior de cada servicio.
+
+### 2026-11-16 (continuación) — Parche del consumidor de correo desplegado (`v4-txblv-2`)
+
+Desplegado el parche de `email-consumer.ts` (el error genérico de la cola ya no marca
+`emailDegraded`): worker `hotel-mcp-worker-00008-mqd` al 100 % (build `7ebf0a6c`, 2m27s).
+**Verificado que el parche funciona**: ahora la degradación refleja **fallos de entrega reales** —
+el re-escaneo del arranque re-encoló los 7 avisos de venta duplicados (coste at-least-once de cada
+redespliegue) y Mailtrap **sigue en su límite diario** (`550 5.7.1 Sending usage of this domain has
+reached its limit`), así que esos 7 agotaron reintentos → `FAILED` + cascada de `DEVOPS_ALERT`.
+Limpieza de BD (7 duplicados + 15 meta-avisos): la cola queda con **solo filas `SENT`** (7 ventas +
+11 alertas entregadas). El `/health` mantiene `emailDegraded=true` de forma **honesta** hasta la
+próxima entrega efectiva (la semántica del flag es «la última entrega falló»).
+
+**Deuda nueva declarada (mejora de diseño, no bloquea)**: (a) cada arranque del worker re-encola
+notificaciones de las mismas ventas — dedup at-least-once por `tokenId` en `enqueueNotification`
+costaría una consulta; (b) con la cola vacía tras un fallo real, el flag nunca se rearma — conviene
+que la reconciliación reintente `FAILED` una vez por día o que la salud exponga «cola vacía, todo
+entregado». Servicios vigentes: web `00007-six`, worker `00008-mqd`, mcp `00002-cuc` (rollbacks:
+revisiones inmediatamente anteriores conservadas).
