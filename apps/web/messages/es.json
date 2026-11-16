@@ -186,7 +186,10 @@
     "suitesTitle": "Manuales de las suites (personal)",
     "suitesTagline": "Mantenimiento, ama de llaves, suministros, daños, gobernanza, recepción y terminal: lo que usa el personal del hotel.",
     "deployTitle": "Manuales de despliegue y operación",
-    "deployTagline": "Cómo está desplegado el nuevo entorno GCP del hotel y cómo operarlo."
+    "deployTagline": "Cómo está desplegado el nuevo entorno GCP del hotel y cómo operarlo.",
+    "totpTitle": "QR del TOTP del operador",
+    "totpTagline": "Herramienta del personal: escanea tu segundo factor con tu app autenticadora.",
+    "totpOpen": "Abrir el QR del TOTP"
   },
   "howItWorks": {
     "title": "Cómo funciona",
@@ -2459,5 +2462,27 @@
     "galleryLabel": "Galería de la habitación {room}",
     "back": "Volver a habitaciones",
     "notFound": "No encontramos esta habitación."
+  },
+  "totpQr": {
+    "title": "QR del TOTP del operador",
+    "tagline": "Configura tu segundo factor (TOTP) escaneando un QR con tu app autenticadora: Google Authenticator, Aegis, 1Password…",
+    "stepsHint": "Cómo funciona:",
+    "step1": "Inicia sesión en el sistema con tu usuario y contraseña.",
+    "step2": "Vuelve aquí y pulsa «Generar QR del TOTP».",
+    "step3": "Escanea el QR con tu app autenticadora y guarda los códigos de rescate.",
+    "checkingSession": "Comprobando tu sesión…",
+    "needsSession": "Necesitas iniciar sesión en el sistema para generar tu QR.",
+    "goToSystem": "Ir a la entrada del sistema",
+    "sessionAs": "Sesión activa: {username}.",
+    "generate": "Generar QR del TOTP",
+    "rotateWarning": "Atención: generar el QR ROTACIONA tu segundo factor (semilla y códigos de rescate nuevos). El código anterior de tu app dejará de funcionar: solo úsalo si vas a reconfigurar tu app.",
+    "onceHint": "Estos datos se muestran UNA sola vez. Guárdalos ahora y actualiza el registro de credenciales del operador.",
+    "qrAlt": "QR del URI otpauth del TOTP",
+    "secretLabel": "Semilla",
+    "uriLabel": "URI otpauth",
+    "recoveryLabel": "Códigos de rescate",
+    "copied": "Copiado",
+    "copy": "Copiar",
+    "error": "No se pudo generar el QR del TOTP"
   }
 }

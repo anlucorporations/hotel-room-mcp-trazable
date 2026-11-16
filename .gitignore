@@ -69,3 +69,7 @@ docs/pdf/
 
 # Binarios locales del sistema (p. ej. librerías del navegador para Playwright): no se versionan.
 *.deb
+
+# Documento con secretos en claro generado por orden del responsable (2026-11-16): cuentas de
+# Anvil y credenciales de operadores. Solo en el workspace (respaldo de Drive), nunca en git.
+RepoTecnico/BaseOperaciones/cuentas-y-credenciales.md

@@ -186,7 +186,10 @@
     "suitesTitle": "Staff suite manuals",
     "suitesTagline": "Maintenance, housekeeping, supplies, damage charges, governance, front desk and terminal: the manuals used by hotel staff.",
     "deployTitle": "Deployment and operations manuals",
-    "deployTagline": "How the hotel's new GCP environment is deployed and how to operate it."
+    "deployTagline": "How the hotel's new GCP environment is deployed and how to operate it.",
+    "totpTitle": "Operator TOTP QR",
+    "totpTagline": "Staff tool: scan your second factor with your authenticator app.",
+    "totpOpen": "Open the TOTP QR"
   },
   "howItWorks": {
     "title": "How it works",
@@ -2459,5 +2462,27 @@
     "galleryLabel": "Gallery of room {room}",
     "back": "Back to rooms",
     "notFound": "We couldn’t find this room."
+  },
+  "totpQr": {
+    "title": "Operator TOTP QR",
+    "tagline": "Set up your second factor (TOTP) by scanning a QR with your authenticator app: Google Authenticator, Aegis, 1Password…",
+    "stepsHint": "How it works:",
+    "step1": "Sign in to the system with your username and password.",
+    "step2": "Come back here and press “Generate TOTP QR”.",
+    "step3": "Scan the QR with your authenticator app and keep the recovery codes.",
+    "checkingSession": "Checking your session…",
+    "needsSession": "You need to sign in to the system to generate your QR.",
+    "goToSystem": "Go to system sign-in",
+    "sessionAs": "Active session: {username}.",
+    "generate": "Generate TOTP QR",
+    "rotateWarning": "Warning: generating the QR ROTATES your second factor (new seed and recovery codes). The previous code in your app will stop working — only use this if you are re-configuring your app.",
+    "onceHint": "This data is shown ONCE only. Save it now and update the operator credential record.",
+    "qrAlt": "QR of the TOTP otpauth URI",
+    "secretLabel": "Seed",
+    "uriLabel": "otpauth URI",
+    "recoveryLabel": "Recovery codes",
+    "copied": "Copied",
+    "copy": "Copy",
+    "error": "Could not generate the TOTP QR"
   }
 }

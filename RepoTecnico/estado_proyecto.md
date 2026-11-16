@@ -7110,3 +7110,26 @@ producción con env de E2E.
 **Cuadro de vigencia (todas las piezas de la release)**: web `00007-six` (`v4-txblv`), worker
 `00009-vdp` (`v4-txblv-3`, dedupe + reintento de correo), mcp `00002-cuc` (`v4-txblv`), monitor
 `00002-xsc` (`v4-txblv-3`), proxy del Anvil `00001-zwb` (`anvil-proxy:v1`).
+
+### 2026-11-16 (continuación 5) — Registro de cuentas/credenciales + página de ayuda del QR del TOTP
+
+A petición del responsable:
+
+1. **Registro de cuentas y credenciales**: `RepoTecnico/BaseOperaciones/cuentas-y-credenciales.md`
+   con la cadena y contratos vigentes, las **10 cuentas de Anvil** (dirección, clave y rol) leídas
+   del fichero del operador, las credenciales en claro de los dos operadores del back-office
+   (`admin@hotel.es` / `recepcion@hotel.es`: contraseña, URI TOTP, semilla y códigos de rescate) y
+   el estado verificado de la BD (2 `admin_users`, 0 `operator_wallets`, 0 `terminal_operators`).
+   **Contiene secretos: está excluido del repo vía `.gitignore`** y vive solo en el workspace
+   (respaldado por el agente de Drive). No se comitea.
+2. **Página de ayuda del QR del TOTP** (`/ayuda/totp-qr`, nueva en la release `v4-txblv-4`): el
+   operador con sesión activa (acceso directo desde el índice de `/ayuda`, sección «QR del TOTP del
+   operador») pulsa «Generar QR del TOTP» → `POST /api/auth/mfa/setup` (rotación del segundo factor
+   con semilla persistida cifrada) → **QR** del `otpauth://` + semilla + 8 códigos de rescate en
+   claro, con aviso explícito de que la rotación invalida la semilla anterior. Rótulos en ES/EN/RU
+   (guardianes de paridad y de claves en verde).
+
+Verificación: pruebas de web **1213/1213**, typecheck limpio; despliegue `web:v4-txblv-4` →
+revisión `hotel-mcp-web-00006-4rt` al 100 %; `/ayuda` 200 con la nueva sección y `/ayuda/totp-qr`
+200. La conexión temporal a la BD (proxy+firewall+túnel) se abrió para el registro y **se retiró**
+al terminar.
