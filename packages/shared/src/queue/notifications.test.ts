@@ -97,4 +97,67 @@ describe("NotificationQueueService (US-08)", () => {
       { jobId: "notif-stuck-1" },
     );
   });
+
+  it("no duplica una notificación cuyo txHash ya existe en la cola", async () => {
+    // El dedupe (SELECT por txHash) encuentra la fila previa y devuelve su id sin insertar.
+    mockPool.query.mockResolvedValueOnce({ rows: [{ id: "notif-original-1" }] });
+
+    const notifId = await service.enqueueNotification("NFT_SOLD", "carlos@hotel.es", {
+      tokenId: "10120260901",
+      txHash: "0xabc",
+    });
+
+    expect(notifId).toBe("notif-original-1");
+    expect(mockPool.query).toHaveBeenCalledTimes(1);
+    expect(mockPool.query).toHaveBeenCalledWith(
+      expect.stringContaining("payload->>'txHash' = $2"),
+      ["NFT_SOLD", "0xabc"],
+    );
+    expect(mockQueueAdd).not.toHaveBeenCalled();
+  });
+
+  it("los eventos sin txHash (DEVOPS_ALERT) no pasan por el dedupe", async () => {
+    mockPool.query.mockResolvedValueOnce({ rows: [{ id: "alerta-nueva-1" }] });
+
+    const notifId = await service.enqueueNotification("DEVOPS_ALERT", "devops@hotel.es", {
+      subject: "aviso",
+    });
+
+    expect(notifId).toBe("alerta-nueva-1");
+    expect(mockQueueAdd).toHaveBeenCalled();
+  });
+
+  it("reintenta notificaciones FAILED con intentos vitales restantes y jobId nuevo", async () => {
+    mockPool.query.mockResolvedValueOnce({
+      rows: [
+        {
+          id: "notif-failed-1",
+          event_type: "NFT_SOLD",
+          recipient_email: "carlos@hotel.es",
+          payload: { tokenId: "10120260901" },
+          attempts: 1,
+        },
+      ],
+    });
+
+    const retried = await service.requeueFailedNotifications(5);
+
+    expect(retried).toBe(1);
+    // jobId distinto del original: el trabajo fallido persiste en Redis y un `add` con el mismo
+    // jobId sería ignorado por BullMQ.
+    expect(mockQueueAdd).toHaveBeenCalledWith(
+      "NFT_SOLD",
+      expect.objectContaining({ notificationId: "notif-failed-1" }),
+      { jobId: "notif-failed-1_r1" },
+    );
+  });
+
+  it("no reintenta notificaciones FAILED que agotaron el tope de intentos", async () => {
+    mockPool.query.mockResolvedValueOnce({ rows: [] });
+
+    const retried = await service.requeueFailedNotifications(5);
+
+    expect(retried).toBe(0);
+    expect(mockQueueAdd).not.toHaveBeenCalled();
+  });
 });

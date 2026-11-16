@@ -238,10 +238,17 @@ export async function reconcileOnce(
   olderThanMinutes = 5,
 ): Promise<number> {
   const reEnqueued = await queue.reconcilePendingNotifications(olderThanMinutes);
-  if (reEnqueued > 0) {
-    logger.warn({ reEnqueued, olderThanMinutes }, "reconciliación de correo: notificaciones re-encoladas");
+  // Reintento acotado de `FAILED` (cuota SMTP agotada, caída del proveedor): con intentos vitales
+  // restantes se re-encolan en cada pasada; agotado el tope quedan `FAILED` definitivos (M8).
+  const retried = await queue.requeueFailedNotifications();
+  const total = reEnqueued + retried;
+  if (total > 0) {
+    logger.warn(
+      { reEnqueued, retried },
+      "reconciliación de correo: notificaciones re-encoladas",
+    );
   }
-  return reEnqueued;
+  return total;
 }
 
 /** `true` si la cola tiene el trabajo (usado por pruebas y por el E2E). */

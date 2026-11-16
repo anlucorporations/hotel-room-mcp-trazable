@@ -63,6 +63,22 @@ export class NotificationQueueService {
     recipientEmail: string,
     payload: Record<string, unknown>,
   ): Promise<string> {
+    /**
+     * Idempotencia por identidad del evento on-chain: el listener re-escanea desde el bloque de
+     * despliegue con deduplicación SOLO en memoria, así que cada arranque del worker (y cada
+     * redespliegue) volvía a encolar las mismas ventas y duplicaba el correo (quemando la cuota
+     * SMTP). El `txHash` identifica la venta de forma única (una reventa es otro `txHash`), de modo
+     * que si ya existe una fila para el mismo evento —pendiente, entregada o incluso fallida— no
+     * se crea otra. `DEVOPS_ALERT` y demás avisos sin `txHash` no se ven afectados.
+     */
+    if (typeof payload.txHash === "string" && payload.txHash) {
+      const dup = await this.pool.query(
+        `SELECT id FROM email_notifications WHERE event_type = $1 AND payload->>'txHash' = $2 LIMIT 1`,
+        [eventType, payload.txHash],
+      );
+      if (dup.rows[0]) return dup.rows[0].id as string;
+    }
+
     // 1. Persistencia atómica previa en BD
     const res = await this.pool.query(
       `INSERT INTO email_notifications (event_type, recipient_email, payload, status, attempts)
@@ -166,6 +182,47 @@ export class NotificationQueueService {
         reEnqueuedCount++;
       } catch (err) {
         console.error(`[Reconcile] Error re-encolando notificación ${row.id}:`, err);
+      }
+    }
+
+    return reEnqueuedCount;
+  }
+
+  /**
+   * Reintenta notificaciones `FAILED` que aún conservan intentos vitales (tope 5 ciclos de vida:
+   * `attempts < maxAttempts`). P. ej. una cuota SMTP diaria agotada se recupera al renovarse sin
+   * intervención manual; agotado el tope, la fila queda `FAILED` definitiva (el aviso a DevOps es
+   * la red de seguridad, M8). Re-encola con un jobId NUEVO (`<id>_r<attempts>`): el trabajo
+   * fallido persiste en Redis (`removeOnFail: false`) y BullMQ ignora los `add` con un jobId que
+   * ya existe, así que reutilizarlo haría el reintento imposible.
+   */
+  async requeueFailedNotifications(maxAttempts = 5, limit = 50): Promise<number> {
+    const res = await this.pool.query(
+      `SELECT * FROM email_notifications
+       WHERE status = 'FAILED' AND attempts < $1
+       ORDER BY created_at ASC
+       LIMIT $2`,
+      [maxAttempts, limit],
+    );
+
+    let reEnqueuedCount = 0;
+    const q = this.getQueue();
+
+    for (const row of res.rows) {
+      try {
+        await q.add(
+          row.event_type,
+          {
+            notificationId: row.id,
+            eventType: row.event_type,
+            recipientEmail: row.recipient_email,
+            payload: row.payload,
+          },
+          { jobId: `${row.id}_r${row.attempts}` },
+        );
+        reEnqueuedCount++;
+      } catch (err) {
+        console.error(`[Reconcile] Error reintentando notificación fallida ${row.id}:`, err);
       }
     }
 

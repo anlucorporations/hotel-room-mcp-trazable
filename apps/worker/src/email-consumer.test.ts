@@ -45,6 +45,13 @@ class FakeQueue {
     return 2;
   }
 
+  failedRetried = 0;
+
+  async requeueFailedNotifications(): Promise<number> {
+    this.failedRetried += 1;
+    return 1;
+  }
+
   async enqueueNotification(eventType: string, to: string, payload: Record<string, unknown>): Promise<string> {
     this.enqueued.push({ eventType, to, payload });
     return "alert-id";
@@ -141,11 +148,13 @@ describe("cola única de correo (D-03)", () => {
     expect(sender.sendEmail).not.toHaveBeenCalled();
   });
 
-  it("la reconciliación re-encola lo pendiente y lo registra", async () => {
+  it("la reconciliación re-encola lo pendiente, reintenta los fallidos y lo registra", async () => {
     const reEnqueued = await reconcileOnce(queue as never, silentLogger() as never, 5);
 
-    expect(reEnqueued).toBe(2);
+    // 2 pendientes + 1 fallido con intentos vitales restantes (tope `maxAttempts`).
+    expect(reEnqueued).toBe(3);
     expect(queue.reconciled).toBe(1);
+    expect(queue.failedRetried).toBe(1);
   });
 
   /**

@@ -7051,3 +7051,24 @@ costaría una consulta; (b) con la cola vacía tras un fallo real, el flag nunca
 que la reconciliación reintente `FAILED` una vez por día o que la salud exponga «cola vacía, todo
 entregado». Servicios vigentes: web `00007-six`, worker `00008-mqd`, mcp `00002-cuc` (rollbacks:
 revisiones inmediatamente anteriores conservadas).
+
+### 2026-11-16 (continuación 2) — Deuda de la cola de correo cerrada (`v4-txblv-3`, worker `00009-vdp`)
+
+Las dos deudas declaradas en la entrada anterior están implementadas, probadas y **desplegadas**:
+
+1. **Dedupe por `txHash` en `enqueueNotification`** (`packages/shared/src/queue/notifications.ts`):
+   si ya existe una fila para el mismo evento (pendiente, entregada o fallida) no se crea otra. El
+   `txHash` identifica la venta de forma única (una reventa es otro `txHash`), así que no se pierde
+   ningún aviso; `DEVOPS_ALERT` y demás avisos sin `txHash` no se ven afectados. **Verificado en
+   producción**: redespliegue del worker con re-escaneo completo desde el bloque de despliegue y la
+   cola quedó EXACTAMENTE igual (18 `SENT`, 0 duplicados) — por primera vez un restart no duplica.
+2. **Reintento acotado de `FAILED`** (`requeueFailedNotifications`, llamada desde `reconcileOnce`):
+   los fallidos con intentos vitales restantes (tope 5) se re-encolan en cada pasada de
+   reconciliación (5 min) con jobId NUEVO (`<id>_r<attempts>`, necesario porque el trabajo fallido
+   persiste en Redis y un `add` con el mismo jobId sería ignorado). Una cuota SMTP diaria agotada se
+   recupera sola al renovarse; agotado el tope, queda `FAILED` definitiva (aviso a DevOps, M8).
+
+Pruebas: shared **780/780**, worker **209/209** (incluye 4 tests nuevos del dedupe y del reintento).
+Health del worker: `ok`, `lag 0`, `emailDegraded=false` (rearmado con una entrega efectiva tras el
+despliegue). Inventario intacto: 56 noches, 50 publicaciones ancladas, 7 ventas únicas.
+Servicios vigentes: web `00007-six`, worker `00009-vdp`, mcp `00002-cuc`.
