@@ -7200,3 +7200,59 @@ mismo `GCP_IMAGE_TAG`).
 locales eliminadas, revisión fallida `00010-xxp` y revisión sustituida `00007-six` retiradas.
 Pendiente operativo: cron de dumps desde el contenedor hacia el bucket (el backup automático de
 Cloud SQL ya no aplica a esta BD).
+
+### 2026-11-16 (continuación 8) — Faucet de Codecrypto retirado; todo despliega contra el Anvil global (`v4-txblv-6`)
+
+Orden del responsable: «elimina la utilización del faucet de codecrypto, todo el proyecto debe
+desplegarse usando el servicio global de anvil de la cuenta txbarlovento en gcp (vm-blockchain)».
+Commit `ca31733` (push a `origin/Hotel-DSH-GCP-v3`).
+
+**Código (14 ficheros, −140/+48):**
+- Borrado `scripts/e2e/pool/lib/faucet.mjs` y `FAUCET_URL` de `secrets.mjs`: el cliente del faucet
+  HTTP de Codecrypto (`faucet.codecrypto.academy`, con proof-of-work) deja de existir. El ETH de
+  prueba de la red vigente lo pone el **faucet on-chain del Anvil** (`0x25C1bdB4…b476`) o `cast send`
+  con una clave del pool.
+- Retirada la red Besu de Codecrypto del código: `besuChain` (81234) y las constantes `BESU_*`
+  fuera de `@hotel/shared`; worker, MCP, monitor, `inject-data.ts` y la web usan **siempre
+  `anvilChain`** (31337). Esto corrige un defecto real: con RPC **remoto** los servicios elegían
+  `besuChain`, es decir, firmaban/etiquetaban con chainId 81234 contra el Anvil 31337.
+- Web: sin rama `NEXT_PUBLIC_NETWORK=besu` (solo Anvil local para dev y Anvil global por proxy).
+- `.env.example`: `CHAIN_ID=31337` y RPC por defecto al proxy público del Anvil global.
+
+**Verificación local:** typecheck 6/6; shared 780/780, worker 209/209, mcp 86/86, monitor 42/42,
+web chain.test 3/3. Proxy verificado: `eth_chainId` = 0x7a69 (31337).
+
+**Despliegue (release `v4-txblv-6`, builds `b9d893ed`/`846b8257`/`d4d1916f`/`98aa985f`, SUCCESS):**
+
+| Componente | Imagen | Revisión sirviendo | Tráfico |
+|---|---|---|---|
+| web | `web:v4-txblv-6` (con contrato `0xC28A41…0866`, bloque 112677, subasta `0x74Cfa4…a9b1e`, faucet on-chain `0x25C1…b476`, WalletConnect `de05…`) | `hotel-mcp-web-00014-mex` | 100 % |
+| worker | `worker:v4-txblv-6` | `hotel-mcp-worker-00025-mez` | 100 % |
+| mcp | `mcp:v4-txblv-6` | `hotel-mcp-mcp-00006-guz` | 100 % |
+| monitor | `monitor:v4-txblv-6` (construida; servicio sin HTTP, sin redeploy) | — | — |
+
+Despliegue canario por `70-deploy-apps.sh` + promoción `update-traffic --to-latest` en los tres
+servicios; rollback: revisión anterior de cada servicio (web `00007-vrb`, worker `00009-vdp`,
+mcp `00003-6mj`).
+
+**Dos incidencias reales durante el despliegue (resueltas):**
+1. **El canario del worker no arrancaba: `must be owner of …` (PG 42501).** En la BD migrada a
+   `vm-databases` los objetos de `public` habían quedado owned por `postgres` (el `REASSIGN OWNED`
+   del §7 no reasignó nada: falla porque `postgres` posee objetos del sistema). Corregido en la
+   propia VM (`sudo docker exec hotel-postgres psql -U postgres -d hotel_nft`): reasignadas
+   **tablas, secuencias, vistas, funciones y tipos** de `public` a `hotel_admin` + `ALTER SCHEMA
+   public OWNER TO hotel_admin`. Tras el fix, el worker arranca. El uso del job temporal
+   `tmp-pg-fix` (imagen `postgres:18`) no sirvió: el secreto `hotel-db-password` no autentica
+   contra el contenedor; la vía correcta es SSH a `vm-databases`.
+   Revisions fallidas `00011-qnj`, `00020-cim`, `00021-yij`, `00023-puh` eliminadas.
+2. **Config de correo**: el script despliega por defecto en modo sandbox y sin `SMTP_USER`, lo que
+   hacía fallar la validación del worker. Modo vigente = **live** (`live.smtp.mailtrap.io`, usuario
+   `api`, secreto `hotel-smtp-password`); se fijó `GCP_SMTP_MODE=live`,
+   `GCP_SMTP_FROM="Hotel Marina del Sol <reservas@demomailtrap.co>"` y `ENABLE_BURN_SCHEDULER=1`
+   (quema programada activa, igual que la revisión anterior).
+
+**Estado tras promoción**: worker `ok lag 0 aggregateLag 0 emailDegraded false` (mejor que la
+revisión anterior, que quedaba `down` por el flag de correo); web `/health/ready` READY
+(postgres/redis/RPC UP); `/`, `/catalogo`, `/ayuda`, `/subastas` 200; mcp `/health` 200; bundle del
+cliente **sin rastro de `codecrypto`/Besu 81234**. El segundo `update-traffic` de cada servicio
+sigue siendo imprescindible (patrón del §7).
