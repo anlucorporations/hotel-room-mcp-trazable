@@ -194,16 +194,32 @@ else
   echo "       (define ENABLE_RELAYER_BURN=1 y el secreto hotel-relayer-private-key para activarlo)."
 fi
 
-# Asistente IA (H1-H5). El proveedor es Vertex AI: se autentica con la cuenta de servicio del
-# servicio (por eso necesita roles/aiplatform.user) y NO usa ningún secreto.
-#   GOOGLE_CLOUD_PROJECT es obligatorio: sin proyecto el asistente falla EN CERRADO (503).
-#   VERTEX_THINKING_BUDGET=0 desactiva el razonamiento de Gemini 2.5: medido en H4, era la causa
-#   dominante de latencia (p95 2,86 s -> 2,28 s) y de respuestas truncadas.
-#   ASSISTANT_BUDGET_MODE=hard (decisión A3): con el coste medido (0,25 USD/1.000 conversaciones) el
-#   techo de 5 USD equivale a ~20.000 conversaciones al mes, así que solo puede saltar por abuso o por
-#   un fallo descontrolado, y en ese caso es preferible que el asistente pare (503) a que gaste en
-#   silencio. Subirlo es una variable de entorno y una revisión, sin reconstruir la imagen.
-ASSISTANT_ENV="ASSISTANT_PROVIDER=vertex,GOOGLE_CLOUD_PROJECT=${GCP_PROJECT_ID},VERTEX_MODEL=gemini-2.5-flash-lite,VERTEX_LOCATION=${GCP_REGION},VERTEX_MAX_OUTPUT_TOKENS=512,VERTEX_THINKING_BUDGET=0,ASSISTANT_MAX_INPUT_TOKENS=6000,ASSISTANT_MAX_TURNS=12,ASSISTANT_MONTHLY_BUDGET_USD=5,ASSISTANT_BUDGET_MODE=hard"
+# Asistente IA (H1-H5). El proveedor se elige con GCP_ASSISTANT_PROVIDER:
+#   · `vertex` (por defecto): se autentica con la cuenta de servicio del servicio (por eso necesita
+#     roles/aiplatform.user) y NO usa ningún secreto. GOOGLE_CLOUD_PROJECT es obligatorio: sin
+#     proyecto el asistente falla EN CERRADO (503). VERTEX_THINKING_BUDGET=0 desactiva el
+#     razonamiento de Gemini 2.5 (latencia/truncado, medido en H4).
+#   · `opencode`: gateway LLM OpenCode de la plataforma (vm-dsh-dev, 10.140.0.3:4090, alcanzable por
+#     el peering peer-plataforma). Requiere el secreto `opcode-gateway-api-key` montado en
+#     LLM_GATEWAY_API_KEY (la SA de Cloud Run debe tener secretAccessor sobre él) y que la URL del
+#     gateway sea la INTERNA de la VPC (no la IP Tailscale). El protocolo de herramientas viaja en
+#     el prompt (opencode-client.ts): todas las funciones del MCP quedan operativas.
+#   ASSISTANT_BUDGET_MODE=hard (decisión A3): con el coste medido el techo de 5 USD solo salta por
+#   abuso o fallo descontrolado; en ese caso es preferible que el asistente pare (503).
+ASSISTANT_PROVIDER_VALUE="${GCP_ASSISTANT_PROVIDER:-vertex}"
+if [[ "$ASSISTANT_PROVIDER_VALUE" == "opencode" ]]; then
+  if ! gcloud secrets describe opcode-gateway-api-key --project="$GCP_PROJECT_ID" >/dev/null 2>&1; then
+    echo "ERROR: GCP_ASSISTANT_PROVIDER=opencode pero falta el secreto opcode-gateway-api-key." >&2
+    exit 1
+  fi
+  ASSISTANT_ENV="ASSISTANT_PROVIDER=opencode,LLM_GATEWAY_URL=${GCP_LLM_GATEWAY_URL:-http://10.140.0.3:4090},LLM_GATEWAY_USER=${GCP_LLM_GATEWAY_USER:-opencode},LLM_MODEL_PROVIDER=${GCP_LLM_MODEL_PROVIDER:-opencode-go},LLM_MODEL_ID=${GCP_LLM_MODEL_ID:-claude-haiku-5-5},OPENCODE_TIMEOUT_MS=60000,ASSISTANT_MAX_INPUT_TOKENS=6000,ASSISTANT_MAX_TURNS=12,ASSISTANT_MONTHLY_BUDGET_USD=5,ASSISTANT_BUDGET_MODE=hard"
+  ASSISTANT_SECRETS="LLM_GATEWAY_API_KEY=opcode-gateway-api-key:latest"
+  echo "==> Asistente ACTIVADO con el motor del gateway OpenCode (${GCP_LLM_MODEL_ID:-claude-haiku-5-5})"
+else
+  ASSISTANT_ENV="ASSISTANT_PROVIDER=vertex,GOOGLE_CLOUD_PROJECT=${GCP_PROJECT_ID},VERTEX_MODEL=gemini-2.5-flash-lite,VERTEX_LOCATION=${GCP_REGION},VERTEX_MAX_OUTPUT_TOKENS=512,VERTEX_THINKING_BUDGET=0,ASSISTANT_MAX_INPUT_TOKENS=6000,ASSISTANT_MAX_TURNS=12,ASSISTANT_MONTHLY_BUDGET_USD=5,ASSISTANT_BUDGET_MODE=hard"
+  ASSISTANT_SECRETS=""
+  echo "==> Asistente con Vertex AI (gemini-2.5-flash-lite en ${GCP_REGION})"
+fi
 
 # Web Push (RF-37): la pública es pública (el navegador la necesita para suscribirse);
 # la privada vive SOLO en Secret Manager. Sin ella el push falla en cerrado (no se envía).
@@ -265,7 +281,7 @@ gcloud run deploy hotel-mcp-web \
   --port=3000 --allow-unauthenticated \
   --min-instances=0 --max-instances=3 --cpu=1 --memory=1Gi \
   --set-env-vars="$(join_nonempty "$COMMON_ENV" "MCP_BASE_URL=${MCP_URL}/mcp" "WORKER_BASE_URL=${WORKER_URL}" "LOG_LEVEL=info" "$VAPID_ENV" "$ASSISTANT_ENV" "$RELAYER_ENV" "MINT_ON_PUBLISH_ENABLED=${MINT_ON_PUBLISH_ENABLED:-true}")" \
-  --set-secrets="$(join_nonempty "$COMMON_SECRETS" "$VAPID_SECRETS" "$RECEPTION_SECRETS" "SESSION_SECRET=hotel-session-secret:latest" "JWT_SECRET=hotel-jwt-secret:latest" "TICKET_SIGNING_SECRET=hotel-ticket-signing-secret:latest" "CHECKIN_SECRET_KEY=hotel-checkin-secret-key:latest" "AES_SECRET_KEY=hotel-aes-secret-key:latest" "MCP_SHARED_SECRET=hotel-mcp-shared-secret:latest" "$RELAYER_SECRETS")" \
+  --set-secrets="$(join_nonempty "$COMMON_SECRETS" "$VAPID_SECRETS" "$RECEPTION_SECRETS" "$ASSISTANT_SECRETS" "SESSION_SECRET=hotel-session-secret:latest" "JWT_SECRET=hotel-jwt-secret:latest" "TICKET_SIGNING_SECRET=hotel-ticket-signing-secret:latest" "CHECKIN_SECRET_KEY=hotel-checkin-secret-key:latest" "AES_SECRET_KEY=hotel-aes-secret-key:latest" "MCP_SHARED_SECRET=hotel-mcp-shared-secret:latest" "$RELAYER_SECRETS")" \
   --network="$NETWORK" --subnet="$SUBNET" --vpc-egress=private-ranges-only \
   $CANARY_FLAGS \
   --quiet
