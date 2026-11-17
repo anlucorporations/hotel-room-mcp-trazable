@@ -1,12 +1,7 @@
 import type { Logger } from "pino";
 import { createPublicClient, formatEther, http, type PublicClient } from "viem";
-import { anvilChain, besuChain } from "@hotel/shared";
+import { anvilChain } from "@hotel/shared";
 import type { Alerter } from "./types";
-
-/** `true` para RPC locales (Anvil de desarrollo/CI). Misma regla que el worker y el MCP. */
-function isLocalRpc(url: string): boolean {
-  return url.includes("127.0.0.1") || url.includes("localhost");
-}
 
 /**
  * Vigilancia de **cadena y saldo de gas** (D-12).
@@ -64,7 +59,7 @@ export function startChainMonitor(deps: ChainMonitorDeps): ChainMonitor {
   // Anvil (31337) es la red vigente; el RPC local de dev se distingue por la URL, igual que el
   // worker y el MCP. El transporte usa siempre `config.rpcUrl`; el objeto `chain` solo aporta
   // metadatos (nombre y moneda nativa).
-  const chain = isLocalRpc(config.rpcUrl) ? anvilChain : besuChain;
+  const chain = anvilChain;
   const client =
     deps.publicClient ?? createPublicClient({ chain, transport: http(config.rpcUrl) });
 

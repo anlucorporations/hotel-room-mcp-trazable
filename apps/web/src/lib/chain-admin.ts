@@ -20,7 +20,7 @@ const ROLE_BY_WALLET_ROLE: Record<OperatorWalletRole, string> = {
 };
 
 function client() {
-  const rpc = process.env.RPC_URL ?? process.env.BESU_RPC_URL;
+  const rpc = process.env.RPC_URL;
   if (!rpc) throw new Error("RPC_URL no configurado: no se puede verificar la cadena.");
   return createPublicClient({ chain: activeChain, transport: http(rpc) });
 }

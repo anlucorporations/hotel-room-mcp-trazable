@@ -82,7 +82,6 @@ import {
 import { privateKeyToAccount } from "viem/accounts";
 import {
   anvilChain,
-  besuChain,
   buildNightMetadata,
   buildRoomRegistrationPlan,
   buildRoomSeed,
@@ -208,7 +207,9 @@ const ROLES: readonly { name: string; slot: number; why: string }[] = [
  * El `id` sale de `CHAIN_ID` (entorno) y el RPC de `RPC_URL`: si no coinciden con la red real, viem
  * firma con otro `chainId` y la transacción se rechaza con "Transaction creation failed.".
  */
-const baseChain = IS_LOCAL_RPC ? anvilChain : besuChain;
+// Red del proyecto: el Anvil global de vm-blockchain (o su espejo local en dev). El `id` se
+// fuerza a `CHAIN_ID` y el RPC a `RPC_URL`.
+const baseChain = anvilChain;
 const activeChain = {
   ...baseChain,
   id: CHAIN_ID,

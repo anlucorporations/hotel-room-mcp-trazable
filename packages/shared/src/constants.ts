@@ -7,19 +7,13 @@
 
 // ── Red del proyecto (ADR-01/17, migración a txbarlovento 2026-11-16) ──────────
 // La red vigente es el **Anvil de producción del proyecto** (`vm-blockchain`, service
-// `anvil.service`), chainId **31337**. Los RPC y contratos concretos se leen del registro de
-// despliegue (`deployments/31337.json`); las constantes de la red Besu de Codecrypto quedan
-// como referencia histórica (BESU_*), ya que solo sirven chainId 81234.
+// `anvil.service`, cuenta txbarlovento en GCP), chainId **31337**, servido por el proxy público
+// `hotel-anvil-proxy`. Los RPC y contratos concretos se leen del registro de despliegue
+// (`deployments/31337.json`). La red Besu de Codecrypto (81234) quedó retirada.
 export const CHAIN_ID = 31337 as const;
 export const NETWORK_NAME = "Anvil Hotel Marina del Sol" as const;
 export const CURRENCY_SYMBOL = "ETH" as const;
 export const CURRENCY_DECIMALS = 18 as const;
-
-/** RPC anterior de la red Besu de Codecrypto, conservado como referencia histórica. */
-export const BESU_RPC_URL = "https://besu.alumnos.codecrypto.academy" as const;
-/** RPC anterior del laboratorio, conservado como referencia histórica. */
-export const BESU_RPC_URL_LEGACY = "https://besu1.proyectos.codecrypto.academy" as const;
-export const BESU_RPC_URL_FALLBACK = BESU_RPC_URL_LEGACY;
 /** RPC local de Anvil para desarrollo/CI (la misma cadena 31337). */
 export const ANVIL_RPC_URL = "http://127.0.0.1:8545" as const;
 

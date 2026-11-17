@@ -4,7 +4,6 @@ import { privateKeyToAccount } from "viem/accounts";
 import {
   acquireDistributedLock,
   anvilChain,
-  besuChain,
   BurnerService,
   closeDbPool,
   CONFIRMATIONS_N,
@@ -80,7 +79,7 @@ async function main(): Promise<void> {
 
   // Cadena viem: Anvil (CHAIN_ID local) o Besu. Ambas comparten CHAIN_ID, así que distinguimos
   // por la URL RPC (localhost ⇒ Anvil dev).
-  const chain = isLocalRpc(config.RPC_URL) ? anvilChain : besuChain;
+  const chain = anvilChain;
 
   // Un único pool para todo el proceso (una sola base, D-09). El esquema se aplica ANTES de
   // crear los stores: un worker sobre una base vacía crea las tablas y arranca.
@@ -387,7 +386,7 @@ async function main(): Promise<void> {
  */
 function startMintPublishIfConfigured(
   config: WorkerConfig,
-  chain: typeof anvilChain | typeof besuChain,
+  chain: typeof anvilChain,
   pool: ReturnType<typeof getDbPool>,
   logger: ReturnType<typeof createLogger>,
   signal: AbortSignal,
@@ -462,7 +461,7 @@ function startMintPublishIfConfigured(
 }
 
 /** Cliente público viem (mismo RPC que el listener) para el planificador de quema. */
-function createPublicClientFor(chain: typeof anvilChain | typeof besuChain, rpcUrl: string) {
+function createPublicClientFor(chain: typeof anvilChain, rpcUrl: string) {
   return createPublicClient({ chain, transport: http(rpcUrl) });
 }
 
@@ -472,7 +471,7 @@ function createPublicClientFor(chain: typeof anvilChain | typeof besuChain, rpcU
  */
 function startBurnSchedulerIfConfigured(
   config: WorkerConfig,
-  chain: typeof anvilChain | typeof besuChain,
+  chain: typeof anvilChain,
   publicClient: ReturnType<typeof createPublicClientFor>,
   logger: ReturnType<typeof createLogger>,
   signal: AbortSignal,
@@ -522,7 +521,7 @@ function startBurnSchedulerIfConfigured(
 function startAnchorOutboxIfConfigured(
   config: WorkerConfig,
   pool: ReturnType<typeof getDbPool>,
-  chain: typeof anvilChain | typeof besuChain,
+  chain: typeof anvilChain,
   logger: ReturnType<typeof createLogger>,
   health: WorkerHealthState,
   signal: AbortSignal,
@@ -690,10 +689,6 @@ function resolveDeploymentBlock(
   );
   return deployment.deploymentBlock;
 }
-
-/** `true` para RPC locales (Anvil dev). */
-const isLocalRpc = (url: string): boolean =>
-  url.includes("127.0.0.1") || url.includes("localhost");
 
 /** Mensaje legible de un error (pino no serializa `Error.message` sin serializador propio). */
 const describeError = (error: unknown): string =>

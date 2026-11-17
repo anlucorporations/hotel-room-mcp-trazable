@@ -1,12 +1,12 @@
-import { anvilChain, besuChain, CHAIN_ID } from "@hotel/shared/domain";
+import { anvilChain, CHAIN_ID } from "@hotel/shared/domain";
 import { defineChain, type Address, type Chain } from "viem";
 
 /**
  * Configuración de cadena/contrato para el cliente (CU-17, docs/SRS.md §9). Dirigida por `NEXT_PUBLIC_*`
- * (inyectadas en build). La **red del proyecto es el Anvil de producción** (chainId **31337**,
- * `vm-blockchain`): si el RPC configurado es remoto, el cliente usa `anvilChain`. En desarrollo/CI
- * el RPC es local y se usa la misma cadena apuntando al RPC local; `NEXT_PUBLIC_NETWORK=besu`
- * mantiene soporte explícito de la red histórica de Codecrypto (81234).
+ * (inyectadas en build). La **red del proyecto es el Anvil global de `vm-blockchain`** (cuenta
+ * txbarlovento, GCP, chainId **31337**), servido por el proxy público. En desarrollo/CI el RPC es
+ * local y se usa la misma cadena apuntando al RPC local. La red de Besu de Codecrypto quedó
+ * retirada: no hay rama alternativa de red.
  */
 const DEV_CONTRACT: Address = "0x5FbDB2315678afecb367f032d93F642f64180aa3";
 
@@ -89,17 +89,14 @@ function resolveChain(): Chain {
     isLocalRpc(rpcUrl)
       ? // Desarrollo/CI: RPC local sobre la cadena vigente (Anvil, 31337).
         { ...anvilChain, rpcUrls: { default: { http: [rpcUrl] } } }
-      : process.env.NEXT_PUBLIC_NETWORK === "besu"
-        ? // Red histórica de Codecrypto (Besu, 81234), solo si se pide por entorno.
-          { ...besuChain, rpcUrls: { default: { http: [rpcUrl] } } }
-        : envChainId === CHAIN_ID
-          ? // Red del proyecto: Anvil de producción (31337).
-            { ...anvilChain, rpcUrls: { default: { http: [rpcUrl] } } }
-          : // Otra red EVM declarada por entorno (p. ej. Polygon en una fase posterior).
-            defineChain({
-              id: envChainId,
-              name: `Red EVM (${envChainId})`,
-              nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
+      : envChainId === CHAIN_ID
+        ? // Red del proyecto: Anvil global de `vm-blockchain` (31337) vía proxy.
+          { ...anvilChain, rpcUrls: { default: { http: [rpcUrl] } } }
+        : // Otra red EVM declarada por entorno (p. ej. Polygon en una fase posterior).
+          defineChain({
+            id: envChainId,
+            name: `Red EVM (${envChainId})`,
+            nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
             rpcUrls: { default: { http: [rpcUrl] } },
           });
   // Solo añadimos `blockExplorers` si hay uno configurado (degradación honesta sin él).

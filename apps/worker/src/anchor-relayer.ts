@@ -126,7 +126,7 @@ export class ViemAnchorRelayer implements AnchorRelayer {
   constructor(options: {
     readonly rpcUrl: string;
     readonly contractAddress: `0x${string}`;
-    readonly chain: Chain; // anvilChain/besuChain (de @hotel/shared)
+    readonly chain: Chain; // anvilChain (de @hotel/shared)
     readonly privateKey: `0x${string}`; // hot wallet del relayer, SIN roles en HotelOperations
     readonly confirmations?: number; // por defecto 1 (CONFIRMATIONS_N)
     readonly timeoutMs?: number; // por defecto 5000 (RPC_TIMEOUT_MS)

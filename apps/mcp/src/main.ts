@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 import type { Address } from "viem";
-import { anvilChain, besuChain } from "@hotel/shared";
+import { anvilChain } from "@hotel/shared";
 import { tryReadDeployment } from "@hotel/shared/deployments";
 import { loadMcpConfig } from "./config";
 import { ViemChainReader } from "./chain/viem-chain-reader";
@@ -23,8 +23,6 @@ try {
  * el HTTP server con `/health` (RNF-17) y `/mcp` (transporte Streamable HTTP). El MCP nunca
  * firma ni custodia claves (§8, ADR-11).
  */
-const isLocalRpc = (url: string): boolean =>
-  url.includes("localhost") || url.includes("127.0.0.1");
 
 async function main(): Promise<void> {
   const logger = createLogger("mcp");
@@ -39,7 +37,7 @@ async function main(): Promise<void> {
   }
 
   // Cadena viem: Anvil (RPC local) o Besu. Ambas comparten CHAIN_ID; se distingue por la URL.
-  const chain = isLocalRpc(config.RPC_URL) ? anvilChain : besuChain;
+  const chain = anvilChain;
   const contractAddress = config.CONTRACT_ADDRESS as Address;
 
   const reader = new ViemChainReader({

@@ -26,7 +26,7 @@
 // Constantes y umbrales del sistema (valores `bigint`/`as const`).
 export * from "./constants";
 
-// Red Besu/Anvil para viem (incluye `besuChain`, `anvilChain`, `activeChain`).
+// Red Anvil para viem (`anvilChain`, `activeChain`).
 export * from "./network";
 
 // Dominio puro: tipos, tokenId, maestro de habitaciones, estados, agregados, tx de compra,
