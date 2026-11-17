@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { RoleName } from "@hotel/shared/domain";
 import { useAdminContext } from "./AdminLayout";
+import { BTN_PRIMARY } from "@/components/ui/buttons";
 
 /**
  * Encabezado + tarjeta de un panel del back-office, con gating por rol (CU-01, docs/SRS.md §9). Si la sesión
@@ -53,7 +54,7 @@ export function AdminPanel({
           <button
             type="button"
             onClick={() => void signOut()}
-            className="min-h-touch rounded-pill bg-azure px-5 font-semibold text-shell transition-colors hover:bg-azure-deep"
+            className={BTN_PRIMARY}
           >
             {t("logout")}
           </button>

@@ -58,6 +58,22 @@ describe("Suite de Mantenimiento · rutas (F4 · T4.1)", () => {
     expect(layout).toContain("AdminSignInScreen");
   });
 
+  it("ninguna ruta de la suite queda huérfana: TODAS las páginas están en el nav (auditoría UI 2026-11-17)", () => {
+    // Hallazgo CRITICAL del informe `RepoTecnico/auditoria_ui_suites_adminlte.md`: `/validaciones`
+    // existía pero no estaba en el nav (solo accesible tecleando la URL). El guardián exige que
+    // cada page.tsx de la suite tenga su entrada en el layout, y que el nav marque la activa.
+    const layout = read(`${APP}/layout.tsx`);
+    expect(layout).toContain("SuiteNav");
+    const pages = ["/incidencias", "/preventivo", "/validaciones", "/areas-comunes", "/informes", "/tablero"];
+    for (const page of pages) {
+      expect(existsSync(`${APP}${page}/page.tsx`), `falta ${page}/page.tsx`).toBe(true);
+      expect(layout, `la entrada /mantenimiento${page} no está en el nav del layout`).toContain(`href: "/mantenimiento${page}"`);
+    }
+    // El filtro por estado de incidencias tiene control de UI (no solo lectura de `?status=`).
+    const incidents = read(`${APP}/incidencias/page.tsx`);
+    expect(incidents).toContain("incident-status-filter");
+  });
+
   it("cada página RSC vuelve a exigir sesión antes de leer datos (M7 · H1)", () => {
     // El layout decide si pinta a sus hijos, pero el payload RSC de la página viaja igualmente en la
     // respuesta; sin esta segunda comprobación un anónimo recibía los datos del dashboard (F4).
@@ -132,6 +148,7 @@ describe("Suite de Mantenimiento · i18n (F4 · T4.8)", () => {
       "nav.preventive",
       "nav.areas",
       "nav.reports",
+      "nav.validations",
       "dashboardTagline",
       "incidentsTagline",
       "incidentDetailTitle",

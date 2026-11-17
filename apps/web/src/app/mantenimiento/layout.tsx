@@ -1,10 +1,9 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { AdminSignInScreen } from "@/components/admin/AdminSignInScreen";
 import { currentAdminSession } from "@/lib/admin-session";
 import { MAINTENANCE_SUITE_ROLES } from "@/lib/mantenimiento/roles";
-
+import { SuiteNav } from "@/components/ui/SuiteNav";
 export const dynamic = "force-dynamic";
 
 /**
@@ -23,27 +22,20 @@ export default async function SuiteLayout({ children }: { children: ReactNode })
   const session = await currentAdminSession([...MAINTENANCE_SUITE_ROLES]);
   if (!session.ok) return <AdminSignInScreen />;
   const t = await getTranslations("maintenance");
+  // `/validaciones` y su entrada eran huérfanas (informe auditoria_ui_suites_adminlte.md §3.1):
+  // la página existía pero no estaba en el nav.
   const links = [
     { href: "/mantenimiento", label: t("nav.dashboard") },
     { href: "/mantenimiento/incidencias", label: t("nav.incidents") },
     { href: "/mantenimiento/preventivo", label: t("nav.preventive") },
+    { href: "/mantenimiento/validaciones", label: t("nav.validations") },
     { href: "/mantenimiento/areas-comunes", label: t("nav.areas") },
     { href: "/mantenimiento/informes", label: t("nav.reports") },
     { href: "/mantenimiento/tablero", label: t("nav.board") },
   ];
   return (
     <div className="flex flex-col gap-4">
-      <nav aria-label={t("nav.label")} className="flex flex-wrap gap-2 border-b border-line pb-3">
-        {links.map((link) => (
-          <Link
-            key={link.href}
-            href={link.href}
-            className="min-h-touch rounded-pill border border-line px-4 text-small font-medium text-ink transition-colors hover:bg-mist-2"
-          >
-            {link.label}
-          </Link>
-        ))}
-      </nav>
+      <SuiteNav label={t("nav.label")} links={links} />
       {children}
     </div>
   );

@@ -39,6 +39,17 @@ describe("Suite Ama de llaves · rutas (F6 · T6.1)", () => {
     expect(layout).toContain("AdminSignInScreen");
   });
 
+  it("ninguna ruta queda huérfana: TODAS las páginas están en el nav (auditoría UI 2026-11-17)", () => {
+    // Hallazgo CRITICAL del informe `RepoTecnico/auditoria_ui_suites_adminlte.md`: `/informes`
+    // existía pero no estaba en el nav. Igual que en mantenimiento: cada page.tsx tiene entrada.
+    const layout = read(`${APP}/layout.tsx`);
+    expect(layout).toContain("SuiteNav");
+    for (const page of ["/turnos", "/asignaciones", "/inspecciones", "/danos", "/suministros", "/informes"]) {
+      expect(existsSync(`${APP}${page}/page.tsx`), `falta ${page}/page.tsx`).toBe(true);
+      expect(layout, `la entrada /ama-de-llaves${page} no está en el nav del layout`).toContain(`href: "/ama-de-llaves${page}"`);
+    }
+  });
+
   it("cada página RSC revalida la sesión antes de leer datos (M7 · H1)", () => {
     for (const page of [
       "page.tsx",
@@ -124,6 +135,7 @@ describe("Suite Ama de llaves · i18n (F6 · T6.8)", () => {
       "nav.inspections",
       "nav.damages",
       "nav.supplies",
+      "nav.reports",
       "board.caption",
       "state.MAINTENANCE",
       "inspections.signatureOn",

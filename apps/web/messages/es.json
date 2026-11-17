@@ -707,6 +707,12 @@
     "authLocked": "Cuenta bloqueada temporalmente por intentos fallidos. Reinténtalo en 15 minutos.",
     "authRateLimited": "Demasiados intentos. Espera 15 minutos antes de volver a intentarlo.",
     "authExpired": "Tu sesión ha caducado. Vuelve a iniciar sesión.",
+    "preventiveAdminTitle": "Mantenimiento preventivo",
+    "preventiveAdminTagline": "Planes con su periodicidad y aviso de las tareas vencidas.",
+    "incidentsAdminTitle": "Incidencias",
+    "incidentsAdminTagline": "Qué está abierto, qué bloquea la venta y qué se ha resuelto.",
+    "suppliesAdminTitle": "Lencería y suministros",
+    "suppliesAdminTagline": "Existencias, umbral crítico y reposición. Las alertas también llegan por correo al responsable.",
     "authFailed": "No se pudo completar la autenticación. Inténtalo de nuevo.",
     "mintPendingAnchor": "Registrada como pendiente de anclaje on-chain: no aparecerá en el catálogo hasta que la transacción de minteo se confirme.",
     "fundsPausedWithdrawAllowed": "El contrato está en pausa. Retirar el saldo residual sigue permitido y es la vía de remediación.",
@@ -1579,6 +1585,7 @@
     "tagline": "Existencias, umbral crítico y reposición. Las alertas también llegan por correo al responsable.",
     "loading": "Cargando la lencería…",
     "loadError": "No se pudo cargar la lencería.",
+    "noItems": "Sin artículos registrados todavía.",
     "roleDenied": "Solo el propietario puede gestionar la lencería.",
     "lowStockTitle": "Artículos bajo umbral",
     "threshold": "Umbral",
@@ -1598,6 +1605,8 @@
     "gateTitle": "Acceso del personal",
     "loading": "Cargando el tablero…",
     "loadError": "No se pudo cargar el mantenimiento.",
+    "pauseAction": "Pausar plan",
+    "activateAction": "Activar plan",
     "signedAs": "Sesión: {username}",
     "roleDenied": "Esta pantalla es para el personal técnico (rol MAINTENANCE).",
     "roleDeniedAdmin": "Solo el propietario puede supervisar el mantenimiento.",
@@ -1689,6 +1698,7 @@
       "preventive": "Preventivo",
       "areas": "Áreas comunes",
       "reports": "Informes",
+      "validations": "Validaciones",
       "board": "Tablero del día"
     },
     "boardTitle": "Tablero del día",
@@ -2145,7 +2155,8 @@
       "assignments": "Asignaciones",
       "inspections": "Inspecciones",
       "damages": "Daños",
-      "supplies": "Suministros"
+      "supplies": "Suministros",
+      "reports": "Informes"
     },
     "board": {
       "date": "Día {date}",

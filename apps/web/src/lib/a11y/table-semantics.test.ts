@@ -90,7 +90,11 @@ describe("Accesibilidad · semántica de las tablas de datos", () => {
   it("las pantallas de personal que migran a `DataTable` ya no pintan tablas a mano", () => {
     // Si vuelve a aparecer un `<table>` suelto en estas pantallas, se pierde la comprobación de fila
     // (`scope="row"`), el nombre accesible y la región desplazable.
-    for (const path of ["components/admin/maintenance/IncidentsAdmin.tsx"]) {
+    for (const path of [
+      "components/admin/maintenance/IncidentsAdmin.tsx",
+      "components/admin/maintenance/PreventiveAdmin.tsx",
+      "components/admin/housekeeping/SuppliesAdmin.tsx",
+    ]) {
       const src = readFileSync(join(SRC_ROOT, path), "utf8");
       expect(src, path).not.toContain("<table");
       expect(src, path).toContain("DataTable");

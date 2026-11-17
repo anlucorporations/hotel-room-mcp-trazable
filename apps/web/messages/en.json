@@ -707,6 +707,12 @@
     "authLocked": "Account temporarily locked after failed attempts. Try again in 15 minutes.",
     "authRateLimited": "Too many attempts. Wait 15 minutes before trying again.",
     "authExpired": "Your session has expired. Please sign in again.",
+    "preventiveAdminTitle": "Preventive maintenance",
+    "preventiveAdminTagline": "Plans with their periodicity and warnings for overdue tasks.",
+    "incidentsAdminTitle": "Incidents",
+    "incidentsAdminTagline": "What is open, what blocks sales and what has been resolved.",
+    "suppliesAdminTitle": "Linen and supplies",
+    "suppliesAdminTagline": "Stock, critical threshold and restocking. Alerts also reach the manager by email.",
     "authFailed": "Could not complete authentication. Try again.",
     "mintPendingAnchor": "Registered as pending on-chain anchoring: it will not appear in the catalogue until the mint transaction is confirmed.",
     "fundsPausedWithdrawAllowed": "The contract is paused. Withdrawing the residual balance is still allowed and is the remediation path.",
@@ -1579,6 +1585,7 @@
     "tagline": "Stock, critical threshold and restocking. Alerts also reach the manager by email.",
     "loading": "Loading supplies…",
     "loadError": "Supplies could not be loaded.",
+    "noItems": "No items registered yet.",
     "roleDenied": "Only the owner can manage linen.",
     "lowStockTitle": "Items below threshold",
     "threshold": "Threshold",
@@ -1598,6 +1605,8 @@
     "gateTitle": "Staff sign-in",
     "loading": "Loading the board…",
     "loadError": "Maintenance could not be loaded.",
+    "pauseAction": "Pause plan",
+    "activateAction": "Activate plan",
     "signedAs": "Signed in as {username}",
     "roleDenied": "This screen is for technical staff (MAINTENANCE role).",
     "roleDeniedAdmin": "Only the owner can supervise maintenance.",
@@ -1689,6 +1698,7 @@
       "preventive": "Preventive",
       "areas": "Common areas",
       "reports": "Reports",
+      "validations": "Validations",
       "board": "Day board"
     },
     "boardTitle": "Day board",
@@ -2145,7 +2155,8 @@
       "assignments": "Assignments",
       "inspections": "Inspections",
       "damages": "Damages",
-      "supplies": "Supplies"
+      "supplies": "Supplies",
+      "reports": "Reports"
     },
     "board": {
       "date": "Day {date}",

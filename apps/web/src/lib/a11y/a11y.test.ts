@@ -287,7 +287,11 @@ describe("Accesibilidad · invariantes reales sobre los ficheros del producto", 
           // 2026-09-28: las páginas de sección de la suite pública delegan en `PageHeader`,
           // que es quien pinta el `<h1>` (se comprueba justo debajo que lo hace de verdad).
           content.includes("<PageHeader") ||
-          content.includes("<AdminPanel")
+          content.includes("<AdminPanel") ||
+          // Suites admin (auditoría UI §2): PreventiveAdmin / IncidentsAdmin / SuppliesAdmin
+          // delegan SU encabezado en `AdminPanel` dentro del componente de la suite.
+          content.includes("components/admin/maintenance/") ||
+          content.includes("components/admin/housekeeping/")
         );
       })
       .map(rel);

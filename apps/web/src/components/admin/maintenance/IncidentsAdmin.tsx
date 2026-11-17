@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useAdminSession } from "@/components/admin/useAdminSession";
+import { AdminPanel } from "@/components/admin/AdminPanel";
+import { StatusBadge } from "@/components/admin/ui/StatusBadge";
 import { DataTable } from "@/components/ui/DataTable";
 import { MAINTENANCE_STATUSES } from "@hotel/shared/domain";
 
@@ -61,16 +63,17 @@ export function IncidentsAdmin() {
       </p>
     );
   }
-  if (!session.sessionUsername || !session.hasRole("DEFAULT_ADMIN_ROLE")) {
-    return (
-      <p data-testid="incidents-role-denied" role="alert" className="rounded-brand-lg border border-line bg-mist-2 px-5 py-8 text-ink-soft">
-        {t("roleDeniedAdmin")}
-      </p>
-    );
-  }
+
+  const PRIORITY_TONE = { LOW: "neutral", MEDIUM: "warning", HIGH: "error" } as const;
+  const STATUS_TONE = { OPEN: "warning", IN_PROGRESS: "info", RESOLVED: "success", CANCELLED: "neutral" } as const;
 
   return (
-    <div className="flex flex-col gap-4">
+    <AdminPanel
+      titleKey="incidentsAdminTitle"
+      descriptionKey="incidentsAdminTagline"
+      requiredRole="DEFAULT_ADMIN_ROLE"
+    >
+      <div className="flex flex-col gap-4">
       <label className="flex items-center gap-2 text-small">
         <span className="font-medium text-ink">{t("filterStatus")}</span>
         <select
@@ -111,8 +114,18 @@ export function IncidentsAdmin() {
           columns={[
             { key: "room", header: t("room"), cell: (incident) => incident.roomNumber ?? "—" },
             { key: "kind", header: t("reportKind"), cell: (incident) => t(`kind.${incident.kind}` as "kind.OTROS") },
-            { key: "priority", header: t("reportPriority"), cell: (incident) => t(`priority.${incident.priority}`) },
-            { key: "status", header: t("reportStatus"), cell: (incident) => t(`status.${incident.status}`) },
+            {
+              key: "priority",
+              header: t("reportPriority"),
+              cell: (incident) => (
+                <StatusBadge tone={PRIORITY_TONE[incident.priority]}>{t(`priority.${incident.priority}`)}</StatusBadge>
+              ),
+            },
+            {
+              key: "status",
+              header: t("reportStatus"),
+              cell: (incident) => <StatusBadge tone={STATUS_TONE[incident.status]}>{t(`status.${incident.status}`)}</StatusBadge>,
+            },
             { key: "blocks", header: t("blocksSale"), cell: (incident) => (incident.blocksSale ? t("yes") : t("no")) },
             {
               key: "assigned",
@@ -122,6 +135,7 @@ export function IncidentsAdmin() {
           ]}
         />
       )}
-    </div>
+      </div>
+    </AdminPanel>
   );
 }

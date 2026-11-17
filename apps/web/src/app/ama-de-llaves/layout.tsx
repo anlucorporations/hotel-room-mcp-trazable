@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { AdminSignInScreen } from "@/components/admin/AdminSignInScreen";
 import { currentAdminSession } from "@/lib/admin-session";
 import { HOUSEKEEPING_SUITE_ROLES } from "@/lib/housekeeping-suite/session";
+import { SuiteNav } from "@/components/ui/SuiteNav";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +18,7 @@ export default async function AmaDeLlavesLayout({ children }: { children: ReactN
   const session = await currentAdminSession([...HOUSEKEEPING_SUITE_ROLES]);
   if (!session.ok) return <AdminSignInScreen />;
   const t = await getTranslations("amaDeLlaves");
+  // `/informes` y su entrada eran huérfanas (informe auditoria_ui_suites_adminlte.md §3.1).
   const links = [
     { href: "/ama-de-llaves", label: t("nav.dashboard") },
     { href: "/ama-de-llaves/turnos", label: t("nav.shifts") },
@@ -25,20 +26,11 @@ export default async function AmaDeLlavesLayout({ children }: { children: ReactN
     { href: "/ama-de-llaves/inspecciones", label: t("nav.inspections") },
     { href: "/ama-de-llaves/danos", label: t("nav.damages") },
     { href: "/ama-de-llaves/suministros", label: t("nav.supplies") },
+    { href: "/ama-de-llaves/informes", label: t("nav.reports") },
   ];
   return (
     <div className="flex flex-col gap-4">
-      <nav aria-label={t("nav.label")} className="flex flex-wrap gap-2 border-b border-line pb-3">
-        {links.map((link) => (
-          <Link
-            key={link.href}
-            href={link.href}
-            className="min-h-touch rounded-pill border border-line px-4 text-small font-medium text-ink transition-colors hover:bg-mist-2"
-          >
-            {link.label}
-          </Link>
-        ))}
-      </nav>
+      <SuiteNav label={t("nav.label")} links={links} />
       {children}
     </div>
   );

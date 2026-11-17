@@ -2,6 +2,9 @@
 
 import type { ReactNode, RefObject } from "react";
 import { useModalDialog } from "./useModalDialog";
+// Fuente única de los papeles de botón (auditoría UI §2): el pie del diálogo compone los mismos
+// `BTN_*_BASE` con su padding histórico (`px-5`) en lugar de repetir las cadenas.
+import { BTN_DANGER_BASE, BTN_PRIMARY_BASE, BTN_SECONDARY_BASE } from "./buttons";
 
 /**
  * **Diálogo flotante** compartido por las suites de personal (Admin, Recepción, Mantenimiento y
@@ -22,16 +25,13 @@ const CLOSE =
   "min-h-touch min-w-touch flex-none rounded-brand text-h4 leading-none text-ink-soft transition-colors hover:bg-mist-2";
 
 /** Botón principal del pie (acción que confirma la operación). */
-export const MODAL_PRIMARY =
-  "min-h-touch rounded-pill bg-azure px-5 font-semibold text-shell transition-colors hover:bg-azure-deep disabled:opacity-60";
+export const MODAL_PRIMARY = `${BTN_PRIMARY_BASE} px-5`;
 
 /** Botón secundario del pie (cancelar, cerrar, volver). */
-export const MODAL_SECONDARY =
-  "min-h-touch rounded-pill border border-line px-4 font-medium text-ink transition-colors hover:bg-mist-2 disabled:opacity-60";
+export const MODAL_SECONDARY = `${BTN_SECONDARY_BASE} px-4`;
 
 /** Botón destructivo del pie (quemar, revocar, archivar). */
-export const MODAL_DANGER =
-  "min-h-touch rounded-pill bg-coral-text px-5 font-semibold text-shell transition-colors hover:opacity-90 disabled:opacity-60";
+export const MODAL_DANGER = `${BTN_DANGER_BASE} px-5`;
 
 export interface ModalShellProps {
   /** Título del diálogo; se pinta en el `<h2>` que referencia `aria-labelledby`. */

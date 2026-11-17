@@ -3,7 +3,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useAdminSession } from "@/components/admin/useAdminSession";
+import { AdminPanel } from "@/components/admin/AdminPanel";
+import { StatusBadge } from "@/components/admin/ui/StatusBadge";
+import { BTN_PRIMARY } from "@/components/ui/buttons";
 import { MODAL_PRIMARY, MODAL_SECONDARY, ModalShell } from "@/components/ui/ModalShell";
+import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
 
 interface SupplyItem {
   id: string;
@@ -20,6 +24,7 @@ interface SupplyItem {
  *
  * Es donde el responsable ve la **alerta de stock bajo** y repone. Solo owner. La alerta también se
  * envía por correo desde la API cuando limpiar una habitación deja un artículo bajo umbral (D-64).
+ * El título, el gating por rol y el bloque de sesión caducada los aporta `AdminPanel`.
  */
 export function SuppliesAdmin() {
   const t = useTranslations("supplies");
@@ -29,6 +34,7 @@ export function SuppliesAdmin() {
   const [lowStock, setLowStock] = useState<readonly SupplyItem[]>([]);
   const [quantities, setQuantities] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -68,19 +74,12 @@ export function SuppliesAdmin() {
     );
   }
 
-  if (!session.sessionUsername || !session.hasRole("DEFAULT_ADMIN_ROLE")) {
-    return (
-      <p data-testid="supplies-role-denied" role="alert" className="rounded-brand-lg border border-line bg-mist-2 px-5 py-8 text-ink-soft">
-        {t("roleDenied")}
-      </p>
-    );
-  }
-
   const restock = async (item: SupplyItem): Promise<void> => {
     const quantity = Number(quantities[item.id] ?? "");
     if (!Number.isFinite(quantity) || quantity <= 0) return;
     setNotice(null);
     setError(null);
+    setSaving(true);
     try {
       const res = await session.apiFetch("/api/admin/housekeeping/supplies", {
         method: "POST",
@@ -95,117 +94,122 @@ export function SuppliesAdmin() {
       await load();
     } catch (err) {
       setError(err instanceof Error && err.message ? err.message : t("restockError"));
+    } finally {
+      setSaving(false);
     }
   };
 
-  return (
-    <div className="flex flex-col gap-5">
-      {lowStock.length > 0 && (
-        <div role="alert" data-testid="supplies-low-stock" className="rounded-brand-lg border border-error/40 bg-error-bg px-4 py-3">
-          <h2 className="text-small font-semibold text-ink">{t("lowStockTitle")}</h2>
-          <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-micro text-ink-soft">
-            {lowStock.map((item) => (
-              <li key={item.id}>
-                {item.nameEs}: {item.stockQty} {item.unit} ({t("threshold")} {item.thresholdQty})
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {notice && (
-        <p role="status" className="text-small text-success">
-          {notice}
-        </p>
-      )}
-      {error && (
-        <p role="alert" className="rounded-brand-lg border border-error/40 bg-error-bg px-4 py-3 text-small text-ink">
-          {error}
-        </p>
-      )}
-
-      {loading ? (
-        <p role="status" className="text-ink-soft">
-          {t("loading")}
-        </p>
-      ) : (
-        <table className="w-full border-collapse text-small">
-          <caption className="sr-only">{t("tableCaption")}</caption>
-          <thead>
-            <tr className="border-b border-line text-left text-micro uppercase tracking-wide text-ink-soft">
-              <th scope="col" className="py-2">{t("item")}</th>
-              <th scope="col" className="py-2">{t("stock")}</th>
-              <th scope="col" className="py-2">{t("threshold")}</th>
-              <th scope="col" className="py-2">{t("restock")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((item) => {
-              const low = item.thresholdQty > 0 && item.stockQty <= item.thresholdQty;
-              return (
-                <tr key={item.id} className={`border-b border-line/60 ${low ? "bg-coral/5" : ""}`}>
-                  <th scope="row" className="py-2 text-left font-medium text-ink">
-                    {item.nameEs}
-                    {low && <span className="ml-2 rounded-pill bg-coral/20 px-2 py-0.5 text-micro text-ink">{t("low")}</span>}
-                  </th>
-                  <td className="py-2 text-ink">{item.stockQty} {item.unit}</td>
-                  <td className="py-2 text-ink-soft">{item.thresholdQty}</td>
-                  <td className="py-2">
-                    <button
-                      type="button"
-                      data-testid={`supply-open-restock-${item.code}`}
-                      onClick={() => setRestockItem(item)}
-                      className="min-h-touch rounded-pill bg-azure px-3 text-small font-semibold text-shell"
-                    >
-                      {t("restockAction")}
-                    </button>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      )}
-
-      {restockItem && (
-        <ModalShell
-          testId="supply-restock-dialog"
-          title={t("restockAction")}
-          subtitle={t("restockFor", { item: restockItem.nameEs })}
-          closeLabel={tCommon("close")}
-          onClose={() => setRestockItem(null)}
-          panelClassName="max-w-md"
-          footerTestId="supply-restock-footer"
-          footer={
-            <>
-              <button type="button" onClick={() => setRestockItem(null)} className={MODAL_SECONDARY}>
-                {tCommon("cancel")}
-              </button>
-              <button
-                type="button"
-                data-testid="supply-restock-confirm"
-                onClick={() => void restock(restockItem)}
-                className={MODAL_PRIMARY}
-              >
-                {t("restockAction")}
-              </button>
-            </>
-          }
+  const columns: ReadonlyArray<DataTableColumn<SupplyItem>> = [
+    {
+      key: "item",
+      header: t("item"),
+      cell: (item) => (
+        <span className="inline-flex items-center gap-2">
+          {item.nameEs}
+          {item.thresholdQty > 0 && item.stockQty <= item.thresholdQty && (
+            <StatusBadge tone="warning">{t("low")}</StatusBadge>
+          )}
+        </span>
+      ),
+    },
+    { key: "stock", header: t("stock"), cell: (item) => `${item.stockQty} ${item.unit}` },
+    { key: "threshold", header: t("threshold"), cell: (item) => item.thresholdQty },
+    {
+      key: "restock",
+      header: t("restock"),
+      cell: (item) => (
+        <button
+          type="button"
+          data-testid={`supply-open-restock-${item.code}`}
+          onClick={() => setRestockItem(item)}
+          className={BTN_PRIMARY}
         >
-          <label className="flex flex-col gap-1 text-small text-ink">
-            {t("restock")}
-            <input
-              type="number"
-              min={1}
-              autoFocus
-              aria-label={t("restockFor", { item: restockItem.nameEs })}
-              value={quantities[restockItem.id] ?? ""}
-              onChange={(event) => setQuantities((current) => ({ ...current, [restockItem.id]: event.target.value }))}
-              className="min-h-touch w-32 rounded-brand-sm border border-line-strong bg-mist px-3"
-            />
-          </label>
-        </ModalShell>
-      )}
-    </div>
+          {t("restockAction")}
+        </button>
+      ),
+    },
+  ];
+
+  return (
+    <AdminPanel
+      titleKey="suppliesAdminTitle"
+      descriptionKey="suppliesAdminTagline"
+      requiredRole="DEFAULT_ADMIN_ROLE"
+    >
+      <div className="flex flex-col gap-5">
+        {lowStock.length > 0 && (
+          <div role="alert" data-testid="supplies-low-stock" className="rounded-brand-lg border border-error/40 bg-error-bg px-4 py-3">
+            <h2 className="text-small font-semibold text-ink">{t("lowStockTitle")}</h2>
+            <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-micro text-ink-soft">
+              {lowStock.map((item) => (
+                <li key={item.id}>
+                  {item.nameEs}: {item.stockQty} {item.unit} ({t("threshold")} {item.thresholdQty})
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {notice && (
+          <p role="status" className="rounded-brand border border-success/40 bg-success-bg px-4 py-3 text-small text-success">
+            {notice}
+          </p>
+        )}
+        {error && (
+          <p role="alert" className="rounded-brand-lg border border-error/40 bg-error-bg px-4 py-3 text-small text-ink">
+            {error}
+          </p>
+        )}
+
+        {loading ? (
+          <p role="status" className="text-ink-soft">
+            {t("loading")}
+          </p>
+        ) : (
+          <DataTable caption={t("tableCaption")} rows={items} rowKey={(item) => item.id} emptyLabel={t("noItems")} columns={columns} />
+        )}
+
+        {restockItem && (
+          <ModalShell
+            testId="supply-restock-dialog"
+            title={t("restockAction")}
+            subtitle={t("restockFor", { item: restockItem.nameEs })}
+            closeLabel={tCommon("close")}
+            onClose={() => setRestockItem(null)}
+            panelClassName="max-w-md"
+            footerTestId="supply-restock-footer"
+            footer={
+              <>
+                <button type="button" onClick={() => setRestockItem(null)} disabled={saving} className={MODAL_SECONDARY}>
+                  {tCommon("cancel")}
+                </button>
+                <button
+                  type="button"
+                  data-testid="supply-restock-confirm"
+                  onClick={() => void restock(restockItem)}
+                  disabled={saving}
+                  className={MODAL_PRIMARY}
+                >
+                  {t("restockAction")}
+                </button>
+              </>
+            }
+          >
+            <label className="flex flex-col gap-1 text-small text-ink">
+              {t("restockFor", { item: restockItem.nameEs })}
+              <input
+                type="number"
+                min={1}
+                autoFocus
+                disabled={saving}
+                value={quantities[restockItem.id] ?? ""}
+                onChange={(event) => setQuantities((current) => ({ ...current, [restockItem.id]: event.target.value }))}
+                className="min-h-touch w-32 rounded-brand-sm border border-line-strong bg-mist px-3"
+              />
+            </label>
+          </ModalShell>
+        )}
+      </div>
+    </AdminPanel>
   );
 }
