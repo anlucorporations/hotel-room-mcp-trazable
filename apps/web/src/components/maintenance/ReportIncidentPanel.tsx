@@ -99,7 +99,7 @@ export function ReportIncidentPanel({
         </p>
       )}
       {error && (
-        <p role="alert" className="mt-2 text-small text-coral-text">
+        <p role="alert" data-testid="error-banner" className="rounded-brand border border-error/40 bg-error-bg px-3 py-2 text-small text-error">
           {error}
         </p>
       )}

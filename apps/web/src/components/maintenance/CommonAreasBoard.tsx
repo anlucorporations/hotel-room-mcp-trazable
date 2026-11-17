@@ -4,9 +4,9 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import type { AreaDto, AreaLogDto } from "@/lib/mantenimiento/types";
+import { BTN_SECONDARY_PILL, FIELD } from "@/components/ui/formTokens";
 
-const BUTTON =
-  "min-h-touch rounded-pill border border-line px-3 text-micro font-semibold text-ink transition-colors hover:bg-mist-2 disabled:opacity-60";
+const BUTTON = BTN_SECONDARY_PILL;
 
 /**
  * Tablero de **áreas comunes** (F4 · T4.2/T4.4).
@@ -70,7 +70,7 @@ export function CommonAreasBoard({
   return (
     <div className="flex flex-col gap-5" data-testid="common-areas-board">
       {error !== null && (
-        <p role="alert" className="rounded-brand-sm bg-mist-2 px-3 py-2 text-small text-error">
+        <p role="alert" data-testid="error-banner" className="rounded-brand-sm bg-mist-2 px-3 py-2 text-small text-error">
           {error}
         </p>
       )}
@@ -97,7 +97,7 @@ export function CommonAreasBoard({
                       {task.label} · {t(`periodicity.${task.periodicity}`)}
                     </span>
                     <input
-                      className="min-h-touch w-56 rounded-brand-sm border border-line-strong bg-shell px-3 text-small"
+                      className={`${FIELD} w-56`}
                       placeholder={t("notesPlaceholder")}
                       maxLength={200}
                       value={notes[task.id] ?? ""}

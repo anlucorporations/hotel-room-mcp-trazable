@@ -157,7 +157,7 @@ export function MaintenanceBoard() {
       </div>
 
       {error && (
-        <p role="alert" className="rounded-brand-lg border border-error/40 bg-error-bg px-4 py-3 text-small text-ink">
+        <p role="alert" data-testid="error-banner" className="rounded-brand border border-error/40 bg-error-bg px-3 py-2 text-small text-error">
           {error}
         </p>
       )}

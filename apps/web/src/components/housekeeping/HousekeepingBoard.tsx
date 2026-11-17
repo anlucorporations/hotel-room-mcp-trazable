@@ -67,7 +67,7 @@ export function HousekeepingBoard() {
   const [date, setDate] = useState<string>(todayIso);
   const [board, setBoard] = useState<BoardSnapshot | null>(null);
   const [rooms, setRooms] = useState<readonly RoomToClean[]>([]);
-  const [assignees, setAssignees] = useState("Marta, Lucía");
+  const [assignees, setAssignees] = useState("");
   const [shiftLabel, setShiftLabel] = useState<ShiftLabel>("MANANA");
   const [busy, setBusy] = useState(false);
   /** Ficha flotante abierta: alta de turno o reparto automático. */
@@ -197,8 +197,8 @@ export function HousekeepingBoard() {
       </p>
 
       {lowStock.length > 0 && (
-        <div role="alert" data-testid="housekeeping-low-stock" className="rounded-brand-lg border border-error/40 bg-error-bg px-4 py-3">
-          <h2 className="text-small font-semibold text-ink">{t("lowStockTitle")}</h2>
+        <div role="alert" data-testid="housekeeping-low-stock" className="rounded-brand-lg border border-error/40 bg-error-bg px-4 py-3 text-error">
+          <h2 className="text-small font-semibold text-error">{t("lowStockTitle")}</h2>
           <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-micro text-ink-soft">
             {lowStock.map((item) => (
               <li key={item.id}>
@@ -230,7 +230,7 @@ export function HousekeepingBoard() {
       </section>
 
       {error && (
-        <p role="alert" className="rounded-brand-lg border border-error/40 bg-error-bg px-4 py-3 text-small text-ink">
+        <p role="alert" data-testid="error-banner" className="rounded-brand border border-error/40 bg-error-bg px-3 py-2 text-small text-error">
           {error}
         </p>
       )}
@@ -436,6 +436,7 @@ export function HousekeepingBoard() {
                 value={assignees}
                 onChange={(event) => setAssignees(event.target.value)}
                 data-testid="housekeeping-assignees"
+                placeholder={t("assigneesPlaceholder")}
                 className="min-h-touch rounded-brand-sm border border-line-strong bg-mist px-3"
               />
             </label>

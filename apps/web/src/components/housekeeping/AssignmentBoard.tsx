@@ -35,19 +35,27 @@ export function AssignmentBoard({
   const [roomId, setRoomId] = useState(rooms[0]?.roomId ?? "");
   const [assignee, setAssignee] = useState(assignees[0] ?? "");
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function post(path: string, body: unknown): Promise<void> {
+    setBusy(true);
     setError(null);
-    const response = await fetch(path, {
-      method: "POST",
-      credentials: "same-origin",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    const data = (await response.json().catch(() => null)) as { message?: string } | null;
-    if (!response.ok) throw new Error(data?.message ?? `HTTP ${response.status}`);
-    router.refresh();
+    try {
+      const response = await fetch(path, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = (await response.json().catch(() => null)) as { message?: string } | null;
+      if (!response.ok) throw new Error(data?.message ?? `HTTP ${response.status}`);
+      router.refresh();
+    } catch (caught: unknown) {
+      setError(caught instanceof Error ? caught.message : t("actionError"));
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function patch(id: string, action: "start" | "complete"): Promise<void> {
@@ -77,7 +85,7 @@ export function AssignmentBoard({
         <div className="flex flex-wrap items-end gap-2">
           <label className="flex flex-col gap-1 text-small text-ink">
             {t("assignments.shift")}
-            <select className={FIELD} value={shiftId} onChange={(event) => setShiftId(event.target.value)}>
+            <select className={FIELD} value={shiftId} disabled={busy} onChange={(event) => setShiftId(event.target.value)}>
               {shifts.map((shift) => (
                 <option key={shift.id} value={shift.id}>
                   {t(`shiftLabel.${shift.label}`)}
@@ -87,7 +95,12 @@ export function AssignmentBoard({
           </label>
           <label className="flex flex-col gap-1 text-small text-ink">
             {t("assignments.room")}
-            <select className={FIELD} value={roomId} onChange={(event) => setRoomId(event.target.value)}>
+            <select className={FIELD} value={roomId} disabled={busy} onChange={(event) => setRoomId(event.target.value)}>
+              {rooms.length === 0 && (
+                <option value="" disabled>
+                  —
+                </option>
+              )}
               {rooms.map((room) => (
                 <option key={room.roomId} value={room.roomId}>
                   {room.roomNumber} · {room.roomType}
@@ -97,7 +110,12 @@ export function AssignmentBoard({
           </label>
           <label className="flex flex-col gap-1 text-small text-ink">
             {t("assignments.assignee")}
-            <select className={FIELD} value={assignee} onChange={(event) => setAssignee(event.target.value)}>
+            <select className={FIELD} value={assignee} disabled={busy} onChange={(event) => setAssignee(event.target.value)}>
+              {assignees.length === 0 && (
+                <option value="" disabled>
+                  —
+                </option>
+              )}
               {assignees.map((name) => (
                 <option key={name} value={name}>
                   {name}
@@ -108,7 +126,7 @@ export function AssignmentBoard({
           <button
             type="button"
             className={BUTTON}
-            disabled={!shiftId || !roomId || !assignee}
+            disabled={busy || !shiftId || !roomId || !assignee}
             onClick={() => void post("/api/housekeeping/assignments", { shiftId, roomId, assignee })}
           >
             {t("assignments.assign")}
@@ -119,7 +137,11 @@ export function AssignmentBoard({
         )}
       </section>
 
-      {error !== null && <p role="alert" className="text-small text-error">{error}</p>}
+      {error !== null && (
+        <p role="alert" data-testid="error-banner" className="rounded-brand border border-error/40 bg-error-bg px-3 py-2 text-small text-error">
+          {error}
+        </p>
+      )}
 
       <section className="rounded-brand border border-line px-4 py-3">
         <h2 className="text-h4 font-semibold text-ink">{t("assignments.listTitle", { date })}</h2>

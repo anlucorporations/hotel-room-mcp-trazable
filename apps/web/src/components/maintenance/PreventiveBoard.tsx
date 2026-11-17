@@ -82,7 +82,7 @@ export function PreventiveBoard({ tasks }: { readonly tasks: readonly Preventive
   return (
     <div className="flex flex-col gap-3" data-testid="preventive-board">
       {error !== null && (
-        <p role="alert" className="rounded-brand-sm bg-mist-2 px-3 py-2 text-small text-error">
+        <p role="alert" data-testid="error-banner" className="rounded-brand-sm bg-mist-2 px-3 py-2 text-small text-error">
           {error}
         </p>
       )}

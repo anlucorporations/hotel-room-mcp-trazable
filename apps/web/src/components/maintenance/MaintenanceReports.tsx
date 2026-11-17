@@ -63,7 +63,7 @@ export function MaintenanceReports() {
   }, [load]);
 
   if (loading) return <p className="text-small text-ink-soft">{t("loading")}</p>;
-  if (error !== null) return <p className="text-small text-error">{error}</p>;
+  if (error !== null) return <p role="alert" data-testid="error-banner" className="rounded-brand border border-error/40 bg-error-bg px-3 py-2 text-small text-error">{error}</p>;
   if (report === null) return <p data-testid="empty-state" className="text-small text-ink-soft">{t("reportsEmpty")}</p>;
 
   const empty =

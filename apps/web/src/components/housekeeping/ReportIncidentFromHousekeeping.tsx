@@ -99,8 +99,8 @@ export function ReportIncidentFromHousekeeping({
           {t("report.description")}
           <input className={FIELD} maxLength={500} value={description} onChange={(event) => setDescription(event.target.value)} />
         </label>
-        <label className="flex items-center gap-2 text-small text-ink">
-          <input type="checkbox" checked={blocksSale} onChange={(event) => setBlocksSale(event.target.checked)} />
+        <label className="flex min-h-touch items-center gap-2 text-small text-ink">
+          <input type="checkbox" className="h-5 w-5 flex-none accent-azure" checked={blocksSale} onChange={(event) => setBlocksSale(event.target.checked)} />
           {t("report.blocksSale")}
         </label>
         <button type="button" className={BUTTON} disabled={busy || !roomId} onClick={() => void submit()}>

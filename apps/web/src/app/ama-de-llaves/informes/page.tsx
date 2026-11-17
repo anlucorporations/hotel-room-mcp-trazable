@@ -22,6 +22,7 @@ export default async function AmaDeLlavesReportsPage() {
         {rows.length === 0 ? (
           <p data-testid="empty-state" className="text-small text-ink-soft">{t("reports.empty")}</p>
         ) : (
+          <div className="overflow-x-auto">
           <table className="w-full text-small">
             <caption className="sr-only">{t("reports.title")}</caption>
             <thead className="text-left text-micro uppercase tracking-wider text-ink-soft">
@@ -45,6 +46,7 @@ export default async function AmaDeLlavesReportsPage() {
               ))}
             </tbody>
           </table>
+          </div>
         )}
       </section>
     </>

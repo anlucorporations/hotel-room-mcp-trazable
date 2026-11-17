@@ -62,3 +62,72 @@ describe("Cargos por daños · estructura (F7)", () => {
     }
   });
 });
+
+/**
+ * Guardianes de fuente · correcciones MINOR de la auditoría UI (auditoria_ui_suites_adminlte.md §3):
+ * banners de error canónicos, FIELD compartido y tablas con scroll horizontal.
+ */
+describe("Guardián de fuente · patrón de error y FIELD (auditoría UI §3)", () => {
+  const read = (p: string): string => readFileSync(p, "utf8");
+  const bannerFiles = [
+    "src/components/housekeeping/HousekeepingBoard.tsx",
+    "src/components/housekeeping/AssignmentBoard.tsx",
+    "src/components/maintenance/MaintenanceBoard.tsx",
+    "src/components/maintenance/ReportIncidentPanel.tsx",
+    "src/components/maintenance/MaintenanceReports.tsx",
+    "src/components/maintenance/IncidentList.tsx",
+    "src/components/maintenance/PreventiveBoard.tsx",
+    "src/components/maintenance/IncidentDetail.tsx",
+    "src/components/maintenance/CommonAreasBoard.tsx",
+    "src/components/terminal/PinPad.tsx",
+  ];
+
+  it("(a) todo banner de error lleva role=\"alert\" y text-error sobre bg-error-bg, nunca text-ink", () => {
+    for (const path of bannerFiles) {
+      const lines = read(`${ROOT}${path}`).split("\n");
+      lines.forEach((line, index) => {
+        if (!line.includes("bg-error-bg")) return;
+        expect(line.includes('role="alert"'), `${path}:${index + 1} role="alert"`).toBe(true);
+        expect(line, `${path}:${index + 1} text-error`).toMatch(/text-error(?!-)/);
+        expect(line, `${path}:${index + 1} sin text-ink`).not.toMatch(/text-ink(?!-)/);
+      });
+    }
+  });
+
+  it("(b) text-coral-text está prohibido en banners de error", () => {
+    for (const path of bannerFiles) {
+      const source = read(`${ROOT}${path}`);
+      for (const line of source.split("\n")) {
+        if (line.includes('role="alert"')) {
+          expect(line.includes("coral-text"), `${path}: coral-text en banner de error`).toBe(false);
+        }
+      }
+    }
+    expect(read(`${ROOT}src/components/maintenance/ReportIncidentPanel.tsx`)).not.toContain("coral-text");
+  });
+
+  it("(c) FIELD se importa de ui/formTokens en CommonAreasBoard y TerminalBoard", () => {
+    for (const path of [
+      "src/components/maintenance/CommonAreasBoard.tsx",
+      "src/components/terminal/TerminalBoard.tsx",
+    ]) {
+      const source = read(`${ROOT}${path}`);
+      expect(source, `${path} importa FIELD de formTokens`).toContain('from "@/components/ui/formTokens"');
+      expect(source, `${path} no define FIELD local`).not.toMatch(/const FIELD\s*=/);
+    }
+  });
+
+  it("(d) las tablas de suministros e informes están dentro de overflow-x-auto", () => {
+    for (const path of [
+      "src/app/ama-de-llaves/suministros/page.tsx",
+      "src/app/ama-de-llaves/informes/page.tsx",
+    ]) {
+      const source = read(`${ROOT}${path}`);
+      const table = source.indexOf("<table");
+      const open = source.lastIndexOf("overflow-x-auto", table);
+      expect(open, `${path} overflow-x-auto antes de <table>`).toBeGreaterThanOrEqual(0);
+      expect(open, `${path} el wrapper envuelve la tabla`).toBeLessThan(table);
+      expect(source.indexOf("</table>") < source.indexOf("</div>", table), `${path} </table> antes del cierre del wrapper`).toBe(true);
+    }
+  });
+});

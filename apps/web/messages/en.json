@@ -1578,7 +1578,8 @@
     "lowStockTitle": "Linen below threshold",
     "threshold": "Threshold",
     "live": "Live",
-    "reconnecting": "Reconnecting…"
+    "reconnecting": "Reconnecting…",
+    "assigneesPlaceholder": "Assignees (comma-separated)"
   },
   "supplies": {
     "title": "Linen and supplies",

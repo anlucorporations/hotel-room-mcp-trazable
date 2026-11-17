@@ -1578,7 +1578,8 @@
     "lowStockTitle": "Бельё ниже порога",
     "threshold": "Порог",
     "live": "Онлайн",
-    "reconnecting": "Переподключение…"
+    "reconnecting": "Переподключение…",
+    "assigneesPlaceholder": "Исполнители (через запятую)"
   },
   "supplies": {
     "title": "Бельё и расходники",

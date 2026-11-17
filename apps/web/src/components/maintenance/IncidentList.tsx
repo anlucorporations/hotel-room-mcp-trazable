@@ -59,7 +59,7 @@ export function IncidentList({
   return (
     <div className="flex flex-col gap-2" data-testid="incident-list">
       {error !== null && (
-        <p role="alert" className="rounded-brand-sm bg-mist-2 px-3 py-2 text-small text-error">
+        <p role="alert" data-testid="error-banner" className="rounded-brand-sm bg-mist-2 px-3 py-2 text-small text-error">
           {error}
         </p>
       )}

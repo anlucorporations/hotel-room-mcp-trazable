@@ -5,6 +5,17 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import type { DamageNotificationView } from "@/lib/damages/types";
 
+/** Tono semántico del badge de estado (auditoría UI, hallazgo 9: badges sin semántica). */
+const STATUS_TONE: Record<string, string> = {
+  PENDING: "bg-warning-bg text-warning",
+  SENT: "bg-info-bg text-info",
+  ACKNOWLEDGED: "bg-success-bg text-success",
+  DISPUTED: "bg-error-bg text-error",
+  EXPIRED: "bg-warning-bg text-warning",
+  RESOLVED_ACCEPTED: "bg-success-bg text-success",
+  RESOLVED_REJECTED: "bg-error-bg text-error",
+};
+
 const FIELD =
   "min-h-touch rounded-brand-sm border border-line-strong bg-shell px-3 text-small text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-azure";
 const BUTTON =
@@ -144,7 +155,12 @@ export function DamageChargeForm({
                   {charge.concept} · {charge.damageDescription} · {charge.roomNumber ?? "—"}
                 </span>
                 <span className="font-semibold">{formatEuros(charge.amountCents, charge.currency)}</span>
-                <span className="rounded-pill bg-mist-2 px-2 py-0.5 text-micro font-semibold">{t(`status.${charge.status}`)}</span>
+                <span
+                  data-testid="damage-status"
+                  className={`rounded-pill px-2 py-0.5 text-micro font-semibold ${STATUS_TONE[charge.status] ?? "bg-mist-2 text-ink-soft"}`}
+                >
+                  {t(`status.${charge.status}`)}
+                </span>
               </li>
             ))}
           </ul>

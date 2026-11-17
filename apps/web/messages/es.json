@@ -1578,7 +1578,8 @@
     "lowStockTitle": "Lencería bajo umbral",
     "threshold": "Umbral",
     "live": "En directo",
-    "reconnecting": "Reconectando…"
+    "reconnecting": "Reconectando…",
+    "assigneesPlaceholder": "Asignadas (separadas por comas)"
   },
   "supplies": {
     "title": "Lencería y suministros",

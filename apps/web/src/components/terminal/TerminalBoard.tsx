@@ -3,11 +3,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { OfflineNotice } from "./TerminalLogin";
+import { BTN_SECONDARY_PILL, FIELD } from "@/components/ui/formTokens";
 
-const BUTTON =
-  "min-h-touch rounded-pill border border-line px-3 text-micro font-semibold text-ink transition-colors hover:bg-mist-2 disabled:opacity-60";
-const FIELD =
-  "min-h-touch w-full rounded-brand-sm border border-line-strong bg-shell px-3 text-small text-ink";
+const BUTTON = BTN_SECONDARY_PILL;
 
 interface IncidentDto {
   readonly id: string;

@@ -28,6 +28,7 @@ export default async function AmaDeLlavesSuppliesPage() {
         {items.length === 0 ? (
           <p data-testid="empty-state" className="mt-1 text-small text-ink-soft">{t("supplies.empty")}</p>
         ) : (
+          <div className="overflow-x-auto">
           <table className="mt-2 w-full text-small">
             <caption className="sr-only">{t("supplies.catalogTitle")}</caption>
             <thead className="text-left text-micro uppercase tracking-wider text-ink-soft">
@@ -47,6 +48,7 @@ export default async function AmaDeLlavesSuppliesPage() {
               ))}
             </tbody>
           </table>
+          </div>
         )}
       </section>
       <section className="rounded-brand border border-line px-4 py-3">

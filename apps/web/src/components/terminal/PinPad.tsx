@@ -33,9 +33,22 @@ export function PinPad({
     >
       <h1 className="text-h3 font-semibold text-ink">{t("loginTitle")}</h1>
       <p className="text-small text-ink-soft">{t("loginHint")}</p>
+      <form
+        className="flex flex-col gap-3"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!busy && username.trim().length > 0 && pin.length >= 4) onSubmit(username.trim(), pin);
+        }}
+      >
       <label className="flex flex-col gap-1 text-small text-ink">
         {t("operator")}
-        <input className={FIELD} autoCapitalize="none" value={username} onChange={(event) => setUsername(event.target.value)} />
+        <input
+          className={FIELD}
+          autoCapitalize="none"
+          autoComplete="off"
+          value={username}
+          onChange={(event) => setUsername(event.target.value)}
+        />
       </label>
       <div aria-label={t("pinLabel")} className="grid grid-cols-3 gap-2" role="group">
         {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((digit) => (
@@ -56,10 +69,11 @@ export function PinPad({
       <p aria-live="polite" className="text-center text-small tracking-[0.4em] text-ink" data-testid="terminal-pin-dots">
         {pin.replace(/\d/g, "•") || "—"}
       </p>
-      {error !== null && <p role="alert" className="text-small text-error">{error}</p>}
-      <button type="button" className={BUTTON} disabled={busy || username.trim().length === 0 || pin.length < 4} onClick={() => onSubmit(username.trim(), pin)}>
+      {error !== null && <p role="alert" data-testid="error-banner" className="text-small text-error">{error}</p>}
+      <button type="submit" className={BUTTON} disabled={busy || username.trim().length === 0 || pin.length < 4}>
         {t("enter")}
       </button>
+      </form>
     </section>
   );
 }
