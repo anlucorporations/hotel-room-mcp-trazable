@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 import { AnthropicLlmClient } from "./anthropic-client";
 import {
   DEFAULT_ANTHROPIC_MODEL,
+  DEFAULT_OPENCODE_MODEL,
   DEFAULT_VERTEX_LOCATION,
   DEFAULT_VERTEX_MODEL,
   createLlmClient,
 } from "./llm-provider";
+import { OpenCodeLlmClient } from "./opencode-client";
 import { VercelAiLlmClient } from "./vercel-ai-client";
 
 describe("createLlmClient", () => {
@@ -83,6 +85,60 @@ describe("createLlmClient", () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.provider).toBe("vertex");
+  });
+
+  it("con ASSISTANT_PROVIDER=opencode y gateway completo, devuelve el cliente OpenCode", async () => {
+    const result = await createLlmClient({
+      ASSISTANT_PROVIDER: "opencode",
+      LLM_GATEWAY_URL: "http://100.125.94.21:4090",
+      LLM_GATEWAY_API_KEY: "clave-de-prueba",
+    });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.provider).toBe("opencode");
+    expect(result.model).toBe(DEFAULT_OPENCODE_MODEL);
+    expect(result.client).toBeInstanceOf(OpenCodeLlmClient);
+  });
+
+  it("respeta LLM_MODEL_PROVIDER y LLM_MODEL_ID (contrato MANUAL_ASISTENTES_V2)", async () => {
+    const result = await createLlmClient({
+      ASSISTANT_PROVIDER: "opencode",
+      LLM_GATEWAY_URL: "http://gateway:4090",
+      LLM_GATEWAY_API_KEY: "k",
+      LLM_MODEL_PROVIDER: "opencode-go",
+      LLM_MODEL_ID: "glm-5.3-flash",
+    });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.model).toBe("glm-5.3-flash");
+  });
+
+  it("acepta GATEWAY_AUTH_KEY como alternativa al secreto montado en Cloud Run", async () => {
+    const result = await createLlmClient({
+      ASSISTANT_PROVIDER: "opencode",
+      LLM_GATEWAY_URL: "http://gateway:4090",
+      GATEWAY_AUTH_KEY: "k",
+    });
+    expect(result.ok).toBe(true);
+  });
+
+  it("falla EN CERRADO sin URL del gateway (la ruta responde 503)", async () => {
+    const result = await createLlmClient({ ASSISTANT_PROVIDER: "opencode", LLM_GATEWAY_API_KEY: "k" });
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.reason).toContain("LLM_GATEWAY_URL");
+  });
+
+  it("falla EN CERRADO sin clave del gateway (secreto opcode-gateway-api-key)", async () => {
+    const result = await createLlmClient({
+      ASSISTANT_PROVIDER: "opencode",
+      LLM_GATEWAY_URL: "http://gateway:4090",
+    });
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.reason).toContain("LLM_GATEWAY_API_KEY");
   });
 });
 

@@ -1,4 +1,5 @@
 import { AnthropicLlmClient } from "./anthropic-client";
+import { OpenCodeLlmClient } from "./opencode-client";
 import type { LlmClient } from "./llm";
 
 /**
@@ -11,15 +12,26 @@ import type { LlmClient } from "./llm";
  *   Se autentica con la cuenta de servicio que ya tienen desplegada web, mcp y worker
  *   (`hotel-mcp-run@`), así que **no requiere ningún secreto nuevo** y el dato no sale de la UE.
  * - `anthropic`: se conserva como respaldo conmutable (mismo código, otra variable de entorno).
+ * - `opencode`: **gateway LLM OpenCode** de la plataforma (`vm-dsh-dev:4090`, cuenta
+ *   `txbarlovento@gmail.com`; contrato en `PlataformaGlobal/PARAMETROS_GLOBALES.md` §3.4). El
+ *   endpoint `POST /api/experimental/generate/text` es solo de texto, así que el adaptador
+ *   {@link OpenCodeLlmClient} implementa el protocolo de herramientas en el prompt: el orquestador
+ *   y TODAS las funciones del MCP quedan intactos. Requiere `LLM_GATEWAY_URL` y la clave
+ *   (`LLM_GATEWAY_API_KEY`, secreto `opcode-gateway-api-key`); falla EN CERRADO sin ellas.
  *
- * El import del SDK de Vertex es **dinámico**: la ruta de Anthropic no carga `google-auth-library`
- * ni el Vercel AI SDK, de modo que el arranque en frío de Cloud Run no paga código que no usa.
+ * El import del SDK de Vertex es **dinámico**: las rutas de Anthropic y OpenCode no cargan
+ * `google-auth-library` ni el Vercel AI SDK, de modo que el arranque en frío de Cloud Run no paga
+ * código que no usa.
  */
-export type AssistantProvider = "vertex" | "anthropic";
+export type AssistantProvider = "vertex" | "anthropic" | "opencode";
 
 export const DEFAULT_VERTEX_MODEL = "gemini-2.5-flash-lite";
 export const DEFAULT_VERTEX_LOCATION = "europe-west1";
 export const DEFAULT_ANTHROPIC_MODEL = "claude-sonnet-4-6";
+/** Proveedor y modelo por defecto del gateway OpenCode (decisión del dueño, MANUAL_ASISTENTES_V2). */
+export const DEFAULT_OPENCODE_PROVIDER = "opencode-go";
+export const DEFAULT_OPENCODE_MODEL = "claude-haiku-5-5";
+export const DEFAULT_OPENCODE_USER = "opencode";
 
 /** Variables de entorno del conmutador; se inyectan para poder probarlo sin tocar `process.env`. */
 export interface LlmProviderEnv {
@@ -28,6 +40,15 @@ export interface LlmProviderEnv {
   readonly ASSISTANT_PROVIDER?: string;
   readonly ANTHROPIC_API_KEY?: string;
   readonly ANTHROPIC_MODEL?: string;
+  /** Gateway OpenCode: URL, usuario Basic y clave (secreto `opcode-gateway-api-key`). */
+  readonly LLM_GATEWAY_URL?: string;
+  readonly OPENCODE_GATEWAY_URL?: string;
+  readonly LLM_GATEWAY_USER?: string;
+  readonly LLM_GATEWAY_API_KEY?: string;
+  readonly GATEWAY_AUTH_KEY?: string;
+  readonly LLM_MODEL_PROVIDER?: string;
+  readonly LLM_MODEL_ID?: string;
+  readonly OPENCODE_TIMEOUT_MS?: string;
   readonly VERTEX_MODEL?: string;
   readonly VERTEX_LOCATION?: string;
   readonly VERTEX_MAX_OUTPUT_TOKENS?: string;
@@ -53,6 +74,7 @@ export async function createLlmClient(env: LlmProviderEnv): Promise<LlmClientRes
   const provider = (env.ASSISTANT_PROVIDER ?? "vertex").trim().toLowerCase();
 
   if (provider === "anthropic") return anthropicClient(env);
+  if (provider === "opencode") return opencodeClient(env);
   if (provider === "vertex") return vertexClient(env);
 
   return { ok: false, reason: `ASSISTANT_PROVIDER no soportado: ${provider}` };
@@ -66,6 +88,40 @@ function anthropicClient(env: LlmProviderEnv): LlmClientResult {
     ok: true,
     provider: "anthropic",
     client: new AnthropicLlmClient({ apiKey, model }),
+    model,
+  };
+}
+
+/** Compone el cliente del gateway OpenCode. Falla EN CERRADO si falta URL o clave. */
+function opencodeClient(env: LlmProviderEnv): LlmClientResult {
+  const url = env.LLM_GATEWAY_URL?.trim() || env.OPENCODE_GATEWAY_URL?.trim();
+  if (!url) return { ok: false, reason: "falta LLM_GATEWAY_URL del gateway OpenCode" };
+
+  const apiKey = env.LLM_GATEWAY_API_KEY?.trim() || env.GATEWAY_AUTH_KEY?.trim();
+  if (!apiKey) {
+    // En Cloud Run la clave llega como secreto montado en `LLM_GATEWAY_API_KEY` (o `GATEWAY_AUTH_KEY`,
+    // la convención `plataforma_cloudrun_secrets_flags`); sin ella no hay llamada posible.
+    return { ok: false, reason: "falta LLM_GATEWAY_API_KEY (secreto opcode-gateway-api-key)" };
+  }
+
+  const user = env.LLM_GATEWAY_USER?.trim() || DEFAULT_OPENCODE_USER;
+  const providerId = env.LLM_MODEL_PROVIDER?.trim() || DEFAULT_OPENCODE_PROVIDER;
+  const model = env.LLM_MODEL_ID?.trim() || DEFAULT_OPENCODE_MODEL;
+
+  const timeoutRaw = Number.parseInt(env.OPENCODE_TIMEOUT_MS ?? "", 10);
+  const timeoutMs = Number.isFinite(timeoutRaw) && timeoutRaw > 0 ? timeoutRaw : undefined;
+
+  return {
+    ok: true,
+    provider: "opencode",
+    client: new OpenCodeLlmClient({
+      url,
+      user,
+      apiKey,
+      providerId,
+      modelId: model,
+      timeoutMs,
+    }),
     model,
   };
 }
