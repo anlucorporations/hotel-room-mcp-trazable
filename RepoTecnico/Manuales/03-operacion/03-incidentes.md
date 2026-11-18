@@ -21,7 +21,7 @@ $C   = $env:CONTRACT_ADDRESS
 |---|---|
 | **Síntoma** | Alerta de **silencio de cadena** por correo (`SILENCE_THRESHOLD_MS`, 10 min por defecto); `/health` con `lag` creciendo; el monitor acumula `STALL_CYCLES` ciclos sin bloque nuevo |
 | **Diagnóstico** | `cast block-number --rpc-url $RPC` dos veces separadas 30 s. `Get-Service postgresql-x64-18` no aplica: mira el proceso de Anvil. `curl.exe http://127.0.0.1:8787/health` |
-| **Acción** | 1) Si Anvil murió, arráncalo: `anvil --chain-id 81234 --block-time 2`. 2) Si sigue vivo pero sin producir, revisa disco y CPU de la máquina. 3) Si reiniciaste Anvil, **redespliega** y resincroniza ([01 · Despliegue y redespliegue](01-despliegue-y-redespliegue.md) §4) |
+| **Acción** | 1) Si Anvil local murió, arráncalo: `anvil --chain-id 31337 --block-time 2` (o usa el Anvil global de `vm-blockchain` vía proxy: `https://hotel-anvil-proxy-173076294289.europe-west1.run.app`). 2) Si sigue vivo pero sin producir, revisa disco y CPU de la máquina (en el Anvil global, la VM `vm-blockchain`). 3) Si reiniciaste Anvil, **redespliega** y resincroniza ([01 · Despliegue y redespliegue](01-despliegue-y-redespliegue.md) §4) |
 | **Qué NO hacer** | No reinicies el worker para «que se despierte»: el problema está en la cadena, no en el índice. No silencies la alerta antes de confirmar que hay bloques |
 
 La alerta se emite **una vez por episodio** y se **rearma** cuando vuelve un bloque: no esperes un
@@ -35,7 +35,7 @@ correo por minuto, y no interpretes el silencio posterior como recuperación.
 |---|---|
 | **Síntoma** | `/health` con `lag` **negativo** (p. ej. `lastBlock: 1890`, `headBlock: 367`) y `status: "down"`; `/aggregates` a cero o congelado con noches reales en la cadena |
 | **Diagnóstico** | `curl.exe http://127.0.0.1:8787/health` y compara con `cast block-number --rpc-url $RPC`. Mira el log del worker: busca el aviso de **rebobinado** al bloque de despliegue |
-| **Acción** | 1) Confirma que el contrato desplegado es el que dice el registro: `Get-Content packages/shared/deployments/81234.json`. 2) Deja que el worker rebobine al `deploymentBlock` en el siguiente arranque/ciclo. 3) Comprueba que `/aggregates` vuelve a cuadrar con la cadena |
+| **Acción** | 1) Confirma que el contrato desplegado es el que dice el registro: `Get-Content packages/shared/deployments/31337.json`. 2) Deja que el worker rebobine al `deploymentBlock` en el siguiente arranque/ciclo. 3) Comprueba que `/aggregates` vuelve a cuadrar con la cadena |
 | **Qué NO hacer** | **No borres filas a mano** de `worker_checkpoints` ni de los agregados: el rebobinado es automático y está probado. No interpretes `lag` negativo como «va por delante y todo bien»: degrada la salud **a propósito** porque antes reportaba `ok` y el fallo era silencioso |
 
 Este caso aparece sobre todo al **reiniciar Anvil**: el contrato vuelve a la misma dirección

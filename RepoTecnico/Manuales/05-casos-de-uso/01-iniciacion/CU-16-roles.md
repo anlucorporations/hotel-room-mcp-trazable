@@ -138,6 +138,8 @@
 - `packages/contracts/test/HotelNights.admin.t.sol:98` — la pausa no bloquea la gestión de roles.
 - `apps/web/src/lib/admin-auth-guardian.test.ts:51` — fija que `/admin/roles` no lee datos en el
   servidor y debe gatear si algún día lo hace.
+- `apps/web/e2e/a11y.spec.ts:48` — la ruta `/admin/roles` entra en el barrido de accesibilidad
+  (añadida a la suite en la release v4-txblv-8).
 - **No cubierto:** no hay test de componente para `AdminRoles.tsx` (no existe ningún fichero
   `*.test.tsx` que monte `AdminRoles`); el camino `acceptOwnership` desde la UI no está probado
   de punta a punta.

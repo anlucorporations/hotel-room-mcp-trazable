@@ -31,7 +31,9 @@ El suelo de reventa arranca en `DEFAULT_MIN_LISTING_PRICE = 0.01 ether` y es gob
 
 El estado de la transacción lo deriva `deriveTxStatus` de las señales de wagmi: firma, pendiente, confirmada o revertida (`apps/web/src/components/tx/txStatus.ts:12`). Al confirmarse una operación, la tarjeta refresca los datos y vuelve a leer `listingOf`/`ownerOf` (`apps/web/src/components/my-nights/MyNightCard.tsx:49`; `apps/web/src/components/my-nights/MyResales.tsx:32`). Si falla, `resaleErrorMessage` busca el nombre del error de contrato dentro del texto del error y lo traduce; si no lo reconoce, cae al mensaje genérico de firma cancelada o de fallo (`apps/web/src/components/my-nights/resaleErrorMessage.ts:51`, `:60`).
 
-Todo esto ocurre sobre una red de pruebas local: Anvil en `http://127.0.0.1:8545`, `chainId 81234` (`docs/SRS.md:332`). No es una venta al público.
+Todo esto ocurre sobre la cadena canónica del proyecto: el Anvil (local en desarrollo en
+`http://127.0.0.1:8545` y global de `vm-blockchain` en el despliegue, vía el proxy público),
+`chainId 31337` (`packages/shared/src/constants.ts:13`). No es una venta al público.
 
 ## Recorrido real
 

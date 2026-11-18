@@ -1,21 +1,29 @@
 # Huésped: conectar la cartera, la red y el dinero de prueba
 
-> Manual técnico para el **huésped**. Explica cómo se conecta la cartera digital al sitio, cómo se comprueba la red y cómo se obtiene el ETH de prueba del entorno de desarrollo (Anvil local, `chainId 81234`).
+> Manual técnico para el **huésped**. Explica cómo se conecta la cartera digital al sitio, cómo se comprueba la red y cómo se obtiene el ETH de prueba (Anvil, `chainId 31337`: Anvil local en desarrollo y Anvil global de `vm-blockchain` en el despliegue).
 
 ## Alcance y red de este manual
 
-Este manual cubre el entorno **dev / Anvil local**:
+La cadena del proyecto es **una sola**: el Anvil, **`chainId 31337`**. En desarrollo el RPC es el
+Anvil local (`http://127.0.0.1:8545`); en el despliegue txbarlovento el RPC es el Anvil global de
+`vm-blockchain`, servido al navegador por el proxy público
+`https://hotel-anvil-proxy-173076294289.europe-west1.run.app`. La red se distingue por la URL del
+RPC, no por el `chainId` (`apps/web/src/config/chain.ts:83`–`:85`).
 
 | Campo | Valor |
 |---|---|
-| Red a registrar en la cartera | Red personalizada (dev) |
-| `chainId` | `81234` |
-| RPC | `http://127.0.0.1:8545` |
+| Red a registrar en la cartera | Red personalizada «Anvil Hotel Marina del Sol» |
+| `chainId` | `31337` (`packages/shared/src/constants.ts:13`) |
+| RPC (desarrollo) | `http://127.0.0.1:8545` (`packages/shared/src/constants.ts:18`) |
+| RPC (despliegue txbarlovento) | `https://hotel-anvil-proxy-173076294289.europe-west1.run.app` (proxy del Anvil global en `100.85.239.67:8545`) |
 | Símbolo | `ETH` (18 decimales) |
-| Contrato HotelNights (dev) | `0x5FbDB2315678afecb367f032d93F642f64180aa3` |
-| Faucet de dev | `0xEA3243BABecD91ab0D0Dc4D8fc7A97828DF7a030` (ver nota de discrepancia en [03-direcciones-y-redes.md](03-direcciones-y-redes.md)) |
+| Contrato HotelNights (despliegue vigente) | `0xC28A41F67436047D26bEa3C167eEd56A9cA80866` (`packages/shared/deployments/31337.json:2`) |
+| Faucet vigente | `0x25C1bdB4aeCfe75Dd5e80A62dd46d7146457b476` (`packages/shared/deployments/31337.json:7`) |
+| Contrato HotelNights (Anvil local recién arrancado) | `0x5FbDB2315678afecb367f032d93F642f64180aa3` (`apps/web/src/config/chain.ts:11`, solo si no hay `NEXT_PUBLIC_CONTRACT_ADDRESS`) |
 
-> **Nota:** la red de producción/testnet Besu (RPC `besu.alumnos.codecrypto.academy`, contrato `HotelNights` vigente `0xF8b1d4d0A2Dd9Dd53200A4C6783a69c15E3a25F4`, redeploy C2) **no es la red de este manual**. Aquí no se usa.
+> **Nota histórica:** la red Besu de Codecrypto (`81234`, RPC `besu.alumnos.codecrypto.academy`)
+> quedó **retirada** del código y de la operación en la release `v4-txblv-6` (commit `ca31733`).
+> Solo se menciona como historia: no registres esa red en la cartera.
 
 Las direcciones de ejemplo que aparecen en el resto de manuales de huésped (`0x1234…abcd`, `0x12ab…9f3c`, `0x7d41…a2b8`) son **ilustrativas**; no son direcciones reales de este entorno.
 
@@ -33,8 +41,10 @@ Las direcciones de ejemplo que aparecen en el resto de manuales de huésped (`0x
 
 #### Servicio local en marcha
 
-- Anvil debe estar escuchando en `http://127.0.0.1:8545` con `--chain-id 81234`. Sin RPC activo la cartera no podrá leer saldo ni enviar transacciones.
-- La cadena se distingue por la URL del RPC: si contiene `127.0.0.1` o `localhost` se usa la configuración de Anvil (`apps/web/src/config/chain.ts:84-86`, `:90-92`).
+- Anvil debe estar escuchando con la cadena **31337** (`anvil --chain-id 31337`): en desarrollo en
+  `http://127.0.0.1:8545`, o alcanzable el Anvil global de `vm-blockchain` por el proxy. Sin RPC
+  activo la cartera no podrá leer saldo ni enviar transacciones.
+- La cadena se distingue por la URL del RPC: si contiene `127.0.0.1` o `localhost` se usa la configuración de Anvil (`apps/web/src/config/chain.ts:83-85`, `:87-92`).
 
 ### Sección: Registrar la red personalizada en la cartera
 
@@ -44,13 +54,16 @@ Si la cartera no conoce la red, el propio sitio la añade (ver «Cambio de red»
 
 | Campo de la cartera | Valor a introducir |
 |---|---|
-| Nombre de la red | `Codecrypto Besu (Anvil dev)` |
-| URL de RPC | `http://127.0.0.1:8545` |
-| ID de cadena (Chain ID) | `81234` |
+| Nombre de la red | `Anvil Hotel Marina del Sol` |
+| URL de RPC | `http://127.0.0.1:8545` (desarrollo) · `https://hotel-anvil-proxy-173076294289.europe-west1.run.app` (despliegue) |
+| ID de cadena (Chain ID) | `31337` |
 | Símbolo de moneda | `ETH` |
-| URL del explorador | *(vacío: la red local no tiene explorador)* |
+| URL del explorador | *(vacío: la red no tiene explorador)* |
 
-Referencias de código: nombre y cadena en `packages/shared/src/network.ts:36-43` (`anvilChain`), constantes en `packages/shared/src/constants.ts:12-15` y `:23` (`ANVIL_RPC_URL`). El `chainId` que envía el sitio a la cartera va en hexadecimal: `81234` decimal = `0x13d52`, calculado con `numberToHex` en `apps/web/src/lib/wallet-chain.ts:29`.
+Referencias de código: nombre y cadena en `packages/shared/src/network.ts:28-35` (`anvilChain`),
+constantes en `packages/shared/src/constants.ts:13-18` (`CHAIN_ID`, `NETWORK_NAME`,
+`ANVIL_RPC_URL`). El `chainId` que envía el sitio a la cartera va en hexadecimal: `31337` decimal =
+`0x7a69`, calculado con `numberToHex` en `apps/web/src/lib/wallet-chain.ts:29`.
 
 ### Sección: Conectar la cartera
 
@@ -86,7 +99,7 @@ Si no coincide aparece **«Estás en la red equivocada.»** con el botón **Camb
 
 #### Sub-sección: flujo `ensureWalletChain`
 
-1. El sitio pide a la cartera `eth_chainId`. Si ya es `81234`, no hace nada (`apps/web/src/lib/wallet-chain.ts:55-60`).
+1. El sitio pide a la cartera `eth_chainId`. Si ya es `31337`, no hace nada (`apps/web/src/lib/wallet-chain.ts:55-60`).
 2. Si la cartera no conoce la red, `wallet_switchEthereumChain` devuelve el código **4902**. El sitio entonces **añade** la red con `wallet_addEthereumChain` y reintenta el cambio (`apps/web/src/lib/wallet-chain.ts:6-9`, `:55`).
 3. Los parámetros enviados son los de `chainParamsFor` (`apps/web/src/lib/wallet-chain.ts:26-35`): `chainId` en hex, nombre, moneda, RPC.
 
@@ -114,12 +127,16 @@ El botón solo se pinta si se cumplen **a la vez** (`apps/web/src/components/wal
 - La cartera está conectada.
 - La cartera está en la **red correcta** (no en `isWrongNetwork`).
 
-En producción no existe faucet y el botón no aparece.
+El faucet vigente del despliegue es el contrato **`0x25C1bdB4aeCfe75Dd5e80A62dd46d7146457b476`**
+(`packages/shared/deployments/31337.json:7`; saldo de 100 ETH y 30 ETH por dispensación, verificado
+el 2026-11-18 con `cast`). Si el botón no aparece (variable sin configurar), el operador puede
+recargar tu dirección con `cast send` desde una clave del pool o con `anvil_setBalance`; no existe
+ningún faucet HTTP.
 
 #### Qué recibes y con qué frecuencia
 
-- **Cantidad**: 30 ETH de dev (`FAUCET_AMOUNT_WEI = 3n * MAX_PRICE_NIGHT_WEI`, `packages/shared/src/constants.ts:72`; `MAX_PRICE_NIGHT_WEI` = 10 ETH en `:71`).
-- **Cooldown**: una dispensación cada **24 h** (`FAUCET_COOLDOWN_SECONDS = 86_400`, `packages/shared/src/constants.ts:66`).
+- **Cantidad**: 30 ETH de dev (`FAUCET_AMOUNT_WEI = 3n * MAX_PRICE_NIGHT_WEI`, `packages/shared/src/constants.ts:67`; `MAX_PRICE_NIGHT_WEI` = 10 ETH en `:66`).
+- **Cooldown**: una dispensación cada **24 h** (`FAUCET_COOLDOWN_SECONDS = 86_400`, `packages/shared/src/constants.ts:61`).
 - Si pides antes de tiempo, el contrato revierte con un error de cooldown que la interfaz decodifica para mostrar la hora de disponibilidad (`packages/shared/src/domain/faucet.ts:70`; `apps/web/src/components/wallet/useFaucet.ts:134`).
 
 ### Sección: Estados del grifo
@@ -150,14 +167,14 @@ Con la red correcta y la cartera conectada, los botones de compra de noches deja
 | Estado de onboarding | `apps/web/src/components/wallet/useOnboarding.ts:31`, `:67`, `:69`, `:86` |
 | Barra de cartera | `apps/web/src/components/wallet/WalletBar.tsx:28`, `:52`, `:76` |
 | Cambio y alta de red | `apps/web/src/lib/wallet-chain.ts:26`, `:55`; `apps/web/src/components/wallet/switchChainError.ts:19` |
-| Configuración de cadena | `apps/web/src/config/chain.ts:13`, `:16`, `:31`, `:88`, `:107` |
-| Constantes de red | `packages/shared/src/constants.ts:12`, `:23`, `:66`, `:72` |
-| Red `anvilChain` | `packages/shared/src/network.ts:36` |
+| Configuración de cadena | `apps/web/src/config/chain.ts:13`, `:16`, `:31`, `:87`, `:106` |
+| Constantes de red | `packages/shared/src/constants.ts:13`, `:18`, `:61`, `:67` |
+| Red `anvilChain` | `packages/shared/src/network.ts:28` |
 | Grifo de pruebas | `apps/web/src/components/wallet/FaucetButton.tsx:25`, `:32`; `apps/web/src/components/wallet/useFaucet.ts:56`, `:134` |
 | Lógica pura de faucet | `packages/shared/src/domain/faucet.ts:29`, `:41`, `:70` |
 
 ## Comprobaciones rápidas
 
-1. `eth_chainId` de la cartera devuelve `0x13d52` (`81234` en hex). Si no, hay que cambiar de red.
+1. `eth_chainId` de la cartera devuelve `0x7a69` (`31337` en hex). Si no, hay que cambiar de red.
 2. La barra de cartera muestra la dirección y no «Estás en la red equivocada.».
 3. Con el RPC `http://127.0.0.1:8545` respondiendo, la cartera muestra saldo ETH tras el grifo.

@@ -3,7 +3,24 @@
 > **Proyecto**: `hotel-room-mcp-trazable` · **Entorno**: GCP `plataforma-txbarlovento`
 > (nº `173076294289`, región `europe-west1`, sin organización padre, facturación
 > `01E9E1-5892F8-EC5643`, cuenta de responsable `txbarlovento@gmail.com`).
-> **Fecha**: 2026-11-12 · **Release vigente**: `v1-txblv` · **Estado**: completo y operativo.
+> **Fecha**: 2026-11-12 (creación) · **Release vigente**: `v4-txblv-8` (2026-11-17) · **Estado**: completo y operativo.
+>
+> **Release vigente v4-txblv-8** (fuente:
+> [`estado_proyecto.md`](../../estado_proyecto.md) § 2026-11-17):
+>
+> | Componente | Servicio / revisión | Imagen | Tráfico |
+> |---|---|---|---|
+> | web | `hotel-mcp-web-00017-loh` | `web:v4-txblv-8` (superficie AdminLTE ampliada + 13 rutas admin nuevas en `e2e/a11y.spec.ts`) | **100 %** |
+> | worker | `hotel-mcp-worker-00025-mez` | `worker:v4-txblv-6` | **100 %** |
+> | mcp | `hotel-mcp-mcp-00006-guz` | `mcp:v4-txblv-6` | **100 %** |
+> | monitor | `hotel-mcp-monitor-00002-xsc` | `monitor:v4-txblv-3` (worker pool, sin HTTP) | — |
+>
+> El despliegue canónico es **canario** (`70-deploy-apps.sh --canary`, revisión sin tráfico con
+> etiqueta `canary`) + promoción con **DOBLE**
+> `gcloud run services update-traffic <servicio> --region=europe-west1 --to-latest` (patrón
+> imprescindible: un solo `update-traffic` ha dejado revisiones sin servir). Rollback: revisión
+> anterior de cada servicio. La BD ya **NO** es Cloud SQL: PostgreSQL 18 en Docker en `vm-databases`
+> (2026-11-16). El asistente IA vigente es **opencode** (Vertex queda como alternativa).
 >
 > Este manual describe el NUEVO entorno de producción, migrado desde el proyecto original
 > `hotel-mcp` porque este quedó inaccesible desde el entorno de trabajo
@@ -25,9 +42,9 @@
 | Edge público | `hotel-mcp-web`, `hotel-mcp-mcp`, `hotel-anvil-proxy` | Cloud Run `europe-west1` |
 | Proceso interno | `hotel-mcp-worker` (HTTP interno para `/health`) | Cloud Run `europe-west1` |
 | Vigilancia | Worker pool `hotel-mcp-monitor` (sin HTTP) | Cloud Run v2 worker pool |
-| Base de datos | Cloud SQL `hotel-mcp-pg` — PostgreSQL 18, IP privada | Private Service Access |
+| Base de datos | **PostgreSQL 18 en Docker** (`hotel-postgres`) en VM `vm-databases` (10.140.0.2:**5433**) | VPC `plataforma-vpc` + peering `peer-plataforma` (Cloud SQL **retirada** el 2026-11-16) |
 | Caché/sesiones | Redis 7.0.15 en VM `hotel-mcp-redis` (10.10.0.10) | VPC `hotel-mcp-vpc` |
-| Cadena | Anvil (`chainId 31337`) en VM externa `vm-blockchain` | Tailscale + proxy TCP |
+| Cadena | Anvil (**chainId 31337**) en VM externa `vm-blockchain` (Tailscale 100.85.239.67:8545); proxy interno `10.140.0.4:8546` y proxy público `hotel-anvil-proxy` | Tailscale + proxy TCP |
 | Registro | Artifact Registry `europe-west1-docker.pkg.dev/plataforma-txbarlovento/hotel-mcp` | — |
 | Secretos | Secret Manager (prefijo `hotel-`) | — |
 
@@ -43,7 +60,8 @@ se saltó porque el proyecto ya existía con facturación vinculada.
 #### Sub-sección 1.2.1 — Servicios, URLs y salud
 
 Estado a 2026-11-11 (release `v1-txblv`), fuente:
-[`estado_proyecto.md`](../../estado_proyecto.md) § «2026-11-11 — Aplicaciones desplegadas»:
+[`estado_proyecto.md`](../../estado_proyecto.md) § «2026-11-11 — Aplicaciones desplegadas»
+(**histórico**; la revisión vigente de cada servicio está en la tabla de la cabecera):
 
 | Servicio | Revisión | URL | Salud |
 |---|---|---|---|
@@ -85,30 +103,45 @@ privada, la cadena (Anvil en `vm-blockchain`) y los servicios privados. Se creó
 - Firewall GCP `allow-anvil-proxy` en `plataforma-vpc`: tcp:8546 desde `10.10.0.0/24` hacia
   el tag de red `anvil-proxy`, más regla ufw en `vm-blockchain` (el host tenía política DROP).
 
-#### Sub-sección 1.3.3 — Private Service Access (Cloud SQL)
+#### Sub-sección 1.3.3 — Private Service Access (Cloud SQL) — **HISTÓRICO, retirado**
 
 `infra/gcp/40-cloud-sql.sh:44-58` reserva el rango global `hotel-mcp-psa` (`VPC_PEERING`,
-/16) y conecta el peering de `servicenetworking.googleapis.com`. **Lección operativa**: el
-peering de servicios (PSA) NO es transitivo desde otra VPC, ni siquiera tras el peering con
-`plataforma-vpc`; por eso la inyección de datos no pudo alcanzar Cloud SQL ni desde la VM de
-trabajo ni vía peering (ver Tema 3 y Tema 6).
+/16) y conecta el peering de `servicenetworking.googleapis.com`. **Lección operativa** (que
+sigue siendo cierta como patrón): el peering de servicios (PSA) NO es transitivo desde otra
+VPC, ni siquiera tras el peering con `plataforma-vpc`. **Estado**: desde el 2026-11-16 la BD
+ya no vive en Cloud SQL (ver §1.4); la PSA queda citada solo como historia de la migración.
 
-### Sección 1.4 — Cloud SQL: PostgreSQL 18 privado
+### Sección 1.4 — Base de datos: de Cloud SQL a PostgreSQL 18 en Docker (vm-databases)
 
-#### Sub-sección 1.4.1 — Instancia
+#### Sub-sección 1.4.1 — Vigente: `hotel-postgres` en `vm-databases`
+
+Desde el 2026-11-16 la BD **ya NO es Cloud SQL**; vive en la VM `vm-databases`
+(10.140.0.2, VPC `plataforma-vpc`) en un contenedor Docker dedicado (fuente:
+[`estado_proyecto.md`](../../estado_proyecto.md) § 2026-11-16 contin. 7):
+
+| Elemento | Valor |
+|---|---|
+| Contenedor | `hotel-postgres` (imagen `postgres:18`, `--restart unless-stopped`, volumen `hotel-pgdata`) |
+| Puerto | **`10.140.0.2:5433`** (el `:5432` de la VM lo ocupa otro PostgreSQL compartido) |
+| BD / usuario | `hotel_nft` / `hotel_admin` (misma contraseña del secreto `hotel-database-url` v2) |
+| Extensión | `pgcrypto` instalada por superusuario (requisito del migrador) |
+| Ruta desde Cloud Run | egress directo en `hotel-mcp-vpc` → peering `peer-plataforma` → firewall `allow-hotel-pg-5433` (tcp:5433 desde `10.10.0.0/24`, tag `hotel-db`) |
+| Secreto | `hotel-database-url` v2 = `postgresql://hotel_admin:…@10.140.0.2:5433/hotel_nft` |
+
+**Operación por SSH**: `sudo docker exec hotel-postgres psql -U hotel_admin -d hotel_nft …`
+(la vía correcta; el secreto `hotel-db-password` no autentica contra el contenedor desde un
+job externo). Los objetos de `public` deben ser owned por `hotel_admin` (PG 42501 resuelto
+tras la migración). **Backup**: dumps manuales hacia bucket; **cron pendiente de confirmar**
+(el backup automático de Cloud SQL ya no aplica).
+
+#### Sub-sección 1.4.2 — HISTÓRICO: instancia Cloud SQL `hotel-mcp-pg`
 
 Creada por `infra/gcp/40-cloud-sql.sh:60-72`: `hotel-mcp-pg`, **PostgreSQL 18**
 (`GCP_SQL_VERSION=POSTGRES_18` en el entorno nuevo; el script usa `POSTGRES_16` por defecto),
 `db-f1-micro` ENTERPRISE zonal, 10 GB HDD, sin IP pública (`--no-assign-ip`), red
-`hotel-mcp-vpc`. **IP privada: `10.223.0.3`** (rango PSA). Base `hotel_nft`, usuario
-`hotel_admin`; la contraseña se genera localmente en `~/.config/hotel-mcp/db-password` (600)
-y se sube al secreto `hotel-db-password` (script 50). Ventana de mantenimiento: domingo 03:00.
-
-#### Sub-sección 1.4.2 — Acceso a la base de datos
-
-Los servicios la consumen por el DSN privado del secreto `hotel-database-url` (montado como
-`DATABASE_URL`, `infra/gcp/70-deploy-apps.sh:69`). Desde fuera de la VPC no hay ruta directa:
-ver la sección de inyección (Tema 3, §3.4) para el acceso puntual por Auth Proxy + IAP.
+`hotel-mcp-vpc`. IP privada `10.223.0.3` (rango PSA). Base `hotel_nft`, usuario
+`hotel_admin`. **Retirada como BD vigente el 2026-11-16** (migración vía `gcloud sql export`
+a bucket + restore en el contenedor).
 
 ### Sección 1.5 — Redis en VM privada
 
@@ -131,17 +164,22 @@ corrigió a `bind 0.0.0.0` en `/etc/redis/redis.conf` manteniendo `requirepass` 
 
 El responsable decidió reutilizar el Anvil global de `vm-blockchain` con `chainId 31337`
 (mnemonic propio en `/etc/secure/anvil.env`, systemd `anvil.service`). La app admite el
-chainId por entorno (`CHAIN_ID=31337`), igual que el despliegue GCP original, aunque el
-contrato de constantes declare 81234 (`despliegue_gcp.md` §3.1).
+chainId por entorno (`CHAIN_ID=31337`), igual que el despliegue GCP original. Desde la
+release `v4-txblv-6` (commit `ca31733`) el código **solo** usa `anvilChain` (31337,
+`packages/shared/src/network.ts:28`): la red Besu de Codecrypto (`81234`, `besuChain` y las
+constantes `BESU_*`) quedó **retirada** del código y de la operación — queda citada solo
+como historia.
 
 #### Sub-sección 1.6.2 — Contratos desplegados
 
-Registro de despliegue: `packages/shared/deployments/31337.json`:
+Registro de despliegue: `packages/shared/deployments/31337.json` (y
+`packages/contracts/deployments/31337-auction.json` para la subasta):
 
 | Elemento | Valor |
 |---|---|
 | `HotelNights` | `0xC28A41F67436047D26bEa3C167eEd56A9cA80866` · bloque `112677` |
-| Faucet (pruebas) | `0x25C1bdB4aeCfe75Dd5e80A62dd46d7146457b476` (100 ETH) |
+| `NightAuction` | `0x74Cfa4576797Ca3430F6bF236BcBb251DF4a9b1e` · bloque `112785` |
+| Faucet (contrato on-chain) | `0x25C1bdB4aeCfe75Dd5e80A62dd46d7146457b476` (100 ETH; **no existe faucet HTTP**: el cliente de `faucet.codecrypto.academy` se borró en `v4-txblv-6` y el ETH de prueba lo pone este contrato, `cast send` con una clave del pool o `anvil_setBalance`) |
 | abiHash | `0x17ba1919…dfd6e2` (recalculado con el método de `sync-deployment.ts`) |
 | Tesorería / desplegador | acct0 (`0xb4eC…200DF`; revocado como DEFAULT_ADMIN tras el deploy) |
 | Admin/Minter/Pauser/Treasurer/Royalty | acct1 `0x9423…5cEF` |
@@ -176,8 +214,9 @@ número de bloque avanzando.
 #### Sub-sección 1.7.1 — Artifact Registry
 
 `infra/gcp/30-artifact-registry.sh` crea el repositorio Docker `hotel-mcp` en la región:
-`europe-west1-docker.pkg.dev/plataforma-txbarlovento/hotel-mcp`. Las cuatro imágenes de la
-release viven ahí con el tag de release (`v1-txblv`).
+`europe-west1-docker.pkg.dev/plataforma-txbarlovento/hotel-mcp`. Las cuatro imágenes de cada
+release viven ahí con el tag de release (histórico `v1-txblv`; **vigente** `v4-txblv-8` en web y
+`v4-txblv-6` en worker, mcp y monitor).
 
 #### Sub-sección 1.7.2 — Secretos reales del proyecto
 
@@ -186,7 +225,7 @@ nunca sale de Secret Manager):
 
 | Secreto | Para qué |
 |---|---|
-| `hotel-db-password` | Contraseña de Cloud SQL (la genera el script 40) |
+| `hotel-db-password` | Contraseña de la BD de proyecto (la genera el script 40; desde 2026-11-16 valida contra `hotel-postgres` en `vm-databases`) |
 | `hotel-database-url` | DSN privado completo (`DATABASE_URL`) |
 | `hotel-redis-url` | URL de Redis con contraseña (`REDIS_URL`) |
 | `hotel-session-secret` | Sesiones web |
@@ -213,9 +252,9 @@ Regla del script 50 (`infra/gcp/50-secrets.sh:23-34`): si el secreto existe NO s
 Identidad de todos los servicios de Cloud Run. Roles base del script 20
 (`infra/gcp/20-iam-and-wif.sh:62-66`): `roles/cloudsql.client`,
 `roles/secretmanager.secretAccessor`, `roles/logging.logWriter`,
-`roles/monitoring.metricWriter`. Roles extra añadidos en este proyecto: `roles/aiplatform.user`
-(asistente IA sobre Vertex, se autentica con la propia SA) y `roles/compute.networkUser`
-(Direct VPC egress).
+`roles/monitoring.metricWriter`. Roles extra añadidos en este proyecto: `roles/aiplatform.user` (solo para la **alternativa**
+Vertex del asistente IA; el proveedor **vigente es opencode** y no usa este rol) y
+`roles/compute.networkUser` (Direct VPC egress).
 
 #### Sub-sección 1.8.2 — `ci-deployer` (CI/CD)
 
@@ -274,9 +313,10 @@ Cloud Build (`infra/docker/cloudbuild.yaml`) leyendo el registro vigente de
   (el proxy), `CHAIN_ID=31337`, contrato, bloque, faucet y WalletConnect del piloto;
 - la subasta es opcional: si no existe
   `packages/contracts/deployments/31337-auction.json` la web arranca sin subasta y la vista
-  `/subastas` lo indica (en este entorno no hay contrato de subasta).
+  `/subastas` lo indica. **En este entorno SÍ existe**: `NightAuction`
+  `0x74Cfa4576797Ca3430F6bF236BcBb251DF4a9b1e`, bloque `112785`; la web vigente la lleva inyectada.
 
-#### Sub-sección 2.2.2 — Ejecución en la release `v1-txblv`
+#### Sub-sección 2.2.2 — Ejecución en la release `v1-txblv` (histórico; el patrón es el mismo con `GCP_IMAGE_TAG=v4-txblv-8`)
 
 4/4 builds SUCCESS con tag `v1-txblv`. Comando patrón:
 
@@ -295,9 +335,16 @@ bash infra/gcp/f8-build-images.sh --execute
 
 Despliega worker → mcp → web (la web necesita las URLs de los otros dos,
 `infra/gcp/70-deploy-apps.sh:8-9`), con `--only=` para desplegar un subconjunto y
-`--canary` para publicar sin tráfico con etiqueta `canary`. Lee el contrato de
+`--canary` para publicar sin tráfico con etiqueta `canary` (`:27-35`). Lee el contrato de
 `packages/shared/deployments/31337.json` vía `CHAIN_ID` (líneas 50-56) y crea
 `hotel-mcp-shared-secret` si no existe (líneas 61-65).
+
+**Patrón canónico de promoción (imprescindible, probado en cada release desde `v4-txblv-6`)**:
+canario sin tráfico → verificar la URL del canario (`/health/ready` y rutas clave) → **DOBLE**
+`gcloud run services update-traffic <servicio> --region=$GCP_REGION --to-latest`. Un solo
+`update-traffic` ha dejado revisiones sin servir tráfico (§ 2026-11-16 contin. 8, «El segundo
+`update-traffic` de cada servicio sigue siendo imprescindible»). Rollback: revisión anterior
+de cada servicio (`gcloud run services update-traffic --to-revisions=<anterior>=100`).
 
 #### Sub-sección 2.3.2 — Variables exactas usadas en txbarlovento
 
@@ -325,9 +372,13 @@ Qué activa cada bloque del script:
 - **Quema manual** (`:181-199`): `ENABLE_RELAYER_BURN=1` exige `hotel-relayer-private-key`.
 - **Check-in** (`:166-175`): se activa automáticamente si existe
   `hotel-reception-private-key`; sin él, la API de check-in responde 503.
-- **Web Push** (`:203-215`): exige `hotel-vapid-private-key`; la pública va como env.
-- **Asistente IA** (`:118-125`): Vertex con la SA del servicio (`GOOGLE_CLOUD_PROJECT`,
-  `gemini-2.5-flash-lite`, presupuesto mensual duro de 5 USD).
+- **Web Push** (`:238-245`): exige `hotel-vapid-private-key`; la pública va como env.
+- **Asistente IA** (`:197-218`): **vigente `opencode`** (`GCP_ASSISTANT_PROVIDER=opencode`):
+  gateway LLM OpenCode en `vm-dsh-dev` (URL interna VPC `http://10.140.0.3:4090`), modelo
+  `opencode-go/claude-haiku-5-5`, secreto `opcode-gateway-api-key` montado como
+  `LLM_GATEWAY_API_KEY`, `OPENCODE_TIMEOUT_MS=60000`, `ASSISTANT_MAX_INPUT_TOKENS=6000`,
+  `ASSISTANT_MAX_TURNS=12`, presupuesto **5 USD/mes en modo `hard`**. La alternativa `vertex`
+  (`gemini-2.5-flash-lite`, sin secreto, con la SA) sigue existiendo en el script y en el código.
 
 Sin `ENABLE_BURN_SCHEDULER`/`ENABLE_RELAYER_BURN` el script AVISA por stdout y el despliegue
 queda con el planificador/relayer desactivados (nunca silencioso, auditoría V6 H-03/H-04).
@@ -335,12 +386,14 @@ queda con el planificador/relayer desactivados (nunca silencioso, auditoría V6 
 #### Sub-sección 2.3.3 — Secretos montados por servicio
 
 - **worker**: `DATABASE_URL`, `REDIS_URL`, `VAPID_PRIVATE_KEY`, `SMTP_PASS`,
-  `BURNER_WALLET_PRIVATE_KEY` (`70-deploy-apps.sh:101-107`).
-- **mcp**: solo `DATABASE_URL` y `REDIS_URL` (`:121-130`).
-- **web**: `DATABASE_URL`, `REDIS_URL`, `VAPID_PRIVATE_KEY`,
+  `BURNER_WALLET_PRIVATE_KEY` (`70-deploy-apps.sh:241-250`) y, si existen, las claves de
+  cifrado `CHECKIN_SECRET_KEY` y `AES_SECRET_KEY` y `MINTER_RELAYER_PRIVATE_KEY` (minteo al publicar).
+- **mcp**: solo `DATABASE_URL` y `REDIS_URL` (`:259-271`).
+- **web**: `DATABASE_URL`, `REDIS_URL`, `VAPID_PRIVATE_KEY`, `ASSISTANT_*` (con `opencode`,
+  `LLM_GATEWAY_API_KEY` = secreto `opcode-gateway-api-key`),
   `RECEPTION_WALLET_PRIVATE_KEY`, `SESSION_SECRET`, `JWT_SECRET`,
   `TICKET_SIGNING_SECRET`, `CHECKIN_SECRET_KEY`, `AES_SECRET_KEY`, `MCP_SHARED_SECRET`,
-  `RELAYER_WALLET_PRIVATE_KEY` (`:136-153`).
+  `RELAYER_WALLET_PRIVATE_KEY` (`:277-296`).
 
 ### Sección 2.4 — Despliegue del monitor (worker pool por REST v2)
 
@@ -364,6 +417,7 @@ El pool no expone HTTP; sondea los targets y avisa por correo. Uso del script:
 ```bash
 bash infra/gcp/deploy-monitor.sh \
   europe-west1-docker.pkg.dev/plataforma-txbarlovento/hotel-mcp/monitor:v1-txblv
+# Vigente: monitor:v4-txblv-3 → revisión hotel-mcp-monitor-00002-xsc
 ```
 
 ### Sección 2.5 — Siembra de datos (`hotel-mcp-inject-data`) y alternativa local
@@ -490,7 +544,8 @@ habitación con doble control TOTP, mint on-chain y compra primaria real por UI,
 #### Sub-sección 3.5.1 — Estado
 
 **Completada** el 2026-11-12 (ver Tema 2, §2.5.2). La plataforma quedó completa y operativa:
-web + worker + MCP + monitor, cadena, Cloud SQL, Redis, correo live y datos operativos
+web + worker + MCP + monitor, cadena, PostgreSQL (hoy en Docker en `vm-databases`, §1.4),
+Redis, correo live y datos operativos
 (50 habitaciones, 6 primarias, 1 reventa, operadores con TOTP). Re-ejecutar el script es
 idempotente; las credenciales de operadores NO se pueden volver a imprimir.
 
@@ -511,10 +566,11 @@ real. Alternativa pendiente de arreglar: el job `hotel-mcp-inject-data` requiere
   de subasta se omiten, no fallan.
 - **Correo**: entrega solo al dueño de la cuenta Mailtrap hasta verificar el dominio; ritmo
   limitado a ~1 correo cada 11 s por el plan gratuito.
-- **Máquinas pequeñas**: Cloud SQL `db-f1-micro`, Redis en e2-small, web max 3 instancias:
-  dimensionado para piloto, no para carga real.
-- **Cloud SQL sin backup** (`--no-backup`, `40-cloud-sql.sh:70`): decidido para el piloto;
-  cualquier respaldo es manual.
+- **Máquinas pequeñas**: web max 3 instancias, Redis en e2-small, PG18 en Docker en
+  `vm-databases`: dimensionado para piloto, no para carga real.
+- **BD sin backup automático**: al salir de Cloud SQL se perdió su backup gestionado; el
+  respaldo es por **dumps hacia bucket** y el cron que los automatiza está **pendiente de
+  confirmar** (§1.4.1).
 
 #### Sub-sección 3.6.2 — Diferencias frente al entorno original (`hotel-mcp`)
 
@@ -523,10 +579,10 @@ real. Alternativa pendiente de arreglar: el job `hotel-mcp-inject-data` requiere
 | Proyecto / nº | `hotel-mcp` / 475955050238 | `plataforma-txbarlovento` / 173076294289 |
 | Organización | Carpeta Development (org 253767381125) | Sin organización padre |
 | Acceso | Inaccesible desde el entorno de trabajo | Propiedad de `txbarlovento@gmail.com` |
-| Cadena | Besu codecrypto `81234` (por defecto de los scripts) | Anvil `vm-blockchain` `31337` vía proxy público |
+| Cadena | Besu codecrypto `81234` (**RETIRADA**: solo historia) | Anvil `vm-blockchain` `31337` vía proxy público (única cadena en el código desde `v4-txblv-6`) |
 | `NEXT_PUBLIC_RPC_URL` | RPC de Besu | `https://hotel-anvil-proxy-173076294289…run.app` |
-| Registro de despliegue | `packages/shared/deployments/81234.json` | `packages/shared/deployments/31337.json` |
-| Cloud SQL | PG16 por defecto de los scripts | **PostgreSQL 18** (`GCP_SQL_VERSION`) |
+| Registro de despliegue | `packages/shared/deployments/81234.json` (histórico) | `packages/shared/deployments/31337.json` |
+| Base de datos | Cloud SQL (PG16 por defecto de los scripts; aquí PG18) | **PostgreSQL 18 en Docker** en `vm-databases` (10.140.0.2:5433) desde 2026-11-16 |
 | Monitor | Pool preexistente (solo se actualizaba) | Pool **creado** en este proyecto (REST v2) |
 | SMTP | Sandbox/correo en reconciliación en varios ciclos | **Live** Mailtrap Sending desde el primer despliegue (remitente demo) |
 | Redis | Misma topología (VM 10.10.0.10) | Misma topología; bind corregido a `0.0.0.0` tras incidencia |
@@ -581,7 +637,7 @@ Un entorno nuevo necesita SU monitor: ningún componente de vigilancia se hereda
 proyectos aunque los scripts sean los mismos. Verificar la existencia del pool (GET REST)
 antes de asumir que «el monitor ya está».
 
-### Sección 4.4 — Cloud SQL (PSA) no alcanzable por peering
+### Sección 4.4 — Cloud SQL (PSA) no alcanzable por peering — **HISTÓRICO** (la BD ya no es Cloud SQL)
 
 #### Sub-sección 4.4.1 — Síntoma, causa y resolución
 
@@ -628,8 +684,8 @@ bash /home/lucci/workspace/PlataformaGlobal/plataforma-env.sh --check   # 15/15 
 | Parámetro global | Valor |
 |---|---|
 | Proyecto / región | `plataforma-txbarlovento` / `europe-west1` |
-| Anvil global | `http://100.85.239.67:8545` · chainId `31337` (proxy TCP `:8546` desde `hotel-mcp-vpc`) |
-| PostgreSQL global | `100.89.28.1:5432` · `pg-user` / `pg-password` (Cloud SQL propio `hotel-mcp-pg` sigue vigente) |
+| Anvil global | `http://100.85.239.67:8545` · chainId `31337` (proxy TCP `:8546` desde `hotel-mcp-vpc`; los servidores de Cloud Run usan `http://10.140.0.4:8546` y el navegador el proxy público `hotel-anvil-proxy`) |
+| PostgreSQL de la plataforma | La BD **de proyecto** es `hotel-postgres` (PG18 Docker) en `vm-databases` `10.140.0.2:5433` (§1.4). El PostgreSQL global `100.89.28.1:5432` (`pg-user`/`pg-password`) sigue existiendo para otros proyectos |
 | MongoDB global | `100.89.28.1:27017` · `mongo-user` / `mongo-password` |
 | Gateway LLM | `http://100.125.94.21:4090` · `opencode-go/claude-haiku-5-5` |
 | Coolify API | `http://100.113.94.52:8000/api/v1` · `coolify-api-token` |
@@ -643,5 +699,6 @@ en `8100–8999`.
 ---
 
 *Manual técnico del entorno `plataforma-txbarlovento` · Fase 5 (Manuales) · 2026-11-12 ·
+actualizado a la release vigente `v4-txblv-8` (2026-11-17) ·
 fuentes: `RepoTecnico/estado_proyecto.md`, `RepoTecnico/BaseOperaciones/estado_inyeccion.md`,
 `infra/gcp/*.sh`, `infra/docker/anvil-proxy/*`, `packages/shared/deployments/31337.json`.*

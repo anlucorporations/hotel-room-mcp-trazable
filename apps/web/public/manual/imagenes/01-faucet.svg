@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800" role="img" aria-labelledby="fc-titulo fc-desc">
+  <title id="fc-titulo">Secuencia del grifo de ETH de prueba: el huésped pulsa el botón, la web pide la firma a la cartera, la petición llega al contrato del grifo en la cadena y el ETH de prueba cae en la wallet</title>
+  <desc id="fc-desc">Diagrama de secuencia con cuatro participantes: huésped, web del hotel, cartera y contrato del grifo (on-chain, red Anvil 31337). La web pide una firma para comprobar que la wallet es tuya, la cartera envía la petición al contrato del grifo, el contrato envía el ETH de prueba y la web confirma con el mensaje ¡Listo!.</desc>
+  <defs>
+    <marker id="fc-azul" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#000C1E"/>
+    </marker>
+  </defs>
+
+  <rect width="800" height="800" fill="#F7F9FB"/>
+  <rect x="0" y="0" width="800" height="90" fill="#1A2436"/>
+  <text x="40" y="36" font-family="system-ui, Arial, sans-serif" font-size="14" font-weight="700" fill="#E9C176" letter-spacing="1.5">MANUALES DE LA WALLET · 01 · DINERO DE PRUEBA (GRIFO)</text>
+  <text x="40" y="70" font-family="system-ui, Arial, sans-serif" font-size="24" font-weight="700" fill="#FFFFFF">Cómo pides tu ETH de prueba</text>
+
+  <!-- participantes -->
+  <g font-family="system-ui, Arial, sans-serif" text-anchor="middle">
+    <rect x="30" y="118" width="130" height="60" rx="12" fill="#FFFFFF" stroke="#E0E3E5" stroke-width="2"/>
+    <text x="95" y="144" font-size="15" font-weight="700" fill="#000C1E">Huésped</text>
+    <text x="95" y="166" font-size="12" fill="#505F76">tú</text>
+
+    <rect x="205" y="118" width="130" height="60" rx="12" fill="#FFFFFF" stroke="#E0E3E5" stroke-width="2"/>
+    <text x="270" y="144" font-size="15" font-weight="700" fill="#000C1E">Web del hotel</text>
+    <text x="270" y="166" font-size="12" fill="#505F76">botón del grifo</text>
+
+    <rect x="380" y="118" width="130" height="60" rx="12" fill="#FFFFFF" stroke="#E0E3E5" stroke-width="2"/>
+    <text x="445" y="144" font-size="15" font-weight="700" fill="#000C1E">Cartera</text>
+    <text x="445" y="166" font-size="12" fill="#505F76">MetaMask</text>
+
+    <rect x="555" y="118" width="170" height="60" rx="12" fill="#E6EDF6" stroke="#1A2436" stroke-width="2"/>
+    <text x="640" y="144" font-size="15" font-weight="700" fill="#000C1E">Contrato grifo</text>
+    <text x="640" y="166" font-size="12" fill="#505F76">on-chain · Anvil 31337</text>
+  </g>
+
+  <!-- líneas de vida -->
+  <g stroke="#74777F" stroke-width="2" stroke-dasharray="6 6">
+    <line x1="95" y1="178" x2="95" y2="620"/>
+    <line x1="270" y1="178" x2="270" y2="620"/>
+    <line x1="445" y1="178" x2="445" y2="620"/>
+    <line x1="640" y1="178" x2="640" y2="620"/>
+  </g>
+
+  <!-- mensajes -->
+  <g font-family="system-ui, Arial, sans-serif" font-size="13" fill="#000C1E">
+    <line x1="95" y1="222" x2="266" y2="222" stroke="#000C1E" stroke-width="3" marker-end="url(#fc-azul)"/>
+    <text x="182" y="212" text-anchor="middle">Pulsa «Conseguir ETH de prueba»</text>
+
+    <line x1="270" y1="272" x2="441" y2="272" stroke="#000C1E" stroke-width="3" marker-end="url(#fc-azul)"/>
+    <text x="356" y="262" text-anchor="middle">Pide una firma</text>
+
+    <line x1="445" y1="322" x2="99" y2="322" stroke="#74777F" stroke-width="3" stroke-dasharray="8 5" marker-end="url(#fc-azul)"/>
+    <text x="272" y="312" text-anchor="middle" fill="#505F76">Muestra la petición de firma</text>
+
+    <line x1="95" y1="372" x2="441" y2="372" stroke="#000C1E" stroke-width="3" marker-end="url(#fc-azul)"/>
+    <text x="268" y="362" text-anchor="middle">Aceptas: demuestra que la wallet es tuya</text>
+
+    <line x1="445" y1="422" x2="636" y2="422" stroke="#000C1E" stroke-width="3" marker-end="url(#fc-azul)"/>
+    <text x="540" y="412" text-anchor="middle">Envía la petición on-chain</text>
+
+    <line x1="640" y1="472" x2="274" y2="472" stroke="#74777F" stroke-width="3" stroke-dasharray="8 5" marker-end="url(#fc-azul)"/>
+    <text x="456" y="462" text-anchor="middle" fill="#505F76">Envía el ETH de prueba</text>
+
+    <line x1="270" y1="522" x2="99" y2="522" stroke="#74777F" stroke-width="3" stroke-dasharray="8 5" marker-end="url(#fc-azul)"/>
+    <text x="184" y="512" text-anchor="middle" fill="#505F76">«¡Listo! Recibiste ETH de prueba»</text>
+  </g>
+
+  <!-- notas -->
+  <rect x="90" y="560" width="620" height="52" rx="12" fill="#E6EDF6" stroke="#1A2436" stroke-width="2"/>
+  <text x="400" y="582" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="13" font-weight="700" fill="#000C1E">El grifo es un contrato de la propia cadena (red de pruebas): no hay web de grifo externa.</text>
+  <text x="400" y="602" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="12" fill="#505F76">Su dirección verificada está en el manual 03.</text>
+
+  <text x="400" y="668" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="14" fill="#505F76">Solo puedes pedirlo una vez cada 24 horas, y siempre cae en la cartera que firma.</text>
+  <text x="400" y="694" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="14" fill="#505F76">El ETH de prueba no vale nada fuera del entorno de pruebas.</text>
+</svg>

@@ -54,6 +54,16 @@ const MANUALS = [
 const CONTENT_IMAGE = /^hotel-(hero|services|experience|activities|contact|other)-\d{4}-\d{2}-\d{2}-\d{1,2}\.jpg$/;
 const DOC_ASSET = /^doc-[a-z0-9]+(-[a-z0-9]+)*\.(svg|png)$/;
 /**
+ * **Ilustraciones de los manuales de la wallet** (`docs/Manuales/08-wallet/`): familia quinta.
+ *
+ * Sus marcadores `<!-- GENERAR_IMAGEN: … -->` fijan nombres sin el prefijo `doc-`
+ * (`01-faucet.svg`, `02-alta-rol.svg`, `02-respaldo.svg`, `03-direcciones.svg`,
+ * `01-conexion-flujo.svg`, `08-wallet-mapa.svg`): el número va delante porque la
+ * numeración remite al manual dentro de la carpeta 08-wallet. Solo SVG, nunca JPG
+ * subible, así que no se confunden con lo que sube el back-office.
+ */
+const WALLET_ASSET = /^\d{2}-[a-z0-9]+(-[a-z0-9]+)*\.svg$/;
+/**
  * **Avatares de marca** del asistente (incremento v4): `avatar_hotel_<ancho>x<alto>.webp`.
  *
  * Son una **cuarta familia**: no los sube el negocio (no son JPG de habitación ni de contenido) y no
@@ -105,6 +115,7 @@ describe("Imágenes · nombres canónicos por uso y posición", () => {
       const ok =
         CONTENT_IMAGE.test(file) ||
         DOC_ASSET.test(file) ||
+        WALLET_ASSET.test(file) ||
         AVATAR.test(file) ||
         (await isValidRoomImageName(file));
       if (!ok) unknown.push(file);
@@ -119,7 +130,9 @@ describe("Imágenes · nombres canónicos por uso y posición", () => {
   });
 
   it("las fotos de habitación se llaman como exige el producto, con el tipo del maestro", async () => {
-    const roomPhotos = files.filter((file) => /^\d+-/.test(file));
+    // Solo JPG: las fotos de habitación son la familia de subibles; los SVG de la wallet
+    // (01-conexion-flujo.svg…) también empiezan por número, pero no son fotos.
+    const roomPhotos = files.filter((file) => file.endsWith(".jpg") && /^\d+-/.test(file));
     expect(roomPhotos.length).toBeGreaterThan(0);
     for (const file of roomPhotos) {
       expect(await isValidRoomImageName(file), file).toBe(true);
@@ -132,10 +145,15 @@ describe("Imágenes · nombres canónicos por uso y posición", () => {
     }
   });
 
-  it("las ilustraciones de manual llevan el prefijo `doc-` (no se confunden con lo subible)", () => {
+  it("las ilustraciones de manual llevan el prefijo `doc-` (o el número de la wallet, que no se confunden con lo subible)", () => {
     const illustrations = files.filter((file) => /\.(svg|png)$/.test(file));
     expect(illustrations.length).toBeGreaterThanOrEqual(9);
-    for (const file of illustrations) expect(file, file).toMatch(DOC_ASSET);
+    for (const file of illustrations) {
+      expect(
+        DOC_ASSET.test(file) || WALLET_ASSET.test(file),
+        file,
+      ).toBe(true);
+    }
   });
 
   it("ninguna referencia de los manuales apunta a un fichero inexistente", () => {

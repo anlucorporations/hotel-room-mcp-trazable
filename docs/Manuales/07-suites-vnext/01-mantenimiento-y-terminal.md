@@ -1,9 +1,9 @@
-# Mantenimiento: guía del jefe y del técnico
+# Mantenimiento y terminal con PIN: guía del jefe y del técnico
 
-> **Para quién es esta guía:** jefe de mantenimiento (usa el ordenador) y técnico de mantenimiento (usa el terminal fijo del taller).
+> **Para quién es esta guía:** jefe de mantenimiento (usa el ordenador), técnico de mantenimiento y
+> camareras que usan el terminal fijo (el del taller o el del office).
 
 ![Portada: manuales del hotel Marina del Sol](imagenes/doc-portada-hotel.svg)
-
 
 ## Empezar en 5 minutos
 
@@ -33,6 +33,9 @@ flowchart LR
 - **Incidencias**: lista con prioridad y estado. Pulsa una para ver el historial y el detalle.
 - **Preventivo**: tareas por fecha; las de áreas críticas (piscina, bomba, ascensor, generador) exigen
   firma.
+- **Áreas comunes**: el preventivo de piscinas, ascensores y demás zonas compartidas se lleva aquí, con
+  sus propias tareas y su registro.
+- **Validaciones**: cola de cierres que esperan el visto bueno del jefe, con el tiempo que les queda.
 
 ## 2. Bloquear una habitación (acción con firma ⛓)
 
@@ -40,7 +43,7 @@ flowchart LR
 2. Pulsa **Bloquear para venta**.
 3. Revisa la ventana que aparece: acción, habitación y motivo.
 4. Confirma y firma en tu cartera.
-5. La habitación deja de venderse hasta que se desbloquee.
+5. La habitación deja de venderse hasta que se desbloquee. Desbloquear se hace igual: con firma.
 
 > **Qué significa ⛓**: la acción queda registrada en la cadena con tu dirección y la hora. Solo quien
 > tiene el rol puede firmarla; la web nunca firma por ti.
@@ -49,15 +52,48 @@ flowchart LR
 
 1. Escribe qué has hecho (y repuestos, si aplica).
 2. Si la tarea es de un área crítica, firma el cierre.
-3. Si no hay foto, la app te avisa (`evidence-missing`) pero te deja continuar.
+3. Si no hay foto, la app te avisa pero te deja continuar.
 4. El jefe verá el cierre como **pendiente de validación**.
 
-## 4. Usar el terminal con PIN
+## 4. El terminal con PIN
 
-- El PIN tiene 4–6 dígitos, no se repiten y caduca cada 90 días.
-- Si fallas 5 veces, el terminal se bloquea 15 minutos; el jefe puede desbloquearte.
-- El terminal **no funciona sin conexión**: si se cae la red, avisa y no deja escribir.
-- Cierra sesión al terminar (se cierra sola a los 5 minutos de inactividad).
+El terminal es el aparato fijo donde el técnico y la camarera trabajan sin ordenador ni cartera.
+
+### 4.1 Entrar y salir
+
+- Pulsa tu nombre y teclea tu PIN (4–6 dígitos, sin cifras repetidas).
+- Si fallas **5 veces**, el terminal se bloquea 15 minutos. Tu jefe puede desbloquearte.
+- La sesión se cierra sola a los **5 minutos** sin actividad y, como máximo, a las 8 horas.
+- El PIN caduca cada **90 días**; el sistema te pedirá cambiarlo. También puedes cambiarlo tú desde
+  **Cambiar PIN**.
+
+### 4.2 Trabajar
+
+1. Verás **solo tus tareas y habitaciones** del turno.
+2. Pulsa **Empezar** cuando llegues; al terminar, escribe qué has hecho y adjunta evidencia si es posible.
+3. Pulsa **Cerrar**: la tarea queda pendiente de validación de tu jefe.
+4. Si ves una avería, usa **Reportar avería**.
+5. La camarera usa el mismo terminal para marcar la limpieza y el consumo de suministros.
+
+### 4.3 Cosas importantes
+
+- El terminal **necesita conexión**: si se cae la red, avisa y no deja escribir; no guarda cambios
+  offline.
+- No puedes ver importes, huéspedes ni configuración: es intencionado.
+- Si otra persona cambió la tarea mientras la tenías abierta, el sistema te avisa del conflicto.
+- Tu PIN es personal; no lo compartas.
+
+<!-- GENERAR_IMAGEN: doc-suite-terminal-pin.svg -->
+![Esquema: entrada y trabajo en el terminal](imagenes/doc-suite-terminal-pin.svg)
+```mermaid
+flowchart LR
+    A[Elegir operario] --> B[Teclear PIN]
+    B --> C{¿Correcto?}
+    C -- No --> D[Reintentar / bloqueo a los 5 fallos]
+    C -- Sí --> E[Mis tareas del turno]
+    E --> F[Avanzar y cerrar]
+    F --> G[Validación del jefe]
+```
 
 ## 5. Si algo no funciona
 
@@ -67,3 +103,5 @@ flowchart LR
 | «No autorizado» | Tu sesión caducó: vuelve a entrar con contraseña + código |
 | El cierre se queda «pendiente de validación» | Es normal: el jefe tiene 24 h; si vence, escala al administrador |
 | El terminal no me deja entrar | PIN caducado o bloqueado: pide al jefe que lo renueve o desbloquee |
+| «PIN incorrecto» | Revisa el teclado; al quinto intento se bloquea 15 minutos |
+| «Sin conexión» en el terminal | El terminal necesita red; avisa a la jefa y usa el parte en papel |

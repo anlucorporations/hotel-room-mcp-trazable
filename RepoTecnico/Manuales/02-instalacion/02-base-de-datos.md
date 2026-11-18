@@ -5,6 +5,8 @@
 > comprueba un guardián (`packages/shared/src/architecture-guardian.test.ts`).
 > **Diccionario columna a columna**: [`../../diccionario_datos.md`](../../diccionario_datos.md).
 > **Especificación**: [`docs/SRS.md`](../../../docs/SRS.md) §5 y ADR-03.
+> **Este manual describe la base LOCAL de desarrollo (Windows)**. La base de PRODUCCIÓN ya no es
+> Cloud SQL: vive en **PostgreSQL 18 en Docker** en la VM `vm-databases` (10.140.0.2:5433), ver §7.
 
 ## 1. Convenciones del modelo
 
@@ -169,7 +171,22 @@ credenciales y negocio; **cifrado en reposo** del volcado (contiene correos y ha
 fuera del mismo destino; retención de al menos 7 diarios y 4 semanales; **una copia fuera del
 servidor**; y verificación periódica con `pnpm test:dr`.
 
-### 5.4 Runbook: se ha perdido la base
+### 5.4 Respaldo de la base de PRODUCCIÓN (vm-databases)
+
+La base de producción ya no es Cloud SQL, así que **el backup automático de Cloud SQL ya no aplica**.
+El respaldo es por **dumps manuales hacia el bucket** (`gcloud sql export` se usó para migrar; el
+volcado del contenedor sale con `pg_dump`):
+
+```bash
+# Desde vm-databases (SSH):
+sudo docker exec hotel-postgres pg_dump -U hotel_admin -d hotel_nft --no-owner --no-privileges \
+  | gzip > hotel_nft_$(date +%F).sql.gz   # y subirlo a un bucket de plataforma-txbarlovento
+```
+
+**Pendiente de confirmar**: el **cron** que automatice estos dumps hacia el bucket. Hasta que exista,
+el respaldo es manual (registro: `RepoTecnico/estado_proyecto.md` § 2026-11-16 contin. 7).
+
+### 5.5 Runbook: se ha perdido la base
 
 | Paso | Acción | Comprobación |
 |---|---|---|
@@ -206,6 +223,38 @@ Otros huecos comprobados en M9 y no resueltos:
   discrepar entre sí.~~ **Resuelto (2026-10-22)**: el listener es el indexador único y alimenta ambos
   en la misma pasada ([ADR-34](../../../docs/adr/ADR-34-un-solo-indexador-de-eventos.md), D-87).
 - `nfts.check_in_secret_enc` sigue poblándose pero el pase nuevo ya no lo usa: su retirada es deuda.
+
+---
+
+## 7. La base de PRODUCCIÓN: PostgreSQL 18 en Docker en `vm-databases`
+
+> **Ya NO es Cloud SQL** (migrado el 2026-11-16; registro
+> `RepoTecnico/estado_proyecto.md` § 2026-11-16 contin. 7). Este esquema de 13 tablas es el mismo.
+
+| Elemento | Valor |
+|---|---|
+| Servidor | VM **`vm-databases`** (10.140.0.2, VPC `plataforma-vpc`) |
+| Contenedor | `hotel-postgres` (imagen `postgres:18`, `--restart unless-stopped`, volumen `hotel-pgdata`) |
+| Puerto | **`10.140.0.2:5433`** (el `:5432` de la VM lo ocupa otro PostgreSQL compartido) |
+| BD / usuario | `hotel_nft` / `hotel_admin` (misma contraseña del secreto `hotel-database-url` v2 / `hotel-db-password`) |
+| Extensión | `pgcrypto` instalada por superusuario (en Cloud SQL lo aportaba el rol `cloudsqlsuperuser`) |
+| Ruta desde Cloud Run | egress directo en `hotel-mcp-vpc` → peering `peer-plataforma` → firewall `allow-hotel-pg-5433` (tcp:5433 desde `10.10.0.0/24`, tag `hotel-db`) |
+| Secreto | `hotel-database-url` v2 = `postgresql://hotel_admin:…@10.140.0.2:5433/hotel_nft` |
+
+Operación por SSH (la vía correcta: el secreto `hotel-db-password` **no** autentica contra el
+contenedor desde un job externo; el uso de un job temporal tipo `tmp-pg-fix` no sirvió):
+
+```bash
+sudo docker exec hotel-postgres psql -U hotel_admin -d hotel_nft -c "\dt"   # 13 tablas
+sudo docker exec hotel-postgres psql -U postgres -d hotel_nft -c "\dx"     # pgcrypto presente
+```
+
+Incidente conocido y resuelto al migrar: los objetos de `public` habían quedado owned por `postgres`
+(PG 42501 `must be owner of …` al arrancar el worker); se corrigió reasignando tablas, secuencias,
+vistas, funciones y tipos a `hotel_admin` + `ALTER SCHEMA public OWNER TO hotel_admin`.
+
+Respaldo: **dumps manuales hacia bucket**; el cron que los automatiza está **pendiente de
+confirmar** (§5.4). Cloud SQL queda citado solo como historia de la migración.
 
 ---
 

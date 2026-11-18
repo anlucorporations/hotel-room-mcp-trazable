@@ -7278,3 +7278,29 @@ subasta `0x74Cfa4…a9b1e`, faucet on-chain, WalletConnect). Canary `hotel-mcp-w
 promoción con doble `update-traffic --to-latest`. **Sirviendo 100 %**: `hotel-mcp-web-00017-loh`
 (`web:v4-txblv-8`); `/health/ready` 200 READY, `/`, `/catalogo`, `/ayuda`, `/subastas` 200.
 Rollback: revisión anterior `hotel-mcp-web-00009-9fq` (`v4-txblv-7`).
+
+### 2026-11-17/18 — Manuales y casos de uso actualizados a la operación vigente (`@manuales`)
+
+Orden del responsable: «actualiza los manuales y los casos de usos». Ejecutado con el equipo de
+manuales (5 roles, 7 agentes): TÉCNICO (3 alcances), LITERARIO (2), CREATIVO, INTEGRADOR.
+
+**Alcance (~128 ficheros):** manuales técnicos `RepoTecnico/Manuales/**` (40), espejos literales
+`docs/Manuales/**` (13 nuevos: README, 01-arquitectura, 02-instalacion, 03-operacion,
+04-mantenimiento; reconciliación 07-suites-vnext 7→5, igual que el técnico), `docs/CASOS-DE-USO.md`
+(1042→1078 líneas, formato Gherkin/EARS intacto), imágenes (2 PNG regenerados: arquitectura y flujo
+de despliegue; 7 SVG nuevos de wallet/arquitectura), PDF regenerados (43 manuales con Chromium) y
+`/ayuda` regenerada (`manuals.generated.ts`, copias en `public/manual/`).
+
+**Contenido alineado a la vigencia:** cadena Anvil global 31337 (Besu 81234 solo historia), faucet
+on-chain `0x25C1…b476` (sin faucet HTTP; alternativas `cast send`/`anvil_setBalance`, reset de
+saldos 2026-11-17), BD PostgreSQL 18 en Docker en `vm-databases` 10.140.0.2:5433 (Cloud SQL solo
+histórico; cron de dumps «pendiente de confirmar»), asistente `ASSISTANT_PROVIDER=opencode`
+(`opencode-go/claude-haiku-5-5`, gateway 10.140.0.3:4090; Vertex solo alternativa), release
+`v4-txblv-8` y las 13 rutas admin nuevas de la suite a11y. CU-02 corregido: `/admin/mint` no
+existe — la acuñación vive en `/admin/habitacion/publicar` (`BoardDayActions.tsx`); `/admin/subastas`
+quedó documentado como sub-sección (código lo rotula CU-48, sin manual: pendiente).
+
+**Verificación:** 1254 tests web en verde (incluye `manuals-sync`, `legacy-target-guardian` —
+ampliado a los dos registros de deployments— e `images-naming` — nueva familia WALLET_ASSET—);
+build de manuales 43 docs/510 secciones; `/ayuda/huesped` 17 casos. Pendientes marcados: cron de
+backups, manual completo de subastas (CU-48), limpieza de PDF del split antiguo de suites.

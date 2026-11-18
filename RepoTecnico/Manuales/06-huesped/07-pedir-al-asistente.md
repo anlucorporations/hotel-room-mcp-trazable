@@ -10,7 +10,13 @@ El panel guarda la conversación en memoria del navegador. No hay base de datos 
 
 **Envío de un turno.** Al pulsar `Enviar` (o `Enter`), el hook hace `POST /api/assistant` con el cuerpo `{ messages, walletAddress }` (`apps/web/src/components/assistant/useAssistant.ts:60`, `:63`). La dirección de la cartera es un dato público que solo se usa como contexto de lectura para «mis noches» (`apps/web/src/app/api/assistant/route.ts:51`).
 
-**Frontera del endpoint.** La ruta resuelve primero el proveedor de LLM: por defecto usa Vertex AI con Gemini 2.5 Flash-Lite en `europe-west1`, con Anthropic como respaldo conmutable (`apps/web/src/lib/assistant/llm-provider.ts:20`, `:21`, `:52`). Si falta la configuración, responde `503` con `ASSISTANT_UNAVAILABLE` sin gastar tokens (`apps/web/src/app/api/assistant/route.ts:99`, `:100`). Después:
+**Frontera del endpoint.** La ruta resuelve primero el proveedor de LLM con el conmutador
+`createLlmClient`. El proveedor **vigente** es el gateway LLM **OpenCode** de la plataforma
+(`ASSISTANT_PROVIDER=opencode`, gateway en `vm-dsh-dev`, modelo `opencode-go/claude-haiku-5-5`,
+clave en el secreto `opcode-gateway-api-key`; `apps/web/src/lib/assistant/llm-provider.ts:15`, `:32`–`:34`, `:96`).
+En el código quedan dos alternativas conmutables: Anthropic y Vertex AI con Gemini 2.5 Flash-Lite
+(`apps/web/src/lib/assistant/llm-provider.ts:19`–`:21`, `:28`). Si falta la configuración, responde
+`503` con `ASSISTANT_UNAVAILABLE` sin gastar tokens (`apps/web/src/app/api/assistant/route.ts:121`, `:122`). Después:
 
 1. Sanea la conversación: máximo 40 mensajes, recorte a 4000 caracteres por mensaje y presupuesto total de 24 000 caracteres; si no cumple, responde `400` con `BAD_REQUEST` (`apps/web/src/app/api/assistant/route.ts:16`, `:18`, `:71`, `:73`, `:109`).
 2. Aplica el limitador de peticiones por IP y, si hay cartera válida, también por cartera: 10 peticiones por minuto, 200 por día y 60 000 caracteres por minuto (`apps/web/src/app/api/assistant/route.ts:117`; `apps/web/src/lib/assistant/rate-limit.ts:45`). Si se excede, responde `429` con `Retry-After` y no llama al modelo (`apps/web/src/app/api/assistant/route.ts:38`, `:41`).
@@ -66,7 +72,8 @@ El panel guarda la conversación en memoria del navegador. No hay base de datos 
   - `POST /api/assistant`: `apps/web/src/app/api/assistant/route.ts:97`, `:99`, `:108`, `:117`, `:125`, `:133`, `:134`, `:136`, `:138`.
   - Saneamiento y límites: `apps/web/src/app/api/assistant/route.ts:16`, `:18`, `:71`, `:73`; `apps/web/src/lib/assistant/rate-limit.ts:45`, `:96`, `:113`.
 - **Proveedor de LLM**
-  - Conmutador y modelos: `apps/web/src/lib/assistant/llm-provider.ts:20`, `:21`, `:22`, `:52`.
+  - Conmutador y modelos: `apps/web/src/lib/assistant/llm-provider.ts:19`–`:21`, `:26`, `:28`–`:34`, `:72`–`:80`.
+  - Adaptador del gateway OpenCode (vigente): `apps/web/src/lib/assistant/opencode-client.ts:32`–`:34`.
 - **Prompt y filtro anti-fuga**
   - Prompt de sistema: `apps/web/src/lib/assistant/prompt.ts:7`, `:13`, `:15`, `:16`, `:17`, `:18`, `:19`, `:20`, `:21`, `:33`.
   - Filtro: `apps/web/src/lib/assistant/prompt-leak-filter.ts:19`, `:44`, `:57`.
@@ -145,7 +152,7 @@ El panel guarda la conversación en memoria del navegador. No hay base de datos 
 - **Firma cancelada en la cartera.** Se clasifica como rechazo del usuario y se muestra `Has cancelado la firma. Puedes intentarlo de nuevo.` (`apps/web/src/components/tx/txError.ts:26`; `apps/web/messages/es.json:910`).
 - **Fallo de la transacción.** Se muestra `No se pudo completar la reserva. Revisa la red y vuelve a intentarlo.` con `Intentar de nuevo` (`apps/web/src/components/assistant/PurchaseHandoff.tsx:248`, `:255`; `apps/web/messages/es.json:911`, `:908`).
 - **El asistente agota las cuatro rondas de herramientas.** Se cierra con una última respuesta sin herramientas en lugar de dejar la conversación abierta (`apps/web/src/lib/assistant/orchestrator.ts:74`).
-- **Sin proveedor de LLM, sin MCP o sin RPC.** El endpoint responde `503 ASSISTANT_UNAVAILABLE` sin filtrar el detalle; la UI muestra el aviso con `Reintentar` y `Ir al catálogo` (`apps/web/src/app/api/assistant/route.ts:84`, `:87`, `:100`; `apps/web/src/components/assistant/AssistantChat.tsx:126`, `:142`).
+- **Sin proveedor de LLM, sin MCP o sin RPC.** El endpoint responde `503 ASSISTANT_UNAVAILABLE` sin filtrar el detalle; la UI muestra el aviso con `Reintentar` y `Ir al catálogo` (`apps/web/src/app/api/assistant/route.ts:106`, `:109`, `:121`, `:122`; `apps/web/src/components/assistant/AssistantChat.tsx:126`, `:142`).
 - **Demasiadas peticiones.** El servidor responde `429` con `Retry-After` y no llama al modelo (`apps/web/src/app/api/assistant/route.ts:38`; `apps/web/src/lib/assistant/rate-limit.ts:113`). El CU-08 habla de un aviso «Demasiadas peticiones»; en el código real no existe esa cadena, y cualquier respuesta que no sea correcta la trata la UI como asistente no disponible (`apps/web/src/components/assistant/useAssistant.ts:65`).
 - **Conversación inválida o demasiado larga.** El endpoint responde `400 BAD_REQUEST` si la lista está vacía, supera los 40 mensajes o los 24 000 caracteres, o trae roles que no son `user`/`assistant` (`apps/web/src/app/api/assistant/route.ts:62`, `:73`, `:109`).
 - **Fallo de red al enviar.** El hook inyecta en el chat el texto neutro de error y muestra el aviso de no disponible; el botón `Reintentar` reenvía la última conversación (`apps/web/src/components/assistant/useAssistant.ts:52`, `:56`, `:88`, `:98`).

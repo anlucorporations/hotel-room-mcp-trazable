@@ -156,8 +156,10 @@
   del acordeón; `:64`: las migas del grupo son Inicio → Sistemas → entrada.
 - `apps/web/src/components/admin/admin-shell.test.ts:83`: cada sección del acordeón tiene su icono
   dibujado, lo que incluye el icono `server` del grupo.
-- `apps/web/e2e/a11y.spec.ts:41`: se escanea `/admin/sistemas/ajustes` sin violaciones critical ni
-  serious (en el entorno E2E, sin sesión, se mide la pantalla de acceso).
+- `apps/web/e2e/a11y.spec.ts:40`: se escanea `/admin/sistemas/ajustes` sin violaciones critical ni
+  serious (en el entorno E2E, sin sesión, se mide la pantalla de acceso). En la release v4-txblv-8
+  el barrido se amplió a la portada `/admin/sistemas` (`:51`) y a sus cuatro subsecciones:
+  contratos (`:52`), finanzas (`:53`), operaciones (`:54`) y usuarios (`:55`).
 - **No cubierto:** no hay prueba automática que compruebe el `systems-denied` del layout de
   servidor ni la ausencia del grupo en el sidebar para recepción; tampoco hay prueba de navegación
   real que entre como owner y abra las cinco entradas.

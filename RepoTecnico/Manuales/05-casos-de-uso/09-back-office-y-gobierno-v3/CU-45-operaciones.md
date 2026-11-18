@@ -159,6 +159,8 @@ No toca el contrato: este CU no tiene funciones on-chain.
 - `apps/worker/src/aggregate-processor.test.ts:442`: el agregado arranca en el bloque de despliegue.
 - `apps/web/src/components/admin/admin-shell.test.ts:52` y `:74`: navegación y migas del grupo
   Sistemas.
+- `apps/web/e2e/a11y.spec.ts:54`: la ruta `/admin/sistemas/operaciones` entra en el barrido de
+  accesibilidad (añadida a la suite en la release v4-txblv-8).
 - **No cubierto:** no hay ninguna prueba para `SystemOperations` (carga, estado degradado, tabla de
   detalles) ni para `GET /api/admin/system/operations`: al grepear `system/operations` y
   `operations-degraded` en los ficheros de prueba no aparece ninguna coincidencia. Tampoco hay

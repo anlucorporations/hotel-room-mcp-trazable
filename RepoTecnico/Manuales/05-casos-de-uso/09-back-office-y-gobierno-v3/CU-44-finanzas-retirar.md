@@ -159,6 +159,9 @@
 - `apps/web/src/app/api/admin/admin.test.ts:71` y `:78`: 401 sin sesión y 403 con un rol que no es de
   back-office.
 - `apps/web/src/components/admin/adminTxError.test.ts:13`: `NoFunds` se mapea a su clave.
+- `apps/web/e2e/a11y.spec.ts:53`: la ruta `/admin/sistemas/finanzas` entra en el barrido de
+  accesibilidad (añadida a la suite en la release v4-txblv-8); la variante corta `/admin/fondos`
+  también (`:45`).
 - **No cubierto:** no hay prueba de componente para `SystemFinances` ni `AdminFunds` (cálculo del
   residual, deshabilitado del botón, `TxModal`, refresco tras confirmar), ni prueba end-to-end que
   firme `withdraw()` y compruebe que el balance baja y `Withdrawn` se emite.

@@ -6,13 +6,16 @@ algo falla.
 
 | Manual | Para quién |
 |---|---|
-| [01 · Mantenimiento](01-mantenimiento.md) | Jefe de mantenimiento y técnico |
-| [02 · Ama de llaves](02-ama-de-llaves.md) | Jefa de ama de llaves y camareras |
-| [03 · Suministros y SLA](03-suministros-y-sla.md) | Jefa de ama de llaves y administración |
-| [04 · Daños y reclamaciones](04-danos-y-reclamaciones.md) | Recepción, ama de llaves y huésped |
-| [05 · Gobernanza y firmas](05-gobernanza-y-firmas.md) | Propietario/administrador y soporte |
-| [06 · Recepción vNext](06-recepcion-vnext.md) | Recepcionista |
-| [07 · Terminal con PIN](07-terminal-pin.md) | Técnicos y camareras |
+| [01 · Mantenimiento y terminal con PIN](01-mantenimiento-y-terminal.md) | Jefe de mantenimiento, técnico y operarios de terminal |
+| [02 · Ama de llaves y suministros](02-ama-de-llaves-y-suministros.md) | Jefa de ama de llaves, camareras y administración |
+| [03 · Daños, cargos y reclamaciones](03-danos-cargos-y-reclamaciones.md) | Recepción, ama de llaves y huésped |
+| [04 · Gobernanza, firmas y soporte](04-gobernanza-firmas-y-soporte.md) | Propietario/administrador y soporte |
+| [05 · Recepción y publicación](05-recepcion-vnext-y-publicacion.md) | Recepcionista y propietario/administración |
 
-**Descarga:** cada manual tiene su PDF en `docs/pdf/manual-<slug>.pdf` y en la web (`/ayuda`). Las
-infografías se generan desde `docs/imagenes/doc-suite-*.svg` y se muestran también dentro del manual.
+**Descarga:** cada manual tiene su PDF en `docs/pdf/manual-<slug>.pdf` y en la web (`/ayuda`); los PDF
+se regeneran con `pnpm build:manuals` al cambiar estos ficheros. Las infografías se generan desde
+`docs/imagenes/doc-suite-*.svg` y se muestran también dentro del manual.
+
+> Estos manuales son la versión literal (para personas) de los técnicos de
+> [`RepoTecnico/Manuales/07-suites-vnext/`](../../../RepoTecnico/Manuales/07-suites-vnext/README.md),
+> con los mismos nombres de fichero.

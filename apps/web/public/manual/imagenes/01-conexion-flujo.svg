@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 900" width="800" height="900" role="img" aria-labelledby="cf-titulo cf-desc">
+  <title id="cf-titulo">Flujo para conectar tu cartera: abrir la web, instalar la cartera si falta, pulsar Conectar wallet, cambiar de red si hace falta y ver tu dirección acortada</title>
+  <desc id="cf-desc">Diagrama vertical con dos decisiones. Si no tienes cartera, se instala y se vuelve a comprobar. Si la red no es la correcta, se cambia desde la cartera y se vuelve a comprobar. Al terminar, la cabecera muestra Conectado con tu dirección acortada.</desc>
+  <defs>
+    <marker id="cf-azul" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#000C1E"/>
+    </marker>
+  </defs>
+
+  <rect width="800" height="900" fill="#F7F9FB"/>
+  <rect x="0" y="0" width="800" height="90" fill="#1A2436"/>
+  <text x="40" y="36" font-family="system-ui, Arial, sans-serif" font-size="14" font-weight="700" fill="#E9C176" letter-spacing="1.5">MANUALES DE LA WALLET · 01 · CONECTAR TU CARTERA</text>
+  <text x="40" y="70" font-family="system-ui, Arial, sans-serif" font-size="24" font-weight="700" fill="#FFFFFF">Conectar la cartera, paso a paso</text>
+
+  <!-- paso 1 -->
+  <rect x="260" y="120" width="280" height="72" rx="16" fill="#FFFFFF" stroke="#E0E3E5" stroke-width="2"/>
+  <rect x="260" y="138" width="6" height="36" rx="3" fill="#000C1E"/>
+  <text x="400" y="152" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="18" font-weight="700" fill="#000C1E">Abrir la web del hotel</text>
+  <text x="400" y="176" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="14" fill="#505F76">En tu navegador</text>
+
+  <line x1="400" y1="192" x2="400" y2="224" stroke="#000C1E" stroke-width="3" marker-end="url(#cf-azul)"/>
+
+  <!-- decisión 1 -->
+  <polygon points="400,228 540,284 400,340 260,284" fill="#FFFFFF" stroke="#1A2436" stroke-width="2"/>
+  <text x="400" y="291" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="17" font-weight="700" fill="#000C1E">¿Tienes cartera?</text>
+
+  <!-- no → instalar (izquierda) -->
+  <line x1="260" y1="284" x2="190" y2="284" stroke="#000C1E" stroke-width="3" marker-end="url(#cf-azul)"/>
+  <text x="222" y="272" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="13" font-weight="700" fill="#5D4201">No</text>
+  <rect x="40" y="248" width="150" height="72" rx="16" fill="#FDF3D9" stroke="#7A5A1E" stroke-width="2"/>
+  <text x="115" y="278" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="15" font-weight="700" fill="#000C1E">Instalar cartera</text>
+  <text x="115" y="302" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="12" fill="#5D4201">MetaMask, por ejemplo</text>
+  <path d="M115 248 V204 H400 V222" fill="none" stroke="#7A5A1E" stroke-width="3" marker-end="url(#cf-azul)"/>
+
+  <!-- sí -->
+  <line x1="400" y1="340" x2="400" y2="372" stroke="#000C1E" stroke-width="3" marker-end="url(#cf-azul)"/>
+  <text x="422" y="362" text-anchor="start" font-family="system-ui, Arial, sans-serif" font-size="13" font-weight="700" fill="#2F6B4F">Sí</text>
+
+  <!-- paso 2 -->
+  <rect x="260" y="376" width="280" height="72" rx="16" fill="#FFFFFF" stroke="#E0E3E5" stroke-width="2"/>
+  <rect x="260" y="394" width="6" height="36" rx="3" fill="#000C1E"/>
+  <text x="400" y="408" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="18" font-weight="700" fill="#000C1E">Pulsar Conectar wallet</text>
+  <text x="400" y="432" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="14" fill="#505F76">Y aceptar el permiso en tu cartera</text>
+
+  <line x1="400" y1="448" x2="400" y2="480" stroke="#000C1E" stroke-width="3" marker-end="url(#cf-azul)"/>
+
+  <!-- decisión 2 -->
+  <polygon points="400,484 540,540 400,596 260,540" fill="#FFFFFF" stroke="#1A2436" stroke-width="2"/>
+  <text x="400" y="547" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="17" font-weight="700" fill="#000C1E">¿Red correcta?</text>
+  <text x="400" y="570" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="13" fill="#505F76">Anvil · chainId 31337</text>
+
+  <!-- no → cambiar de red (derecha) -->
+  <line x1="540" y1="540" x2="610" y2="540" stroke="#000C1E" stroke-width="3" marker-end="url(#cf-azul)"/>
+  <text x="572" y="528" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="13" font-weight="700" fill="#5D4201">No</text>
+  <rect x="614" y="504" width="150" height="72" rx="16" fill="#FDF3D9" stroke="#7A5A1E" stroke-width="2"/>
+  <text x="689" y="534" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="15" font-weight="700" fill="#000C1E">Cambiar de red</text>
+  <text x="689" y="558" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="12" fill="#5D4201">Y aceptar en tu cartera</text>
+  <path d="M689 504 V456 H400 V478" fill="none" stroke="#7A5A1E" stroke-width="3" marker-end="url(#cf-azul)"/>
+
+  <!-- sí -->
+  <line x1="400" y1="596" x2="400" y2="636" stroke="#000C1E" stroke-width="3" marker-end="url(#cf-azul)"/>
+  <text x="422" y="622" text-anchor="start" font-family="system-ui, Arial, sans-serif" font-size="13" font-weight="700" fill="#2F6B4F">Sí</text>
+
+  <!-- resultado -->
+  <rect x="180" y="640" width="440" height="96" rx="16" fill="#E3F5EE" stroke="#065F46" stroke-width="2"/>
+  <rect x="180" y="660" width="6" height="56" rx="3" fill="#065F46"/>
+  <text x="400" y="682" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="18" font-weight="700" fill="#000C1E">«Conectado: 0x1234…abcd»</text>
+  <text x="400" y="708" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="14" fill="#505F76">Tu dirección acortada, con el punto verde, en la cabecera</text>
+
+  <text x="400" y="790" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="14" fill="#505F76">Conectar solo da permiso para leer tu dirección: no cuesta dinero y no pide firmas.</text>
+  <text x="400" y="816" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="14" fill="#505F76">La red del hotel es «Anvil Hotel Marina del Sol», con el identificador 31337.</text>
+</svg>

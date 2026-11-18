@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 720" width="800" height="720" role="img" aria-labelledby="rs-titulo rs-desc">
+  <title id="rs-titulo">Respaldo de una wallet de rol: la wallet principal se apoya en la frase de 12 palabras en papel y en una segunda cartera de respaldo asignada por el dueño, que se prueba una vez al año</title>
+  <desc id="rs-desc">Diagrama en árbol. De la wallet principal del rol salen dos ramas: a la izquierda, la frase de 12 palabras escrita en papel; a la derecha, la dirección de respaldo anotada, que el dueño asigna como rol de respaldo y que se prueba una vez al año con una operación sin importancia.</desc>
+  <defs>
+    <marker id="rs-azul" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#000C1E"/>
+    </marker>
+  </defs>
+
+  <rect width="800" height="720" fill="#F7F9FB"/>
+  <rect x="0" y="0" width="800" height="90" fill="#1A2436"/>
+  <text x="40" y="36" font-family="system-ui, Arial, sans-serif" font-size="14" font-weight="700" fill="#E9C176" letter-spacing="1.5">MANUALES DE LA WALLET · 02 · RESPALDO DEL TITULAR</text>
+  <text x="40" y="70" font-family="system-ui, Arial, sans-serif" font-size="24" font-weight="700" fill="#FFFFFF">Cómo respaldas tu wallet de rol</text>
+
+  <!-- origen -->
+  <rect x="260" y="130" width="280" height="80" rx="16" fill="#FFFFFF" stroke="#E0E3E5" stroke-width="2"/>
+  <rect x="260" y="150" width="6" height="40" rx="3" fill="#000C1E"/>
+  <text x="400" y="164" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="18" font-weight="700" fill="#000C1E">Wallet principal del rol</text>
+  <text x="400" y="190" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="13" fill="#505F76">La cartera de tu cargo</text>
+
+  <!-- rama izquierda -->
+  <line x1="310" y1="210" x2="200" y2="272" stroke="#000C1E" stroke-width="3" marker-end="url(#rs-azul)"/>
+  <rect x="60" y="276" width="290" height="88" rx="16" fill="#FDF3D9" stroke="#7A5A1E" stroke-width="2"/>
+  <text x="205" y="310" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="16" font-weight="700" fill="#000C1E">Frase de 12 palabras en papel</text>
+  <text x="205" y="336" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="13" fill="#5D4201">En el orden exacto, en un lugar seguro</text>
+
+  <!-- rama derecha -->
+  <line x1="490" y1="210" x2="600" y2="272" stroke="#000C1E" stroke-width="3" marker-end="url(#rs-azul)"/>
+  <rect x="425" y="276" width="330" height="88" rx="16" fill="#FFFFFF" stroke="#E0E3E5" stroke-width="2"/>
+  <rect x="425" y="296" width="6" height="48" rx="3" fill="#000C1E"/>
+  <text x="595" y="310" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="16" font-weight="700" fill="#000C1E">Dirección de respaldo anotada</text>
+  <text x="595" y="336" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="13" fill="#505F76">En papel, junto a la del titular</text>
+
+  <line x1="595" y1="364" x2="595" y2="404" stroke="#000C1E" stroke-width="3" marker-end="url(#rs-azul)"/>
+  <rect x="425" y="408" width="330" height="88" rx="16" fill="#FFFFFF" stroke="#E0E3E5" stroke-width="2"/>
+  <rect x="425" y="428" width="6" height="48" rx="3" fill="#000C1E"/>
+  <text x="595" y="442" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="16" font-weight="700" fill="#000C1E">Respaldo asignado por el dueño</text>
+  <text x="595" y="468" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="13" fill="#505F76">Rol OWNER_BACKUP en la cadena</text>
+
+  <line x1="595" y1="496" x2="595" y2="536" stroke="#000C1E" stroke-width="3" marker-end="url(#rs-azul)"/>
+  <rect x="425" y="540" width="330" height="88" rx="16" fill="#E3F5EE" stroke="#065F46" stroke-width="2"/>
+  <rect x="425" y="560" width="6" height="48" rx="3" fill="#065F46"/>
+  <text x="595" y="574" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="16" font-weight="700" fill="#000C1E">Prueba anual del respaldo</text>
+  <text x="595" y="600" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="13" fill="#505F76">Con una operación sin importancia</text>
+
+  <text x="400" y="668" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="14" fill="#505F76">Si pierdes la cartera o la frase, avisa al dueño de inmediato: revocará el rol y asignará uno nuevo.</text>
+</svg>

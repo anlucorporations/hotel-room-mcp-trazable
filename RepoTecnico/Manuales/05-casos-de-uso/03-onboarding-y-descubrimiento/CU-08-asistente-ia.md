@@ -8,12 +8,24 @@
   junio»), consultar disponibilidad y precio reales, y terminar con los datos de la transacción
   preparados para firmarla en su cartera. El asistente **no firma ni mueve fondos**.
 - **Actor primario.** Comprador por chat. **Secundarios:** el servidor MCP del contrato (herramientas
-  de lectura y de preparación), el LLM (Anthropic) y el RPC que valida el precio.
+  de lectura y de preparación), el gateway LLM (**OpenCode**, proveedor vigente; Anthropic y Vertex
+  quedan como alternativas conmutables) y el RPC que valida el precio.
 - **Requisitos que cubre.** RF-12 (asistente con herramientas), RF-02 (lectura de disponibilidad),
   RNF-05 (integridad de la compra: precio on-chain) y RNF-19 (guardrails web3).
 - **Precondición.** Cartera conectada para firmar y para el contexto de «mis noches»
-  (`apps/web/src/components/assistant/AssistantChat.tsx:16`); MCP y LLM operativos y
-  `ANTHROPIC_API_KEY` presente (`apps/web/src/app/api/assistant/route.ts:98`).
+  (`apps/web/src/components/assistant/AssistantChat.tsx:16`); MCP y LLM operativos y la
+  configuración del proveedor presente (`apps/web/src/app/api/assistant/route.ts:120`). Con el
+  proveedor vigente (`ASSISTANT_PROVIDER=opencode`) eso significa `LLM_GATEWAY_URL` y la clave
+  `LLM_GATEWAY_API_KEY` (secreto `opcode-gateway-api-key`; `apps/web/src/lib/assistant/llm-provider.ts:96`–`:104`).
+- **Proveedor vigente (noviembre 2026).** `ASSISTANT_PROVIDER=opencode`: gateway LLM OpenCode de la
+  plataforma en `vm-dsh-dev` (`10.140.0.3:4090`, alcanzable por el peering de la VPC), modelo
+  `opencode-go/claude-haiku-5-5` (`apps/web/src/lib/assistant/llm-provider.ts:32`–`:34`), timeout
+  `OPENCODE_TIMEOUT_MS=60000` y presupuesto mensual de 5 USD en modo `hard`
+  (`route.ts:40`–`:41` y `:158`). El endpoint `POST /api/experimental/generate/text` es solo de
+  texto, así que el adaptador `OpenCodeLlmClient` implementa las herramientas en el prompt: el
+  orquestador y las cinco herramientas del MCP no cambian (`llm-provider.ts:8`–`:14`). Vertex
+  (Gemini 2.5 Flash-Lite, `europe-west1`) y Anthropic siguen en el código como alternativas
+  conmutables (`llm-provider.ts:15`–`:24`).
 - **Disparador.** El cliente escribe un mensaje en `/asistente`.
 - **Postcondición.** O bien una respuesta de texto, o bien un `preparedPurchase` validado que la UI
   ofrece firmar (`route.ts:136`; `PurchaseHandoff`).
@@ -37,9 +49,10 @@
    (`AssistantChat.tsx:16`–`:17`); hay chips de sugerencia mientras no hay mensajes (`:86`).
 3. Al enviar, `useAssistant` hace `POST /api/assistant` con `{ messages, walletAddress }`
    (`apps/web/src/components/assistant/useAssistant.ts:60`–`:64`).
-4. El endpoint exige `ANTHROPIC_API_KEY` (`route.ts:99`), sanea la conversación (máx. 40 mensajes,
-   4000 caracteres por mensaje y 24 000 en total, `:17`–`:19` y `:62`–`:78`) y aplica el limitador
-   por IP y por wallet antes de llamar al LLM (`:116`–`:122`).
+4. El endpoint compone primero el cliente LLM con `createLlmClient`: si falta la configuración del
+   proveedor responde **503** sin gastar tokens (`route.ts:121`–`:122`); después sanea la
+   conversación (máx. 40 mensajes, 4000 caracteres por mensaje y 24 000 en total, `:17`–`:19` y
+   `:62`–`:78`) y aplica el limitador por IP y por wallet antes de llamar al LLM (`:116`–`:122`).
 5. Instancia el gateway MCP contra `MCP_BASE_URL` (por defecto `http://127.0.0.1:8788/mcp`,
    `route.ts:15`) con `MCP_SHARED_SECRET` si existe (`:124`–`:126`), y compone el prompt de sistema
    con la fecha UTC y la wallet (`:133`; `prompt.ts:33`–`:41`).
@@ -155,7 +168,8 @@
 | Precio manipulado en la tx | `VALIDATION_FAILED`; no se ofrece firmar | `validate-tx.ts:56`; `orchestrator.test.ts:98` |
 | La wallet pregunta por sus noches (08d) | `getOwnedNights(wallet)` | `useAssistant.ts:63`; `tools.ts:156` |
 | Sin MCP/LLM/RPC (08e) | `data-testid="assistant-unavailable"` + reintento + enlace manual | `AssistantChat.tsx:126`–`:149`; `route.ts:88` |
-| Falta `ANTHROPIC_API_KEY`, o conversación vacía/ inválida/demasiado larga | 503 `ASSISTANT_UNAVAILABLE`; 400 `BAD_REQUEST` | `route.ts:99`, `:107` y `:74` |
+| Falta la configuración del proveedor LLM (`LLM_GATEWAY_URL`/`LLM_GATEWAY_API_KEY` con `opencode`), o conversación vacía/ inválida/demasiado larga | 503 `ASSISTANT_UNAVAILABLE`; 400 `BAD_REQUEST` | `route.ts:121`–`:122`, `:107` y `:74` |
+| Presupuesto mensual agotado en modo `hard` | 503 `ASSISTANT_BUDGET_EXCEEDED` | `route.ts:156`–`:158` |
 | Abuso de peticiones | 429 `RATE_LIMITED` con `Retry-After` | `route.ts:117`–`:120`; `rate-limit.ts:113` |
 | tokenId no numérico | `INVALID_INPUT` | `tools.ts:189` |
 | El LLM agota las 4 rondas | Cierre forzado sin más herramientas | `orchestrator.ts:74`–`:76` |
@@ -190,9 +204,11 @@
   evaluación. Además, el fuente nombra «la herramienta de alternativas» (`:493`) y en el código la
   alternativa se resuelve reutilizando `listAvailableNights` por instrucción del prompt
   (`prompt.ts:16`). Confirmar la redacción y dónde vive la medición.
-- **Modelo y límite de peticiones.** El modelo por defecto es `claude-sonnet-4-6` (`route.ts:16`) y
-  el limitador es en memoria (`:24`–`:29`), de modo que en multi-instancia el tope efectivo se
-  multiplica. Confirmar el modelo canónico y si el piloto seguirá siendo single-instance.
+- **Modelo y límite de peticiones.** El modelo lo fija el proveedor: con el vigente
+  `ASSISTANT_PROVIDER=opencode` son `opencode-go/claude-haiku-5-5` (`llm-provider.ts:32`–`:34`), y
+  con Vertex seguiría siendo `gemini-2.5-flash-lite` (`:28`). El limitador sigue en memoria
+  (`route.ts:24`–`:29`), de modo que en multi-instancia el tope efectivo se multiplica. Confirmar
+  si el piloto seguirá siendo single-instance.
 - **Doble validación y confirmación del usuario.** La compra se valida server-side al preparar
   (`orchestrator.ts:94`) y otra vez en el handoff (`PurchaseHandoff.tsx:44`); además el prompt pide
   confirmar noche y precio antes de `buildPurchaseTx` (`prompt.ts:15`), pero no hay barrera

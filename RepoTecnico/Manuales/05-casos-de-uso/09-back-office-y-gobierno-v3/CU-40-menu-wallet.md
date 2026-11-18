@@ -153,8 +153,9 @@
 - `apps/web/src/lib/wallet-menu-items.test.ts:62`: cada entrada de navegación lleva su ruta exacta.
 - `apps/web/src/components/admin/admin-shell.test.ts:52`: el grupo Sistemas no abre ninguna sección
   del acordeón; `:123`: el shell declara sidebar, navbar, cabecera, `main` y pie.
-- `apps/web/e2e/a11y.spec.ts:19`: auditoría axe de las rutas públicas y de back-office (entre ellas
-  `/admin/dashboard`) sin violaciones critical ni serious; el menú se escanea dentro de la cabecera.
+- `apps/web/e2e/a11y.spec.ts:22`: auditoría axe de las rutas públicas y de back-office (entre ellas
+  `/admin/dashboard`; la lista completa en `:35`–`:56`, ampliada en la v4-txblv-8) sin violaciones
+  critical ni serious; el menú se escanea dentro de la cabecera.
 - **No cubierto:** no existe prueba de componente que abra el panel y compruebe foco, `Escape` y
   `aria-expanded` en un DOM real; el comportamiento de teclado de RF-40.3 se sostiene solo en la
   lectura del efecto y en la auditoría de accesibilidad genérica.

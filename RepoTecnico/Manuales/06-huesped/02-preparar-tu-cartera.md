@@ -12,9 +12,21 @@ La detección de cartera no depende solo de `window.ethereum`: también cuenta u
 
 La red se comprueba comparando la red de la cartera con la red activa de la aplicación (`apps/web/src/components/wallet/useOnboarding.ts:67`). Si no coincide, el sistema intenta cambiar de red y, si la cartera no conoce esa red, la **añade** con `wallet_addEthereumChain` y reintenta el cambio (`apps/web/src/lib/wallet-chain.ts:55`). Los fallos se clasifican en tres casos: la red no está añadida, el usuario rechazó el cambio, o el cambio falló por otro motivo (`apps/web/src/components/wallet/switchChainError.ts:19`).
 
-La red activa se resuelve por variables de entorno `NEXT_PUBLIC_*`. Por defecto, el proyecto usa la `chainId` canónica 81234 y la red «Codecrypto Besu» con símbolo ETH (`packages/shared/src/constants.ts:9`; `apps/web/src/config/chain.ts:50`). En desarrollo se puede apuntar a otra red local cambiando la variable de entorno (`apps/web/src/config/chain.ts:63`).
+La red activa se resuelve por variables de entorno `NEXT_PUBLIC_*`. Por defecto, el proyecto usa la
+`chainId` canónica **31337** y la red «Anvil Hotel Marina del Sol» con símbolo ETH
+(`packages/shared/src/constants.ts:13`–`:15`; `apps/web/src/config/chain.ts:87`). Es la misma cadena
+en desarrollo (Anvil local en `http://127.0.0.1:8545`) y en el despliegue (Anvil global de
+`vm-blockchain` vía el proxy público `https://hotel-anvil-proxy-173076294289.europe-west1.run.app`);
+la antigua red «Codecrypto Besu» (`81234`) quedó retirada en la v4-txblv-6 y ya no aparece en el
+código. La red solo se distingue por la URL del RPC, no por el `chainId`
+(`apps/web/src/config/chain.ts:87`–`:104`).
 
-En la red de pruebas hay un grifo de dinero falso. El botón «Conseguir ETH de prueba» solo se pinta si el grifo está configurado, hay cartera conectada y la red es la correcta (`apps/web/src/components/wallet/FaucetButton.tsx:25`). El grifo tiene un límite de una petición cada 24 horas (`packages/shared/src/constants.ts:60`).
+En la red de pruebas hay un grifo de dinero falso. El botón «Conseguir ETH de prueba» solo se pinta
+si el grifo está configurado, hay cartera conectada y la red es la correcta
+(`apps/web/src/components/wallet/FaucetButton.tsx:25`). En el despliegue vigente el grifo es el
+contrato `0x25C1bdB4aeCfe75Dd5e80A62dd46d7146457b476`
+(`packages/shared/deployments/31337.json:7`). El grifo tiene un límite de una petición cada 24 horas
+(`packages/shared/src/constants.ts:61`).
 
 ## Recorrido real
 
@@ -37,8 +49,8 @@ En la red de pruebas hay un grifo de dinero falso. El botón «Conseguir ETH de 
 - Estado de onboarding: `apps/web/src/components/wallet/useOnboarding.ts:31`, `:67`, `:86`, `:99`.
 - Barra de cartera reutilizable: `apps/web/src/components/wallet/WalletBar.tsx:14`, `:28`, `:39`, `:52`, `:76`.
 - Cambio y alta de red: `apps/web/src/lib/wallet-chain.ts:26`, `:55`; `apps/web/src/components/wallet/switchChainError.ts:19`.
-- Configuración de red y contrato: `apps/web/src/config/chain.ts:11`, `:13`, `:29`, `:50`, `:80`.
-- Constantes de red: `packages/shared/src/constants.ts:9`, `:14`, `:60`.
+- Configuración de red y contrato: `apps/web/src/config/chain.ts:13`, `:15`, `:31`, `:87`.
+- Constantes de red: `packages/shared/src/constants.ts:13`, `:18`, `:61`.
 - Grifo de pruebas: `apps/web/src/components/wallet/FaucetButton.tsx:25`, `:34`; `apps/web/src/components/wallet/useFaucet.ts:57`, `:134`.
 - Dónde se pinta la barra completa: `apps/web/src/components/my-nights/MyNights.tsx:64`, `apps/web/src/components/my-nights/MyResales.tsx:68`, `apps/web/src/components/reserve/ReserveFlow.tsx:181`.
 
@@ -58,7 +70,8 @@ En la red de pruebas hay un grifo de dinero falso. El botón «Conseguir ETH de 
   - «No se pudo cambiar de red. Cámbiala manualmente en tu wallet a la red de la aplicación e inténtalo de nuevo.» (`apps/web/messages/es.json:255`).
   - «Wallet no conectada» (`apps/web/messages/es.json:1112`).
 - **Grifo de pruebas:** «Conseguir ETH de prueba» (`apps/web/messages/es.json:259`), «¡Listo! Recibiste ETH de prueba en tu wallet.» (`apps/web/messages/es.json:261`), «Ya solicitaste ETH hace poco. Vuelve a intentarlo a partir de las {time}.» (`apps/web/messages/es.json:262`), «El faucet se ha quedado sin fondos. Avisa al operador para que lo recargue.» (`apps/web/messages/es.json:263`), «No se pudo enviar ETH de prueba. Inténtalo de nuevo en unos segundos.» (`apps/web/messages/es.json:265`).
-- **Red por defecto:** `chainId` 81234, red «Codecrypto Besu», moneda ETH con 18 decimales (`packages/shared/src/constants.ts:9`).
+- **Red por defecto:** `chainId` 31337, red «Anvil Hotel Marina del Sol», moneda ETH con 18
+  decimales (`packages/shared/src/constants.ts:13`–`:15`).
 
 ## Casos límite y errores
 
@@ -78,7 +91,8 @@ En la red de pruebas hay un grifo de dinero falso. El botón «Conseguir ETH de 
 - CU-PR-01 · Conseguir dinero de prueba (`docs/Manuales/05-casos-de-uso/07-entorno-de-pruebas/CU-PR-01-faucet.md:1`).
 - CU-40 · El menú de la cartera y del usuario (`docs/Manuales/05-casos-de-uso/09-back-office-y-gobierno-v3/CU-40-menu-wallet.md:1`).
 - Guía del comprador, apartado 2 (`docs/manual-comprador.md:38`).
-- ADR-01 · Red canónica local y contrato único (`docs/adr/ADR-01-red-y-contrato-canonicos.md:1`).
+- ADR-01 · Red canónica y contrato único (`docs/adr/ADR-01-red-y-contrato-canonicos.md:1`).
 - ADR-13 · Faucet de pruebas (`docs/adr/ADR-13-faucet-de-pruebas.md:1`).
-- ADR-17 · Espejo Besu (`docs/adr/ADR-17-espejo-besu.md:1`).
+- ADR-17 · Espejo Besu (**HISTÓRICO · retirada**: la red Besu de Codecrypto `81234` quedó fuera del
+  código y de la operación en la `v4-txblv-6`; `docs/adr/ADR-17-espejo-besu.md:1`).
 - SRS §8 (modelo de despliegue y entorno) y §9 (catálogo de casos de uso) (`docs/SRS.md:328`, `:342`).

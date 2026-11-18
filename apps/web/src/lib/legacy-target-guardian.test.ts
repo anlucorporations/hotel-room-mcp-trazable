@@ -146,14 +146,22 @@ describe("guardián de destino único y firma única (D-07)", () => {
     );
     if (addresses.size === 0) return;
 
-    // Registro de despliegue: la ÚNICA fuente de direcciones que la ayuda puede citar.
-    const deploymentsDir = join(REPO_ROOT, "packages", "shared", "deployments");
+    // Registros de despliegue: la ÚNICA fuente de direcciones que la ayuda puede citar.
+    // · `packages/shared/deployments/` — registro sincronizado del monorepo (`HotelNights` + faucet).
+    // · `packages/contracts/deployments/` — registro crudo del despliegue de los contratos, donde
+    //   por diseño vive el de la subasta (`*-auction.json`, separado para no pisar `HotelNights`).
+    const registryDirs = [
+      join(REPO_ROOT, "packages", "shared", "deployments"),
+      join(REPO_ROOT, "packages", "contracts", "deployments"),
+    ];
     const known = new Set<string>();
-    for (const entry of readdirSync(deploymentsDir)) {
-      if (!entry.endsWith(".json")) continue;
-      const record = JSON.parse(readFileSync(join(deploymentsDir, entry), "utf8")) as Record<string, unknown>;
-      for (const value of Object.values(record)) {
-        if (typeof value === "string" && /^0x[0-9a-fA-F]{40}$/.test(value)) known.add(value.toLowerCase());
+    for (const deploymentsDir of registryDirs) {
+      for (const entry of readdirSync(deploymentsDir)) {
+        if (!entry.endsWith(".json")) continue;
+        const record = JSON.parse(readFileSync(join(deploymentsDir, entry), "utf8")) as Record<string, unknown>;
+        for (const value of Object.values(record)) {
+          if (typeof value === "string" && /^0x[0-9a-fA-F]{40}$/.test(value)) known.add(value.toLowerCase());
+        }
       }
     }
 

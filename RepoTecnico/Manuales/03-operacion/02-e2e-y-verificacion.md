@@ -9,7 +9,7 @@
 
 ## 1. Prerrequisitos comunes
 
-1. **Cadena**: Anvil en `http://127.0.0.1:8545`, `chainId 81234`, con el contrato desplegado.
+1. **Cadena**: Anvil en `http://127.0.0.1:8545`, `chainId 31337`, con el contrato desplegado.
 
    ```powershell
    cast chain-id --rpc-url http://127.0.0.1:8545
@@ -17,7 +17,8 @@
    ```
 
 2. **Servicios**: PostgreSQL 18 y Redis en marcha (M5, M6 y M7 los necesitan de verdad).
-3. **Registro de despliegue sincronizado**: `packages/shared/deployments/81234.json` válido.
+3. **Registro de despliegue sincronizado**: `packages/shared/deployments/31337.json` válido
+   (vigente: contrato `0xC28A41…0866`, bloque `112677`, faucet on-chain `0x25C1…b476`).
 4. **Roles repartidos** según lo que exige cada guion (el pipeline los declara explícitamente porque
    sin ellos el despliegue es correcto pero los E2E fallan):
 
@@ -231,9 +232,13 @@ esquema, no en una base nueva. Detalle y runbook: [02 · Base de datos](../02-in
 pnpm --filter @hotel/web exec playwright test
 ```
 
-Escanea seis rutas (`/`, `/reventa`, `/historico`, `/admin/dashboard`, `/admin/mint`, `/asistente`) en
-los proyectos `chromium` y `mobile`: **12/12 sin violaciones critical/serious** sobre el HTML real y la
-paleta real.
+Escanea la suite completa de rutas de `apps/web/e2e/a11y.spec.ts` (~50 rutas entre catálogo, back-office
+AdminLTE y ayuda; en `v4-txblv-8` se añadieron **13 rutas admin nuevas**: `/admin/caducadas`,
+`/admin/fondos`, `/admin/habitacion/publicar`, `/admin/pausa`, `/admin/roles`, `/admin/royalty`,
+`/admin/seguridad`, `/admin/sistemas`, `/admin/sistemas/{contratos,finanzas,operaciones,usuarios}` y
+`/admin/subastas`) en los proyectos `chromium` y `mobile`, sin violaciones critical/serious sobre el
+HTML real y la paleta real. (La referencia histórica del cierre de M9 era «6 rutas · 12/12»; la suite
+creció con el árbol de rutas.)
 
 **Deuda declarada**: el escenario **con datos** no entra todavía en el análisis — el spec fuerza
 `WORKER_BASE_URL` a un puerto muerto (vistas degradadas) y el dashboard exige sesión, así que las

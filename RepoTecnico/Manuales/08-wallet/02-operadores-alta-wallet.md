@@ -4,19 +4,23 @@
 
 ## Red y direcciones de este manual
 
-Este manual cubre el entorno **dev / Anvil local**:
+La cadena del proyecto es el **Anvil, `chainId 31337`** (Anvil local en desarrollo; Anvil global de
+`vm-blockchain` en el despliegue, vía el proxy público
+`https://hotel-anvil-proxy-173076294289.europe-west1.run.app`):
 
 | Campo | Valor |
 |---|---|
-| Red a registrar en la cartera | Red personalizada (dev) |
-| `chainId` | `81234` |
-| RPC | `http://127.0.0.1:8545` |
-| Contrato HotelNights (dev) | `0x5FbDB2315678afecb367f032d93F642f64180aa3` |
-| Owner / treasury de dev (cuenta 0 de Anvil) | `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266` |
+| Red a registrar en la cartera | Red personalizada «Anvil Hotel Marina del Sol» |
+| `chainId` | `31337` (`packages/shared/src/constants.ts:13`) |
+| RPC (desarrollo / servidor) | `http://127.0.0.1:8545` · proxy público en el despliegue (`RPC_URL` para verificaciones server-side, `apps/web/src/lib/chain-admin.ts:22-26`) |
+| Contrato HotelNights (despliegue vigente) | `0xC28A41F67436047D26bEa3C167eEd56A9cA80866` (`packages/shared/deployments/31337.json:2`) |
+| Owner del contrato (verificado on-chain 2026-11-18) | `0xb4eCE9a93c2d400e4322EfFF9Ae9dA284aD200DF` |
 
 La dirección exacta del contrato de operaciones (`HotelOperations`) **no está fijada en el 31337.json** de este repositorio: se lee de la variable de entorno `HOTEL_OPERATIONS_CONTRACT_ADDRESS` (`apps/web/src/lib/chain-admin.ts:28-31`). Debe confirmarse en el `.env` del entorno antes de operar.
 
-> **Nota:** la red de producción/testnet Besu (RPC `besu.alumnos.codecrypto.academy`, contrato `HotelNights` vigente `0xF8b1d4d0A2Dd9Dd53200A4C6783a69c15E3a25F4`, redeploy C2, según `RepoTecnico/entornos_globales.md:81`) **no es la red de este manual**.
+> **Nota histórica:** la red Besu de Codecrypto (`81234`, RPC `besu.alumnos.codecrypto.academy`,
+> contratos `0xF8b1…25F4`/`0x676F…9d9C`) quedó **retirada** del código y de la operación en la
+> release `v4-txblv-6` (commit `ca31733`). Solo se cita como historia; no se usa en este manual.
 
 ---
 
@@ -77,7 +81,8 @@ La tabla está definida en `packages/shared/src/db/migrator.ts:1036-1051`:
 ### Sección: Requisitos previos
 
 1. La cuenta del jefe existe en el back-office con rol `HEAD_MAINTENANCE` o `HEAD_KEEPER`.
-2. El jefe tiene su cartera en la red de dev (`chainId 81234`, RPC `http://127.0.0.1:8545`) y conoce su dirección `0x…` (40 hex).
+2. El jefe tiene su cartera en la red del proyecto (`chainId 31337`, Anvil local en desarrollo o
+   Anvil global vía proxy en el despliegue) y conoce su dirección `0x…` (40 hex).
 3. El **administrador** (`DEFAULT_ADMIN_ROLE`) tiene acceso a la página de wallets: `apps/web/src/app/admin/roles/page.tsx:14` renderiza `WalletsPanel`.
 4. El contrato de operaciones está configurado (`HOTEL_OPERATIONS_CONTRACT_ADDRESS`). Si no, el GET responde **503 `OPERATIONS_NOT_CONFIGURED`** (`apps/web/src/app/api/admin/system/wallets/route.ts:25-26`).
 

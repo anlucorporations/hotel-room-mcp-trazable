@@ -2,7 +2,12 @@
 
 > **Fuente**: [`docs/SRS.md`](../../../docs/SRS.md) §2 (arquitectura), §3 (contrato), §4 (interfaces),
 > [`docs/adr/README.md`](../../../docs/adr/README.md) (decisiones normativas).
-> **Red canónica**: Anvil local `http://127.0.0.1:8545`, `chainId 81234` (ADR-01, ADR-17).
+> **Red canónica**: Anvil **global** en la VM `vm-blockchain` (Tailscale `100.85.239.67:8545`),
+> `chainId 31337`; el navegador la alcanza por el proxy público `hotel-anvil-proxy` y los servidores
+> de Cloud Run por el proxy interno `http://10.140.0.4:8546`. En desarrollo local se usa un Anvil
+> propio con la misma cadena `31337` (registro vigente
+> [`packages/shared/deployments/31337.json`](../../../packages/shared/deployments/31337.json);
+> ADR-01; la red Besu `81234` está **retirada**, ver ADR-17).
 
 ## 1. Vista de componentes
 
@@ -142,7 +147,7 @@ vigentes:
 
 | ADR | Qué fija |
 |---|---|
-| [ADR-01](../../../docs/adr/ADR-01-red-y-contrato-canonicos.md) | Red canónica local (`chainId 81234`) y contrato único |
+| [ADR-01](../../../docs/adr/ADR-01-red-y-contrato-canonicos.md) | Red canónica y contrato único (red vigente: Anvil `31337`) |
 | [ADR-02](../../../docs/adr/ADR-02-contrato-unico-hotel-nights.md) | `HotelNights` es el único contrato; `HotelNFT`+`HotelMarketplace` fuera del runtime (retirados del árbol en M9) |
 | [ADR-03](../../../docs/adr/ADR-03-postgresql-unica-persistencia.md) | PostgreSQL como única persistencia |
 | [ADR-04](../../../docs/adr/ADR-04-autenticacion-password-totp-jwt.md) | Contraseña + TOTP obligatorio + JWT 15 min con rotación y blocklist |
@@ -154,11 +159,11 @@ vigentes:
 | [ADR-10](../../../docs/adr/ADR-10-confirmaciones-y-getlogs.md) | Confirmaciones y rango de `getLogs` |
 | [ADR-11](../../../docs/adr/ADR-11-nunca-firmar-tx-no-verificada.md) | Nunca se firma una transacción no verificada |
 | [ADR-12](../../../docs/adr/ADR-12-metadatos-ipfs-y-cdn.md) | Metadatos en IPFS con gateway/CDN propio |
-| [ADR-13](../../../docs/adr/ADR-13-faucet-de-pruebas.md) | Faucet solo en red local y con `DEPLOY_FAUCET=true` |
+| [ADR-13](../../../docs/adr/ADR-13-faucet-de-pruebas.md) | Faucet de pruebas on-chain (contrato en el registro `31337.json`; el faucet HTTP de Codecrypto quedó **retirado** en `v4-txblv-6`) |
 | [ADR-14](../../../docs/adr/ADR-14-cotizacion-eur.md) | Cotización EUR desde la cadena con respaldo declarado |
 | [ADR-15](../../../docs/adr/ADR-15-pull-over-push.md) | Cobros por *pull* (`claim`) |
 | [ADR-16](../../../docs/adr/ADR-16-venta-primaria-unica.md) | Una sola venta primaria por noche (`soldOnce`) |
-| [ADR-17](../../../docs/adr/ADR-17-espejo-besu.md) | La red local es espejo de la Besu de laboratorio |
+| [ADR-17](../../../docs/adr/ADR-17-espejo-besu.md) | Espejo de la Besu de laboratorio (**HISTÓRICO · retirada**: la Besu de Codecrypto `81234` ya no está en el código ni en la operación; release `v4-txblv-6`, commit `ca31733`) |
 | [ADR-18](../../../docs/adr/ADR-18-royalty-por-tipo-inmutable.md) | Royalty por tipo, fijado en el mint e inmutable |
 | [ADR-19](../../../docs/adr/ADR-19-suelo-de-precio-de-listado.md) | Suelo de precio de listado, gobernable y nunca nulo |
 | [ADR-20](../../../docs/adr/ADR-20-registro-de-viajeros-fuera.md) | El registro de viajeros (RD 933/2021) queda fuera de la plataforma |

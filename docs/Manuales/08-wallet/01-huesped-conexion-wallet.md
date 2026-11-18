@@ -64,7 +64,8 @@ El **faucet** es un grifo que da dinero de prueba. No vale nada fuera del entorn
 3. Espera unos segundos. Verás **«¡Listo! Recibiste ETH de prueba en tu wallet.»**
 4. Solo puedes pedirlo **una vez cada 24 horas**.
 
-> El botón solo aparece si el entorno de pruebas lo tiene configurado. **Estado: pendiente de confirmar** la dirección exacta del faucet. Consulta el manual 03.
+> El botón solo aparece si el entorno de pruebas lo tiene configurado. La dirección del grifo está
+> **confirmada** y se verifica en la cadena; la tienes en el manual 03.
 
 <!-- GENERAR_IMAGEN: 01-faucet.svg -->
 ```mermaid

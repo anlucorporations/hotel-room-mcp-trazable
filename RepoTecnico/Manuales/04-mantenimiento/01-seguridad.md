@@ -114,6 +114,7 @@ segundo camino de firma, un ABI legacy o una dirección literal fuera de `config
 |---|---|
 | **Sin valores por defecto en el código** | `requireSecret()` lanza `MissingSecretError` (CWE-798) y el proceso **no arranca** |
 | Secretos obligatorios | `JWT_SECRET`, `AES_SECRET_KEY`, `CHECKIN_SECRET_KEY`, `TICKET_SIGNING_SECRET`, `SESSION_SECRET`, `DATABASE_URL`, `REDIS_URL` |
+| Secretos del asistente (vigente `opencode`) | `LLM_GATEWAY_API_KEY` vive en Secret Manager (`opcode-gateway-api-key`), nunca en el repo ni en el `.env` real (`infra/gcp/70-deploy-apps.sh:216`) |
 | Cifrado de credenciales | Semilla TOTP y secreto de check-in con **AES-256-GCM**; contraseñas y códigos de rescate con **bcrypt** |
 | Fuera del repositorio | `.env` está ignorado por Git; en producción los secretos se leen de un **gestor de secretos** |
 | Generación | `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |

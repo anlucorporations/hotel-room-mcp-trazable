@@ -2,7 +2,9 @@
 
 > **Contrato**: **`HotelNights`** (único). La generación legacy `HotelNFT` + `HotelMarketplace` se
 > **retiró del árbol** en M9 y `Deploy.s.sol` nunca la desplegó (ADR-02).
-> **Red canónica**: Anvil local `http://127.0.0.1:8545`, `chainId 81234` (ADR-01, ADR-17).
+> **Red canónica**: Anvil **global** en `vm-blockchain` (`chainId 31337`); en local, un Anvil propio
+> con la **misma cadena 31337** en `http://127.0.0.1:8545` (ADR-01; la Besu `81234` está **retirada**,
+> ver ADR-17 y el registro `packages/shared/deployments/31337.json`).
 > **El contrato es inmutable**: un cambio de reglas **no** se actualiza, se **redespliega** con
 > dirección nueva y se resincroniza el registro (ADR-22). No hay *proxy*.
 
@@ -14,7 +16,8 @@
    cast chain-id --rpc-url http://127.0.0.1:8545
    ```
 
-   Debe imprimir `81234`.
+   Debe imprimir `31337` (la cadena única del proyecto: Anvil local y Anvil global comparten
+   `chainId`; la Besu `81234` solo queda citada como historia).
 
 2. El contrato compila:
 
@@ -75,25 +78,27 @@
 4. Lee el registro y cópialo al `.env`:
 
    ```powershell
-   Get-Content packages/shared/deployments/81234.json
+   Get-Content packages/shared/deployments/31337.json
    ```
+
+   Ejemplo del **registro vigente** (Anvil global, contrato Hotel `0xC28A41…0866`):
 
    ```json
    {
-     "chainId": 81234,
-     "address": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
-     "deploymentBlock": 7,
-     "abiHash": "0x9fa3043a47ca78e57f56259b26050bcd667bda13fce9af18f169244912c65f58",
-     "deployedAt": "2026-09-23T00:26:33.689Z",
-     "faucet": "0x0165878A594ca255338adfa4d48449f69242Eb8F"
+     "chainId": 31337,
+     "address": "0xC28A41F67436047D26bEa3C167eEd56A9cA80866",
+     "deploymentBlock": 112677,
+     "abiHash": "0x17ba1919aaa02c8945822096b007790f6c63f844e35bfab4758edb7d56dfd6e2",
+     "deployedAt": "2026-11-15T20:45:23.193Z",
+     "faucet": "0x25C1bdB4aeCfe75Dd5e80A62dd46d7146457b476"
    }
    ```
 
    ```
-   CONTRACT_ADDRESS=0x5fbdb2315678afecb367f032d93f642f64180aa3
-   NEXT_PUBLIC_CONTRACT_ADDRESS=0x5fbdb2315678afecb367f032d93f642f64180aa3
-   NEXT_PUBLIC_DEPLOYMENT_BLOCK=7
-   NEXT_PUBLIC_FAUCET_ADDRESS=0x0165878A594ca255338adfa4d48449f69242Eb8F   # solo si hay faucet
+   CONTRACT_ADDRESS=0xC28A41F67436047D26bEa3C167eEd56A9cA80866
+   NEXT_PUBLIC_CONTRACT_ADDRESS=0xC28A41F67436047D26bEa3C167eEd56A9cA80866
+   NEXT_PUBLIC_DEPLOYMENT_BLOCK=112677
+   NEXT_PUBLIC_FAUCET_ADDRESS=0x25C1bdB4aeCfe75Dd5e80A62dd46d7146457b476   # faucet on-chain (sin faucet HTTP)
    ```
 
    `NEXT_PUBLIC_*` se inyecta **en la compilación**: si cambian, reinicia el servidor de desarrollo o
@@ -159,15 +164,17 @@ $RPC = "http://127.0.0.1:8545"
    cast call $C "isCheckedIn(uint256)(bool)" <tokenId> --rpc-url $RPC
    ```
 
-6. **Faucet opcional** (solo desarrollo): comprueba que está financiado y con la dirección del
-   registro.
+6. **Faucet de pruebas** (contrato `Faucet`, on-chain; **no existe faucet HTTP** — el cliente de
+   `faucet.codecrypto.academy` se borró en `v4-txblv-6`): comprueba que está financiado y con la
+   dirección del registro.
 
    ```powershell
-   cast balance 0x0165878A594ca255338adfa4d48449f69242Eb8F --rpc-url $RPC
+   cast balance 0x25C1bdB4aeCfe75Dd5e80A62dd46d7146457b476 --rpc-url $RPC
    ```
 
-   Sin `DEPLOY_FAUCET=true` no hay faucet: la interfaz **oculta** su botón si
-   `NEXT_PUBLIC_FAUCET_ADDRESS` está vacío (degradación honesta, ADR-13).
+   Sin `DEPLOY_FAUCET=true` no hay faucet desplegado en el entorno local: la interfaz **oculta** su
+   botón si `NEXT_PUBLIC_FAUCET_ADDRESS` está vacío (degradación honesta, ADR-13). También se puede
+   dar ETH con `cast send` desde una clave del pool o con `anvil_setBalance` (administración).
 
 ## 4. Procedimiento de **redespliegue**
 
@@ -247,8 +254,8 @@ pwsh scripts/dev/deploy-local.ps1 -Stop
 # 2. Limpiar el indice off-chain (CONSERVA los operadores de admin_users)
 pnpm --filter @hotel/shared reset:index -- --apply
 
-# 3. Cadena limpia (mata el Anvil actual y arranca otro)
-anvil --chain-id 81234 --block-time 2
+# 3. Cadena limpia (mata el Anvil actual y arranca otro; SIEMPRE 31337)
+anvil --chain-id 31337 --block-time 2
 
 # 4. Redesplegar + resincronizar el registro
 pnpm deploy:anvil            # o: cd packages/contracts; forge script script/Deploy.s.sol:Deploy --rpc-url http://127.0.0.1:8545 --broadcast --slow

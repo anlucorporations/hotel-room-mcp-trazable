@@ -113,10 +113,13 @@ Puertos que deben quedar libres: **8545** (Anvil), **5432** (PostgreSQL), **6379
 
 ## 5. Anvil: la red canónica
 
+> En desarrollo local, el Anvil también corre con la cadena **31337** (misma `chainId` que el Anvil
+> global de `vm-blockchain`; la Besu `81234` quedó retirada del código en `v4-txblv-6`).
+
 1. Arranca la cadena local en la red canónica (bloque cada 2 s):
 
    ```powershell
-   anvil --chain-id 81234 --block-time 2
+   anvil --chain-id 31337 --block-time 2
    ```
 
 2. Verifica en otra terminal:
@@ -126,8 +129,12 @@ Puertos que deben quedar libres: **8545** (Anvil), **5432** (PostgreSQL), **6379
    cast balance 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 --rpc-url http://127.0.0.1:8545
    ```
 
-   Debe devolver `81234` y 10.000 ETH en la cuenta 0. **Reiniciar Anvil borra el estado**; la
+   Debe devolver `31337` y 10.000 ETH en la cuenta 0. **Reiniciar Anvil borra el estado**; la
    dirección del contrato vuelve a ser la determinista, pero el contenido **no**.
+
+   Alternativa sin arrancar nada: usar el **Anvil global** de la VM `vm-blockchain`
+   (Tailscale `100.85.239.67:8545`) apuntando `RPC_URL` a
+   `https://hotel-anvil-proxy-173076294289.europe-west1.run.app` (la misma que usa el despliegue).
 
 ## 6. Crear el `.env`
 
@@ -148,7 +155,8 @@ Puertos que deben quedar libres: **8545** (Anvil), **5432** (PostgreSQL), **6379
    mismo comando sirve; pega el resultado en la variable correspondiente.
 
 3. Rellena, como mínimo, las variables marcadas `[OBLIGATORIA]`:
-   `CHAIN_ID=81234`, `RPC_URL=http://127.0.0.1:8545`, `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`,
+   `CHAIN_ID=31337`, `RPC_URL=http://127.0.0.1:8545` (dev; en despliegue, el proxy público del Anvil
+   global), `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`,
    `AES_SECRET_KEY`, `CHECKIN_SECRET_KEY`, `TICKET_SIGNING_SECRET`, `SESSION_SECRET`, y
    `CONTRACT_ADDRESS` / `NEXT_PUBLIC_CONTRACT_ADDRESS` (se rellenan al desplegar, §8).
 

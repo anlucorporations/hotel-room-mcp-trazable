@@ -74,12 +74,16 @@ contrato desplegado; la web necesita el worker para los agregados; el monitor ne
    & "$env:USERPROFILE\memurai\Memurai\memurai-cli.exe" ping
    ```
 
-3. **Anvil**, la red canónica:
+3. **Anvil**, la red canónica (chainId **31337**; la Besu `81234` quedó retirada en `v4-txblv-6`):
 
    ```powershell
-   anvil --chain-id 81234 --block-time 2
+   anvil --chain-id 31337 --block-time 2
    cast chain-id --rpc-url http://127.0.0.1:8545
    ```
+
+   Alternativa: usar el **Anvil global** de la VM `vm-blockchain` (Tailscale `100.85.239.67:8545`)
+   apuntando `RPC_URL` al proxy público
+   `https://hotel-anvil-proxy-173076294289.europe-west1.run.app`; en ese caso no arrancas Anvil local.
 
 4. **Worker** (aplica migraciones, arranca listener, cola, planificador y HTTP):
 

@@ -24,17 +24,24 @@
 | [04 · Rendimiento y cobertura](04-mantenimiento/02-rendimiento-y-cobertura.md) | Ingeniería, dirección técnica | Cómo se mide, qué se ha medido de verdad y qué huecos están declarados |
 | [05 · Casos de uso](05-casos-de-uso/README.md) | Ingeniería, producto, auditoría | Los **34 casos de uso** uno a uno, en orden de iniciación, contra el código real (34 manuales en 9 bloques) |
 | [05 · Brief del equipo](05-casos-de-uso/00-BRIEF-equipo-manuales.md) | Quien escriba o revise un manual | Reglas de estilo, plantillas, paleta de infografías y catálogo canónico de los 34 CU |
-| [04 · Despliegue · Entorno txbarlovento](04-Despliegue/09-entorno-txbarlovento.md) | Responsable técnico, operación | Arquitectura y despliegue del entorno GCP `plataforma-txbarlovento` (Cloud Run, cadena 31337 vía proxy, PG18, correo live, inyección) |
+| [04 · Despliegue · Entorno txbarlovento](04-Despliegue/09-entorno-txbarlovento.md) | Responsable técnico, operación | Arquitectura y despliegue del entorno GCP `plataforma-txbarlovento` (release vigente `v4-txblv-8`, cadena Anvil 31337 vía proxy, PG18 en Docker en `vm-databases`, asistente opencode, correo live, inyección) |
 | [07 · Suites vNext](07-suites-vnext/README.md) | Personal del hotel, soporte e ingeniería | Mantenimiento y terminal, ama de llaves y suministros, daños y reclamaciones, gobernanza/firmas y recepción vNext (F4–F10) |
 
 ## Requisitos previos (para cualquier manual)
 
 **Node ≥ 24** · **pnpm 10** (`pnpm@10.32.1`) · **PostgreSQL 18** · **Redis-compatible ≥ 5 (7.x)** ·
-**Foundry** (`forge`, `anvil`, `cast`) · red canónica **Anvil local** `http://127.0.0.1:8545`,
-`chainId 81234`. Comprueba con `node --version`, `pnpm --version`, `psql --version`, `forge --version`
-y `cast chain-id --rpc-url http://127.0.0.1:8545`.
+**Foundry** (`forge`, `anvil`, `cast`) · red canónica **Anvil `chainId 31337`**: en operación, el
+**Anvil global** de la VM `vm-blockchain` (Tailscale `100.85.239.67:8545`, alcanzado por el proxy
+público `https://hotel-anvil-proxy-173076294289.europe-west1.run.app` desde el navegador y por el
+proxy interno `http://10.140.0.4:8546` desde los servidores); en desarrollo local, un Anvil propio
+en `http://127.0.0.1:8545` con la **misma cadena 31337** (registro vigente
+[`packages/shared/deployments/31337.json`](../../packages/shared/deployments/31337.json)).
+La red Besu de Codecrypto (`81234`) está **retirada** del código y de la operación (solo historia).
+Comprueba con `node --version`, `pnpm --version`, `psql --version`, `forge --version`
+y `cast chain-id --rpc-url http://127.0.0.1:8545` (debe devolver `31337`).
 
-**Puertos**: web **3000**, worker **8787**, MCP **8788**, PostgreSQL **5432**, Redis **6379**.
+**Puertos**: web **3000**, worker **8787**, MCP **8788**, PostgreSQL **5432** (local; en producción,
+`vm-databases` **5433**), Redis **6379**.
 Detalle de entornos y variables: [`../entornos_globales.md`](../entornos_globales.md).
 
 ## Quiero hacer X → ve a este documento

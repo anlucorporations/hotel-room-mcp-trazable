@@ -147,6 +147,8 @@ No existe endpoint HTTP propio de este CU: la escritura se firma desde el navega
   (`test_BuyResaleExpiredReverts`).
 - Worker: `apps/worker/src/burn-scheduler.test.ts:68` (cerrojo diario), `:91` (reintento),
   `:118` (zona horaria) y `:134` (hora de la cadena).
+- `apps/web/e2e/a11y.spec.ts:44` — la ruta `/admin/caducadas` entra en el barrido de accesibilidad
+  (añadida a la suite en la release v4-txblv-8).
 - **No cubierto:** no hay test de componente para `AdminExpired.tsx` ni para `useExpiredNights.ts`;
   el escaneo por eventos solo tiene evidencia indirecta.
 

@@ -140,6 +140,8 @@
   `buyResale` y se emite `RoyaltyPaid` con el 5 % de 1 ether.
 - `packages/contracts/test/HotelNights.roles.t.sol:80` — `treasury` y 5 % para la habitación 101.
 - `apps/web/src/lib/admin-auth-guardian.test.ts:61` — `/admin/royalty` no lee datos en el servidor.
+- `apps/web/e2e/a11y.spec.ts:49` — la ruta `/admin/royalty` entra en el barrido de accesibilidad
+  (añadida a la suite en la release v4-txblv-8).
 - **No cubierto:** no hay ningún test que monte `AdminRoyalty.tsx` ni que compruebe que la tabla de
   porcentajes coincide con las constantes del contrato; la coincidencia es manual hoy.
 

@@ -1,4 +1,4 @@
-# Gobiernos de la plataforma: wallets, permisos y firmas
+# Gobernanza, firmas y soporte: wallets, permisos y copias
 
 > **Para quién es esta guía:** propietario/administrador y soporte.
 
@@ -29,7 +29,8 @@ flowchart LR
 
 - Cada jefe tiene una **dirección de wallet** y un rol: jefe de mantenimiento, jefa de ama de llaves o
   respaldo del propietario.
-- El sistema **concede el rol en la cadena y comprueba que se aplicó** antes de guardarlo.
+- El sistema **concede el rol en la cadena y comprueba que se aplicó** antes de guardarlo. Si la
+  operación no se mina, no hay cambio: te lo dirá el sistema.
 - Para dar de baja a alguien, primero se retira el rol en la cadena; si aún está activo, no deja.
 - El respaldo del propietario sirve para firmar en una emergencia.
 
@@ -43,15 +44,19 @@ flowchart LR
 
 - Se dan de alta con un **PIN de un solo uso** que deben cambiar al entrar.
 - Puedes rotar el PIN, darlos de baja y desbloquearlos si fallan 5 veces.
-- Cada alta queda vinculada a la persona que la hizo.
+- Cada alta queda vinculada a la persona que la hizo; solo se puede dar de alta si quien lo hace está
+  activo y tiene rol para ello.
 
 ## 4. Cola de anclajes, auditoría y copias
 
 - **Cola de anclajes:** lista de firmas pendientes; si el servicio que las envía a la cadena se cae, la
-  cola sigue visible y se reintenta.
-- **Auditoría:** descarga un expediente firmado y verificable de las acciones.
-- **Copias de seguridad:** el sistema tiene copia diaria y recuperación a un instante; el drill de
-  restauración a una instancia aislada está documentado aparte.
+  cola sigue visible y se reintenta sola (con pausas cada vez más largas).
+- **Alerta de cola:** si una firma lleva más de 10 minutos pendiente o se ha reintentado más de 5 veces,
+  toca revisar.
+- **Auditoría:** descarga un expediente firmado y verificable de las acciones. Las trazas se conservan
+  **5 años**.
+- **Copias de seguridad:** el sistema tiene copia con recuperación a un instante y restauración
+  verificada; el drill de restauración a una instancia aislada está documentado aparte.
 
 ## 5. Si algo no funciona
 

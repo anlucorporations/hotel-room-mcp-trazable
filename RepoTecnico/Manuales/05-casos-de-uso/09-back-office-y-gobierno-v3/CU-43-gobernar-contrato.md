@@ -168,6 +168,9 @@ web.
   del acordeón; `:74`: las migas resuelven `/admin/sistemas/ajustes`.
 - `packages/shared/src/architecture-guardian.test.ts` y
   `apps/web/src/lib/wallet-menu-items.test.ts:69` cubren la coherencia de navegación del back-office.
+- `apps/web/e2e/a11y.spec.ts:52`: la ruta `/admin/sistemas/contratos` entra en el barrido de
+  accesibilidad (añadida a la suite en la release v4-txblv-8); las acciones que esta página
+  reutiliza también se escanean en `/admin/roles` (`:48`) y `/admin/pausa` (`:47`).
 - **No cubierto:** no hay prueba de componente para `SystemContractState`, `AdminRoles` ni
   `AdminPause` (lecturas, formularios, `TxModal` y refresco tras confirmar), ni prueba end-to-end
   que firme `pause()` contra el contrato y compruebe que el estado pasa a «en pausa».

@@ -2,7 +2,7 @@
  * GENERADO por `apps/web/scripts/build-huesped-manuals.mjs` — NO EDITAR A MANO.
  *
  * Regenerar con: `corepack pnpm --filter @hotel/web run huesped`.
- * Última generación: 2026-10-20
+ * Última generación: 2026-11-18
  *
  * Fuentes: 17 manuales de caso de docs/Manuales/06-huesped/ (texto escapado).
  */

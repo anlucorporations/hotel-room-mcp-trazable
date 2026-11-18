@@ -65,7 +65,9 @@ Al pie del panel puede aparecer el botón del **grifo de pruebas** (`apps/web/sr
 - **Dueño.** Además, **Usuarios** (`/admin/sistemas/usuarios`) y **Roles** (`/admin/roles`) (`apps/web/src/lib/wallet-menu-items.ts:72`, `:73`).
 - **Suites y sus rutas.** Administración `/admin`, Front Office `/recepcion`, Housekeeping `/housekeeping`, Mantenimiento `/mantenimiento` (`apps/web/src/lib/suite-access.ts:26`, `:27`, `:28`, `:29`).
 - **Roles que se muestran como insignia.** `DEFAULT_ADMIN_ROLE` → `OWNER`, `RECEPTION_ROLE` → `RECEPCIÓN`, `HOUSEKEEPING` → `LIMPIEZA`, `MAINTENANCE` → `MANTENIMIENTO`, `MINTER_ROLE` → `MINTER`, `PAUSER_ROLE` → `PAUSER`, `BURNER_ROLE` → `BURNER`, `TREASURER_ROLE` → `TESORERÍA` (`apps/web/src/components/wallet/WalletMenu.tsx:20`, `:28`; `apps/web/messages/es.json:1122`).
-- **Red.** Por defecto, la red canónica del proyecto, `chainId 81234` (`apps/web/src/config/chain.ts:50`; `docs/adr/ADR-01-red-y-contrato-canonicos.md:1`).
+- **Red.** Por defecto, la red canónica del proyecto: Anvil global de `vm-blockchain`, `chainId
+  31337`, red «Anvil Hotel Marina del Sol» (`packages/shared/src/constants.ts:13`–`:14`;
+  `apps/web/src/config/chain.ts:87`; `docs/adr/ADR-01-red-y-contrato-canonicos.md:1`).
 - **Tamaño del panel.** Ancho fijo de 256 px y separación mínima de 8 px contra los bordes de la ventana (`apps/web/src/components/wallet/WalletMenu.tsx:67`, `:68`).
 - **Accesibilidad.** El botón declara `aria-expanded` y `aria-controls`; el panel es `role="menu"` y cada entrada `role="menuitem"` (`apps/web/src/components/wallet/WalletMenu.tsx:202`, `:238`, `:267`).
 

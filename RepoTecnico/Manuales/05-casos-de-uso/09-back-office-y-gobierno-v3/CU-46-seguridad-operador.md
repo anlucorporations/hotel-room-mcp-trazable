@@ -166,6 +166,8 @@
   códigos de rescate; `:275`: los códigos se reemplazan en el repositorio.
 - `packages/shared/src/auth/auth.test.ts`: bloque de login/MFA con verificación de TOTP y de códigos
   de rescate (`apps/web/src/app/api/auth/auth-endpoints.test.ts:208`).
+- `apps/web/e2e/a11y.spec.ts:50`: la ruta `/admin/seguridad` entra en el barrido de accesibilidad
+  (añadida a la suite en la release v4-txblv-8).
 - **No cubierto:** no hay prueba para `POST /api/auth/mfa/setup` (al grepear `mfa/setup` en los
   ficheros de prueba no aparece ninguna coincidencia) ni para el componente `AdminSecurity`
   (rotación, aviso de una sola vez, copia y cambio de contraseña). Tampoco hay prueba end-to-end que

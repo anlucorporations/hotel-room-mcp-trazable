@@ -119,6 +119,8 @@ No existe endpoint HTTP propio de este CU: la firma se hace en el navegador con 
   `:89`, `:101`.
 - Traducción del error: `apps/web/src/components/admin/adminTxError.test.ts:17`
   (`EnforcedPause → paused`).
+- `apps/web/e2e/a11y.spec.ts:47` — la ruta `/admin/pausa` entra en el barrido de accesibilidad
+  (añadida a la suite en la release v4-txblv-8).
 - **No cubierto:** no hay test de componente que monte `AdminPause.tsx` ni ningún test que verifique
   la reanudación de `Listed`/`buyResale` end-to-end desde la UI.
 

@@ -158,7 +158,8 @@ pnpm --filter @hotel/web dev        # y worker, mcp, monitor
 - La generación **legacy** `HotelNFT`/`HotelMarketplace` se **retiró del árbol** en M9 (ADR-02): ya no
   está en `src/`, ni en `packages/shared/src/abi/`, ni en las suites Foundry, y un guardián impide que
   vuelva. La documentación normativa ya está alineada (**20 suites / 202 pruebas**, medido el 2026-10-21).
-- `apps/mcp/src/**` contiene una prueba con `chainId: 31337` que deriva del canónico **81234**.
+- `apps/mcp/src/**` contiene una prueba con `chainId: 31337`, que ya es la cadena canónica única
+  (Anvil, local y global; la Besu `81234` quedó retirada en `v4-txblv-6`).
 - El HTTP del worker **no autentica y su CORS es abierto** (`Access-Control-Allow-Origin: *`).
 
 ---

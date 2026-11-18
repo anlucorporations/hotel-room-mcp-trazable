@@ -179,6 +179,8 @@
   de usuario inexistente y desactivación con revocación de sesiones.
 - `packages/shared/src/auth/auth.test.ts:257`: `provisionUser` genera semilla, `otpauth` y ocho
   códigos de rescate.
+- `apps/web/e2e/a11y.spec.ts:55`: la ruta `/admin/sistemas/usuarios` entra en el barrido de
+  accesibilidad (añadida a la suite en la release v4-txblv-8).
 - **No cubierto:** no hay prueba de componente para `SystemUsers` (llamadas a la API, tabla,
   insignia «tú» y bloque de credenciales), ni prueba de extremo a extremo que cree un operador y
   verifique que después puede autenticarse con TOTP.

@@ -2,6 +2,16 @@
 
 > En el entorno de pruebas —y solo ahí— el huésped pulsa un botón, firma con su cartera y recibe una cantidad fija de ETH de mentira para practicar compras y reventas sin arriesgar dinero real.
 
+> **Vigencia (noviembre 2026).** El entorno de pruebas es la cadena canónica del proyecto: el
+> **Anvil global** de `vm-blockchain` (`100.85.239.67:8545` en Tailscale; el navegador pasa por el
+> proxy público `https://hotel-anvil-proxy-173076294289.europe-west1.run.app`), `chainId 31337`. El
+> grifo vigente es el contrato **`0x25C1bdB4aeCfe75Dd5e80A62dd46d7146457b476`**
+> (`packages/shared/deployments/31337.json:7`), con **100 ETH** de saldo y **30 ETH** por
+> dispensación (verificado el 2026-11-18 con `cast`). No existe ningún «faucet» HTTP de un
+> proveedor externo: si el botón no aparece, el operador puede recargar tu dirección con `cast send`
+> (una clave del pool de cuentas) o con `anvil_setBalance`; el 2026-11-17 las 10 cuentas del
+> mnemonic de la plataforma se repusieron a 10.000 ETH así.
+
 ## Qué hace el sistema
 
 El **faucet** (grifo) es un contrato de prueba que reparte una cantidad fija de ETH por cartera (`packages/contracts/src/Faucet.sol:13`). **No se despliega en producción**: el despliegue solo lo crea si se pide a propósito con `DEPLOY_FAUCET=true` (`packages/contracts/script/Deploy.s.sol:87`, `:118`; `docs/adr/ADR-13-faucet-de-pruebas.md:1`).

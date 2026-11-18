@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 850" width="800" height="850" role="img" aria-labelledby="ar-titulo ar-desc">
+  <title id="ar-titulo">Alta de una wallet de rol: pides tu dirección, el dueño elige usuario y rol en Sistemas, firma con su cartera, la red confirma y el rol queda activo en el panel</title>
+  <desc id="ar-desc">Diagrama vertical en cinco pasos con una decisión final. Si la red confirma que el rol está activo, el panel lo muestra. Si no, se revisa con el dueño.</desc>
+  <defs>
+    <marker id="ar-azul" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#000C1E"/>
+    </marker>
+  </defs>
+
+  <rect width="800" height="850" fill="#F7F9FB"/>
+  <rect x="0" y="0" width="800" height="90" fill="#1A2436"/>
+  <text x="40" y="36" font-family="system-ui, Arial, sans-serif" font-size="14" font-weight="700" fill="#E9C176" letter-spacing="1.5">MANUALES DE LA WALLET · 02 · ALTA DE WALLET DE ROL</text>
+  <text x="40" y="70" font-family="system-ui, Arial, sans-serif" font-size="24" font-weight="700" fill="#FFFFFF">Cómo se da de alta tu wallet de rol</text>
+
+  <!-- paso 1 -->
+  <rect x="240" y="122" width="320" height="72" rx="16" fill="#FFFFFF" stroke="#E0E3E5" stroke-width="2"/>
+  <rect x="240" y="140" width="6" height="36" rx="3" fill="#000C1E"/>
+  <circle cx="290" cy="158" r="20" fill="#1A2436"/>
+  <text x="290" y="164" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF">1</text>
+  <text x="330" y="152" font-family="system-ui, Arial, sans-serif" font-size="17" font-weight="700" fill="#000C1E">Pides tu dirección al dueño</text>
+  <text x="330" y="176" font-family="system-ui, Arial, sans-serif" font-size="13" fill="#505F76">La que empieza por 0x</text>
+
+  <line x1="400" y1="194" x2="400" y2="226" stroke="#000C1E" stroke-width="3" marker-end="url(#ar-azul)"/>
+
+  <!-- paso 2 -->
+  <rect x="240" y="230" width="320" height="72" rx="16" fill="#FFFFFF" stroke="#E0E3E5" stroke-width="2"/>
+  <rect x="240" y="248" width="6" height="36" rx="3" fill="#000C1E"/>
+  <circle cx="290" cy="266" r="20" fill="#1A2436"/>
+  <text x="290" y="272" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF">2</text>
+  <text x="330" y="260" font-family="system-ui, Arial, sans-serif" font-size="17" font-weight="700" fill="#000C1E">El dueño elige usuario y rol</text>
+  <text x="330" y="284" font-family="system-ui, Arial, sans-serif" font-size="13" fill="#505F76">En Sistemas → Wallets, y pega tu dirección</text>
+
+  <line x1="400" y1="302" x2="400" y2="334" stroke="#000C1E" stroke-width="3" marker-end="url(#ar-azul)"/>
+
+  <!-- paso 3 -->
+  <rect x="240" y="338" width="320" height="72" rx="16" fill="#FFFFFF" stroke="#E0E3E5" stroke-width="2"/>
+  <rect x="240" y="356" width="6" height="36" rx="3" fill="#000C1E"/>
+  <circle cx="290" cy="374" r="20" fill="#1A2436"/>
+  <text x="290" y="380" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF">3</text>
+  <text x="330" y="368" font-family="system-ui, Arial, sans-serif" font-size="17" font-weight="700" fill="#000C1E">El dueño firma con su cartera</text>
+  <text x="330" y="392" font-family="system-ui, Arial, sans-serif" font-size="13" fill="#505F76">Pulsa Asignar y firma él la operación</text>
+
+  <line x1="400" y1="410" x2="400" y2="442" stroke="#000C1E" stroke-width="3" marker-end="url(#ar-azul)"/>
+
+  <!-- paso 4 -->
+  <rect x="240" y="446" width="320" height="72" rx="16" fill="#FFFFFF" stroke="#E0E3E5" stroke-width="2"/>
+  <rect x="240" y="464" width="6" height="36" rx="3" fill="#000C1E"/>
+  <circle cx="290" cy="482" r="20" fill="#1A2436"/>
+  <text x="290" y="488" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF">4</text>
+  <text x="330" y="476" font-family="system-ui, Arial, sans-serif" font-size="17" font-weight="700" fill="#000C1E">La red confirma la operación</text>
+  <text x="330" y="500" font-family="system-ui, Arial, sans-serif" font-size="13" fill="#505F76">El rol queda escrito en la cadena</text>
+
+  <line x1="400" y1="518" x2="400" y2="552" stroke="#000C1E" stroke-width="3" marker-end="url(#ar-azul)"/>
+
+  <!-- decisión -->
+  <polygon points="400,556 540,610 400,664 260,610" fill="#FFFFFF" stroke="#1A2436" stroke-width="2"/>
+  <text x="400" y="606" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="16" font-weight="700" fill="#000C1E">¿Rol activo en la red?</text>
+  <text x="400" y="630" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="13" fill="#505F76">El sistema lo comprueba en la cadena</text>
+
+  <!-- sí -->
+  <line x1="400" y1="664" x2="400" y2="700" stroke="#000C1E" stroke-width="3" marker-end="url(#ar-azul)"/>
+  <text x="422" y="688" text-anchor="start" font-family="system-ui, Arial, sans-serif" font-size="13" font-weight="700" fill="#2F6B4F">Sí</text>
+
+  <rect x="200" y="704" width="400" height="72" rx="16" fill="#E3F5EE" stroke="#065F46" stroke-width="2"/>
+  <rect x="200" y="722" width="6" height="36" rx="3" fill="#065F46"/>
+  <text x="400" y="736" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="17" font-weight="700" fill="#000C1E">Rol activo en el panel</text>
+  <text x="400" y="760" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="13" fill="#505F76">Ya puedes firmar las acciones de tu cargo</text>
+
+  <!-- no -->
+  <line x1="540" y1="610" x2="630" y2="610" stroke="#000C1E" stroke-width="3" marker-end="url(#ar-azul)"/>
+  <text x="565" y="598" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="13" font-weight="700" fill="#5D4201">No</text>
+  <rect x="614" y="574" width="170" height="72" rx="16" fill="#FDF3D9" stroke="#7A5A1E" stroke-width="2"/>
+  <text x="699" y="604" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#000C1E">Revisar con el dueño</text>
+  <text x="699" y="628" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="12" fill="#5D4201">Espera y reintenta</text>
+
+  <text x="400" y="816" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="14" fill="#505F76">Tu contraseña y tu código siguen siendo el acceso; la cartera solo firma las operaciones.</text>
+</svg>

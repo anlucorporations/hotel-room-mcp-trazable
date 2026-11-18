@@ -28,6 +28,19 @@
   hook `apps/web/src/components/wallet/useFaucet.ts:56`; botón
   `apps/web/src/components/wallet/FaucetButton.tsx:25`; ABI `packages/shared/src/abi/faucet.ts:4`.
 
+> **Vigencia (noviembre 2026, release v4-txblv-6/v4-txblv-8).** La cadena de este CU es el **Anvil
+> global de `vm-blockchain`** (Tailscale `100.85.239.67:8545`; el navegador usa el proxy público
+> `https://hotel-anvil-proxy-173076294289.europe-west1.run.app`), **chainId 31337**
+> (`packages/shared/src/constants.ts:13`). La instancia vigente del faucet es la del registro de
+> despliegue: **`0x25C1bdB4aeCfe75Dd5e80A62dd46d7146457b476`**
+> (`packages/shared/deployments/31337.json:7`), verificado on-chain el 2026-11-18: tiene código,
+> saldo de **100 ETH** y `amount()` = **30 ETH** por dispensación. No existe ningún **faucet HTTP**
+> (el cliente de `faucet.codecrypto.academy` se borró en `v4-txblv-6`: `scripts/e2e/pool/lib/faucet.mjs`
+> eliminado). Alternativas de financiación fuera de la web: `cast send` desde una clave del pool de
+> cuentas o `anvil_setBalance` por administración — el 2026-11-17 las 10 cuentas del mnemonic de la
+> plataforma (`blockchain-anvil-mnemonic`) se repusieron a 10.000 ETH con `anvil_setBalance`, sin
+> resetear el nodo (los contratos Hotel `0xC28A…0866` y Auction `0x74Cf…b1e` quedaron intactos).
+
 ## 2. Recorrido técnico
 
 ### 2.1 Camino principal
@@ -137,9 +150,9 @@ con wagmi (`useFaucet.ts:136`); el despliegue y la financiación van por `forge 
 - Tipos de la lógica pura: `FaucetAvailability` (`ready` / `cooldown` / `empty`) y `FaucetSnapshot`
   (`availableAt`, `isLow`, `isEmpty`) — `packages/shared/src/domain/faucet.ts:11`, `:16`.
 - Registro de despliegue: clave `faucet` **opcional** en `deployments/<chainId>.json`
-  (`packages/shared/src/deployments/schema.ts:15`), presente en desarrollo
-  (`packages/contracts/deployments/31337.json:5`).
-- Configuración de la web: `NEXT_PUBLIC_FAUCET_ADDRESS` (`.env.example:109`), inyectada en el build
+  (`packages/shared/src/deployments/schema.ts:15`), **presente en el despliegue vigente 31337**
+  (`packages/contracts/deployments/31337.json:5`, valor `0x25C1…b476`).
+- Configuración de la web: `NEXT_PUBLIC_FAUCET_ADDRESS` (`.env.example:130`), inyectada en el build
   (`Dockerfile:40`); en la nube de referencia se deja vacía (`infra/docker/cloudbuild.yaml:16`).
 
 ## 5. Casos límite y errores
@@ -195,6 +208,9 @@ con wagmi (`useFaucet.ts:136`); el despliegue y la financiación van por `forge 
   (figura puesta a mano en `.env:45` y `.deploy-logs/env.deploy:45`).
 - **Garantía de «nunca en producción».** Se sostiene por configuración (`DEPLOY_FAUCET` por defecto
   `false` en `Deploy.s.sol:87` y variable vacía en `infra/docker/cloudbuild.yaml:16`), no por un
-  guardia en el contrato.
+  guardia en el contrato. Matiz vigente: el «despliegue de producción» actual (Anvil global
+  `vm-blockchain`, chainId 31337) **es en sí un entorno de pruebas**, y allí sí hay faucet desplegado
+  y financiado (`0x25C1…b476`, 100 ETH); en todo caso no existe ningún endpoint HTTP que reparta
+  ETH: la web firma la transacción directamente contra el contrato.
 - **Propiedad del faucet.** El owner es el EOA desplegador (`Ownable(msg.sender)`, `Faucet.sol:29`),
   mientras RNF-13 pide multifirma en producción; no hay owner distinto configurable.

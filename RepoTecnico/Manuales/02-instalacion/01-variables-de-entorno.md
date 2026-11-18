@@ -23,8 +23,8 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 
 | Variable | Obligatoria | Ejemplo | Si falta |
 |---|---|---|---|
-| `CHAIN_ID` | **Sí** | `81234` | Arranque rechazado si no vale la red canónica |
-| `RPC_URL` | **Sí** | `http://127.0.0.1:8545` | Worker, MCP y la web (servidor) no pueden leer la cadena |
+| `CHAIN_ID` | **Sí** | `31337` | Arranque rechazado si no vale la red canónica (Anvil local **y** global; la Besu `81234` quedó retirada) |
+| `RPC_URL` | **Sí** | `http://127.0.0.1:8545` (dev) · `https://hotel-anvil-proxy-173076294289.europe-west1.run.app` (despliegue) | Worker, MCP y la web (servidor) no pueden leer la cadena |
 | `CONTRACT_ADDRESS` | **Sí** | `0x5fbdb2315678afecb367f032d93f642f64180aa3` | El worker y el MCP no saben qué contrato indexar/consultar |
 | `HOTEL_NFT_ADDRESS`, `HOTEL_MARKETPLACE_ADDRESS` | No — **retiradas** | — | Generación **legacy**: fuera del runtime (ADR-02) |
 | `RPC_FALLBACK_URL` | No — **retirada** | — | No hay *failover* multi-RPC (ADR-26) |
@@ -74,12 +74,12 @@ Sistema canónico **único**: contraseña + TOTP obligatorio + JWT de 15 min con
 
 | Variable | Obligatoria | Ejemplo | Si falta |
 |---|---|---|---|
-| `NEXT_PUBLIC_CHAIN_ID` | Sí en la práctica | `81234` | La wallet puede apuntar a otra red |
-| `NEXT_PUBLIC_RPC_URL` | Sí | `http://127.0.0.1:8545` | El navegador no lee la cadena |
+| `NEXT_PUBLIC_CHAIN_ID` | Sí en la práctica | `31337` | La wallet puede apuntar a otra red |
+| `NEXT_PUBLIC_RPC_URL` | Sí | `https://hotel-anvil-proxy-173076294289.europe-west1.run.app` (despliegue) · `http://127.0.0.1:8545` (dev) | El navegador no lee la cadena |
 | `NEXT_PUBLIC_CONTRACT_ADDRESS` | **Sí** | misma que `CONTRACT_ADDRESS` | El cliente firma contra una dirección por defecto del código: **no debe ocurrir** |
-| `NEXT_PUBLIC_DEPLOYMENT_BLOCK` | **Sí** | `7` | El escaneo de eventos empieza en un bloque equivocado |
-| `NEXT_PUBLIC_NETWORK` | No | vacío (Anvil) o `besu` | Etiqueta de red en la interfaz |
-| `NEXT_PUBLIC_FAUCET_ADDRESS` | No | `0x0165…Eb8F` | La interfaz del faucet se **oculta** (comportamiento honesto) |
+| `NEXT_PUBLIC_DEPLOYMENT_BLOCK` | **Sí** | `112677` (registro vigente `31337.json`) | El escaneo de eventos empieza en un bloque equivocado |
+| `NEXT_PUBLIC_NETWORK` | No — **rango retirado** | vacío (Anvil; la opción `besu` ya no existe en el código desde `v4-txblv-6`) | Etiqueta de red en la interfaz |
+| `NEXT_PUBLIC_FAUCET_ADDRESS` | No | `0x25C1bdB4aeCfe75Dd5e80A62dd46d7146457b476` (faucet **on-chain** del Anvil global; sin faucet HTTP) | La interfaz del faucet se **oculta** (comportamiento honesto) |
 | `NEXT_PUBLIC_BLOCK_EXPLORER_URL`, `NEXT_PUBLIC_BLOCK_EXPLORER_NAME` | No | vacío | Anvil no tiene explorador: se degrada declarándolo |
 | `NEXT_PUBLIC_MARKETPLACE_ADDRESS` | **Retirada** | — | La compra se unificó en `HotelNights` (ADR-07) |
 
@@ -127,10 +127,22 @@ Sistema canónico **único**: contraseña + TOTP obligatorio + JWT de 15 min con
 
 ## 12. Asistente conversacional
 
+El proveedor se elige con `ASSISTANT_PROVIDER` (`apps/web/src/lib/assistant/llm-provider.ts:74`).
+**Vigente en el despliegue `v4-txblv-8`: `opencode`** (el script de despliegue lo fija con
+`GCP_ASSISTANT_PROVIDER=opencode`, `infra/gcp/70-deploy-apps.sh:209-218`). `vertex` sigue existiendo
+en el código como alternativa conmutable.
+
 | Variable | Obligatoria | Ejemplo | Si falta |
 |---|---|---|---|
-| `ANTHROPIC_API_KEY` | Sí para el asistente | — | **RF-20 no funciona**: dependencia externa de pago no presupuestada |
-| `ANTHROPIC_MODEL` | No | `claude-sonnet-4-6` | Valor por defecto |
+| `ASSISTANT_PROVIDER` | Sí para el asistente | `opencode` (vigente) · `vertex` (alternativa, por defecto de la plantilla) · `anthropic` | La web responde **503** y ofrece navegación manual |
+| `LLM_GATEWAY_URL` | Sí con `opencode` | `http://10.140.0.3:4090` (VPC interna; en local/dev la IP Tailscale `http://100.125.94.21:4090`) | `/api/assistant` responde 503 |
+| `LLM_GATEWAY_API_KEY` | Sí con `opencode` | secreto `opcode-gateway-api-key` (Secret Manager en Cloud Run) | 503 del asistente |
+| `LLM_GATEWAY_USER`, `LLM_MODEL_PROVIDER`, `LLM_MODEL_ID` | No | `opencode`, `opencode-go`, `claude-haiku-5-5` | Valores por defecto del despliegue |
+| `OPENCODE_TIMEOUT_MS` | No | `60000` | Tiempo máximo por llamada al gateway |
+| `ASSISTANT_MAX_INPUT_TOKENS` / `ASSISTANT_MAX_TURNS` | No | `6000` / `12` | Valores por defecto |
+| `ASSISTANT_MONTHLY_BUDGET_USD` / `ASSISTANT_BUDGET_MODE` | No | `5` / `hard` (despliegue) | Sin techo de coste; `hard` responde 503 al agotarse |
+| `VERTEX_MODEL`, `VERTEX_LOCATION`, `VERTEX_MAX_OUTPUT_TOKENS`, `VERTEX_THINKING_BUDGET` | Solo con `vertex` (alternativa) | `gemini-2.5-flash-lite`, `europe-west1`, `512`, `0` | El asistente `vertex` falla en cerrado (503) |
+| `ANTHROPIC_API_KEY` / `ANTHROPIC_MODEL` | Solo con `anthropic` (respaldo) | `claude-sonnet-4-6` | **RF-20 no funciona** con este proveedor |
 | `MCP_BASE_URL` | Sí para el asistente | `http://127.0.0.1:8788` | La web no alcanza la pasarela MCP |
 | `MCP_SHARED_SECRET` | Sí para el asistente | hex de 32 bytes | La web ↔ MCP queda sin secreto compartido |
 

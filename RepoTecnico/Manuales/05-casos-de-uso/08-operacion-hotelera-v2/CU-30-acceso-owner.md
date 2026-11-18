@@ -148,8 +148,12 @@
   corresponde y rechaza el resto.
 - `apps/web/src/app/api/reception/reception-v2.test.ts:49`: el patrón 401/403 con `RECEPTION_ROLE`
   verificado en las rutas de recepción.
-- `apps/web/e2e/a11y.spec.ts:35`: auditoría axe de las rutas `/admin/**` (incluida
-  `/admin/dashboard`) sin violaciones critical/serious.
+- `apps/web/e2e/a11y.spec.ts:35`–`:56`: auditoría axe de las rutas `/admin/**` (incluida
+  `/admin/dashboard`); en la release v4-txblv-8 se añadieron 13 rutas admin nuevas al barrido
+  (`/admin/caducadas`, `/admin/fondos`, `/admin/habitacion/publicar`, `/admin/pausa`,
+  `/admin/roles`, `/admin/royalty`, `/admin/seguridad`, `/admin/sistemas`,
+  `/admin/sistemas/contratos`, `/admin/sistemas/finanzas`, `/admin/sistemas/operaciones`,
+  `/admin/sistemas/usuarios` y `/admin/subastas`).
 - **No cubierto:** no hay prueba de extremo a extremo que entre con un usuario real
   `DEFAULT_ADMIN_ROLE` por TOTP y compruebe los enlaces habilitados uno a uno; el gating se prueba
   en unitario, no navegando.

@@ -63,7 +63,9 @@ Se puede **exportar todo el histórico a CSV** desde el botón **Exportar CSV**,
 
 - **El worker no responde.** La página muestra el estado degradado con el mensaje «No se pudo cargar el histórico. Inténtalo de nuevo.» y un botón **Reintentar** (`apps/web/src/app/historico/page.tsx:24`, `:61`; `apps/web/messages/es.json:391`). El botón vuelve a pedir la página (`apps/web/src/components/DegradedState.tsx:34`).
 - **Todavía no hay ventas.** En vez de una tabla vacía se muestra «Todavía no se ha registrado ninguna venta.» (`apps/web/src/components/history/HistoryTable.tsx:41`, `:43`; `apps/web/messages/es.json:390`).
-- **La red no tiene explorador.** Anvil y la Besu privada no lo tienen: el identificador de la transacción deja de ser enlace y pasa a ser texto con el hash en el `title` (`apps/web/src/components/history/HistoryTable.tsx:15`, `:29`; `apps/web/src/config/chain.ts:53`).
+- **La red no tiene explorador.** Anvil (local y global, la red `31337` del proyecto) no lo tiene:
+  el identificador de la transacción deja de ser enlace y pasa a ser texto con el hash en el
+  `title` (`apps/web/src/components/history/HistoryTable.tsx:15`, `:29`; `apps/web/src/config/chain.ts:53`).
 - **Una fila no tiene fecha de bloque.** Es un dato irrecuperable: en pantalla no se muestra y en el CSV sale la celda vacía, sin inventar fecha (`apps/web/src/app/api/sales/history/route.ts:64`; `packages/shared/src/domain/aggregates.ts:117`).
 - **El CSV no se puede generar.** La API responde `503` con `DATA_UNAVAILABLE` y el mensaje «El histórico del worker no está disponible.» (`apps/web/src/app/api/sales/history/route.ts:25`, `:26`).
 - **Precios de una red de pruebas.** Todo esto corre hoy en una red de pruebas: las cifras no tienen valor real (`docs/manual-comprador.md:257`).

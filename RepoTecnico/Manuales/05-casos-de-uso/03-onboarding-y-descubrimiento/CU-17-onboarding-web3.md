@@ -21,8 +21,8 @@
   - Componente de estado: `apps/web/src/components/wallet/WalletBar.tsx:14`.
   - Estado/hook: `apps/web/src/components/wallet/useOnboarding.ts:28`.
   - Clasificación de errores de red: `apps/web/src/components/wallet/switchChainError.ts:19`.
-  - Configuración de cadena: `apps/web/src/config/chain.ts:63` y
-    `packages/shared/src/network.ts:27`.
+  - Configuración de cadena: `apps/web/src/config/chain.ts:87` (`resolveChain`) y
+    `packages/shared/src/network.ts:28`.
   - Proveedores wagmi: `apps/web/src/app/providers.tsx:9`.
   - No hay contrato ni endpoint propio: el onboarding es 100 % cliente contra el proveedor de la
     cartera.
@@ -65,11 +65,11 @@
   por `!hasWallet` (`BuyButton.tsx:132`).
 - **Red correcta.** Comparación de enteros `chainId !== activeChain.id`
   (`useOnboarding.ts:51`); `activeChain.id` sale de `NEXT_PUBLIC_CHAIN_ID`, que en producción
-  (entorno txbarlovento, web v4-txblv-4, verificado 2026-11-16) vale **31337** (red Anvil del
+  (entorno txbarlovento, verificado 2026-11-18) vale **31337** (red Anvil global del
   proyecto, RPC `https://hotel-anvil-proxy-173076294289.europe-west1.run.app`, moneda ETH).
-  El valor por defecto de las constantes del fuente aún apunta a la red del laboratorio anterior
-  (`packages/shared/src/constants.ts:12`–`:13`, herencia de una cadena de laboratorio previa); en
-  producción nunca se usa porque la env lo pisa. Ver §7.
+  El valor por defecto ya coincide: `CHAIN_ID = 31337` en el fuente
+  (`packages/shared/src/constants.ts:13`, alineado en la v4-txblv-6); en desarrollo el RPC es el
+  Anvil local sobre la misma cadena. Ver §7.
 - **Error de cambio de red (EIP-1193).** `classifySwitchChainError` recorre la cadena de `cause` y
   devuelve `chainNotAdded` para `4902`, `rejected` para `4001`/`UserRejectedRequestError` y
   `failed` en el resto (`switchChainError.ts:19`–`:24`).
@@ -95,7 +95,7 @@
 | `connect({ connector: injected() })` | `useOnboarding.ts:62` | Conector inyectado de wagmi |
 | `switchChain({ chainId })` | `useOnboarding.ts:66` | Cambio a la cadena de la app |
 | `classifySwitchChainError` | `switchChainError.ts:19` | Traduce 4902/4001 a clave de copy |
-| `activeChain` | `config/chain.ts:80` | Cadena resuelta por `resolveChain()` según `NEXT_PUBLIC_NETWORK`, la URL del RPC y `NEXT_PUBLIC_CHAIN_ID`; en producción es la red 31337 con el RPC del proxy Anvil (`config/chain.ts:82`–`:101`) |
+| `activeChain` | `config/chain.ts:106` | Cadena resuelta por `resolveChain()` según la URL del RPC y `NEXT_PUBLIC_CHAIN_ID`; en producción es la red 31337 con el RPC del proxy Anvil (`config/chain.ts:87`–`:104`) |
 | `injected()` en `createConfig` | `providers.tsx:9`–`:12` | Un solo conector, una sola cadena |
 | `useAccount` / `useChainId` / `useConnect` / `useSwitchChain` | `useOnboarding.ts:29`–`:33` | Fuente del estado |
 
@@ -148,14 +148,15 @@ conexión la resuelve wagmi contra el proveedor del navegador.
 
 ## 7. Pendiente de confirmar
 
-- **Vigencia de red (2026-11-16).** En producción la red vigente es **Anvil chainId 31337** con los
-  contratos `HotelNights` `0xC28A41F67436047D26bEa3C167eEd56A9cA80866` (bloque 112677) y
-  `NightAuction` `0x74Cfa4576797Ca3430F6bF236BcBb251DF4a9b1e` (bloque 112785), moneda ETH. Los
-  comentarios y constantes del fuente (`packages/shared/src/constants.ts:9`–`:22`, incluido un
-  objeto de cadena heredado del laboratorio anterior)
-  aún describen la red del laboratorio anterior y sugieren un chainId distinto del vigente;
-  confirmar si se quieren limpiar esos defaults para que el código refleje la red actual
-  (Anvil 31337, ETH).
+- **Vigencia de red (actualizada 2026-11-18).** En producción la red vigente es **Anvil global de
+  `vm-blockchain`, chainId 31337** (RPC del nodo `http://100.85.239.67:8545` dentro de Tailscale;
+  el navegador pasa por el proxy público `https://hotel-anvil-proxy-173076294289.europe-west1.run.app`),
+  con los contratos `HotelNights` `0xC28A41F67436047D26bEa3C167eEd56A9cA80866` (bloque 112677) y
+  `NightAuction` `0x74Cfa4576797Ca3430F6bF236BcBb251DF4a9b1e` (bloque 112785), moneda ETH
+  (`packages/shared/deployments/31337.json`). **Resuelto (v4-txblv-6):** el fuente ya declara
+  `CHAIN_ID = 31337` y el nombre «Anvil Hotel Marina del Sol»
+  (`packages/shared/src/constants.ts:13`–`:14`); la antigua Besu `81234` quedó retirada y solo se
+  cita como historia.
 - **`wallet_addEthereumChain` literal.** El fuente de CU-17 pide ofrecer el alta de red «vía
   `wallet_addEthereumChain`» (`docs/CASOS-DE-USO.md:921`), pero en el repositorio no hay ninguna
   llamada a ese método: se delega en `switchChain` de wagmi, que según el propio comentario

@@ -4,7 +4,6 @@
 
 ![Portada: manuales del hotel Marina del Sol](imagenes/doc-portada-hotel.svg)
 
-
 ## Empezar en 5 minutos
 
 1. **Recepción/ama de llaves:** abre la estancia y pulsa **Registrar cargo por daños**.
@@ -34,6 +33,8 @@ flowchart LR
 - Describe el daño con claridad y adjunta una **foto** (solo JPG, máximo 2 MB).
 - El importe **no puede superar 3 veces la tarifa de la noche**; por encima debe aprobarlo el administrador.
 - El aviso al huésped se envía por su canal preferido con el plazo de reclamación.
+- La foto se guarda protegida y con un enlace temporal: no queda expuesta ni contiene datos personales
+  en la cadena.
 
 ## 2. Aviso y reclamación del huésped
 

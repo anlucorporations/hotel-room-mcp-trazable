@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 660" width="800" height="660" role="img" aria-labelledby="wm-titulo wm-desc">
+  <title id="wm-titulo">Mapa de los manuales de la wallet: huésped va al manual 01, personal al manual 02, y ambos terminan en el manual 03 de direcciones y redes</title>
+  <desc id="wm-desc">Un diagrama de decisión en tres niveles. Arriba, la pregunta de quién eres. En el medio, dos caminos: huésped hacia el manual 01 de conectar la cartera, y personal hacia el manual 02 de alta de wallet de rol. Abajo, los dos caminos convergen en el manual 03 de direcciones y redes.</desc>
+  <defs>
+    <marker id="wm-azul" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#000C1E"/>
+    </marker>
+  </defs>
+
+  <rect width="800" height="660" fill="#F7F9FB"/>
+  <rect x="0" y="0" width="800" height="90" fill="#1A2436"/>
+  <text x="40" y="36" font-family="system-ui, Arial, sans-serif" font-size="14" font-weight="700" fill="#E9C176" letter-spacing="1.5">MANUALES DE LA WALLET · MAPA</text>
+  <text x="40" y="70" font-family="system-ui, Arial, sans-serif" font-size="24" font-weight="700" fill="#FFFFFF">¿Qué manual necesitas?</text>
+
+  <!-- nivel 1 -->
+  <rect x="240" y="130" width="320" height="72" rx="16" fill="#FFFFFF" stroke="#E0E3E5" stroke-width="2"/>
+  <rect x="240" y="148" width="6" height="36" rx="3" fill="#000C1E"/>
+  <text x="400" y="162" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="18" font-weight="700" fill="#000C1E">¿Quién eres?</text>
+  <text x="400" y="186" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="14" fill="#505F76">Elige tu camino</text>
+
+  <line x1="340" y1="202" x2="215" y2="246" stroke="#000C1E" stroke-width="3" marker-end="url(#wm-azul)"/>
+  <line x1="460" y1="202" x2="585" y2="246" stroke="#000C1E" stroke-width="3" marker-end="url(#wm-azul)"/>
+
+  <!-- nivel 2 -->
+  <rect x="90" y="250" width="250" height="72" rx="16" fill="#FFFFFF" stroke="#E0E3E5" stroke-width="2"/>
+  <rect x="90" y="268" width="6" height="36" rx="3" fill="#000C1E"/>
+  <text x="215" y="282" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="18" font-weight="700" fill="#000C1E">Huésped</text>
+  <text x="215" y="306" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="14" fill="#505F76">Te alojas en el hotel</text>
+
+  <rect x="460" y="250" width="250" height="72" rx="16" fill="#FFFFFF" stroke="#E0E3E5" stroke-width="2"/>
+  <rect x="460" y="268" width="6" height="36" rx="3" fill="#000C1E"/>
+  <text x="585" y="282" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="18" font-weight="700" fill="#000C1E">Personal del hotel</text>
+  <text x="585" y="306" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="14" fill="#505F76">Jefe de área o respaldo</text>
+
+  <line x1="215" y1="322" x2="215" y2="360" stroke="#000C1E" stroke-width="3" marker-end="url(#wm-azul)"/>
+  <line x1="585" y1="322" x2="585" y2="360" stroke="#000C1E" stroke-width="3" marker-end="url(#wm-azul)"/>
+
+  <!-- nivel 2b: manuales -->
+  <rect x="90" y="364" width="250" height="88" rx="16" fill="#E6EDF6" stroke="#1A2436" stroke-width="2"/>
+  <text x="215" y="400" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="14" font-weight="700" fill="#5D4201">MANUAL 01</text>
+  <text x="215" y="428" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="16" font-weight="700" fill="#000C1E">Conectar tu cartera</text>
+
+  <rect x="460" y="364" width="250" height="88" rx="16" fill="#E6EDF6" stroke="#1A2436" stroke-width="2"/>
+  <text x="585" y="400" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="14" font-weight="700" fill="#5D4201">MANUAL 02</text>
+  <text x="585" y="428" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="16" font-weight="700" fill="#000C1E">Alta de wallet de rol</text>
+
+  <line x1="215" y1="452" x2="330" y2="500" stroke="#000C1E" stroke-width="3" marker-end="url(#wm-azul)"/>
+  <line x1="585" y1="452" x2="470" y2="500" stroke="#000C1E" stroke-width="3" marker-end="url(#wm-azul)"/>
+
+  <!-- nivel 3 -->
+  <rect x="240" y="504" width="320" height="88" rx="16" fill="#E6EDF6" stroke="#1A2436" stroke-width="2"/>
+  <text x="400" y="540" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="14" font-weight="700" fill="#5D4201">MANUAL 03</text>
+  <text x="400" y="568" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="16" font-weight="700" fill="#000C1E">Direcciones y redes</text>
+
+  <text x="400" y="632" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="14" fill="#505F76">La web del hotel nunca te pide tu frase de recuperación (las 12 palabras).</text>
+</svg>

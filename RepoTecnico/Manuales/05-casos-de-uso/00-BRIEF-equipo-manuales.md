@@ -8,6 +8,16 @@ Proyecto: **Hotel Marina del Sol** — plataforma de noches de hotel tokenizadas
 `hotel-room-mcp-trazable-DSH`). El sistema ya existe y funciona; los manuales **describen lo que
 hay**, no lo que nos gustaría que hubiera.
 
+> **Vigencia de plataforma (noviembre 2026, release v4-txblv-8).** Al describir red, dinero de
+> prueba y asistente, usa estos hechos verificados: cadena canónica **Anvil global de
+> `vm-blockchain`, chainId 31337** (`packages/shared/src/constants.ts:13`; la Besu de Codecrypto
+> `81234` está **retirada**, solo historia); dinero de prueba = **contrato faucet on-chain**
+> `0x25C1bdB4aeCfe75Dd5e80A62dd46d7146457b476` o `cast send`/`anvil_setBalance` (no hay faucet
+> HTTP); asistente IA = **gateway OpenCode** (`ASSISTANT_PROVIDER=opencode`,
+> `apps/web/src/lib/assistant/llm-provider.ts:15`), con Vertex/Anthropic solo como alternativa
+> conmutable. Las 13 rutas admin nuevas de la superficie AdminLTE están en la suite a11y
+> (`apps/web/e2e/a11y.spec.ts:44-56`).
+
 ---
 
 ## 0. Reglas de oro

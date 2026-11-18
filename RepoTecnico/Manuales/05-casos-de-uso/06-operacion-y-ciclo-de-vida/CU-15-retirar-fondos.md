@@ -122,6 +122,9 @@ cambia el destino) es de `DEFAULT_ADMIN_ROLE` (`HotelNights.sol:335`) y pertenec
 - Pausa y remediación: `test_PauseAllowsWithdrawAndRoleManagement` (`HotelNights.admin.t.sol:98`).
 - UI: `apps/web/src/components/admin/adminTxError.test.ts:13` (`NoFunds`) y
   `apps/web/src/lib/paused-guardian.test.ts:101` (la retirada no se bloquea por pausa).
+- `apps/web/e2e/a11y.spec.ts:45` — la ruta `/admin/fondos` entra en el barrido de accesibilidad
+  (añadida a la suite en la release v4-txblv-8); la variante `/admin/sistemas/finanzas` también
+  (`:53`).
 - **No cubierto:** no hay test de componente que monte `AdminFunds.tsx` ni test que verifique el
   cálculo `balance − totalPending` de la vista.
 
