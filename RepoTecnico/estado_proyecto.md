@@ -7256,3 +7256,25 @@ revisión anterior, que quedaba `down` por el flag de correo); web `/health/read
 (postgres/redis/RPC UP); `/`, `/catalogo`, `/ayuda`, `/subastas` 200; mcp `/health` 200; bundle del
 cliente **sin rastro de `codecrypto`/Besu 81234**. El segundo `update-traffic` de cada servicio
 sigue siendo imprescindible (patrón del §7).
+
+### 2026-11-17 — Superficie AdminLTE ampliada y rutas a11y (`v4-txblv-8`)
+
+Orden del responsable: «/push y despliega en gcp». Commit `1e8ec86` (push a
+`origin/Hotel-DSH-GCP-v3`).
+
+**Código (3 ficheros, −14/+43):** `admin-surface.css` ampliado (gradientes `from-navy/*`, estados
+`bg-azure`/`text-shell`/`hover:bg-azure-deep`, bordes `border-coral-text/40`/`border-success/40`,
+fondos `bg-success-bg` y utilidades `text-mist/*`, `decoration-pearl/70`, `bg-shell/85`);
+`e2e/a11y.spec.ts` con 13 rutas admin nuevas (`/admin/caducadas`, `/admin/fondos`,
+`/admin/habitacion/publicar`, `/admin/pausa`, `/admin/roles`, `/admin/royalty`,
+`/admin/seguridad`, `/admin/sistemas/*`, `/admin/subastas`); doc `cuentas_anvil.md` con el registro
+del reset de saldos Anvil (2026-11-17, sin reset de nodo).
+
+**Despliegue (solo web; worker/mcp/monitor sin cambios):** build `web:v4-txblv-8` (Cloud Build
+`ba649b39`, 4m50s, SUCCESS) con el registro vigente (contrato `0xC28A41…0866`, bloque 112677,
+subasta `0x74Cfa4…a9b1e`, faucet on-chain, WalletConnect). Canary `hotel-mcp-web-00017-loh` por
+`70-deploy-apps.sh --canary` con `GCP_ASSISTANT_PROVIDER=opencode` (gateway `claude-haiku-5-5`) y
+`ENABLE_RELAYER_BURN=1`, igual que la revisión previa; canario READY (postgres/redis/RPC UP) y
+promoción con doble `update-traffic --to-latest`. **Sirviendo 100 %**: `hotel-mcp-web-00017-loh`
+(`web:v4-txblv-8`); `/health/ready` 200 READY, `/`, `/catalogo`, `/ayuda`, `/subastas` 200.
+Rollback: revisión anterior `hotel-mcp-web-00009-9fq` (`v4-txblv-7`).
