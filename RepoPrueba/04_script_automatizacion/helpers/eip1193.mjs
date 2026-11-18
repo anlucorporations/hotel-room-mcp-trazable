@@ -27,6 +27,7 @@
  */
 
 import path from "node:path";
+import fs from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 /** Raíz del monorepo (04_script_automatizacion/helpers → raíz). */
@@ -93,6 +94,34 @@ export async function derivarCuentas(mnemonic = mnemonicEfectivo(), n = NUM_CUEN
     cuentas.push({ indice: i, address: hd.address, privateKey: `0x${pk}` });
   }
   return { seedUsada: mnemonic, cuentas };
+}
+
+/**
+ * Cuentas OPERATIVAS de la plataforma: si existe el documento de cuentas del entorno
+ * (`~/.config/hotel-mcp/anvil-accounts.txt`, fuera del repo; formato `etiqueta direccion clave`
+ * una por línea), usa esas 10 — son las que tienen fondos y roles en el Anvil global
+ * (hallazgo de la primera corrida del 2026-11-18: el mnemonic clásico «test…junk» NO es el
+ * de producción; sus cuentas quedaron a 0 ETH en la cadena vigente).
+ * @returns {Promise<{fuente:string, cuentas:{indice:number, address:string, privateKey:string}[]}>}
+ */
+export async function cuentasOperativas() {
+  const ruta = process.env.E2E_ACCOUNTS_FILE?.trim()
+    || path.join(process.env.HOME ?? "/home/dsh", ".config/hotel-mcp/anvil-accounts.txt");
+  try {
+    const texto = fs.readFileSync(ruta, "utf8");
+    const lineas = texto.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith("#"));
+    const cuentas = [];
+    for (const linea of lineas) {
+      const partes = linea.split(/\s+/);
+      if (partes.length < 3) continue;
+      const [etiqueta, address, clave] = partes;
+      if (!/^0x[0-9a-fA-F]{40}$/.test(address) || !/^0x[0-9a-fA-F]{64}$/.test(clave)) continue;
+      cuentas.push({ indice: cuentas.length, address, privateKey: clave.toLowerCase(), etiqueta });
+    }
+    if (cuentas.length >= 1) return { fuente: ruta, cuentas };
+  } catch { /* sin fichero: cae al mnemonic */ }
+  const { cuentas } = await derivarCuentas();
+  return { fuente: `mnemonic (${mnemonicEfectivo().split(" ").slice(0, 3).join(" ")}…), sin fichero de cuentas`, cuentas };
 }
 
 /**

@@ -150,3 +150,26 @@ Appium/Android.
 - Puerta de aprobación probada: sin `00_PLAN_MAESTRO.md` el runner se niega (exit 3) y registra el
   `BLOCKED` en el NDJSON. **No se ejecutó nada de la batería** (sin navegadores, sin emuladores,
   sin llamadas a la cadena).
+
+---
+
+## Registro de la corrida del 2026-11-18 (cambios del runner)
+
+Defectos corregidos durante la primera corrida autorizada (estado en `06_estado_ejecucion.md`):
+
+1. **`CSS is not defined`**: `selectorFlexible` usaba `CSS.escape` (no existe en Node) ⇒ escape manual.
+2. **Handlers de indagación EIP-6963** (cartera anunciada/no anunciada, presencia de `window.ethereum`).
+3. **Inyección para `inyectada-real`**: la cartera del proyecto ahora SÍ se instala (rdns nulo,
+   modelo plano de `e2e-wallet-buy.mjs`).
+4. **Cuentas operativas**: `cuentasOperativas()` carga `~/.config/hotel-mcp/anvil-accounts.txt`
+   (las 10 cuentas con fondos del Anvil global) en vez del mnemonic clásico — hallazgo: el
+   mnemonic «test…junk» NO es el de producción (sus cuentas están a 0 ETH en la cadena vigente).
+5. **`wallet-option-*`**: id extraído del propio token (no de la primera comilla del paso) y paso
+   compuesto «abre el menú, elige la opción y aprueba» con verificación de la opción disponible.
+6. **Rendimiento**: navegador reutilizado por tipo de cartera (antes ~1 min por ejecución) y
+   `goto` con `domcontentloaded` (~30 s → ~2 s).
+
+Hallazgo dApp confirmado en la corrida (H-1): el chooser nunca ofrece `wallet-option-injected`
+(auto-anuncio del conector Coinbase ya declarado oculta el respaldo inyectado,
+`wallet-connectors.ts:132-141`). Los pasos esperando esa opción producen FAIL honesto con la lista
+de opciones disponibles en el detalle.

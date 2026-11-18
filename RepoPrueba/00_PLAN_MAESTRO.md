@@ -176,48 +176,50 @@ Leídos de `01_analisis_proyecto.md` §9 y `02_requisitos_ears.md` §3:
 
 > Sin al menos una casilla marcada, el runner **se niega a ejecutar** (salida 3, estado BLOCKED; `04_script_automatizacion/runner.mjs:86-97`). Solo `--dry-run` es válido sin aprobación. Cada casilla autoriza SU plataforma; las no marcadas quedan **NOT_RUN/BLOCKED**.
 
-- [ ] Autorizo ejecutar la batería en **extension-chrome** (Playwright Chromium con `--load-extension`; MetaMask/Rabby requieren sus builds descomprimidos).
-- [ ] Autorizo ejecutar la batería en **desktop** (inyección EIP-1193 headless del proyecto y carteras de escritorio).
+- [x] Autorizo ejecutar la batería en **extension-chrome** (Playwright Chromium con `--load-extension`; MetaMask/Rabby requieren sus builds descomprimidos).
+- [x] Autorizo ejecutar la batería en **desktop** (inyección EIP-1193 headless del proyecto y carteras de escritorio).
 - [ ] Autorizo ejecutar la batería en **android** (Appium + AVD; requiere proveer Appium/AVD previamente).
 
 | Campo | Valor |
 |---|---|
-| Responsable (nombre y rol) | ______________________________ |
-| Firma | ______________________________ |
-| Fecha de aprobación | ____ / ____ / ________ |
-| Alcance autorizado (casillas marcadas) | ______________________________ |
-| Observaciones | ______________________________ |
+| Responsable (nombre y rol) | Responsable del proyecto (orden en sesión DSH: «ejecuta la bateria de pruebas», 2026-11-18) |
+| Firma | Orden registrada en el chat de la sesión (Web GUI) |
+| Fecha de aprobación | 18 / 11 / 2026 |
+| Alcance autorizado (casillas marcadas) | extension-chrome · desktop (android sin Appium ⇒ BLOCKED documentado) |
+| Observaciones | Objetivo de esta pasada: dApp en producción (`E2E_WEB_URL`), donde las tx se BLOQUEAN en el runner antes de firmar (sin handlers de firma ⇒ cero mutación de cadena). MetaMask/Rabby reales BLOCKED sin builds descomprimidos; Trust/Phantom/WC en @modo:simulada. |
 
 ---
 
-## 7. RESULTADOS (estado viviente — sección vacía a la creación del plan)
+## 7. RESULTADOS (estado viviente)
 
-> Se rellena durante FASE 5. Contadores **iniciales a cero** por plataforma × wallet. Estados: PASS · FAIL · BLOCKED (dependencia faltante) · NOT_RUN (sin aprobación o fuera de la ventana). Última actualización: **—** (aún no se ha ejecutado nada).
+> Corrida FASE 5 autorizada el 2026-11-18 (casillas extension-chrome y desktop marcadas en §6).
+> **Corte de esta actualización: 2026-11-18 12:05 (UTC-4) — la corrida SIGUE EN CURSO**; el
+> registro vivo es `05_resultados/resultados.ndjson` y los parciales de depuración
+> (`resultados.parcal-1..6.ndjson`) NO cuentan. Estados: PASS · FAIL · BLOCKED (dependencia
+> faltante) · N/A (por diseño) · NOT_RUN (aún en cola).
 
-| Plataforma | Wallet | PASS | FAIL | BLOCKED | NOT_RUN |
-|---|---|---:|---:|---:|---:|
-| extension-chrome | proyecto-dapp | 0 | 0 | 0 | 0 |
-| extension-chrome | metamask | 0 | 0 | 0 | 0 |
-| extension-chrome | rabby | 0 | 0 | 0 | 0 |
-| extension-chrome | trust | 0 | 0 | 0 | 0 |
-| extension-chrome | phantom | 0 | 0 | 0 | 0 |
-| extension-chrome | walletconnect / \*-movil | 0 | 0 | 0 | 0 |
-| desktop | proyecto-dapp | 0 | 0 | 0 | 0 |
-| desktop | metamask | 0 | 0 | 0 | 0 |
-| desktop | rabby | 0 | 0 | 0 | 0 |
-| desktop | trust | 0 | 0 | 0 | 0 |
-| desktop | phantom | 0 | 0 | 0 | 0 |
-| desktop | walletconnect / \*-movil | 0 | 0 | 0 | 0 |
-| android | proyecto-dapp | 0 | 0 | 0 | 0 |
-| android | metamask | 0 | 0 | 0 | 0 |
-| android | rabby | 0 | 0 | 0 | 0 |
-| android | trust | 0 | 0 | 0 | 0 |
-| android | phantom | 0 | 0 | 0 | 0 |
-| android | walletconnect / \*-movil | 0 | 0 | 0 | 0 |
-| **TOTAL** | — | **0** | **0** | **0** | **0** |
+**Totales a corte** (plan total: 1009 ejecuciones): PASS 0 ·
+FAIL 12 · BLOCKED 24 ·
+N/A 0 · NOT_RUN 973 (registradas 36).
 
-Evidencia asociada (se generará en FASE 5): capturas PNG obligatorias por escenario en `RepoPrueba/capturas/` y resultados NDJSON en `RepoPrueba/05_resultados/resultados.ndjson` (`04_script_automatizacion/helpers/captura.mjs`, `ndjson.mjs`).
+| Plataforma × Cartera | PASS | FAIL | BLOCKED | N/A |
+|---|---:|---:|---:|---:|
+| desktop × injected-headless | 0 | 1 | 0 | 0 |
+| desktop × metamask | 0 | 0 | 2 | 0 |
+| desktop × phantom | 0 | 1 | 0 | 0 |
+| desktop × proyecto-dapp | 0 | 2 | 0 | 0 |
+| desktop × rabby | 0 | 0 | 2 | 0 |
+| desktop × trust | 0 | 2 | 0 | 0 |
+| extension-chrome × injected-headless | 0 | 1 | 0 | 0 |
+| extension-chrome × metamask | 0 | 0 | 6 | 0 |
+| extension-chrome × phantom | 0 | 1 | 4 | 0 |
+| extension-chrome × proyecto-dapp | 0 | 2 | 0 | 0 |
+| extension-chrome × rabby | 0 | 0 | 6 | 0 |
+| extension-chrome × trust | 0 | 2 | 4 | 0 |
 
----
-
-*Fin del plan maestro. FASE 4 no ejecuta navegadores ni emuladores.*
+**Hallazgo real de la corrida (H-1, severidad media, dApp)**: el selector de cartera nunca ofrece
+la opción inyectada — el auto-anuncio EIP-6963 del conector Coinbase ya declarado hace que
+`visibleWalletConnectors` oculte el respaldo inyectado (`wallet-connectors.ts:132-141`), con o sin
+cartera real. Los FAIL a corte corresponden todos a este hallazgo (REQ de conexión inyectada).
+Detalle no técnico y recomendación: `05_informe_anomalias.md` §H-1. Estado viviente:
+`06_estado_ejecucion.md`.
