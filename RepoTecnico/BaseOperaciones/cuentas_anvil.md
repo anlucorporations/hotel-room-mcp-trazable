@@ -193,3 +193,17 @@ El panel de administración firma con la **cartera conectada en el navegador** (
 > Las claves privadas de las 10 cuentas son las **deterministas de Anvil** (públicas y conocidas); en
 > el repo viven en `.env` (`DEPLOYER_…`, `MINTER_RELAYER_…`, `BURNER_WALLET_…`, `RECEPTION_WALLET_…`) y
 > solo la del quemador está además en GCP Secret Manager. `GNOSIS_SAFE_ADDRESS` **no** está definido.
+
+---
+
+## Registro de reinicio de saldos (2026-11-17)
+
+- Nodo: **Anvil GCP** (`vm-blockchain`, `100.85.239.67:8545`, chain-id **31337**).
+- Operación: `anvil_setBalance` a **10.000 ETH** en las 10 cuentas del mnemonic de la
+  plataforma (`blockchain-anvil-mnemonic`, REF-SEC-01/22), HD-path `m/44'/60'/0'/0/i`.
+- Motivo: pedido del dueño («reinicia los saldos de las cuentas de anvil en gcp»).
+- **Sin reset del nodo**: los contratos Hotel (`0xC28A…0866`) y Auction (`0x74Cf…b1e`)
+  quedaron intactos y operativos (verificado por código desplegado).
+- Saldos previos (todos < 10.000 por gas/operaciones): acct0 9.900,85 · acct4 9.999,80 ·
+  acct8 9.999,75 · acct9 9.999,70 (resto ~10.000).
+- Snapshot posterior: `/home/lucci/gcp-tmp/anvil-snapshot-post-reset.json` (56 MB, 600).
