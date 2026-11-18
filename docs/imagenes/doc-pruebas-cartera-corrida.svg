@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-labelledby="pcr-t pcr-d">
+  <title id="pcr-t">El runner de la batería de cartera: puerta de autorización, expansión de casos, ejecución con cartera inyectada y evidencia</title>
+  <desc id="pcr-d">Flujo de izquierda a derecha: el programa runner.mjs comprueba si la casilla «Autorizo ejecutar» está marcada en el plan maestro; si no, se bloquea con código 3 y solo admite el modo simulación; si sí, lee los doce ficheros de escenarios, los expande a 182 casos y los ejecuta uno a uno con un navegador y una cartera inyectada, anotando cada caso como PASS, FAIL, BLOCKED o N/A y dejando una captura y una línea de registro. Arriba, cuatro cifras: 44 requisitos, 12 ficheros, 182 casos y 1009 ejecuciones.</desc>
+  <defs>
+    <marker id="pcr-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#1A2436"/>
+    </marker>
+  </defs>
+
+  <rect width="1600" height="900" fill="#F7F9FB"/>
+  <rect x="0" y="0" width="1600" height="156" fill="#1A2436"/>
+  <text x="60" y="66" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="24" font-weight="700" fill="#E9C176" letter-spacing="2">09 · PRUEBAS · BATERÍA DE CARTERA</text>
+  <text x="60" y="122" font-family="Fraunces, Georgia, 'Times New Roman', serif" font-size="42" font-weight="700" fill="#FFFFFF">El runner, paso a paso</text>
+
+  <!-- cifras de la batería -->
+  <rect x="312" y="192" width="220" height="44" rx="12" fill="#E6EDF6"/>
+  <text x="422" y="221" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="19" font-weight="700" fill="#000C1E">44 requisitos</text>
+  <rect x="548" y="192" width="220" height="44" rx="12" fill="#E6EDF6"/>
+  <text x="658" y="221" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="19" font-weight="700" fill="#000C1E">12 ficheros .feature</text>
+  <rect x="784" y="192" width="220" height="44" rx="12" fill="#E6EDF6"/>
+  <text x="894" y="221" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="19" font-weight="700" fill="#000C1E">182 casos</text>
+  <rect x="1020" y="192" width="220" height="44" rx="12" fill="#E6EDF6"/>
+  <text x="1130" y="221" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="19" font-weight="700" fill="#000C1E">1009 ejecuciones</text>
+
+  <!-- A: runner.mjs -->
+  <rect x="60" y="300" width="220" height="110" rx="16" fill="#FFFFFF" stroke="#E0E3E5" stroke-width="2"/>
+  <rect x="60" y="320" width="6" height="70" rx="3" fill="#000C1E"/>
+  <text x="170" y="342" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="21" font-weight="700" fill="#000C1E">runner.mjs</text>
+  <text x="170" y="372" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" fill="#505F76">El programa que</text>
+  <text x="170" y="393" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" fill="#505F76">ejecuta la batería</text>
+
+  <line x1="280" y1="355" x2="320" y2="355" stroke="#1A2436" stroke-width="3" marker-end="url(#pcr-f)"/>
+
+  <!-- B: decisión de autorización -->
+  <polygon points="450,270 620,355 450,440 280,355" fill="#FFFFFF" stroke="#1A2436" stroke-width="2.5"/>
+  <text x="450" y="343" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="17" font-weight="700" fill="#000C1E">¿Casilla «Autorizo</text>
+  <text x="450" y="369" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="17" font-weight="700" fill="#000C1E">ejecutar» marcada?</text>
+
+  <!-- No → bloqueado -->
+  <line x1="450" y1="440" x2="450" y2="494" stroke="#7A5A1E" stroke-width="3" marker-end="url(#pcr-f)"/>
+  <text x="468" y="476" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="16" font-weight="700" fill="#5D4201">No</text>
+  <rect x="310" y="500" width="280" height="110" rx="16" fill="#FDF3D9" stroke="#7A5A1E" stroke-width="2"/>
+  <text x="450" y="540" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="19" font-weight="700" fill="#000C1E">Bloqueado · código 3</text>
+  <text x="450" y="570" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" fill="#5D4201">Solo corre el modo simulación</text>
+  <text x="450" y="591" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" fill="#5D4201">(--dry-run), sin abrir navegador</text>
+
+  <!-- Sí → lee los .feature -->
+  <line x1="620" y1="355" x2="674" y2="355" stroke="#1A2436" stroke-width="3" marker-end="url(#pcr-f)"/>
+  <text x="634" y="340" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="16" font-weight="700" fill="#2F6B4F">Sí</text>
+  <rect x="680" y="300" width="270" height="110" rx="16" fill="#FFFFFF" stroke="#E0E3E5" stroke-width="2"/>
+  <rect x="680" y="320" width="6" height="70" rx="3" fill="#000C1E"/>
+  <text x="815" y="338" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15.5" font-weight="700" fill="#000C1E">Lee los 12 ficheros .feature</text>
+  <text x="815" y="364" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" fill="#505F76">y los expande a 182 casos</text>
+  <text x="815" y="388" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" fill="#505F76">(con su requisito asignado)</text>
+
+  <line x1="950" y1="355" x2="994" y2="355" stroke="#1A2436" stroke-width="3" marker-end="url(#pcr-f)"/>
+
+  <!-- E: por cada caso -->
+  <rect x="1000" y="300" width="270" height="110" rx="16" fill="#FFFFFF" stroke="#E0E3E5" stroke-width="2"/>
+  <rect x="1000" y="320" width="6" height="70" rx="3" fill="#000C1E"/>
+  <text x="1135" y="338" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="17" font-weight="700" fill="#000C1E">Por cada caso:</text>
+  <text x="1135" y="364" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" fill="#505F76">abre el navegador, inyecta la</text>
+  <text x="1135" y="388" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" fill="#505F76">cartera y ejecuta el paso</text>
+
+  <line x1="1270" y1="355" x2="1324" y2="355" stroke="#1A2436" stroke-width="3" marker-end="url(#pcr-f)"/>
+
+  <!-- K: evidencia -->
+  <rect x="1330" y="300" width="210" height="110" rx="16" fill="#E3F5EE" stroke="#2F6B4F" stroke-width="2"/>
+  <text x="1435" y="338" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" font-weight="700" fill="#065F46">Evidencia</text>
+  <text x="1435" y="366" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" fill="#2F6B4F">1 captura PNG y</text>
+  <text x="1435" y="387" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" fill="#2F6B4F">1 línea NDJSON por caso</text>
+
+  <!-- conector a los resultados -->
+  <path d="M1135 410 V470" fill="none" stroke="#1A2436" stroke-width="3"/>
+  <path d="M745 470 H1180" fill="none" stroke="#1A2436" stroke-width="3"/>
+  <line x1="745" y1="470" x2="745" y2="490" stroke="#1A2436" stroke-width="3" marker-end="url(#pcr-f)"/>
+  <line x1="890" y1="470" x2="890" y2="490" stroke="#1A2436" stroke-width="3" marker-end="url(#pcr-f)"/>
+  <line x1="1035" y1="470" x2="1035" y2="490" stroke="#1A2436" stroke-width="3" marker-end="url(#pcr-f)"/>
+  <line x1="1180" y1="470" x2="1180" y2="490" stroke="#1A2436" stroke-width="3" marker-end="url(#pcr-f)"/>
+
+  <!-- chips de resultado -->
+  <rect x="680" y="496" width="130" height="114" rx="16" fill="#E3F5EE" stroke="#2F6B4F" stroke-width="2"/>
+  <text x="745" y="536" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="20" font-weight="700" fill="#065F46">PASS</text>
+  <text x="745" y="562" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" fill="#2F6B4F">Ocurrió lo que</text>
+  <text x="745" y="581" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" fill="#2F6B4F">decía el oráculo</text>
+
+  <rect x="825" y="496" width="130" height="114" rx="16" fill="#FDE9E9" stroke="#7A5A1E" stroke-width="2"/>
+  <text x="890" y="536" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="20" font-weight="700" fill="#5D4201">FAIL</text>
+  <text x="890" y="562" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" fill="#5D4201">Pasó lo contrario:</text>
+  <text x="890" y="581" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" fill="#5D4201">problema real</text>
+
+  <rect x="970" y="496" width="130" height="114" rx="16" fill="#F2F4F6" stroke="#74777F" stroke-width="2"/>
+  <text x="1035" y="536" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="20" font-weight="700" fill="#000C1E">BLOCKED</text>
+  <text x="1035" y="562" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" fill="#505F76">Falta una</text>
+  <text x="1035" y="581" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" fill="#505F76">herramienta</text>
+
+  <rect x="1115" y="496" width="130" height="114" rx="16" fill="#E6EDF6" stroke="#1A2436" stroke-width="2"/>
+  <text x="1180" y="536" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="20" font-weight="700" fill="#000C1E">N/A</text>
+  <text x="1180" y="562" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" fill="#505F76">La firma la hace</text>
+  <text x="1180" y="581" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" fill="#505F76">el servidor</text>
+
+  <!-- franja inferior -->
+  <rect x="0" y="740" width="1600" height="160" fill="#F2F4F6"/>
+  <text x="60" y="790" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="20" font-weight="700" fill="#505F76" letter-spacing="1.5">PUERTA</text>
+  <text x="60" y="830" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="23" font-weight="700" fill="#000C1E">Sin casilla en el plan maestro,</text>
+  <text x="60" y="864" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="23" font-weight="700" fill="#000C1E">el runner se niega a arrancar</text>
+
+  <text x="610" y="790" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="20" font-weight="700" fill="#505F76" letter-spacing="1.5">CARTERA DE PRUEBA</text>
+  <text x="610" y="830" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="23" font-weight="700" fill="#000C1E">Inyectada igual que MetaMask,</text>
+  <text x="610" y="864" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="23" font-weight="700" fill="#000C1E">y puede firmar de verdad</text>
+
+  <text x="1120" y="790" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="20" font-weight="700" fill="#505F76" letter-spacing="1.5">CADENA COMPARTIDA</text>
+  <text x="1120" y="830" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="23" font-weight="700" fill="#000C1E">Nunca borra la cadena:</text>
+  <text x="1120" y="864" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="23" font-weight="700" fill="#000C1E">solo snapshots y saldo</text>
+</svg>

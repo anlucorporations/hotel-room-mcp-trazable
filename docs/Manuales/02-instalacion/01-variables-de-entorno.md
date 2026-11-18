@@ -33,6 +33,17 @@ red real.
 
 ## Despliegue y wallets (cuentas que firman)
 
+> ⚠️ **Cuidado con las cuentas de ejemplo, según la cadena que uses.** Las cuentas "0, 1, 2, 3"
+> citadas en los manuales y en la plantilla `.env.example` (mnemonic clásico de Anvil, `test…junk`)
+> valen **solo para un Anvil LOCAL de desarrollo**. En la cadena **GLOBAL** del entorno real (mismo
+> identificador 31337) esas cuentas están **a 0 ETH y sin papeles** (comprobado con `cast` el
+> 2026-11-18). Los papeles y el dinero viven en las cuentas de **la plataforma**: acct0
+> `0xb4eCE9a9…200DF` = tesorero/dueño y desplegador · acct1 `0x9423…5cEF` = admin + mintear +
+> pausar · acct2 `0x89Dd…4eBe` = quemar · acct3 `0xc4d4…dFB41` = recepción. La lista completa y
+> sus claves están **fuera del repositorio** (`~/.config/hotel-mcp/anvil-accounts.txt`); nunca se
+> copian a los manuales. Las pruebas E2E M4–M7 sí usan las cuentas clásicas porque corren contra
+> un **Anvil local**.
+
 | Variable | Para qué | Si falta |
 |---|---|---|
 | `DEPLOYER_PRIVATE_KEY` | Publicar el contrato | El despliegue no arranca |
@@ -96,7 +107,7 @@ El asistente conversacional de la web se conecta a un **gateway de IA** propio d
 
 | Variable | Valor vigente | Si falta |
 |---|---|---|
-| `ASSISTANT_PROVIDER` | **`opencode`** (vigente en la release `v4-txblv-8`) | La web responde 503 y ofrece navegación manual |
+| `ASSISTANT_PROVIDER` | **`opencode`** (proveedor vigente del despliegue; fijado así desde la release `v4-txblv-8`) | La web responde 503 y ofrece navegación manual |
 | `LLM_GATEWAY_URL` | `http://10.140.0.3:4090` (red interna; en local/dev, la IP de Tailscale `http://100.125.94.21:4090`) | El asistente responde 503 |
 | `LLM_GATEWAY_API_KEY` | secreto `opcode-gateway-api-key` (solo en el gestor de secretos) | El asistente responde 503 |
 | `LLM_MODEL_PROVIDER` / `LLM_MODEL_ID` | `opencode-go` / `claude-haiku-5-5` | Valores por defecto |

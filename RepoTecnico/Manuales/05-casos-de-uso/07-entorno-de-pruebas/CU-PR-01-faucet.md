@@ -40,6 +40,11 @@
 > cuentas o `anvil_setBalance` por administración — el 2026-11-17 las 10 cuentas del mnemonic de la
 > plataforma (`blockchain-anvil-mnemonic`) se repusieron a 10.000 ETH con `anvil_setBalance`, sin
 > resetear el nodo (los contratos Hotel `0xC28A…0866` y Auction `0x74Cf…b1e` quedaron intactos).
+> **Matiz verificado (2026-11-18, tarde):** la cifra citada corresponde a **10 ETH por cuenta**
+> (saldos re-verificados on-chain; acct1 y acct5–9 conservan 10 ETH exactos, acct0/2/3 ≈ 9,999 ETH,
+> acct4 = 9 ETH por un gasto). Las cuentas del mnemonic clásico de Anvil están a 0 ETH en la cadena
+> global: el ETH de prueba global vive en las cuentas del mnemonic de la plataforma (tabla de roles
+> y mnemonics en `RepoTecnico/Manuales/08-wallet/03-direcciones-y-redes.md`).
 
 ## 2. Recorrido técnico
 

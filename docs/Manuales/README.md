@@ -44,11 +44,19 @@ Si alguna falla, ve al manual de operación y su guía de incidencias (tabla de 
 | [04 · Mantenimiento](04-mantenimiento/README.md) | Ingeniería | Dónde se cambia cada cosa y qué reglas no se pueden romper |
 | [04 · Seguridad](04-mantenimiento/01-seguridad.md) | Ingeniería y seguridad | Cómo entran los operadores, qué se protege y qué hacer ante una filtración |
 | [04 · Rendimiento y cobertura](04-mantenimiento/02-rendimiento-y-cobertura.md) | Dirección técnica | Qué se ha medido de verdad y qué queda sin medir |
-| [04 · Despliegue en GCP · Entorno txbarlovento](04-Despliegue/09-entorno-txbarlovento.md) | Responsable técnico | Cómo está montado el entorno real de Google Cloud (release `v4-txblv-8`) |
+| [04 · Despliegue en GCP · Entorno txbarlovento](04-Despliegue/09-entorno-txbarlovento.md) | Responsable técnico | Cómo está montado el entorno real de Google Cloud (release `v4-txblv-9`) |
+| [09 · Pruebas](09-pruebas/README.md) | Todo el mundo, con detalle | Todas las pruebas del sistema, incluida la **batería de cartera** (nueva): qué se probó, qué pasó y qué significa cada resultado |
 
 También existen los manuales de [05 · Casos de uso](05-casos-de-uso/README.md),
 [06 · Huésped](06-huesped/README.md), [07 · Suites vNext](07-suites-vnext/README.md) y
 [08 · Wallet](08-wallet/README.md).
+
+## Síntesis de la entrega
+
+La vista de conjunto de toda la entrega (técnica, estructura, base de datos y contratos, cuentas
+operativas, inyección, casos de uso, batería de cartera y mejoras) está en el informe final:
+[`docs/INFORME-ENTREGA.md`](../INFORME-ENTREGA.md). Los manuales lo enlazan como síntesis; el
+detalle vivo sigue siendo cada manual.
 
 ## Tres ideas clave (léelas antes que nada)
 
@@ -75,5 +83,6 @@ También existen los manuales de [05 · Casos de uso](05-casos-de-uso/README.md)
 
 ---
 
-*Versión literal de los manuales técnicos · actualizada a la release vigente `v4-txblv-8`
-(2026-11-17) · las afirmaciones se pueden seguir hasta su manual técnico.*
+*Versión literal de los manuales técnicos · actualizada a la release vigente `v4-txblv-9`
+(2026-11-18), con el tema nuevo [09 · Pruebas](09-pruebas/README.md) · las afirmaciones se pueden
+seguir hasta su manual técnico.*

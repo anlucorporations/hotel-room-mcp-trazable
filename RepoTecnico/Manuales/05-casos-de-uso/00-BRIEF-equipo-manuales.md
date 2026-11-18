@@ -18,6 +18,19 @@ hay**, no lo que nos gustaría que hubiera.
 > conmutable. Las 13 rutas admin nuevas de la superficie AdminLTE están en la suite a11y
 > (`apps/web/e2e/a11y.spec.ts:44-56`).
 
+> **Vigencia añadida (2026-11-18, por la tarde).** La **batería de pruebas de cartera** vive en
+> `RepoPrueba/` (44 requisitos REQ-WALLET en Gherkin+EARS, 12 `.feature`, 182 casos, trazabilidad
+> 44/44 en `03_features/matriz_trazabilidad.md`) y su corrida del 2026-11-18 cerró con 0 PASS
+> (34 FAIL = hallazgo único **H-1**, 960 BLOCKED por dependencias declaradas, 15 N/A; el runner se
+> detiene de forma segura antes de firmar, cero mutación de cadena). El hallazgo **H-1** — el
+> selector de cartera nunca ofrece la opción inyectada por el auto-anuncio EIP-6963 de Coinbase
+> (`apps/web/src/lib/wallet-connectors.ts:132-141`), afecta a REQ-WALLET-03/04 — está **ABIERTO**:
+> si documentas conexión de cartera, cítalo y márcalo «pendiente de confirmar» hasta que se corrija.
+> Referencias vigentes: informe de anomalías `05_informe_anomalias.md` y estado de ejecución
+> `06_estado_ejecucion.md` en la raíz del repo; síntesis de entrega en
+> [`docs/INFORME-ENTREGA.md`](../../../docs/INFORME-ENTREGA.md). El manual CU-48 de subastas sigue
+> **sin manual** (tarea pendiente de confirmar): no lo crees sin orden expresa.
+
 ---
 
 ## 0. Reglas de oro

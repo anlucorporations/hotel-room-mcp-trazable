@@ -3,7 +3,9 @@
 > Versión literal del manual técnico
 > [`RepoTecnico/Manuales/03-operacion/02-e2e-y-verificacion.md`](../../../RepoTecnico/Manuales/03-operacion/02-e2e-y-verificacion.md).
 > **Regla del proyecto**: ninguna afirmación de calidad sin **instrumento** y sin **artefacto**
-> (un fichero con la prueba de lo medido). Las evidencias viven en `RepoTecnico/evidencias/`.
+> (un fichero con la prueba de lo medido). Las evidencias de las cuatro primeras suites viven en
+> `RepoTecnico/evidencias/`; la **quinta suite** (batería de cartera, añadida el 2026-11-18) las
+> escribe en `RepoPrueba/` y tiene tema propio en [09 · Pruebas](../09-pruebas/README.md).
 
 ## Aviso que no se puede saltar
 
@@ -160,6 +162,37 @@ nuevas** a la suite: `/admin/caducadas`, `/admin/fondos`, `/admin/habitacion/pub
 **Deuda declarada**: el escenario **con datos reales** (gráficas y tablas con cifras) todavía no
 se escanea, porque exige un worker vivo y sesión iniciada.
 
+## Batería de pruebas de cartera (quinta suite — NUEVA)
+
+Además de las pruebas de arriba, existe desde el 2026-11-18 una **quinta suite** que prueba la web
+**desde un navegador de verdad** con **carteras del mercado** (MetaMask, Rabby, Trust, Phantom,
+WalletConnect y la cartera interna del proyecto): la batería de `RepoPrueba/`.
+
+```bash
+node RepoPrueba/04_script_automatizacion/runner.mjs --dry-run   # ver el plan, sin navegador ni permiso
+node RepoPrueba/04_script_automatizacion/runner.mjs             # exige casilla marcada en el plan maestro
+```
+
+**Corrida final del 2026-11-18 (1009/1009 ejecuciones)**: **34 FAIL** — todos por un único
+hallazgo real (**H-1**: el selector de cartera nunca ofrece la opción inyectada,
+[`apps/web/src/lib/wallet-connectors.ts:131-141`](../../../apps/web/src/lib/wallet-connectors.ts#L131-L141));
+**960 BLOCKED** por herramientas no disponibles, declaradas por adelantado (builds de
+MetaMask/Rabby ausentes, Android sin Appium, pasos del runner pendientes para firmas y recibo);
+**15 N/A** (la firma la hace el servidor por diseño) y **0 PASS**. **Ninguna transacción se firmó**:
+el runner se detiene de forma segura antes de firmar; **la cadena no cambió**.
+
+| Dato | Valor |
+|---|---|
+| Alcance | plataformas extensión-chrome y escritorio (Android bloqueado sin Appium) × carteras del catálogo + cartera del proyecto |
+| Evidencia | [`RepoPrueba/05_resultados/resultados.ndjson`](../../../RepoPrueba/05_resultados/resultados.ndjson) + `RepoPrueba/capturas/` (1 captura por escenario) |
+| Hallazgo | H-1 (severidad media, de la web, ABIERTO) — afecta a REQ-WALLET-03/04 |
+| Registros vivos | [`06_estado_ejecucion.md`](../../../06_estado_ejecucion.md) · [`05_informe_anomalias.md`](../../../05_informe_anomalias.md) |
+
+**Explicado sin jerga y con detalle**: tiene tema propio en
+[09 · Pruebas](../09-pruebas/README.md)
+([01 · Batería](../09-pruebas/01-bateria-cartera.md) ·
+[02 · Corrida y hallazgos](../09-pruebas/02-corrida-hallazgos.md)).
+
 ## Qué NO está verificado (y por tanto no se afirma)
 
 - **Velocidad de carga en móvil 4G**: sin instrumento de medición. **Sin medir**.
@@ -170,5 +203,6 @@ se escanea, porque exige un worker vivo y sesión iniciada.
 
 ---
 
-*Volver: [Operación](README.md) · [Incidentes](03-incidentes.md) · Manual técnico:
+*Volver: [Operación](README.md) · [Incidentes](03-incidentes.md) ·
+[09 · Pruebas](../09-pruebas/README.md) · Manual técnico:
 [`RepoTecnico/Manuales/03-operacion/02-e2e-y-verificacion.md`](../../../RepoTecnico/Manuales/03-operacion/02-e2e-y-verificacion.md)*

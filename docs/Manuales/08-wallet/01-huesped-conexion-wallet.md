@@ -34,6 +34,15 @@
 3. Si tienes varias carteras, elige la tuya en la lista.
 4. Acepta el permiso en tu cartera. Conectar solo permite leer tu dirección.
 
+> **Si tu cartera no aparece en la lista «Elige tu billetera», avisa a soporte: es un hallazgo
+> conocido, no un problema de tu instalación.** Hay un error abierto (H-1, detectado por la batería
+> de pruebas de cartera el 2026-11-18) por el que el selector nunca ofrece las carteras
+> «inyectadas» sin anuncio propio: por ejemplo, la cartera del navegador de un móvil o una cartera
+> antigua. Una cartera normal del navegador (como MetaMask) sí conecta, porque se anuncia sola.
+> Mientras se corrige (**pendiente de confirmar**): conecta con la app de la cartera o con
+> **WalletConnect** si el hotel lo tiene activado. Detalle técnico: el manual técnico `08-wallet/01`
+> y los casos de uso CU-17 y CU-40.
+
 <!-- GENERAR_IMAGEN: 01-conexion-flujo.svg -->
 ```mermaid
 flowchart TD
@@ -66,6 +75,13 @@ El **faucet** es un grifo que da dinero de prueba. No vale nada fuera del entorn
 
 > El botón solo aparece si el entorno de pruebas lo tiene configurado. La dirección del grifo está
 > **confirmada** y se verifica en la cadena; la tienes en el manual 03.
+>
+> **Dónde está el dinero de prueba (aclaración 2026-11-18).** En la cadena vigente (la global del
+> despliegue) el ETH de prueba vive en las **cuentas de la plataforma** y en el **grifo**: un
+> contrato con saldo 100 ETH que reparte **30 ETH** por petición, verificado ese día en la cadena.
+> Las cuentas «clásicas» de Anvil que verás en tutoriales están a **0** en esta cadena: no son de la
+> plataforma y no tienen saldo. No existe ningún grifo HTTP externo: si el botón no aparece, quien
+> gestiona el entorno puede recargar tu cartera a mano desde la cadena.
 
 <!-- GENERAR_IMAGEN: 01-faucet.svg -->
 ```mermaid
@@ -91,6 +107,9 @@ sequenceDiagram
 - **«Has cancelado el cambio de red.»** Vuelve a pulsar **Cambiar de red** y acepta.
 - **«No se pudo cambiar de red.»** Cambia la red a mano desde tu cartera y vuelve a intentarlo.
 - **Pulsas conectar y no pasa nada.** Tu cartera puede estar bloqueada. Desbloquéala y vuelve a pulsar.
+- **Tu cartera no aparece en la lista «Elige tu billetera».** Si es una cartera del navegador de un
+  móvil (webview) o una cartera antigua, puede ser el hallazgo conocido H-1: no es culpa tuya.
+  Conecta con la app de la cartera o con MetaMask normal, y avisa a soporte para que lo registre.
 - **No ves el botón «Conseguir ETH de prueba».** Revisa que la cartera está conectada, que estás en la red correcta y que el entorno lo tiene activado.
 - **«Ya solicitaste ETH hace poco.»** Espera a la hora que indica el mensaje.
 - **«El faucet se ha quedado sin fondos.»** Avisa al personal del hotel. No lo puedes arreglar tú.

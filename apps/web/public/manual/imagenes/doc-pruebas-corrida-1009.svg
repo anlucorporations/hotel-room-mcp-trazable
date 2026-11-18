@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-labelledby="pc100-t pc100-d">
+  <title id="pc100-t">Las 1009 ejecuciones de la corrida del 2026-11-18: 960 BLOCKED, 34 FAIL, 15 N/A y 0 NOT_RUN</title>
+  <desc id="pc100-d">Anillo con el reparto de la corrida completa: casi todo el anillo, en gris, son 960 ejecuciones BLOCKED por falta de herramientas; una porción pequeña, en marrón, son 34 FAIL por el hallazgo H-1; y una porción mínima, en verde, son 15 N/A porque la firma la hace el servidor. A la derecha, la lectura de cada resultado y el desglose por plataforma: 476 en extensión de Chrome, 512 en escritorio y 21 en Android. Abajo, tres avisos: corrida completa sin ningún caso sin lanzar, cadena intacta porque ninguna transacción se firmó, y los registros vivos que prevalecen.</desc>
+
+  <rect width="1600" height="900" fill="#F7F9FB"/>
+  <rect x="0" y="0" width="1600" height="156" fill="#1A2436"/>
+  <text x="60" y="66" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="24" font-weight="700" fill="#E9C176" letter-spacing="2">09 · PRUEBAS · CORRIDA 2026-11-18 · WEB v4-TXBLV-9 CONTRA ANVIL 31337</text>
+  <text x="60" y="122" font-family="Fraunces, Georgia, 'Times New Roman', serif" font-size="42" font-weight="700" fill="#FFFFFF">Las 1009 ejecuciones, de un vistazo</text>
+
+  <!-- anillo -->
+  <g transform="rotate(-90 400 470)">
+    <circle cx="400" cy="470" r="152" fill="none" stroke="#74777F" stroke-width="76" stroke-dasharray="912.42 958.19" transform="rotate(0 400 470)"/>
+    <circle cx="400" cy="470" r="152" fill="none" stroke="#7A5A1E" stroke-width="76" stroke-dasharray="32.29 958.19" transform="rotate(342.53 400 470)"/>
+    <circle cx="400" cy="470" r="152" fill="none" stroke="#2F6B4F" stroke-width="76" stroke-dasharray="13.48 958.19" transform="rotate(354.67 400 470)"/>
+  </g>
+  <text x="400" y="458" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="60" font-weight="700" fill="#000C1E">1009</text>
+  <text x="400" y="492" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="21" fill="#505F76">ejecuciones</text>
+  <text x="400" y="524" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="16" font-weight="700" fill="#2F6B4F">0 NOT_RUN · 0 PASS</text>
+
+  <!-- leyenda de resultados -->
+  <rect x="640" y="230" width="400" height="110" rx="16" fill="#F2F4F6" stroke="#74777F" stroke-width="2"/>
+  <rect x="664" y="254" width="26" height="26" rx="8" fill="#74777F"/>
+  <text x="708" y="274" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="22" font-weight="700" fill="#000C1E">BLOCKED · 960 · 95,1 %</text>
+  <text x="664" y="308" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" fill="#505F76">Falta de herramientas, declaradas por</text>
+  <text x="664" y="330" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" fill="#505F76">adelantado. No son fallos del sistema.</text>
+
+  <rect x="640" y="360" width="400" height="110" rx="16" fill="#FDE9E9" stroke="#7A5A1E" stroke-width="2"/>
+  <rect x="664" y="384" width="26" height="26" rx="8" fill="#7A5A1E"/>
+  <text x="708" y="404" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="22" font-weight="700" fill="#5D4201">FAIL · 34 · 3,4 %</text>
+  <text x="664" y="438" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" fill="#5D4201">1 hallazgo real de la web (H-1): la opción de</text>
+  <text x="664" y="460" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" fill="#5D4201">cartera inyectada nunca aparece.</text>
+
+  <rect x="640" y="490" width="400" height="110" rx="16" fill="#E6EDF6" stroke="#2F6B4F" stroke-width="2"/>
+  <rect x="664" y="514" width="26" height="26" rx="8" fill="#2F6B4F"/>
+  <text x="708" y="534" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="22" font-weight="700" fill="#000C1E">N/A · 15 · 1,5 %</text>
+  <text x="664" y="568" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" fill="#505F76">La firma la hace el servidor por diseño</text>
+  <text x="664" y="590" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" fill="#505F76">(relayer, recepción, quema). Correcto.</text>
+
+  <!-- por plataforma -->
+  <rect x="1080" y="230" width="460" height="414" rx="18" fill="#FFFFFF" stroke="#E0E3E5" stroke-width="2"/>
+  <text x="1110" y="278" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="21" font-weight="700" fill="#000C1E">Por plataforma</text>
+  <line x1="1110" y1="298" x2="1510" y2="298" stroke="#E0E3E5" stroke-width="2"/>
+
+  <text x="1110" y="330" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" font-weight="700" fill="#505F76">PLATAFORMA</text>
+  <text x="1510" y="330" text-anchor="end" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" font-weight="700" fill="#505F76">TOTAL · FAIL · BLOCKED · N/A</text>
+  <line x1="1110" y1="344" x2="1510" y2="344" stroke="#E0E3E5" stroke-width="2"/>
+
+  <text x="1110" y="384" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="17" font-weight="700" fill="#000C1E">Extensión de Chrome</text>
+  <text x="1510" y="384" text-anchor="end" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="17" fill="#000C1E">476 · 17 · 457 · 2</text>
+  <line x1="1110" y1="408" x2="1510" y2="408" stroke="#F2F4F6" stroke-width="2"/>
+
+  <text x="1110" y="448" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="17" font-weight="700" fill="#000C1E">Escritorio</text>
+  <text x="1510" y="448" text-anchor="end" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="17" fill="#000C1E">512 · 17 · 482 · 13</text>
+  <line x1="1110" y1="472" x2="1510" y2="472" stroke="#F2F4F6" stroke-width="2"/>
+
+  <text x="1110" y="512" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="17" font-weight="700" fill="#000C1E">Android</text>
+  <text x="1510" y="512" text-anchor="end" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="17" fill="#000C1E">21 · 0 · 21 · 0</text>
+  <line x1="1110" y1="536" x2="1510" y2="536" stroke="#E0E3E5" stroke-width="2"/>
+
+  <text x="1110" y="568" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="17" font-weight="700" fill="#000C1E">Total</text>
+  <text x="1510" y="568" text-anchor="end" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="17" font-weight="700" fill="#000C1E">1009 · 34 · 960 · 15</text>
+  <text x="1110" y="616" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" fill="#505F76">FAIL por cartera: la del proyecto 6+6, Trust 5+5,</text>
+  <text x="1110" y="636" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" fill="#505F76">Phantom 5+5 e inyectada sin anuncio 1+1 = 34.</text>
+
+  <rect x="1080" y="664" width="460" height="70" rx="16" fill="#FDF3D9" stroke="#7A5A1E" stroke-width="2"/>
+  <text x="1110" y="690" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" font-weight="700" fill="#5D4201">H-1 · severidad MEDIA · ABIERTO</text>
+  <text x="1110" y="712" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" fill="#5D4201">El selector «Elige tu billetera» nunca ofrece las carteras</text>
+  <text x="1110" y="729" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" fill="#5D4201">inyectadas sin anuncio propio (REQ-WALLET-03/04).</text>
+
+  <!-- franja inferior -->
+  <rect x="0" y="740" width="1600" height="160" fill="#F2F4F6"/>
+  <text x="60" y="790" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="20" font-weight="700" fill="#505F76" letter-spacing="1.5">CORRIDA COMPLETA</text>
+  <text x="60" y="830" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="23" font-weight="700" fill="#000C1E">1009 de 1009 lanzadas:</text>
+  <text x="60" y="864" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="23" font-weight="700" fill="#000C1E">ningún caso sin ejecutar</text>
+
+  <text x="560" y="790" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="20" font-weight="700" fill="#505F76" letter-spacing="1.5">CADENA INTACTA</text>
+  <text x="560" y="830" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="23" font-weight="700" fill="#000C1E">Ninguna transacción se firmó:</text>
+  <text x="560" y="864" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="23" font-weight="700" fill="#000C1E">el runner se detiene antes</text>
+
+  <text x="1060" y="790" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="20" font-weight="700" fill="#505F76" letter-spacing="1.5">REGISTROS VIVOS</text>
+  <text x="1060" y="830" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="23" font-weight="700" fill="#000C1E">resultados.ndjson, informe de</text>
+  <text x="1060" y="864" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="23" font-weight="700" fill="#000C1E">anomalías y estado de ejecución</text>
+</svg>

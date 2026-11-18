@@ -97,6 +97,16 @@ flowchart LR
 | «Demasiadas peticiones» | Has pedido cosas muy rápido | Espera un minuto y reintenta |
 | El botón del grifo no sale | No aplica en tu caso o en tu red | No pasa nada. Es una ayuda de pruebas |
 | Pulsé Salir y no pasó nada | Falló la red al cerrar la sesión | El sistema cierra igual la sesión local. Refresca |
+| Pulso Conectar y mi cartera no sale en la lista | Cartera «inyectada» sin anuncio propio: hallazgo abierto **H-1** | Conecta con la app de la cartera o con MetaMask normal; si no sale, avisa a soporte |
+
+> **Hallazgo conocido (H-1, abierto, 2026-11-18).** La entrada **Conectar** de este menú abre el
+> selector «Elige tu billetera», y ese selector nunca ofrece las carteras «inyectadas» sin anuncio
+> propio (la cartera del navegador de un móvil, o una cartera antigua). Una cartera normal como
+> MetaMask sí conecta, porque se anuncia por sí sola. Es un hallazgo de la batería de pruebas de
+> cartera (severidad media; afecta a REQ-WALLET-03 y REQ-WALLET-04), no un problema de la instalación
+> del usuario. Mientras la corrección queda **pendiente de confirmar**, la salida es conectar con la
+> app de la cartera o por WalletConnect si el hotel lo tiene activado. El detalle técnico está en el
+> manual técnico de este CU (sección 7) y en el CU-17.
 
 ## 7. Un ejemplo de verdad
 

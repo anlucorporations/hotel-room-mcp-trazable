@@ -243,6 +243,18 @@ franja inferior con **Quién · Qué consigues · Si falla**.
 misma paleta, evita que los manuales parezcan de proyectos distintos. El cumplimiento de los
 nombres lo comprueba `apps/web/src/lib/images-naming.test.ts`.*
 
+## Infografías de las pruebas de cartera (09-pruebas)
+
+Nuevas para la batería de cartera de [`RepoPrueba/`](../../RepoPrueba) (corrida 2026-11-18,
+1009/1009). Cada imagen sale del marcador `<!-- GENERAR_IMAGEN: … -->` de su manual en
+`docs/Manuales/09-pruebas/`.
+
+| Fichero | Manual | Contenido |
+|---|---|---|
+| `doc-pruebas-cartera.svg` | README · Mapa | Qué suite demuestra qué: pruebas del sistema (E2E on-chain, carga, recuperación, accesibilidad) frente a la batería de carteras, con su evidencia y su manual |
+| `doc-pruebas-cartera-corrida.svg` | 01 · Batería de cartera | El runner paso a paso: puerta de autorización, expansión a 182 casos, ejecución con cartera inyectada y resultados PASS/FAIL/BLOCKED/N/A con evidencia |
+| `doc-pruebas-corrida-1009.svg` | 02 · Corrida y hallazgos | Las 1009 ejecuciones: 960 BLOCKED, 34 FAIL (hallazgo H-1), 15 N/A, 0 NOT_RUN, con el desglose por plataforma |
+
 ## Infografías de las suites del personal (F4–F10)
 
 | Fichero | Manual | Contenido |
@@ -255,9 +267,9 @@ nombres lo comprueba `apps/web/src/lib/images-naming.test.ts`.*
 
 ## Infografías del entorno desplegado (txbarlovento)
 
-Regeneradas a la release vigente **v4-txblv-8** (2026-11-17): BD en **PostgreSQL 18 en Docker**
+Regeneradas a la release vigente **v4-txblv-9** (2026-11-18): BD en **PostgreSQL 18 en Docker**
 (`vm-databases`, 10.140.0.2:5433), cadena **Anvil 31337** por el proxy y despliegue **canario con
-doble promoción de tráfico**.
+doble promoción de tráfico**. `doc-operacion-txblv.png` no cambió (su contenido sigue vigente).
 
 | Fichero | Manual | Contenido |
 |---|---|---|

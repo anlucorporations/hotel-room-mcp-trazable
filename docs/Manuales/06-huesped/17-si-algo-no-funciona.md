@@ -22,6 +22,9 @@ flowchart TD
 2. Si la tienes, pulsa **Conectar wallet** y aprueba el permiso en tu móvil.
 3. Si cerraste el aviso sin querer, no pasa nada: vuelve a pulsar **Conectar wallet**.
 4. Cuando esté conectada, verás tu dirección acortada arriba a la derecha, con una forma parecida a `0x1234…abcd`.
+5. Si tu cartera **no aparece en la lista para conectar**, no es culpa tuya: es un hallazgo conocido
+   (H-1) del selector de carteras. Conecta con la app de tu cartera y avisa a soporte para que lo
+   registren.
 
 **Si estás en la red equivocada**
 

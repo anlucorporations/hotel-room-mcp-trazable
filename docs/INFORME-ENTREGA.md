@@ -270,7 +270,7 @@ FASE 4 ⇒ sin mutación de cadena).
 | Estado | Ejecuciones | Lectura |
 |---|---:|---|
 | PASS | 0 | los flujos de conexión tocan el hallazgo H-1; los de negocio quedaron BLOCKED de forma segura antes de firmar |
-| FAIL | 34 | **hallazgo real H-1** (ver abajo), todos del módulo de conexión inyectada |
+| FAIL | 34 | **hallazgo real H-1** (ver abajo): 34 ejecuciones = 6 casos únicos (`REQ-WALLET-03_E1`, `REQ-WALLET-04_E1…E5`) del módulo de conexión inyectada |
 | BLOCKED | 960 | dependencias declaradas: builds de MetaMask/Rabby ausentes, Appium ausente, handlers FASE 4 del runner pendientes |
 | N/A | 15 | firma server-side por diseño |
 | NOT_RUN | 0 | corrida completa |

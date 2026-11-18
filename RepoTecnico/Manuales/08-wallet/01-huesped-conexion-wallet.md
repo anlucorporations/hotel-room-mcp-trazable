@@ -80,6 +80,21 @@ constantes en `packages/shared/src/constants.ts:13-18` (`CHAIN_ID`, `NETWORK_NAM
 
 Al conectar se reutiliza el conector ya configurado y se prefiere MetaMask; si no está disponible, se usa el inyectado de respaldo (`apps/web/src/components/wallet/useOnboarding.ts:86`; `apps/web/src/lib/wallet-connectors.ts`).
 
+#### Aviso para el operador: hallazgo abierto H-1 (2026-11-18)
+
+> **Si la cartera de un huésped no aparece en el selector «Elige tu billetera», es un hallazgo
+> ABIERTO de la batería de cartera, no un problema de su instalación.** El selector nunca ofrece la
+> opción de cartera inyectada: el conector Coinbase declarado por la web se auto-anuncia por
+> EIP-6963 y `visibleWalletConnectors`
+> (`apps/web/src/lib/wallet-connectors.ts:132-141`) oculta el respaldo inyectado «por
+> descubrimiento», con o sin `window.ethereum`. En la práctica: una **MetaMask normal sí conecta**
+> (se anuncia por sí misma en la lista); lo que falla es conectar una **cartera inyectada sin
+> anuncio** (webviews móviles, carteras antiguas). Mientras la corrección sigue **pendiente de
+> confirmar**, la vía de escape operativa es: conectar con **MetaMask normal** en el navegador, o
+> por **WalletConnect** si está habilitado (`NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID`). Detalle
+> técnico: CU-17 §7 y CU-40 §7 (`RepoTecnico/Manuales/05-casos-de-uso/`) e
+> `05_informe_anomalias.md` (raíz del repo); afecta a REQ-WALLET-03/04.
+
 ---
 
 ## Tema: la red correcta

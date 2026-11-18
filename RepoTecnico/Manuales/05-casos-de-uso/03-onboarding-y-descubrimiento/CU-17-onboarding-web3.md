@@ -132,6 +132,7 @@ conexión la resuelve wagmi contra el proveedor del navegador.
 | Intento de compra sin cartera | Botón deshabilitado; texto «needWallet» | `BuyButton.tsx:117` y `:132` |
 | Intento de compra en red incorrecta | Redirige al cambio de red, no firma | `BuyButton.tsx:97` y `:104` |
 | Wallet ya conectada antes de montar | Se renderiza «desconectado» hasta montar (anti-hidratación) | `useOnboarding.ts:50` |
+| Cartera inyectada SIN anuncio EIP-6963 (webview móvil, cartera antigua) | **La opción inyectada NUNCA aparece en el selector** (hallazgo abierto H-1, ver §7) | `wallet-connectors.ts:132`–`:141`; `WalletMenu.tsx:97` |
 
 ## 6. Pruebas y evidencia
 
@@ -142,12 +143,42 @@ conexión la resuelve wagmi contra el proveedor del navegador.
   (EIP-1193) con `addInitScript` y ejercita conexión → reserva → firma; no es suite hermética de CI.
 - `apps/web/e2e/a11y.spec.ts:29` — la ruta `/catalogo` (donde vive el CTA) entra en el barrido de
   accesibilidad.
+- **Batería de pruebas de cartera** (`RepoPrueba/`, corrida completa del 2026-11-18): los requisitos
+  de conexión **REQ-WALLET-03/04** (`RepoPrueba/03_features/matriz_trazabilidad.md`, trazabilidad
+  44/44) resultaron **FAIL** en sus escenarios de conexión con cartera inyectada del entorno
+  (`REQ-WALLET-03_E1`, `REQ-WALLET-04_E1`–`_E5`) por el hallazgo **H-1** descrito abajo. El resto de
+  ejecuciones quedaron BLOCKED por dependencias declaradas (builds de MetaMask/Rabby, Appium/AVD,
+  handlers de firma FASE 4) y **ninguna transacción se firmó** (el runner se detiene de forma segura
+  antes de firmar: cero mutación de cadena). Resumen: `RepoPrueba/05_resultados/` y
+  `05_informe_anomalias.md` en la raíz del repo.
 - **No cubierto:** no hay test de componente para `WalletBar.tsx` ni para `useOnboarding` (detección
   de proveedor, estado SSR, transición a `wrong-network`). Los caminos 17a/17b/17c solo están
-  cubiertos de forma indirecta por el E2E manual.
+  cubiertos de forma indirecta por el E2E manual. Tampoco hay test de regresión del hallazgo H-1
+  (navegador con `window.ethereum` plano ⇒ la opción inyectada debería aparecer).
 
 ## 7. Pendiente de confirmar
 
+- **Hallazgo H-1 (severidad MEDIA, ABIERTO, detectado por la batería de cartera 2026-11-18).**
+  El selector de cartera **nunca ofrece la opción de cartera inyectada**: el conector Coinbase ya
+  declarado por la web se **auto-anuncia** por EIP-6963, y `visibleWalletConnectors`
+  (`apps/web/src/lib/wallet-connectors.ts:132`–`:141`, invocado en
+  `apps/web/src/components/wallet/WalletMenu.tsx:97`) oculta el respaldo `injected()` declarado
+  cuando «ya hay carteras descubiertas»; ese auto-anuncio cuenta como descubrimiento, así que el
+  respaldo queda oculto de forma permanente, **con o sin `window.ethereum`**. Consecuencia práctica:
+  un usuario con MetaMask normal SÍ conecta (se anuncia por su propio RDNS `io.metamask`); el camino
+  roto es el de carteras inyectadas **sin anuncio** (webviews móviles, carteras antiguas), que
+  quedan sin opción. Afecta a **REQ-WALLET-03/04** de la batería y al onboarding con la cartera del
+  entorno. Recomendación del informe (`05_informe_anomalias.md`, §4.1): no contar el auto-anuncio de
+  conectores ya declarados como «descubrimiento» y añadir test de regresión. **Pendiente de
+  confirmar** la corrección: al cierre de este manual el código sigue igual.
+- **Descripción histórica del conector único.** El recorrido técnico de este manual (§2.1, paso 1 y
+  tabla §4.1) describe «un único conector, `injected()`», estado anterior a la Fase 3 de cartera.
+  El código vigente usa el plan de `buildWalletConnectors` (`apps/web/src/app/providers.tsx:18`,
+  `apps/web/src/lib/wallet-connectors.ts:73`) con inyectadas por EIP-6963 + Coinbase (+
+  WalletConnect si hay `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID`) y un selector `WalletChooser` en el
+  menú (`WalletMenu.tsx:259`). La descripción antigua se conserva como historia; el flujo
+  conector→red→compra sigue siendo el mismo. Actualizar a fondo el recorrido queda **pendiente de
+  confirmar** (regeneración puntual del §2).
 - **Vigencia de red (actualizada 2026-11-18).** En producción la red vigente es **Anvil global de
   `vm-blockchain`, chainId 31337** (RPC del nodo `http://100.85.239.67:8545` dentro de Tailscale;
   el navegador pasa por el proxy público `https://hotel-anvil-proxy-173076294289.europe-west1.run.app`),

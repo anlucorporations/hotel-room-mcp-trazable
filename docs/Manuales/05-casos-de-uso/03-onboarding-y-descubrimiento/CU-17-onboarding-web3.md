@@ -87,6 +87,16 @@ flowchart LR
 | El botón de reservar está apagado | No hay cartera conectada en este navegador | Conecta la cartera primero |
 | La página parece desconectada un instante | La web aún está leyendo tu cartera al cargar | Espera un segundo; se corrige solo |
 | Cambias de red en la cartera a mano | Puede que la web tarde en enterarse | Recarga la página si no se actualiza |
+| Tu cartera no aparece en la lista para conectar | Cartera «inyectada» sin anuncio propio: hallazgo abierto **H-1** | Conecta con la app de la cartera o con MetaMask normal; si no sale, avisa a soporte |
+
+> **Hallazgo conocido (H-1, abierto, 2026-11-18).** Si tu cartera no aparece en la lista para
+> conectar, no es un problema de tu instalación: es un hallazgo de la batería de pruebas de cartera
+> (severidad media, afecta a los requisitos REQ-WALLET-03 y REQ-WALLET-04). El selector «Elige tu
+> billetera» nunca ofrece las carteras «inyectadas» sin anuncio propio —las del navegador de un
+> móvil o las carteras antiguas—, mientras que una cartera normal como MetaMask sí conecta porque se
+> anuncia por sí sola. Mientras la corrección queda **pendiente de confirmar**, la salida es conectar
+> con la app de la cartera o por WalletConnect si el hotel lo tiene activado, y avisar a soporte
+> cuando una cartera no aparezca. El detalle técnico está en el manual técnico de este CU (sección 7).
 
 ## 7. Un ejemplo de verdad
 

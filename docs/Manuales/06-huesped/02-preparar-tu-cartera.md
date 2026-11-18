@@ -41,6 +41,20 @@ Lo que **no** hace conectar la cartera, por si te lo preguntas:
 - No da a la web acceso a tu dinero ni a tus fichas.
 - No crea una cuenta con contraseña: tu cartera es tu identidad.
 
+> **Si tu cartera no aparece en la lista para conectar, avisa a soporte: es un hallazgo conocido.**
+> Hay un error abierto (H-1) por el que la lista «Elige tu billetera» nunca ofrece las carteras
+> «inyectadas» sin anuncio propio: por ejemplo, la cartera del navegador de un móvil o una cartera
+> antigua. Una cartera normal del navegador (como MetaMask) sí conecta, porque se anuncia sola.
+> Mientras se corrige (**pendiente de confirmar**), conecta con la app de la cartera o con
+> **WalletConnect** si el hotel lo tiene activado; y si tu cartera sigue sin salir, dilo a soporte
+> para que lo registren.
+
+> **Sobre el dinero de prueba (aclaración 2026-11-18).** En la red vigente, el ETH de prueba vive en
+> las cuentas de la plataforma y en el grifo del hotel: un contrato con 100 ETH de saldo que reparte
+> **30 ETH** por petición, verificado en la cadena ese día. Las cuentas «clásicas» de Anvil de los
+> tutoriales están a **cero** en esta red: no son de la plataforma y no tienen saldo. Si el botón del
+> grifo no aparece, quien gestiona el entorno puede recargar tu cartera a mano desde la cadena.
+
 ## Si algo no funciona
 
 - **«No detectamos una wallet web3.»** Tu navegador no tiene ninguna cartera instalada. Pulsa «Instala MetaMask», instálala y recarga la página. Si ya la tienes, revisa que la extensión esté activada en este navegador y no en otro.
@@ -54,7 +68,7 @@ Lo que **no** hace conectar la cartera, por si te lo preguntas:
 - **Tu cartera te pide una contraseña o desbloquearla.** Es tu propia cartera pidiendo su clave. Esa contraseña la gestionas tú: la web del hotel nunca la ve ni te la pide.
 - **Tienes dos carteras y no sabes cuál elegir.** En «Elige tu billetera» aparece la lista de las que encuentra tu navegador. Si ya compraste noches antes, elige la misma con la que lo hiciste.
 - **Conectas otra cartera y no ves tus noches.** Las noches pertenecen a la dirección, no al navegador. Conecta la cartera con la que compraste y volverán a aparecer.
-- **Tienes la cartera instalada pero la web no la encuentra.** Puede estar instalada en otro navegador o desactivada en este. Actívala en este navegador y recarga la página.
+- **Tienes la cartera instalada pero la web no la encuentra.** Puede estar instalada en otro navegador o desactivada en este. Actívala en este navegador y recarga la página. Si tu cartera es de las que van dentro de otra app (el navegador del móvil) o es antigua, puede ser el hallazgo conocido H-1: no es culpa tuya; avisa a soporte.
 - **El aviso de red equivocada no se va.** Acepta el cambio en tu cartera y vuelve a pulsar el botón. Si sigue igual, cámbiala a mano desde tu cartera y recarga.
 - **No ves el botón «Conseguir ETH de prueba».** Solo aparece si el hotel lo tiene configurado, hay cartera conectada y estás en la red correcta. No es un error: puede que no esté disponible.
 

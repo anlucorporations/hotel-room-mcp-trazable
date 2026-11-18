@@ -31,6 +31,16 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 
 ## 3. Despliegue y wallets
 
+> ⚠️ **Los ejemplos de esta tabla (cuentas 0–4 del mnemonic clásico de Anvil, «test…junk») son
+> las de un Anvil LOCAL de desarrollo.** En la cadena GLOBAL (`vm-blockchain`, chainId 31337, la
+> de operación) esas cuentas están a **0 ETH** y sin roles (verificado con `cast` el
+> 2026-11-18): los roles y fondos viven en las cuentas derivadas del **mnemonic de la
+> plataforma** (acct0 `0xb4eCE9a9…200DF` = TREASURER/owner y desplegador · acct1 `0x9423…5cEF`
+> = DEFAULT_ADMIN + MINTER + PAUSER · acct2 `0x89Dd…4eBe` = BURNER · acct3 `0xc4d4…dFB41` =
+> RECEPTION; lista completa y claves **fuera del repo** en
+> `~/.config/hotel-mcp/anvil-accounts.txt`). Contraste: los E2E on-chain M4–M7 sí usan las
+> cuentas clásicas porque corren contra un **Anvil local** ([03 · E2E y verificación](../03-operacion/02-e2e-y-verificacion.md) §1).
+
 | Variable | Obligatoria | Ejemplo | Si falta |
 |---|---|---|---|
 | `DEPLOYER_PRIVATE_KEY` | Sí, para desplegar | clave `0xac0974…ff80` → dirección `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266` (cuenta 0 de Anvil) | `forge script` no arranca: `vm.envUint` revienta |

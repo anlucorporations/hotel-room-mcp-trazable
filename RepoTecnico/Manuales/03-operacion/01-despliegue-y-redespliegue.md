@@ -8,6 +8,17 @@
 > **El contrato es inmutable**: un cambio de reglas **no** se actualiza, se **redespliega** con
 > dirección nueva y se resincroniza el registro (ADR-22). No hay *proxy*.
 
+> ⚠️ **Cuentas según la cadena**: las cuentas «cuenta 0/1/2/3» y las claves de ejemplo que cita
+> este manual (y las de los E2E M4–M7) son las del **mnemonic clásico de Anvil (`test…junk`) y
+> valen SOLO contra un Anvil LOCAL de desarrollo** — en la cadena **GLOBAL** de `vm-blockchain`
+> están a 0 ETH y sin roles (verificado con `cast` el 2026-11-18). Para desplegar/operar sobre el
+> Anvil global se usan las cuentas del **mnemonic de la plataforma** (acct0 `0xb4eCE…200DF` =
+> TREASURER/owner y desplegador, acct1 `0x9423…5cEF` = admin/minter/pauser, acct2 `0x89Dd…4eBe`
+> = BURNER, acct3 `0xc4d4…dFB41` = RECEPTION; mapa on-chain en
+> [04 · Entorno txbarlovento](../04-Despliegue/09-entorno-txbarlovento.md) §1.6.2). El despliegue
+> **canario** de GCP toma las claves de Secret Manager (`hotel-*-private-key`), nunca del
+> mnemonic clásico.
+
 ## 1. Antes de desplegar: comprobaciones
 
 1. La cadena responde y es la esperada:

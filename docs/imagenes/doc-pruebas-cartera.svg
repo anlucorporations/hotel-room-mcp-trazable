@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-labelledby="pcm-t pcm-d">
+  <title id="pcm-t">Mapa de las pruebas del sistema: qué demuestra cada suite y dónde queda guardada la evidencia</title>
+  <desc id="pcm-d">Árbol de decisión: según se quiera demostrar algo del sistema o de la web con carteras de fuera, se van a las pruebas E2E on-chain, de carga, de recuperación y de accesibilidad, con evidencia en RepoTecnico, o a la batería de carteras de RepoPrueba, con una captura y una línea de registro por caso. Cada rama termina en su manual y, si la batería detecta un problema, deriva en el informe de anomalías con severidad y recomendación.</desc>
+  <defs>
+    <marker id="pcm-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#1A2436"/>
+    </marker>
+  </defs>
+
+  <rect width="1600" height="900" fill="#F7F9FB"/>
+  <rect x="0" y="0" width="1600" height="156" fill="#1A2436"/>
+  <text x="60" y="66" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="24" font-weight="700" fill="#E9C176" letter-spacing="2">09 · PRUEBAS · MAPA DE LAS SUITES</text>
+  <text x="60" y="122" font-family="Fraunces, Georgia, 'Times New Roman', serif" font-size="42" font-weight="700" fill="#FFFFFF">¿Qué prueba demuestra qué?</text>
+
+  <!-- pregunta -->
+  <rect x="620" y="196" width="360" height="88" rx="16" fill="#E6EDF6" stroke="#1A2436" stroke-width="2"/>
+  <text x="800" y="228" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="19" font-weight="700" fill="#000C1E">¿Qué se quiere demostrar?</text>
+  <text x="800" y="254" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" fill="#505F76">(regla ADR-23: cómo se midió</text>
+  <text x="800" y="274" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" fill="#505F76">y dónde queda el resultado)</text>
+
+  <!-- reparto -->
+  <path d="M800 284 V312" fill="none" stroke="#1A2436" stroke-width="3"/>
+  <path d="M370 312 H1230" fill="none" stroke="#1A2436" stroke-width="3"/>
+  <line x1="370" y1="312" x2="370" y2="324" stroke="#1A2436" stroke-width="3" marker-end="url(#pcm-f)"/>
+  <line x1="1150" y1="312" x2="1150" y2="324" stroke="#1A2436" stroke-width="3" marker-end="url(#pcm-f)"/>
+
+  <!-- rama sistema -->
+  <rect x="240" y="330" width="260" height="100" rx="16" fill="#FFFFFF" stroke="#E0E3E5" stroke-width="2"/>
+  <rect x="240" y="348" width="6" height="64" rx="3" fill="#000C1E"/>
+  <text x="370" y="366" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" font-weight="700" fill="#000C1E">Pruebas del sistema</text>
+  <text x="370" y="392" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" fill="#505F76">E2E on-chain · carga ·</text>
+  <text x="370" y="413" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" fill="#505F76">recuperación · accesibilidad</text>
+
+  <line x1="370" y1="430" x2="370" y2="484" stroke="#1A2436" stroke-width="3" marker-end="url(#pcm-f)"/>
+
+  <rect x="240" y="490" width="260" height="100" rx="16" fill="#FFFFFF" stroke="#E0E3E5" stroke-width="2"/>
+  <rect x="240" y="508" width="6" height="64" rx="3" fill="#000C1E"/>
+  <text x="370" y="526" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="17" font-weight="700" fill="#000C1E">Evidencia en</text>
+  <text x="370" y="550" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="16" font-weight="700" fill="#000C1E">RepoTecnico/evidencias/</text>
+  <text x="370" y="576" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" fill="#505F76">guiones, informes y capturas</text>
+
+  <line x1="370" y1="590" x2="370" y2="644" stroke="#1A2436" stroke-width="3" marker-end="url(#pcm-f)"/>
+
+  <rect x="240" y="650" width="260" height="100" rx="16" fill="#E3F5EE" stroke="#2F6B4F" stroke-width="2"/>
+  <text x="370" y="688" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="17" font-weight="700" fill="#065F46">Manuales: 03 · E2E</text>
+  <text x="370" y="712" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="17" font-weight="700" fill="#065F46">y verificación</text>
+  <text x="370" y="737" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" fill="#2F6B4F">tema 03-operacion</text>
+
+  <!-- rama carteras -->
+  <rect x="1020" y="330" width="260" height="100" rx="16" fill="#FFFFFF" stroke="#E0E3E5" stroke-width="2"/>
+  <rect x="1020" y="348" width="6" height="64" rx="3" fill="#7A5A1E"/>
+  <text x="1150" y="366" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="17" font-weight="700" fill="#000C1E">Batería de carteras</text>
+  <text x="1150" y="392" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" fill="#505F76">RepoPrueba: 1009 comprobaciones</text>
+  <text x="1150" y="413" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" fill="#505F76">(44 REQ-WALLET)</text>
+
+  <line x1="1150" y1="430" x2="1150" y2="484" stroke="#1A2436" stroke-width="3" marker-end="url(#pcm-f)"/>
+
+  <rect x="1020" y="490" width="260" height="100" rx="16" fill="#FFFFFF" stroke="#E0E3E5" stroke-width="2"/>
+  <rect x="1020" y="508" width="6" height="64" rx="3" fill="#7A5A1E"/>
+  <text x="1150" y="526" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" font-weight="700" fill="#000C1E">Evidencia en RepoPrueba:</text>
+  <text x="1150" y="550" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" font-weight="700" fill="#000C1E">1 captura + 1 línea por caso</text>
+  <text x="1150" y="576" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" fill="#505F76">resultados.ndjson y capturas/</text>
+
+  <line x1="1150" y1="590" x2="1150" y2="644" stroke="#1A2436" stroke-width="3" marker-end="url(#pcm-f)"/>
+
+  <rect x="1020" y="650" width="260" height="100" rx="16" fill="#E3F5EE" stroke="#2F6B4F" stroke-width="2"/>
+  <text x="1150" y="688" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="17" font-weight="700" fill="#065F46">Manuales: 09 · Pruebas</text>
+  <text x="1150" y="712" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="17" font-weight="700" fill="#065F46">(esta sección)</text>
+  <text x="1150" y="737" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" fill="#2F6B4F">01 · batería · 02 · corrida</text>
+
+  <!-- desvío al informe de anomalías -->
+  <line x1="1280" y1="380" x2="1354" y2="380" stroke="#7A5A1E" stroke-width="3" marker-end="url(#pcm-f)"/>
+  <text x="1317" y="364" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" font-weight="700" fill="#5D4201">detecta</text>
+  <text x="1317" y="418" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" font-weight="700" fill="#5D4201">problema</text>
+  <rect x="1360" y="315" width="200" height="130" rx="16" fill="#FDF3D9" stroke="#7A5A1E" stroke-width="2"/>
+  <text x="1460" y="358" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="17" font-weight="700" fill="#000C1E">Informe de</text>
+  <text x="1460" y="382" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="17" font-weight="700" fill="#000C1E">anomalías</text>
+  <text x="1460" y="412" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" fill="#5D4201">severidad +</text>
+  <text x="1460" y="433" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" fill="#5D4201">recomendación</text>
+
+  <!-- etiquetas de rama -->
+  <text x="395" y="298" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="16" font-weight="700" fill="#2F6B4F">Del sistema</text>
+  <text x="1175" y="298" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="16" font-weight="700" fill="#5D4201">De las carteras</text>
+
+  <!-- franja inferior -->
+  <rect x="0" y="790" width="1600" height="110" fill="#F2F4F6"/>
+  <text x="60" y="830" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" font-weight="700" fill="#505F76" letter-spacing="1.5">QUÉ DEMUESTRA</text>
+  <text x="60" y="862" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="21" font-weight="700" fill="#000C1E">Cómo se midió cada «funciona» (ADR-23)</text>
+
+  <text x="600" y="830" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" font-weight="700" fill="#505F76" letter-spacing="1.5">DÓNDE VIVE</text>
+  <text x="600" y="862" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="21" font-weight="700" fill="#000C1E">Evidencias guardadas, nunca de memoria</text>
+
+  <text x="1110" y="830" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="17" font-weight="700" fill="#505F76" letter-spacing="1.5">SI DETECTA UN PROBLEMA</text>
+  <text x="1110" y="862" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="19" font-weight="700" fill="#000C1E">Severidad y recomendación, sin disfraz</text>
+</svg>

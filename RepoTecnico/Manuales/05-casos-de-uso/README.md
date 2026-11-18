@@ -19,6 +19,16 @@ Son **34 casos de uso** en 9 bloques. No existe CU-03: el antiguo faucet se recl
 > `apps/web/e2e/a11y.spec.ts:44-56`: los CU que cubren esas pantallas lo citan en su sección
 > «Pruebas y evidencia» (CU-02, CU-12, CU-13, CU-14, CU-15, CU-16, CU-41–CU-46).
 
+> **Novedad de vigencia (2026-11-18, por la tarde).** La **batería de pruebas de cartera**
+> (`RepoPrueba/`, 44 requisitos REQ-WALLET, 182 casos, corrida completa) está abierta como fuente de
+> evidencia: 1009/1009 ejecuciones con **0 PASS** (34 FAIL = hallazgo único **H-1**, 960 BLOCKED por
+> dependencias declaradas, 15 N/A; **ninguna transacción se firmó**). El hallazgo **H-1** (el
+> selector de cartera nunca ofrece la opción inyectada por el auto-anuncio EIP-6963 de Coinbase;
+> `apps/web/src/lib/wallet-connectors.ts:132-141`; afecta a REQ-WALLET-03/04) está **ABIERTO** y
+> está citado en los CU-17 y CU-40, sección «Pendiente de confirmar». La corrección sigue
+> **pendiente de confirmar**. Síntesis de la entrega completa (técnica, BD/contratos, cuentas,
+> batería y mejoras): [`docs/INFORME-ENTREGA.md`](../../../docs/INFORME-ENTREGA.md).
+
 ### Bloque 1 · Iniciación y aprovisionamiento
 
 _Antes de vender nada: quién manda, cómo entra y cuánto se queda el hotel._

@@ -84,6 +84,45 @@ Devuelve bytecode (no `0x`). Las discrepancias D-1 y D-2 de este manual quedan r
 > (sección «Registro de reinicio de saldos»). No hay faucet HTTP: fuera de la web, el ETH de prueba
 > se entrega con `cast send` (una clave del pool) o `anvil_setBalance`.
 
+### Sección: Roles verificados on-chain (2026-11-18)
+
+Mapeo completo de las **10 cuentas operativas** de la plataforma, verificado con `cast` contra el
+Anvil global (`http://100.85.239.67:8545`, chainId 31337, contrato Hotel
+`0xC28A41F67436047D26bEa3C167eEd56A9cA80866`):
+
+| Cuenta | Dirección | Rol on-chain | Verificación |
+|---|---|---|---|
+| **acct0** | `0xb4eCE9a93c2d400e4322EfFF9Ae9dA284aD200DF` | **TREASURER_ROLE** · desplegador/tesorería · **`owner()` del contrato** | `cast call "owner()(address)"` + `hasRole` |
+| **acct1** | `0x9423e32e170E36dD5B33819629fB33bdaAA15cEF` | **DEFAULT_ADMIN_ROLE + MINTER_ROLE + PAUSER_ROLE** (y también TREASURER_ROLE, verificado) | `hasRole` por rol |
+| **acct2** | `0x89Dd06d6f8b0CC425Eff702fE7b026e829AB4eBe` | **BURNER_ROLE** | `hasRole` |
+| **acct3** | `0xc4d47529Cf91Fab4dF069D2014C9B11065FdFB41` | **RECEPTION_ROLE** | `hasRole` |
+| **acct4–9** | `0xf100d77F…C828`, `0x2AeC…1f40`, `0xcE6E…C7EC`, `0x4d84…AE3a`, `0x63D6…bFe6`, `0x7fE1…EA51` | **Huéspedes simulados** (sin rol en el contrato) | `hasRole` = `false` |
+
+Matiz verificado: además del mapeo principal, `acct1` **también** porta `TREASURER_ROLE`
+(`hasRole(TREASURER_ROLE, acct1) = true`); el resto de combinaciones consultadas dio `false`.
+
+**Saldos verificados (2026-11-18, tarde):** cada cuenta se repuso a **10 ETH** (la cifra «10.000 ETH»
+citada arriba corresponde, verificada on-chain, a **10 ETH** por cuenta). Al re-verificar, acct1 y
+acct5–9 conservan **10 ETH** exactos; acct0 ≈ 9,999 ETH, acct2 ≈ 9,999 ETH, acct3 ≈ 10 ETH y
+acct4 = 9 ETH (gastos mínimos de gas). Las cuentas del **mnemonic clásico de Anvil** («test…junk»,
+p. ej. `0xf39F…2266`) tienen **0 ETH** en esta cadena: la plataforma no las usa (ver la aclaración
+de mnemonic siguiente).
+
+### Sección: Mnemonic de la plataforma frente al mnemonic clásico de Anvil
+
+- **Cuentas operativas de la plataforma.** Derivan del mnemonic desplegado en
+  `/etc/secure/anvil.env` (vm-blockchain, HD-path `m/44'/60'/0'/0/i`). La copia operativa **fuera del
+  repo** está en `~/.config/hotel-mcp/anvil-accounts.txt` (índices `acct0`…`acct9` con su dirección
+  y clave). **El documento de credenciales con claves y contraseñas está EXCLUIDO del repo: nunca
+  copiar esas claves en los manuales.**
+- **Mnemonic clásico de Anvil («test…junk»).** Solo es válido en **desarrollo local** (un
+  `anvil --chain-id 31337` recién arrancado reparte ETH a sus 10 cuentas clásicas, entre ellas
+  `0xf39F…2266`): allí sigue siendo válido y útil. En el **Anvil global** (cadena vigente) esas
+  cuentas clásicas están a **0 ETH** y **ninguna** de ellas porta rol del contrato: no las uses
+  para operar la plataforma.
+- Registro completo del mapeo y del reinicio de saldos:
+  `RepoTecnico/BaseOperaciones/cuentas_anvil.md`.
+
 ### Sección: Dónde se configuran las direcciones
 
 | Variable | Qué fija | Referencia |

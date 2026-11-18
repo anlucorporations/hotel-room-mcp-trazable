@@ -32,6 +32,11 @@
 - En el hotel real (producción) este botón no existe: no se despliega.
 - Si no ves el botón, es que este entorno no lo tiene configurado.
 - La hora que te dice para volver a pedirlo es la de tu reloj, así que puede ir con unos segundos de diferencia.
+- **Vigencia (2026-11-18):** el grifo del despliegue es un contrato verificado en la cadena, con
+  100 ETH de saldo y 30 ETH por petición. No existe ningún grifo HTTP externo: si el botón no
+  aparece, quien gestiona el entorno puede recargar tu cartera a mano desde la cadena. El dinero de
+  prueba de la red vigente vive en las cuentas de la plataforma y en este grifo; las cuentas
+  «clásicas» de Anvil de los tutoriales están a cero en esta red.
 
 ## Si algo no funciona
 

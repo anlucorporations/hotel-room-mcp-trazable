@@ -10,7 +10,9 @@
 > dispensación (verificado el 2026-11-18 con `cast`). No existe ningún «faucet» HTTP de un
 > proveedor externo: si el botón no aparece, el operador puede recargar tu dirección con `cast send`
 > (una clave del pool de cuentas) o con `anvil_setBalance`; el 2026-11-17 las 10 cuentas del
-> mnemonic de la plataforma se repusieron a 10.000 ETH así.
+> mnemonic de la plataforma se repusieron a 10.000 ETH así (matiz verificado 2026-11-18: la cifra
+> citada corresponde a **10 ETH por cuenta**, saldo re-verificado on-chain; el ETH de prueba de la
+> cadena global vive en esas cuentas, no en las clásicas de Anvil, que están a 0 ETH).
 
 ## Qué hace el sistema
 

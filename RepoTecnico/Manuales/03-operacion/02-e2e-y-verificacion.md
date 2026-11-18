@@ -2,7 +2,9 @@
 
 > **Regla del proyecto**: ninguna afirmación de calidad sin instrumento ni artefacto (ADR-23). Los
 > cinco E2E on-chain (M4–M7 y F8), la prueba de carga y la de recuperación escriben su evidencia en
-> [`../../evidencias/`](../../evidencias).
+> [`../../evidencias/`](../../evidencias); la **quinta suite** (batería de pruebas de cartera de
+> `RepoPrueba/`, añadida el 2026-11-18) escribe la suya en [`../../RepoPrueba/`](../../../RepoPrueba)
+> y tiene tema propio: [09 · Pruebas](../09-pruebas/README.md).
 > **Aviso que no se puede saltar**: **para el worker** antes de lanzar los E2E on-chain. El listener
 > indexa el mismo contrato y **reescribe** las filas que los guiones afirman; con el worker vivo, el
 > E2E de M5 falla con «El índice off-chain queda en CHECKED_IN» sin que haya nada roto en el código.
@@ -244,7 +246,39 @@ creció con el árbol de rutas.)
 `WORKER_BASE_URL` a un puerto muerto (vistas degradadas) y el dashboard exige sesión, así que las
 gráficas y tablas con cifras reales no se escanean.
 
-## 11. Qué **no** está verificado (y por tanto no se declara)
+## 11. Batería de pruebas de cartera (quinta suite — `RepoPrueba/`)
+
+Añadida el 2026-11-18 (`@bateriaPruebas`): la única suite que prueba la dApp **desde el
+navegador** con carteras del mercado (MetaMask, Rabby, Trust, Phantom, WalletConnect y la cartera
+EIP-1193 headless del proyecto con viem) contra la dApp real en producción. 44 requisitos
+REQ-WALLET en Gherkin + EARS con oráculo, 12 ficheros `.feature` (182 casos expandidos),
+trazabilidad bidireccional 44/44 y runner con puerta de aprobación bloqueante.
+
+```bash
+node RepoPrueba/04_script_automatizacion/runner.mjs --dry-run   # plan, sin navegador, sin aprobación
+node RepoPrueba/04_script_automatizacion/runner.mjs             # exige casilla marcada (plan maestro §6)
+```
+
+**Corrida final 2026-11-18 (1009/1009, 0 NOT_RUN)**: **34 FAIL** (todos por el hallazgo **H-1**:
+el selector de cartera nunca ofrece la opción inyectada,
+`apps/web/src/lib/wallet-connectors.ts:131-141`), **960 BLOCKED** por dependencias declaradas
+(builds de MetaMask/Rabby ausentes, Appium/AVD ausente ⇒ android, handlers FASE 4 del runner
+pendientes para firmas y recibo), **15 N/A** (server-side por diseño) y **0 PASS**. **Ninguna
+transacción se firmó** (el runner se detiene de forma segura antes de firmar; cero mutación de
+cadena). Lectura honesta: el único hallazgo real es H-1 (severidad media, dApp, ABIERTO); el resto
+son limitaciones documentadas.
+
+| Dato | Valor documentado |
+|---|---|
+| Alcance | plataformas extension-chrome · desktop (android BLOCKED sin Appium) × carteras del catálogo + cartera del proyecto |
+| Evidencia | [`RepoPrueba/05_resultados/resultados.ndjson`](../../../RepoPrueba/05_resultados/resultados.ndjson) + `RepoPrueba/capturas/` (1 PNG por escenario) |
+| Hallazgo | H-1 (media, dApp) — afecta a REQ-WALLET-03/04; recomendación y estado: [`05_informe_anomalias.md`](../../../05_informe_anomalias.md) |
+| Estado viviente | [`06_estado_ejecucion.md`](../../../06_estado_ejecucion.md) |
+
+Detalle completo (diseño, matriz plataformas × carteras, reglas duras del nodo compartido,
+corrida y cómo re-ejecutar): [09 · Pruebas](../09-pruebas/README.md).
+
+## 12. Qué **no** está verificado (y por tanto no se declara)
 
 - **LCP < 2,5 s en 4G móvil (RNF-01)**: no hay instrumento de medición en el repositorio. **Sin medir**.
 - **Cobertura ≥ 80 %**: no alcanzada; el hueco está localizado y el trinquete impide empeorar

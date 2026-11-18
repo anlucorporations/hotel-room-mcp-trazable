@@ -104,9 +104,16 @@ Dos avisos importantes:
 
 - **Reiniciar Anvil borra el estado de la cadena.** La dirección del contrato vuelve a ser la
   misma, pero las noches, ventas y check-ins anteriores **no**.
+- **Cuidado con las cuentas, según la cadena que uses.** Las cuentas "clásicas" de ejemplo de
+  Anvil (la que empieza por `0xf39F…`) valen **solo para este Anvil local de desarrollo**. En el
+  **Anvil global** del entorno real (la cadena de operación, mismo identificador 31337) **esas
+  cuentas no tienen dinero ni papeles**: están a 0 ETH (comprobado el 2026-11-18). La cadena
+  global usa las cuentas de **la plataforma** (lista operativa fuera del repositorio en
+  `~/.config/hotel-mcp/anvil-accounts.txt`; nunca se copian las claves a los manuales).
 - Alternativa sin arrancar nada: usar el **Anvil global** del entorno real
   (`https://hotel-anvil-proxy-173076294289.europe-west1.run.app`), apuntando `RPC_URL` a esa
-  dirección en tu `.env`.
+  dirección en tu `.env`. Con esa cadena, las cuentas válidas son las de la plataforma, no las
+  del mnemonic clásico.
 
 ## Paso 6 — Crear el fichero `.env`
 
@@ -207,4 +214,5 @@ pnpm test
 
 *Siguiente: [Variables de entorno](01-variables-de-entorno.md) ·
 [Base de datos](02-base-de-datos.md) · Manual técnico:
-[`RepoTecnico/Manuales/02-instalacion/README.md`](../../../RepoTecnico/Manuales/02-instalacion/README.md)*
+[`RepoTecnico/Manuales/02-instalacion/README.md`](../../../RepoTecnico/Manuales/02-instalacion/README.md) ·
+Síntesis de la entrega: [`docs/INFORME-ENTREGA.md`](../../INFORME-ENTREGA.md)*

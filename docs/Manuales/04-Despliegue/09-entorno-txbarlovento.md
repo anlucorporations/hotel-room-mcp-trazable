@@ -2,7 +2,7 @@
 
 > **Para quién**: personal técnico y de operación del Hotel Marina del Sol.
 > **Entorno**: proyecto de Google Cloud `plataforma-txbarlovento` (región `europe-west1`,
-> release vigente **`v4-txblv-8`, de 2026-11-17**), operado por la cuenta `txbarlovento@gmail.com`.
+> release vigente **`v4-txblv-9`, de 2026-11-18**), operado por la cuenta `txbarlovento@gmail.com`.
 > **Regla de seguridad**: aquí solo se nombran los secretos (sus nombres en Secret Manager).
 > Nunca se escribe su contenido ni tokens.
 
@@ -87,14 +87,20 @@ flowchart LR
 
 ### 1.2 — Los servicios de Cloud Run y sus URLs
 
-Release vigente **`v4-txblv-8`** (2026-11-17); URLs estables por servicio:
+Release vigente **`v4-txblv-9`** (2026-11-18); URLs estables por servicio:
 
 | Servicio | Revisión vigente | URL | Cómo saber si está bien |
 |---|---|---|---|
-| web | `hotel-mcp-web-00017-loh` (imagen `web:v4-txblv-8`, 100 % del tráfico) | <https://hotel-mcp-web-173076294289.europe-west1.run.app> | carga y `READY` (postgres/redis/RPC UP) |
+| web | `hotel-mcp-web-00019-jem` (imagen `web:v4-txblv-9`, 100 % del tráfico; manuales y `/ayuda` actualizados en producción) | <https://hotel-mcp-web-173076294289.europe-west1.run.app> | carga y `READY` (postgres/redis/RPC UP) |
 | worker | `hotel-mcp-worker-00025-mez` (imagen `worker:v4-txblv-6`) | <https://hotel-mcp-worker-173076294289.europe-west1.run.app> | `/health` = `ok`, lag 0, `emailDegraded=false` |
 | mcp | `hotel-mcp-mcp-00006-guz` (imagen `mcp:v4-txblv-6`) | <https://hotel-mcp-mcp-173076294289.europe-west1.run.app> | `/health` = `ok` |
 | proxy de la cadena | `hotel-anvil-proxy` | <https://hotel-anvil-proxy-173076294289.europe-west1.run.app> | chainId 31337 y bloques avanzando |
+
+Para **volver atrás en la web**: revisión anterior `hotel-mcp-web-00017-loh`
+(`v4-txblv-8`). El despliegue de `v4-txblv-9` fue **solo de la web** (commit `06e2033`,
+promoción con la doble `update-traffic --to-latest`). Histórico: `v1-txblv` …
+`v4-txblv-8` (la `v4-txblv-8` fue la primera con las 13 rutas de back-office nuevas en la
+suite de accesibilidad).
 
 Detalles sencillos:
 
@@ -167,9 +173,10 @@ hace falta un puente preparado a propósito. Ver «Incidencias».
   - Grifo de pruebas (contrato on-chain): `0x25C1bdB4aeCfe75Dd5e80A62dd46d7146457b476`.
   - Roles: admin/minter/pauser = acct1, quemador = acct2, recepción = acct3.
   Las claves de estas cuentas están fuera del repositorio (archivo local con permisos 600).
-- El 2026-11-17 se reiniciaron los saldos de las 10 cuentas del Anvil a **10.000 ETH** cada una,
-  sin reiniciar el nodo: los contratos del hotel y de subastas quedaron **intactos**
-  (registro en `RepoTecnico/BaseOperaciones/cuentas_anvil.md`).
+- El 2026-11-17 se reiniciaron los saldos de las 10 cuentas del Anvil a **10 ETH cada una**
+  (verificado on-chain el 2026-11-18; la cifra «10.000 ETH» citada al inicio fue una
+  sobrestimación del registro), sin reiniciar el nodo: los contratos del hotel y de subastas
+  quedaron **intactos** (registro en `RepoTecnico/BaseOperaciones/cuentas_anvil.md`).
 - El navegador usa el RPC público del proxy (`hotel-anvil-proxy`), no la red privada.
 
 ### 1.7 — Secretos (nombres, nunca contenido)
@@ -251,7 +258,7 @@ Pasos que se ejecutaron (en orden), y qué dejó cada uno:
 ```mermaid
 flowchart TD
   A[Variables de entorno<br/>proyecto + región + tag] --> B[10-60<br/>APIs, IAM, registro, SQL, secretos]
-  B --> C[f8-build-images.sh --execute<br/>construye 4 imágenes con el tag de release<br/>vigente v4-txblv-8]
+  B --> C[f8-build-images.sh --execute<br/>construye 4 imágenes con el tag de release<br/>vigente v4-txblv-9]
   C --> D[70-deploy-apps.sh<br/>worker → mcp → web]
   D --> E[deploy-monitor.sh<br/>crea/actualiza el vigilante]
   E --> F[Verificar: 3 URLs de salud + bloques avanzando]
@@ -265,14 +272,16 @@ Las 4 imágenes (web, worker, mcp, monitor) se construyen con Cloud Build.
 Por defecto el script **simula**; añade `--execute` para construir de verdad.
 
 Comando real de la release vigente, desde la raíz del repositorio
-(el primer despliegue histórico usó el tag `v1-txblv`; el patrón es el mismo):
+(el primer despliegue histórico usó el tag `v1-txblv`; el patrón es el mismo.
+El despliegue de `v4-txblv-9` fue **solo de la web** — para redesplegar worker, mcp o
+monitor sigue el mismo patrón con el tag vigente):
 
 ```bash
 GCP_PROJECT_ID=plataforma-txbarlovento GCP_REGION=europe-west1 \
 GCP_CHAIN_ID=31337 \
 GCP_CHAIN_RPC_URL=https://hotel-anvil-proxy-173076294289.europe-west1.run.app \
 GCP_WEB_URL=https://hotel-mcp-web-173076294289.europe-west1.run.app \
-GCP_IMAGE_TAG=v4-txblv-8 \
+GCP_IMAGE_TAG=v4-txblv-9 \
 bash infra/gcp/f8-build-images.sh --execute
 ```
 
@@ -294,7 +303,7 @@ GCP_PROJECT_ID=plataforma-txbarlovento GCP_PROJECT_NUMBER=173076294289 \
 GCP_REGION=europe-west1 GCP_CHAIN_ID=31337 \
 GCP_CHAIN_RPC_URL=https://hotel-anvil-proxy-173076294289.europe-west1.run.app \
 GCP_WEB_URL=https://hotel-mcp-web-173076294289.europe-west1.run.app \
-GCP_IMAGE_TAG=v4-txblv-8 GCP_ADMIN_EMAIL=txbarlovento@gmail.com \
+GCP_IMAGE_TAG=v4-txblv-9 GCP_ADMIN_EMAIL=txbarlovento@gmail.com \
 GCP_SMTP_MODE=live GCP_SMTP_USER=api \
 GCP_SMTP_FROM="Hotel Marina del Sol <reservas@demomailtrap.co>" \
 ENABLE_BURN_SCHEDULER=1 ENABLE_RELAYER_BURN=1 \
@@ -428,7 +437,7 @@ El `/health` del worker debe decir: `ok`, `lag 0` (la cadena está al día) y
    GCP_REGION=europe-west1 GCP_CHAIN_ID=31337 \
    GCP_CHAIN_RPC_URL=https://hotel-anvil-proxy-173076294289.europe-west1.run.app \
    GCP_WEB_URL=https://hotel-mcp-web-173076294289.europe-west1.run.app \
-   GCP_IMAGE_TAG=v4-txblv-8 GCP_ADMIN_EMAIL=txbarlovento@gmail.com GCP_SMTP_MODE=live \
+   GCP_IMAGE_TAG=v4-txblv-9 GCP_ADMIN_EMAIL=txbarlovento@gmail.com GCP_SMTP_MODE=live \
    GCP_SMTP_USER=api GCP_SMTP_FROM="Hotel Marina del Sol <reservas@hotelmarinadelsol.es>" \
    ENABLE_BURN_SCHEDULER=1 ENABLE_RELAYER_BURN=1 \
    bash infra/gcp/70-deploy-apps.sh --only=worker
@@ -467,6 +476,13 @@ El `/health` del worker debe decir: `ok`, `lag 0` (la cadena está al día) y
   `vm-databases`, web máximo 3 instancias): dimensionadas para piloto, no para carga real.
 - **Sin copia de seguridad automática** de la base de datos: el respaldo es por
   volcados manuales hacia bucket y el cron que los automatice está **pendiente de confirmar**.
+- **Pendientes abiertos de la release** (declarados en el informe de entrega
+  [`docs/INFORME-ENTREGA.md`](../../INFORME-ENTREGA.md)): el cron de volcados de base de
+  datos (arriba), el manual completo de subastas (el código rota `/admin/subastas` como CU-48
+  sin manual propio), la limpieza de PDF del reparto antiguo de suites (7→5) y el hallazgo
+  **H-1** de la batería de cartera: **la opción de conectar ciertas carteras (las inyectadas,
+  sin anuncio) no aparece en el selector de la web** — ver
+  [09 · Pruebas → 02 · Corrida y hallazgos](../09-pruebas/02-corrida-hallazgos.md).
 
 Diferencias con el entorno antiguo (`hotel-mcp`) en una línea: el nuevo es
 propiedad de `txbarlovento@gmail.com` (el antiguo quedó inaccesible), usa Anvil
@@ -534,6 +550,8 @@ primer día, y aquí se **creó** el vigilante (el antiguo lo heredaba).
 
 *Versión literal del manual técnico `RepoTecnico/Manuales/04-Despliegue/09-entorno-txbarlovento.md`
 · Fase 5 (Manuales) · 2026-11-12 · valores reales del entorno `plataforma-txbarlovento` ·
-actualizado a la release vigente `v4-txblv-8` (2026-11-17): BD en PostgreSQL 18 en Docker
+actualizado a la release vigente `v4-txblv-9` (2026-11-18, despliegue solo web:
+`hotel-mcp-web-00019-jem`, manuales y `/ayuda` en producción): BD en PostgreSQL 18 en Docker
 (`vm-databases`, 10.140.0.2:5433), asistente IA `opencode`, grifo on-chain y despliegue
-canario con doble promoción de tráfico.*
+canario con doble promoción de tráfico · pendientes abiertos declarados en
+[`docs/INFORME-ENTREGA.md`](../../INFORME-ENTREGA.md).*

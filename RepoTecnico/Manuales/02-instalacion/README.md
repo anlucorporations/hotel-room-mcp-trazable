@@ -132,9 +132,24 @@ Puertos que deben quedar libres: **8545** (Anvil), **5432** (PostgreSQL), **6379
    Debe devolver `31337` y 10.000 ETH en la cuenta 0. **Reiniciar Anvil borra el estado**; la
    dirección del contrato vuelve a ser la determinista, pero el contenido **no**.
 
+   > ⚠️ **Esas cuentas del mnemonic clásico de Anvil (`test…junk`: `0xf39F…92266`,
+   > `0x7099…79C8`, `0x3C44…93BC`, `0x90F7…b906`…) valen SOLO para este Anvil LOCAL de
+   > desarrollo.** En el **Anvil global** de `vm-blockchain` (la cadena de operación, misma
+   > chainId 31337) **NO tienen fondos ni roles**: sus cuentas están a 0 ETH (verificado con
+   > `cast` el 2026-11-18). La cadena global usa las cuentas derivadas del **mnemonic de la
+   > plataforma** (`/etc/secure/anvil.env` en `vm-blockchain`; lista operativa en
+   > `~/.config/hotel-mcp/anvil-accounts.txt`, fuera del repo): acct0 `0xb4eCE9a93c2d400e4322EfFF9Ae9dA284aD200DF`
+   > = TREASURER/owner · acct1 `0x9423e32e170E36dD5B33819629fB33bdaAA15cEF` = DEFAULT_ADMIN + MINTER +
+   > PAUSER · acct2 `0x89Dd06d6f8b0CC425Eff702fE7b026e829AB4eBe` = BURNER · acct3
+   > `0xc4d47529Cf91Fab4dF069D2014C9B11065FdFB41` = RECEPTION · acct4–9 = huéspedes simulados.
+   > Mapa de roles on-chain:
+   > [03 · Entorno txbarlovento](../04-Despliegue/09-entorno-txbarlovento.md) §1.6.2.
+
    Alternativa sin arrancar nada: usar el **Anvil global** de la VM `vm-blockchain`
    (Tailscale `100.85.239.67:8545`) apuntando `RPC_URL` a
    `https://hotel-anvil-proxy-173076294289.europe-west1.run.app` (la misma que usa el despliegue).
+   Con esa cadena, las cuentas válidas son las de la plataforma (bloque de arriba), no las del
+   mnemonic clásico.
 
 ## 6. Crear el `.env`
 

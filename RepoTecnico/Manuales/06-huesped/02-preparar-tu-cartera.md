@@ -28,6 +28,17 @@ contrato `0x25C1bdB4aeCfe75Dd5e80A62dd46d7146457b476`
 (`packages/shared/deployments/31337.json:7`). El grifo tiene un límite de una petición cada 24 horas
 (`packages/shared/src/constants.ts:61`).
 
+> **Dónde está el ETH de prueba (aclaración 2026-11-18).** En la cadena GLOBAL (Anvil de
+> `vm-blockchain`, la vigente), el ETH de prueba está en las **cuentas del mnemonic de la
+> plataforma** (`acct0`–`acct9`, repuestas a 10 ETH cada una el 2026-11-17; verificado on-chain el
+> 2026-11-18, registro en `RepoTecnico/BaseOperaciones/cuentas_anvil.md` y copia de claves fuera del
+> repo en `~/.config/hotel-mcp/anvil-accounts.txt`): **no** en las cuentas clásicas de Anvil
+> («test…junk», p. ej. `0xf39F…2266`), que en la cadena global están a 0 ETH. El mnemonic clásico
+> solo sirve en **desarrollo local** (un `anvil` recién arrancado), donde sigue siendo válido. El
+> grifo on-chain sigue vigente: saldo 100 ETH y 30 ETH por dispensación (verificado con `cast` el
+> 2026-11-18); no hay ningún faucet HTTP. Para recargar a un huésped sin la web: `cast send` desde
+> una clave del pool o `anvil_setBalance`.
+
 ## Recorrido real
 
 1. El huésped abre cualquier página pública del hotel. En la cabecera, a la derecha, está el botón del menú de cuenta y billetera (`apps/web/src/components/layout/SiteHeader.tsx:168`).

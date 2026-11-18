@@ -141,6 +141,7 @@
 | Sesión caducada al usar el menú | `expired`; se limpia el usuario y se pide volver a entrar | `apps/web/src/components/admin/useAdminSession.ts:148` |
 | Clic fuera del panel | el velo lo cierra sin capturar foco | `apps/web/src/components/wallet/WalletMenu.tsx:158` |
 | `Escape` con el panel abierto | se cierra y el foco vuelve al botón | `apps/web/src/components/wallet/WalletMenu.tsx:82` |
+| Cartera inyectada SIN anuncio EIP-6963 y «Conectar» | la entrada Conectar abre el selector y **la opción inyectada nunca aparece** (hallazgo abierto H-1, ver §7) | `apps/web/src/components/wallet/WalletMenu.tsx:97`; `apps/web/src/lib/wallet-connectors.ts:132`–`:141` |
 
 ## 6. Pruebas y evidencia
 
@@ -162,6 +163,16 @@
 
 ## 7. Pendiente de confirmar
 
+- **Hallazgo H-1 (severidad MEDIA, ABIERTO, batería de cartera 2026-11-18).** La entrada «Conectar»
+  de este menú delega en el selector de cartera (`WalletChooser`, montado desde
+  `apps/web/src/components/wallet/WalletMenu.tsx:259`), y ese selector **nunca ofrece la opción de
+  cartera inyectada**: el conector Coinbase ya declarado se auto-anuncia por EIP-6963 y
+  `visibleWalletConnectors` (`apps/web/src/lib/wallet-connectors.ts:132`–`:141`, invocado en
+  `WalletMenu.tsx:97`) oculta el respaldo `injected()` declarado al contar ese auto-anuncio como
+  «descubrimiento». El usuario con MetaMask normal conecta igualmente (por su propio anuncio); el
+  camino roto es el de carteras inyectadas sin anuncio (webviews móviles, carteras antiguas). Detalle
+  completo y recomendación en el CU-17 §7 y en `05_informe_anomalias.md` (raíz del repo); afecta a
+  **REQ-WALLET-03/04** de la batería de cartera. **Pendiente de confirmar** la corrección.
 - El Gherkin del incremento pide que el owner vea «Seguridad, Usuarios, Roles y Salir»
   (`RepoTecnico/incremento_v3/casos_uso_incremento.md:39`). El código real añade **antes** de esas
   entradas los accesos a las cuatro suites y el encabezado «Tus suites» (D-77), que no aparecen en

@@ -16,6 +16,29 @@
 > datos; la capa de persistencia vigente es **PostgreSQL 18 en Docker** en `vm-databases`
 > (10.140.0.2:5433), no Cloud SQL.
 >
+> **Actualización de vigencia (2026-11-18, release v4-txblv-9).** Se ejecutó la **batería de pruebas
+> de cartera** ([`../RepoPrueba/`](../RepoPrueba/), corrida del 2026-11-18): **1009/1009
+> ejecuciones** (0 `NOT_RUN`) — **34 FAIL** (6 casos únicos: REQ-WALLET-03_E1 y REQ-WALLET-04_E1–E5;
+> la cifra de «14 casos únicos» difundida no reproduce contra `05_resultados/resultados.ndjson`,
+> pendiente de confirmar su origen), **960 BLOCKED** (dependencias declaradas: builds
+> descomprimidos de MetaMask/Rabby ausentes, Appium/AVD ausente ⇒ Android BLOCKED, y handlers FASE 4
+> del runner pendientes para firmas y recibo), 15 N/A y 0 PASS. **Ninguna transacción llegó a
+> firmarse**: el runner se detiene de forma segura antes y no hubo mutación de cadena. El único
+> resultado con contenido real es el **hallazgo H-1 (ABIERTO, severidad MEDIA, dApp)**: la opción de
+> conexión por **cartera inyectada sin anuncio EIP-6963** es hoy **INOPERANTE** en la dApp — el
+> conector Coinbase, ya declarado por la web, se auto-anuncia por EIP-6963 y
+> `visibleWalletConnectors` (`apps/web/src/lib/wallet-connectors.ts:136-141`) oculta el respaldo
+> `injected` «por descubrimiento», con o sin `window.ethereum`; el selector solo ofrece Coinbase y
+> WalletConnect (detalle y recomendación en CU-17). Evidencia de la batería: matriz de trazabilidad
+> bidireccional 44/44 ([`../RepoPrueba/03_features/matriz_trazabilidad.md`](../RepoPrueba/03_features/matriz_trazabilidad.md))
+> y resultados crudos ([`../RepoPrueba/05_resultados/resultados.ndjson`](../RepoPrueba/05_resultados/resultados.ndjson));
+> el informe de anomalías (`RepoPrueba/05_informe_anomalias.md`) y el estado viviente
+> (`RepoPrueba/06_estado_ejecucion.md`) están referenciados por
+> [`INFORME-ENTREGA.md`](./INFORME-ENTREGA.md) y
+> [`../RepoPrueba/00_PLAN_MAESTRO.md`](../RepoPrueba/00_PLAN_MAESTRO.md) pero **no se localizan en el
+> árbol actual — pendiente de confirmar** (verificado 2026-11-18). La síntesis de entrega es
+> [`INFORME-ENTREGA.md`](./INFORME-ENTREGA.md); ver también §11.
+>
 > **Convenciones**
 > - **Gherkin** (`Dado / Cuando / Entonces / Y`): `Dado` = contexto/estado previo,
 >   `Cuando` = **una** acción/evento, `Entonces` = resultado **observable**.
@@ -964,6 +987,20 @@ Escenario: Red incorrecta
 - Si la red activa no coincide con la del proyecto, entonces el sistema deberá bloquear la firma y solicitar el cambio de red.
 - El sistema deberá mostrar el estado de cada transacción: pendiente, confirmada o revertida.
 
+> **Nota de hallazgo H-1 (ABIERTO · severidad MEDIA · dApp · 2026-11-18).** Los criterios Gherkin y
+> EARS anteriores se conservan tal como fueron aceptados; esta nota no los modifica. La vía del
+> flujo 17a (cartera inyectada sin anuncio EIP-6963, respaldo `injected`) es hoy **INOPERANTE** en la
+> dApp cuando algún conector ya declarado se auto-anuncia por EIP-6963: el conector Coinbase lo hace
+> siempre y `visibleWalletConnectors` (`apps/web/src/lib/wallet-connectors.ts:136-141`) oculta en ese
+> caso el conector `injected` «por descubrimiento», tenga o no el entorno `window.ethereum`. En la
+> práctica el selector de cartera solo ofrece Coinbase y WalletConnect: quien usa MetaMask normal
+> conecta igualmente (por su propio anuncio EIP-6963), pero el camino de **carteras inyectadas sin
+> anuncio** (webviews móviles, carteras antiguas, la cartera headless de pruebas) queda sin opción en
+> el chooser. Correlato empírico: los 34 FAIL de la batería de cartera se concentran en 6 casos
+> únicos (REQ-WALLET-03_E1 y REQ-WALLET-04_E1–E5). Recomendación (pendiente de cerrar): la
+> deduplicación no deberá contar el auto-anuncio de conectores ya declarados por la web como
+> «descubrimiento» a la hora de ocultar el respaldo `injected`.
+
 ---
 
 ## 8. Utilidades del entorno de pruebas (no producto)
@@ -979,7 +1016,12 @@ Escenario: Red incorrecta
 > vigente **`0x25C1bdB4aeCfe75Dd5e80A62dd46d7146457b476`** (registro
 > `packages/shared/deployments/31337.json`): la web lo firma directamente contra el contrato
 > (`dispense()`), sin endpoint HTTP intermedio. Verificado on-chain el 2026-11-18: código
-> desplegado, saldo del grifo 100 ETH y `amount()` = 30 ETH por dispensación. Alternativas de
+> desplegado, saldo del grifo 100 ETH y `amount()` = 30 ETH por dispensación. **Re-verificación
+> puntual (2026-11-18, ~23:24 UTC, `cast` contra el Anvil global 31337):** mismo contrato
+> `0x25C1bdB4…b476`, `amount()` = 30 ETH, `lowThreshold()` = 150 ETH, `cooldown()` = 86 400 s,
+> saldo del grifo 100 ETH y `owner()` = `0xb4eCE9a93c2d400e4322EfFF9Ae9dA284aD200DF` (cuenta 0 del
+> mnemonic de la plataforma según el mapa de cuentas de la entrega). Sin cambios de fondo: los
+> criterios de CU-PR-01 siguen vigentes tal cual. Alternativas de
 > financiación fuera de la web: `cast send` desde una clave del pool de cuentas o
 > `anvil_setBalance` por administración (el 2026-11-17 las 10 cuentas del mnemonic de la
 > plataforma se repusieron a 10.000 ETH con `anvil_setBalance`, sin reset del nodo; los contratos
@@ -1076,3 +1118,21 @@ Escenario: Financiación alternativa sin la web
 > una utilidad de pruebas (CU-PR-01), no a un CU de producto. RNF-16 (estrategia de
 > pruebas) y RNF-21 (mantenibilidad/runbook) son requisitos de proceso/documentales: se
 > verifican en el plan de pruebas y en la entrega, no como CU de comportamiento.
+
+---
+
+## 11. Evidencia y documentos de entrega (referencias cruzadas)
+
+> Añadido el 2026-11-18. Esta sección no introduce criterios nuevos: enlaza la evidencia que
+> soporta los casos de uso de conexión de cartera (CU-17) y del faucet (§8 / CU-PR-01).
+
+- **Batería de pruebas de cartera** — [`../RepoPrueba/`](../RepoPrueba/), corrida del 2026-11-18
+  (1009/1009 ejecuciones; 0 transacciones firmadas):
+  - Requisitos con oráculo (Gherkin+EARS): [`../RepoPrueba/02_requisitos_ears.md`](../RepoPrueba/02_requisitos_ears.md) — 44 REQ-WALLET.
+  - Features: `../RepoPrueba/03_features/` — 12 ficheros `.feature`.
+  - Matriz de trazabilidad bidireccional 44/44: [`../RepoPrueba/03_features/matriz_trazabilidad.md`](../RepoPrueba/03_features/matriz_trazabilidad.md).
+  - Runner con puerta de aprobación y cartera EIP-1193 inyectable (viem): [`../RepoPrueba/04_script_automatizacion/runner.mjs`](../RepoPrueba/04_script_automatizacion/runner.mjs) (plan maestro con aprobación bloqueante en [`../RepoPrueba/00_PLAN_MAESTRO.md`](../RepoPrueba/00_PLAN_MAESTRO.md)).
+  - Resultados crudos: [`../RepoPrueba/05_resultados/resultados.ndjson`](../RepoPrueba/05_resultados/resultados.ndjson) — 34 FAIL (6 casos únicos), 960 BLOCKED, 15 N/A, 0 PASS.
+  - Informe de anomalías no técnico (`../RepoPrueba/05_informe_anomalias.md`) y estado viviente (`../RepoPrueba/06_estado_ejecucion.md`): referenciados por la entrega, **no localizados en el árbol a la fecha de verificación — pendiente de confirmar**.
+- **Síntesis de entrega** — [`INFORME-ENTREGA.md`](./INFORME-ENTREGA.md): técnica, estructura, BD/contratos, cuentas operativas, inyección, casos de uso, batería de cartera y mejoras pendientes.
+- **Hallazgo H-1** (ABIERTO, severidad MEDIA, dApp): nota en CU-17 y en la actualización de vigencia del preámbulo; afecta a REQ-WALLET-03/04.

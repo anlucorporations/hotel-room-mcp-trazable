@@ -17,15 +17,23 @@
 | [02 · Base de datos](02-instalacion/02-base-de-datos.md) | Operación, desarrollo | Esquema de 13 tablas, migraciones ordenadas, respaldo y restauración |
 | [03 · Operación diaria](03-operacion/README.md) | Quien arranca y vigila el sistema | Orden de arranque, salud, diagnóstico rápido y rutinas |
 | [03 · Despliegue y redespliegue](03-operacion/01-despliegue-y-redespliegue.md) | Responsable técnico | Despliegue canónico, bootstrap de roles, verificación con `cast`, redespliegue |
-| [03 · E2E y verificación](03-operacion/02-e2e-y-verificacion.md) | Ingeniería, auditoría | Los cuatro E2E on-chain, la carga y la recuperación, con su evidencia |
+| [03 · E2E y verificación](03-operacion/02-e2e-y-verificacion.md) | Ingeniería, auditoría | Los cinco E2E on-chain, la carga y la recuperación, con su evidencia; y la quinta suite: la batería de pruebas de cartera |
 | [03 · Incidentes](03-operacion/03-incidentes.md) | Guardia, operación | Runbook: síntoma → diagnóstico → acción → qué NO hacer |
 | [04 · Mantenimiento](04-mantenimiento/README.md) | Ingeniería | Dónde se toca cada cosa, cómo se añade migración/ruta/prueba y qué guardianes hay |
 | [04 · Seguridad](04-mantenimiento/01-seguridad.md) | Ingeniería, seguridad | Autenticación, roles, firma EIP-712, secretos y respuesta a una filtración |
 | [04 · Rendimiento y cobertura](04-mantenimiento/02-rendimiento-y-cobertura.md) | Ingeniería, dirección técnica | Cómo se mide, qué se ha medido de verdad y qué huecos están declarados |
-| [05 · Casos de uso](05-casos-de-uso/README.md) | Ingeniería, producto, auditoría | Los **34 casos de uso** uno a uno, en orden de iniciación, contra el código real (34 manuales en 9 bloques) |
+| [05 · Casos de uso](05-casos-de-uso/README.md) | Ingeniería, producto, auditoría | Los **34 casos de uso** uno a uno, en orden de iniciación, contra el código real (34 manuales en 9 bloques; el código rota `/admin/subastas` como **CU-48** sin manual propio — pendiente) |
 | [05 · Brief del equipo](05-casos-de-uso/00-BRIEF-equipo-manuales.md) | Quien escriba o revise un manual | Reglas de estilo, plantillas, paleta de infografías y catálogo canónico de los 34 CU |
 | [04 · Despliegue · Entorno txbarlovento](04-Despliegue/09-entorno-txbarlovento.md) | Responsable técnico, operación | Arquitectura y despliegue del entorno GCP `plataforma-txbarlovento` (release vigente `v4-txblv-8`, cadena Anvil 31337 vía proxy, PG18 en Docker en `vm-databases`, asistente opencode, correo live, inyección) |
 | [07 · Suites vNext](07-suites-vnext/README.md) | Personal del hotel, soporte e ingeniería | Mantenimiento y terminal, ama de llaves y suministros, daños y reclamaciones, gobernanza/firmas y recepción vNext (F4–F10) |
+| [09 · Pruebas](09-pruebas/README.md) | Ingeniería, QA Web3, auditoría | Índice de TODAS las suites (E2E on-chain, carga, DR, a11y y batería de cartera) y tema dedicado a la **batería de pruebas de cartera** (`RepoPrueba/`): diseño, corrida 1009/1009 y hallazgo H-1 |
+
+## Síntesis de entrega
+
+La vista de conjunto de TODA la entrega (técnica, estructura, BD/contratos, cuentas operativas,
+inyección, CU, batería de cartera y mejoras) está en el informe final:
+[`docs/INFORME-ENTREGA.md`](../../docs/INFORME-ENTREGA.md). Los manuales lo enlazan como síntesis; el
+detalle vivo sigue siendo este árbol y [`../estado_proyecto.md`](../estado_proyecto.md).
 
 ## Requisitos previos (para cualquier manual)
 
@@ -54,6 +62,7 @@ Detalle de entornos y variables: [`../entornos_globales.md`](../entornos_globale
 | Desplegar el contrato por primera vez | [03 · Despliegue y redespliegue](03-operacion/01-despliegue-y-redespliegue.md) |
 | Cambiar el contrato (el contrato es inmutable) | [03 · Despliegue y redespliegue](03-operacion/01-despliegue-y-redespliegue.md) § Redespliegue |
 | Ejecutar los E2E on-chain y leer su evidencia | [03 · E2E y verificación](03-operacion/02-e2e-y-verificacion.md) |
+| Ejecutar la batería de pruebas de cartera o leer sus hallazgos | [09 · Pruebas](09-pruebas/README.md) ([01 · Batería](09-pruebas/01-bateria-cartera.md) · [02 · Corrida y hallazgos](09-pruebas/02-corrida-hallazgos.md)) |
 | Atender una alerta o un servicio caído | [03 · Incidentes](03-operacion/03-incidentes.md) |
 | Arrancar/parar el sistema y comprobar salud | [03 · Operación diaria](03-operacion/README.md) |
 | Añadir una ruta de API protegida o una prueba | [04 · Mantenimiento](04-mantenimiento/README.md) |

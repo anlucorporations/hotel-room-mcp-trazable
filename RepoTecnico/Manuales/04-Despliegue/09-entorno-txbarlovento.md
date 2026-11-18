@@ -3,18 +3,23 @@
 > **Proyecto**: `hotel-room-mcp-trazable` · **Entorno**: GCP `plataforma-txbarlovento`
 > (nº `173076294289`, región `europe-west1`, sin organización padre, facturación
 > `01E9E1-5892F8-EC5643`, cuenta de responsable `txbarlovento@gmail.com`).
-> **Fecha**: 2026-11-12 (creación) · **Release vigente**: `v4-txblv-8` (2026-11-17) · **Estado**: completo y operativo.
+> **Fecha**: 2026-11-12 (creación) · **Release vigente**: `v4-txblv-9` (2026-11-18) · **Estado**: completo y operativo.
 >
-> **Release vigente v4-txblv-8** (fuente:
-> [`estado_proyecto.md`](../../estado_proyecto.md) § 2026-11-17):
+> **Release vigente v4-txblv-9** (fuente:
+> [`estado_proyecto.md`](../../estado_proyecto.md) § «2026-11-18 — Publicación de los manuales en
+> producción»; verificación de revisiones con `gcloud run services describe` el 2026-11-18):
 >
 > | Componente | Servicio / revisión | Imagen | Tráfico |
 > |---|---|---|---|
-> | web | `hotel-mcp-web-00017-loh` | `web:v4-txblv-8` (superficie AdminLTE ampliada + 13 rutas admin nuevas en `e2e/a11y.spec.ts`) | **100 %** |
+> | web | `hotel-mcp-web-00019-jem` | `web:v4-txblv-9` (manuales y `/ayuda` actualizados en producción) | **100 %** |
 > | worker | `hotel-mcp-worker-00025-mez` | `worker:v4-txblv-6` | **100 %** |
 > | mcp | `hotel-mcp-mcp-00006-guz` | `mcp:v4-txblv-6` | **100 %** |
 > | monitor | `hotel-mcp-monitor-00002-xsc` | `monitor:v4-txblv-3` (worker pool, sin HTTP) | — |
 >
+> Rollback de la web: revisión anterior `hotel-mcp-web-00017-loh` (`v4-txblv-8`). Histórico de
+> releases: `v1-txblv` … `v4-txblv-8` (`v4-txblv-8` fue la primera con las 13 rutas admin nuevas
+> en `e2e/a11y.spec.ts`); el despliegue de `v4-txblv-9` fue **solo web** (commit `06e2033`,
+> Cloud Build `5d672031`, promoción con doble `update-traffic --to-latest`).>
 > El despliegue canónico es **canario** (`70-deploy-apps.sh --canary`, revisión sin tráfico con
 > etiqueta `canary`) + promoción con **DOBLE**
 > `gcloud run services update-traffic <servicio> --region=europe-west1 --to-latest` (patrón
@@ -215,7 +220,7 @@ número de bloque avanzando.
 
 `infra/gcp/30-artifact-registry.sh` crea el repositorio Docker `hotel-mcp` en la región:
 `europe-west1-docker.pkg.dev/plataforma-txbarlovento/hotel-mcp`. Las cuatro imágenes de cada
-release viven ahí con el tag de release (histórico `v1-txblv`; **vigente** `v4-txblv-8` en web y
+release viven ahí con el tag de release (histórico `v1-txblv`; **vigente** `v4-txblv-9` en web y
 `v4-txblv-6` en worker, mcp y monitor).
 
 #### Sub-sección 1.7.2 — Secretos reales del proyecto
@@ -316,7 +321,7 @@ Cloud Build (`infra/docker/cloudbuild.yaml`) leyendo el registro vigente de
   `/subastas` lo indica. **En este entorno SÍ existe**: `NightAuction`
   `0x74Cfa4576797Ca3430F6bF236BcBb251DF4a9b1e`, bloque `112785`; la web vigente la lleva inyectada.
 
-#### Sub-sección 2.2.2 — Ejecución en la release `v1-txblv` (histórico; el patrón es el mismo con `GCP_IMAGE_TAG=v4-txblv-8`)
+#### Sub-sección 2.2.2 — Ejecución en la release `v1-txblv` (histórico; el patrón es el mismo con `GCP_IMAGE_TAG=v4-txblv-9`)
 
 4/4 builds SUCCESS con tag `v1-txblv`. Comando patrón:
 
@@ -571,6 +576,12 @@ real. Alternativa pendiente de arreglar: el job `hotel-mcp-inject-data` requiere
 - **BD sin backup automático**: al salir de Cloud SQL se perdió su backup gestionado; el
   respaldo es por **dumps hacia bucket** y el cron que los automatiza está **pendiente de
   confirmar** (§1.4.1).
+- **Pendientes abiertos de la release** (declarados en el informe de entrega
+  [`docs/INFORME-ENTREGA.md`](../../../docs/INFORME-ENTREGA.md)): cron de dumps de BD a bucket
+  (arriba), manual completo de subastas (el código rota `/admin/subastas` como CU-48 sin manual),
+  limpieza de PDF del split antiguo de suites (7→5) y el hallazgo **H-1** de la batería de
+  cartera (el selector no ofrece la opción inyectada,
+  [09 · Pruebas → 02 · Corrida y hallazgos](../09-pruebas/02-corrida-hallazgos.md)).
 
 #### Sub-sección 3.6.2 — Diferencias frente al entorno original (`hotel-mcp`)
 
@@ -699,6 +710,6 @@ en `8100–8999`.
 ---
 
 *Manual técnico del entorno `plataforma-txbarlovento` · Fase 5 (Manuales) · 2026-11-12 ·
-actualizado a la release vigente `v4-txblv-8` (2026-11-17) ·
+actualizado a la release vigente `v4-txblv-9` (2026-11-18) ·
 fuentes: `RepoTecnico/estado_proyecto.md`, `RepoTecnico/BaseOperaciones/estado_inyeccion.md`,
 `infra/gcp/*.sh`, `infra/docker/anvil-proxy/*`, `packages/shared/deployments/31337.json`.*

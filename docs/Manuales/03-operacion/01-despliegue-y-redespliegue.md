@@ -5,6 +5,17 @@
 > **El contrato es inmutable**: si cambian las reglas, **no se actualiza**, se **redespliega** con
 > una dirección nueva y se actualiza el registro. No hay mecanismo de actualización en caliente.
 
+> ⚠️ **Las cuentas cambian según la cadena.** Las "cuenta 0/1/2/3" y las claves de ejemplo que
+> cita este manual (y las de las pruebas E2E M4–M7) son del **mnemonic clásico de Anvil
+> (`test…junk`) y valen SOLO contra un Anvil LOCAL de desarrollo** — en la cadena **GLOBAL** del
+> entorno real están a 0 ETH y sin papeles (comprobado con `cast` el 2026-11-18). Para desplegar u
+> operar sobre el Anvil global se usan las cuentas de **la plataforma** (acct0 `0xb4eCE…200DF` =
+> tesorero/dueño y desplegador, acct1 `0x9423…5cEF` = admin/mintear/pausar, acct2 `0x89Dd…4eBe` =
+> quemar, acct3 `0xc4d4…dFB41` = recepción; mapa on-chain en
+> [04 · Entorno txbarlovento](../04-Despliegue/09-entorno-txbarlovento.md)). El despliegue
+> **canario** de Google Cloud toma las claves del **gestor de secretos** (`hotel-*-private-key`),
+> nunca del mnemonic clásico. **Las claves reales nunca se copian a los manuales.**
+
 ## Empezar en 5 minutos
 
 Publicar el contrato tiene 4 pasos (detalles debajo):
