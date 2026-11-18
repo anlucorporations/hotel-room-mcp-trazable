@@ -193,33 +193,54 @@ Leídos de `01_analisis_proyecto.md` §9 y `02_requisitos_ears.md` §3:
 ## 7. RESULTADOS (estado viviente)
 
 > Corrida FASE 5 autorizada el 2026-11-18 (casillas extension-chrome y desktop marcadas en §6).
-> **Corte de esta actualización: 2026-11-18 12:05 (UTC-4) — la corrida SIGUE EN CURSO**; el
-> registro vivo es `05_resultados/resultados.ndjson` y los parciales de depuración
-> (`resultados.parcal-1..6.ndjson`) NO cuentan. Estados: PASS · FAIL · BLOCKED (dependencia
-> faltante) · N/A (por diseño) · NOT_RUN (aún en cola).
+> **COMPLETADA: 2026-11-18 17:36 (UTC-4) · 1009/1009 ejecuciones**. Registro vivo:
+> `05_resultados/resultados.ndjson`; parciales de depuración NO cuentan.
 
-**Totales a corte** (plan total: 1009 ejecuciones): PASS 0 ·
-FAIL 12 · BLOCKED 24 ·
-N/A 0 · NOT_RUN 973 (registradas 36).
+**Totales finales**: PASS 0 · FAIL 34 ·
+BLOCKED 960 · N/A 15 ·
+NOT_RUN 0.
 
 | Plataforma × Cartera | PASS | FAIL | BLOCKED | N/A |
 |---|---:|---:|---:|---:|
+| android × metamask-movil | 0 | 0 | 4 | 0 |
+| android × phantom-movil | 0 | 0 | 4 | 0 |
+| android × rabby-movil | 0 | 0 | 4 | 0 |
+| android × trust-movil | 0 | 0 | 4 | 0 |
+| android × walletconnect | 0 | 0 | 5 | 0 |
+| desktop × burner-hot-server-side | 0 | 0 | 0 | 1 |
+| desktop × escritorio-o-headless | 0 | 0 | 3 | 0 |
 | desktop × injected-headless | 0 | 1 | 0 | 0 |
-| desktop × metamask | 0 | 0 | 2 | 0 |
-| desktop × phantom | 0 | 1 | 0 | 0 |
-| desktop × proyecto-dapp | 0 | 2 | 0 | 0 |
-| desktop × rabby | 0 | 0 | 2 | 0 |
-| desktop × trust | 0 | 2 | 0 | 0 |
+| desktop × metamask | 0 | 0 | 126 | 0 |
+| desktop × ninguna | 0 | 0 | 3 | 0 |
+| desktop × phantom | 0 | 5 | 43 | 0 |
+| desktop × phantom-movil | 0 | 0 | 3 | 0 |
+| desktop × proyecto-dapp | 0 | 6 | 151 | 0 |
+| desktop × rabby | 0 | 0 | 96 | 0 |
+| desktop × rabby-movil | 0 | 0 | 3 | 0 |
+| desktop × recepcion-hot-server-side | 0 | 0 | 0 | 4 |
+| desktop × relayer-admin | 0 | 0 | 0 | 1 |
+| desktop × relayer-server-side | 0 | 0 | 0 | 7 |
+| desktop × trust | 0 | 5 | 43 | 0 |
+| desktop × trust-movil | 0 | 0 | 3 | 0 |
+| desktop × walletconnect | 0 | 0 | 8 | 0 |
 | extension-chrome × injected-headless | 0 | 1 | 0 | 0 |
-| extension-chrome × metamask | 0 | 0 | 6 | 0 |
-| extension-chrome × phantom | 0 | 1 | 4 | 0 |
-| extension-chrome × proyecto-dapp | 0 | 2 | 0 | 0 |
-| extension-chrome × rabby | 0 | 0 | 6 | 0 |
-| extension-chrome × trust | 0 | 2 | 4 | 0 |
+| extension-chrome × metamask | 0 | 0 | 126 | 0 |
+| extension-chrome × ninguna | 0 | 0 | 3 | 0 |
+| extension-chrome × phantom | 0 | 5 | 47 | 0 |
+| extension-chrome × phantom-movil | 0 | 0 | 3 | 0 |
+| extension-chrome × proyecto-dapp | 0 | 6 | 116 | 0 |
+| extension-chrome × rabby | 0 | 0 | 101 | 0 |
+| extension-chrome × rabby-movil | 0 | 0 | 3 | 0 |
+| extension-chrome × relayer-admin | 0 | 0 | 0 | 1 |
+| extension-chrome × relayer-server-side | 0 | 0 | 0 | 1 |
+| extension-chrome × trust | 0 | 5 | 47 | 0 |
+| extension-chrome × trust-movil | 0 | 0 | 3 | 0 |
+| extension-chrome × walletconnect | 0 | 0 | 8 | 0 |
 
 **Hallazgo real de la corrida (H-1, severidad media, dApp)**: el selector de cartera nunca ofrece
 la opción inyectada — el auto-anuncio EIP-6963 del conector Coinbase ya declarado hace que
 `visibleWalletConnectors` oculte el respaldo inyectado (`wallet-connectors.ts:132-141`), con o sin
-cartera real. Los FAIL a corte corresponden todos a este hallazgo (REQ de conexión inyectada).
-Detalle no técnico y recomendación: `05_informe_anomalias.md` §H-1. Estado viviente:
-`06_estado_ejecucion.md`.
+cartera real. **Los 34 FAIL corresponden todos a este hallazgo** (REQ de
+conexión inyectada); ninguna lógica de negocio falló (los flujos con firma quedaron BLOCKED de
+forma segura antes de tocar la cadena). Detalle no técnico y recomendación:
+`05_informe_anomalias.md` §H-1. Estado viviente: `06_estado_ejecucion.md`.

@@ -265,15 +265,15 @@ corrida: la **dApp en producción** (`v4-txblv-9`) contra la cadena Anvil 31337 
 detiene de forma segura **antes de firmar cualquier transacción** (handlers de firma pendientes de
 FASE 4 ⇒ sin mutación de cadena).
 
-**Corte de este informe (2026-11-18 12:05 UTC-4, corrida en curso en segundo plano):**
+**Resultado final de la corrida (completada 2026-11-18 17:36 UTC-4, 1009/1009 ejecuciones, 0 NOT_RUN):**
 
 | Estado | Ejecuciones | Lectura |
 |---|---:|---|
-| PASS | 0 | los flujos que requerían conexión de cartera tocan el hallazgo H-1 |
-| FAIL | 12 | **hallazgo real H-1** (ver abajo), todos del módulo de conexión inyectada |
-| BLOCKED | 24 (de 476 planificados) | dependencias declaradas: builds de MetaMask/Rabby ausentes, Appium ausente, pasos sin handler FASE 4 |
-| N/A | 1 (de 15) | firma server-side por diseño |
-| NOT_RUN | 972 | la cola continúa (prioridad alta primero); NDJSON viviente |
+| PASS | 0 | los flujos de conexión tocan el hallazgo H-1; los de negocio quedaron BLOCKED de forma segura antes de firmar |
+| FAIL | 34 | **hallazgo real H-1** (ver abajo), todos del módulo de conexión inyectada |
+| BLOCKED | 960 | dependencias declaradas: builds de MetaMask/Rabby ausentes, Appium ausente, handlers FASE 4 del runner pendientes |
+| N/A | 15 | firma server-side por diseño |
+| NOT_RUN | 0 | corrida completa |
 
 **Hallazgo real (H-1, severidad media, dApp)**: el selector de cartera **nunca ofrece la opción de
 cartera inyectada** — el conector Coinbase, ya declarado por la web, se auto-anuncia por EIP-6963 y
@@ -295,9 +295,9 @@ por ejecución (~1 min c/u → reuso por tipo de cartera).
 
 **Estructura de resultados**: NDJSON por ejecución
 (`id, feature, escenario, wallet, plataforma, modo, estado, duracion_ms, captura, detalle`) +
-captura PNG obligatoria por escenario en `RepoPrueba/capturas/` (más de 1 500 generadas entre
-parciales y corrida vigente). Informe de anomalías en lenguaje no técnico:
-`RepoPrueba/05_informe_anomalias.md`; estado viviente: `RepoPrueba/06_estado_ejecucion.md`.
+captura PNG obligatoria por escenario en `RepoPrueba/capturas/` (1 009 de la corrida final, con
+nombre `<ID_Gherkin>_<wallet>_<plataforma>_<fecha>_<hora>.png`). Informe de anomalías en lenguaje
+no técnico: `RepoPrueba/05_informe_anomalias.md`; estado viviente: `RepoPrueba/06_estado_ejecucion.md`.
 
 **Pruebas preexistentes del sistema** (como contexto de la entrega): 1 254 tests de la web en
 verde, 5 E2E on-chain (M4–M7 y F8) con evidencia, batería de accesibilidad ampliada a ~50 rutas y
