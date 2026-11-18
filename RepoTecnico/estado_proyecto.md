@@ -7304,3 +7304,17 @@ quedó documentado como sub-sección (código lo rotula CU-48, sin manual: pendi
 ampliado a los dos registros de deployments— e `images-naming` — nueva familia WALLET_ASSET—);
 build de manuales 43 docs/510 secciones; `/ayuda/huesped` 17 casos. Pendientes marcados: cron de
 backups, manual completo de subastas (CU-48), limpieza de PDF del split antiguo de suites.
+
+### 2026-11-18 — Publicación de los manuales en producción (`v4-txblv-9`)
+
+Orden del responsable (respuestas a la propuesta): «Push y despliegue». Commit `06e2033`
+(push a `origin/Hotel-DSH-GCP-v3`).
+
+**Despliegue (solo web):** build `web:v4-txblv-9` (Cloud Build `5d672031`, 4m22s, SUCCESS); canary
+`hotel-mcp-web-00019-jem` con la misma configuración vigente (`GCP_ASSISTANT_PROVIDER=opencode`,
+`ENABLE_RELAYER_BURN=1`); canario READY y `/ayuda` sirviendo los manuales nuevos (PDF de suites
+consolidadas 200); promoción con doble `update-traffic --to-latest`. **Sirviendo 100 %**:
+`hotel-mcp-web-00019-jem` (`web:v4-txblv-9`); `/health/ready` 200 READY y `/ayuda` +
+PDF de manuales actualizados en producción (p. ej. `manual-01-mantenimiento-y-terminal.pdf`,
+`manual-cu-pr-01-faucet.pdf` → 200). Rollback: revisión anterior `hotel-mcp-web-00017-loh`
+(`v4-txblv-8`).
