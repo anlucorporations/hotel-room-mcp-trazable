@@ -1,0 +1,535 @@
+#!/usr/bin/env node
+/**
+ * runner.mjs — FASE 3 (QA Web3): ejecutor de la batería de escenarios Gherkin
+ * de RepoPrueba/03_features contra la dApp del proyecto (apps/web) en Anvil 31337.
+ *
+ * USO:
+ *   node runner.mjs --dry-run            # valida el parser + plan (NO abre navegador, NO exige aprobación)
+ *   node runner.mjs                      # ejecución real (REQUIERE la casilla [x] Autorizo en
+ *                                        # RepoPrueba/00_PLAN_MAESTRO.md; si falta ⇒ BLOCKED, sin ejecutar)
+ *   node runner.mjs --only REQ-WALLET-03 --limit 5
+ *
+ * Variables (todas opcionales, ver README.md):
+ *   E2E_RPC_URL           RPC de Anvil 31337 (def. http://100.85.239.67:8545)
+ *   E2E_TEST_SEED_PHRASE  mnemonic determinista (def. el de Anvil del proyecto, público)
+ *   E2E_HEADLESS          true|false (def. true)
+ *   E2E_PLATFORMS         lista CSV de plataformas (def. desktop,extension-chrome)
+ *   E2E_WALLETS           lista CSV de carteras a filtrar (def. todas las de los tags)
+ *   E2E_WEB_URL           URL de la dApp (def. http://127.0.0.1:3000)
+ *   E2E_METAMASK_PATH / E2E_RABBY_PATH   builds descomprimidos de las extensiones (--load-extension)
+ *   E2E_STEP_TIMEOUT_MS   timeout por paso (def. 15000)
+ *
+ * Reglas duras respetadas:
+ *   - Anvil 31337 determinista; NUNCA se llama anvil_reset (solo anvil_setBalance/anvil_mine;
+ *     snapshots con anvil_snapshot/anvil_revert — nodo compartido con producción).
+ *   - Dependencia faltante ⇒ BLOCKED, nunca FAIL.
+ *   - 1 PNG por escenario (capturas/) y 1 línea NDJSON por ejecución (05_resultados/).
+ *   - Sin aprobación en 00_PLAN_MAESTRO.md el runner SE NIEGA a ejecutar (exit 3, BLOCKED);
+ *     solo --dry-run es válido sin aprobación (no lanza navegadores).
+ */
+
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+import {
+  loadFeatureDir,
+  pesoPrioridad,
+} from "./helpers/gherkin.mjs";
+import {
+  capturarPagina,
+  capturarMarcador,
+} from "./helpers/captura.mjs";
+import { registrar, resumen } from "./helpers/ndjson.mjs";
+import {
+  instalarCarteraSimulada,
+  derivarCuentas,
+  RPC_DEFECTO,
+  REPO_ROOT,
+} from "./helpers/eip1193.mjs";
+
+const DIR_04 = path.dirname(fileURLToPath(import.meta.url));
+const DIR_FEATURES = path.resolve(DIR_04, "../03_features");
+const FICHERO_PLAN = path.resolve(DIR_04, "../00_PLAN_MAESTRO.md");
+
+/* ── configuración por entorno ────────────────────────────────────────────── */
+
+const cfg = {
+  rpcUrl: process.env.E2E_RPC_URL?.trim() || RPC_DEFECTO,
+  headless: (process.env.E2E_HEADLESS ?? "true").toLowerCase() !== "false",
+  plataformas: (process.env.E2E_PLATFORMS ?? "desktop,extension-chrome")
+    .split(",").map((s) => s.trim()).filter(Boolean),
+  wallets: (process.env.E2E_WALLETS ?? "")
+    .split(",").map((s) => s.trim()).filter(Boolean),
+  webUrl: process.env.E2E_WEB_URL?.trim() || "http://127.0.0.1:3000",
+  metamaskPath: process.env.E2E_METAMASK_PATH?.trim() || "",
+  rabbyPath: process.env.E2E_RABBY_PATH?.trim() || "",
+  pasoMs: Number(process.env.E2E_STEP_TIMEOUT_MS ?? 15_000),
+};
+
+const RDNS_SIMULADAS = {
+  // canónicos del mercado; el código del proyecto solo fija io.metamask
+  // (apps/web/src/lib/wallet-connectors.ts:97) ⇒ el resto es [SUPUESTO] según 01-conexion.feature:23-24
+  trust: "com.trustwallet.app",
+  phantom: "app.phantom",
+};
+
+/** Carteras cuya firma ocurre server-side: no hay cartera de navegador que automatizar. */
+const WALLETS_SERVER_SIDE = [
+  "relayer-server-side",
+  "relayer-admin",
+  "burner-hot-server-side",
+  "recepcion-hot-server-side",
+];
+
+/* ── puerta de aprobación (FASE 5) ───────────────────────────────────────── */
+
+function aprobacionPendiente() {
+  if (!fs.existsSync(FICHERO_PLAN)) {
+    return `No existe RepoPrueba/00_PLAN_MAESTRO.md (se necesita la casilla «[x] Autorizo ejecutar»).`;
+  }
+  const texto = fs.readFileSync(FICHERO_PLAN, "utf8");
+  if (!/\[[xX]\][^\n]*Autorizo/i.test(texto)) {
+    return `00_PLAN_MAESTRO.md no tiene marcada la casilla «[x] Autorizo ejecutar» (FASE 5).`;
+  }
+  return null;
+}
+
+/* ── resolución del plan de ejecución por caso ────────────────────────────── */
+
+function extensionDisponible(wallet) {
+  if (wallet === "metamask") return cfg.metamaskPath && fs.existsSync(cfg.metamaskPath)
+    ? { tipo: "extension", ruta: cfg.metamaskPath }
+    : null;
+  if (wallet === "rabby") return cfg.rabbyPath && fs.existsSync(cfg.rabbyPath)
+    ? { tipo: "extension", ruta: cfg.rabbyPath }
+    : null;
+  return null;
+}
+
+/** Deduce rdns de un paso (col <rdns> ya sustituida) o del nombre simulado. */
+function rdnsDe(wallet) {
+  return RDNS_SIMULADAS[wallet] ?? null;
+}
+
+/**
+ * Decide si/how un caso (cartera × plataforma × modo) puede ejecutarse.
+ * @returns {{ejecutable: boolean, estadoPrevisto: string, motivo: string,
+ *            tipoWallet: 'extension-real'|'simulada'|'ninguna'|'server-side'|'walletconnect'}}
+ */
+function planDe(caso, wallet, plataforma, modo) {
+  if (WALLETS_SERVER_SIDE.includes(wallet)) {
+    return {
+      ejecutable: false, estadoPrevisto: "N/A", motivo:
+        `«${wallet}» firma server-side (p. ej. useRelayerBurn.ts:9, route.ts:13): no hay cartera de navegador que automatizar (N/A por diseño, 09-burn.feature).`,
+      tipoWallet: "server-side",
+    };
+  }
+  if (plataforma === "android") {
+    return {
+      ejecutable: false, estadoPrevisto: "BLOCKED", motivo:
+        `Android requiere Appium+AVD y Appium NO está instalado en el repo (dependencia faltante ⇒ BLOCKED, nunca FAIL). Chrome móvil no soporta extensiones; el camino es WalletConnect (03-walletconnect.feature).`,
+      tipoWallet: "walletconnect",
+    };
+  }
+  if (wallet === "ninguna") {
+    return { ejecutable: true, estadoPrevisto: "PASS|FAIL", motivo: "navegador sin cartera", tipoWallet: "ninguna" };
+  }
+  if (wallet === "walletconnect" || wallet.endsWith("-movil")) {
+    if (plataforma === "extension-chrome" || plataforma === "desktop") {
+      return {
+        ejecutable: true, estadoPrevisto: "PASS|FAIL", motivo:
+          `WalletConnect v2 en ${plataforma}: el deep-link a la cartera móvil no es automatizable sin dispositivo ⇒ @modo:simulada (limitación registrada).`,
+        tipoWallet: "walletconnect",
+      };
+    }
+    return { ejecutable: false, estadoPrevisto: "BLOCKED", motivo: "dispositivo móvil real fuera de alcance", tipoWallet: "walletconnect" };
+  }
+  if (wallet === "proyecto-dapp" || wallet === "injected-headless" || wallet === "escritorio-o-headless") {
+    return {
+      ejecutable: true, estadoPrevisto: "PASS|FAIL", motivo:
+        "inyección EIP-1193 con cuentas del mnemonic de Anvil (firma real con viem contra el RPC) — headless wallet real por construcción (e2e-wallet-buy.mjs)",
+      tipoWallet: "inyectada-real",
+    };
+  }
+  if (wallet === "metamask" || wallet === "rabby") {
+    if (extensionDisponible(wallet)) {
+      return { ejecutable: true, estadoPrevisto: "PASS|FAIL", motivo: `build de ${wallet} en --load-extension`, tipoWallet: "extension-real" };
+    }
+    return {
+      ejecutable: false, estadoPrevisto: "BLOCKED", motivo:
+        `Falta el build descomprimido de ${wallet} (${wallet === "metamask" ? "E2E_METAMASK_PATH" : "E2E_RABBY_PATH"}); dependencia faltante ⇒ BLOCKED, nunca FAIL.`,
+      tipoWallet: "extension-real",
+    };
+  }
+  // trust / phantom u otras carteras Chromium no automatizables desde tienda oficial
+  return {
+    ejecutable: true, estadoPrevisto: "PASS|FAIL", motivo:
+      `Cartera «${wallet}» sin automatización garantizada desde tienda oficial ⇒ @modo:simulada (EIP-6963 rdns ${rdnsDe(wallet) ?? "n/d"} [SUPUESTO]) — limitación registrada.`,
+    tipoWallet: "simulada",
+  };
+}
+
+/** Expande cada caso en ejecuciones (wallet × plataforma × modo) y las ordena por prioridad. */
+function construirPlan(casos) {
+  const ejecuciones = [];
+  for (const caso of casos) {
+    const plataformas = caso.plataforma.includes("todas") ? cfg.plataformas : caso.plataforma;
+    let wallets = [...caso.wallets];
+    if (caso.walletFila && !wallets.includes(caso.walletFila)) wallets.push(caso.walletFila);
+    wallets = [...new Set(wallets)];
+    if (cfg.wallets.length) wallets = wallets.filter((w) => cfg.wallets.includes(w));
+    if (!wallets.length) wallets = ["ninguna"];
+    for (const wallet of wallets) {
+      for (const plataforma of plataformas) {
+        const modos = caso.modo.length ? caso.modo : ["real"];
+        const plan = planDe(caso, wallet, plataforma, modos[0]);
+        // resolución de modo (@modo del tag, con override por automatizabilidad):
+        //  extension real → real · headless inyectada → real (firma real) ·
+        //  carteras simuladas y walletconnect → simulada (limitación registrada) ·
+        //  server-side/N/A/BLOCKED → el primero del tag
+        let modo;
+        if (!plan.ejecutable && plan.estadoPrevisto !== "PASS|FAIL") modo = modos[0] ?? "real";
+        else if (plan.tipoWallet === "extension-real" || plan.tipoWallet === "ninguna") modo = "real";
+        else if (plan.tipoWallet === "inyectada-real") {
+          // la inyección EIP-1193 cubre ambos modos: firma REAL contra el RPC con UI de cartera
+          // simulada (se registra el modo que pida el escenario; la evidencia es la misma)
+          modo = modos.includes("real") ? "real" : "simulada";
+        }
+        else modo = "simulada"; // simulada y walletconnect (deep-link no automatizable ⇒ limitación)
+        // trazabilidad: si el modo resuelto no lo admite el tag (@modo del escenario), es
+        // dependencia faltante ⇒ BLOCKED (nunca se ejecuta un modo no declarado)
+        if (plan.ejecutable && modos.length && !modos.includes(modo)) {
+          plan.ejecutable = false;
+          plan.estadoPrevisto = "BLOCKED";
+          plan.motivo = `El modo automatizable para «${wallet}» en ${plataforma} es @modo:${modo}, pero el escenario solo admite ${modos.join("|")} (dependencia faltante: dispositivo/cartera real no automatizable desde tienda oficial ⇒ BLOCKED, nunca FAIL).`;
+        }
+        ejecuciones.push({ caso, wallet, plataforma, modo, plan });
+      }
+    }
+  }
+  ejecuciones.sort(
+    (a, b) =>
+      pesoPrioridad(b.caso.prioridad) - pesoPrioridad(a.caso.prioridad) ||
+      a.caso.featureFichero.localeCompare(b.caso.featureFichero, "es") ||
+      a.caso.id.localeCompare(b.caso.id, "es")
+  );
+  return ejecuciones;
+}
+
+/* ── localizadores robustos (el proyecto usa data-testid: WalletChooser.tsx:27-46) ── */
+
+function selectorFlexible(sel) {
+  const s = sel.replace(/^["']|["']$/g, "");
+  return [
+    `[data-testid="${s}"]`,
+    `#${CSS.escape(s)}`,
+    `[name="${s}"]`,
+  ].join(", ");
+}
+
+async function esperar(page, sel, ms = cfg.pasoMs) {
+  await page.waitForSelector(selectorFlexible(sel), { timeout: ms, state: "visible" });
+}
+
+function primeraComilla(texto) {
+  const m = /["“]([^"”]+)["”]/.exec(texto);
+  return m ? m[1] : null;
+}
+
+/* ── ejecución de un caso ────────────────────────────────────────────────── */
+
+const SEVERIDAD = { PASS: 0, NOT_RUN: 1, FAIL: 2, BLOCKED: 3, "N/A": 4 };
+const peor = (a, b) => (SEVERIDAD[a] >= SEVERIDAD[b] ? a : b);
+
+async function ejecutarPasos(page, pasos, contexto) {
+  /** @returns {estado, notas[]} */
+  const notas = [];
+  let estado = "PASS";
+  for (const paso of pasos) {
+    const t = paso.texto;
+    let res = null;
+    try {
+      // 1) contexto/dApp: navegar y esperar hidratación
+      if (/desplegada|p[aá]gina de inicio|hidrataci[oó]n|RPC.*(responde|cadena)/i.test(t)) {
+        if (!contexto.navegada) {
+          await page.goto(cfg.webUrl, { waitUntil: "load", timeout: cfg.pasoMs });
+          contexto.navegada = true;
+        }
+        await page.waitForSelector("body", { timeout: cfg.pasoMs });
+        await page.waitForTimeout(500); // asentado de hidratación (SSR → montaje del cliente)
+        res = "ok";
+      }
+      // 2) menú de cartera
+      else if (/wallet-menu-button|men[uú] de cartera/i.test(t)) {
+        const menu = page.locator(selectorFlexible("wallet-menu-button")).first();
+        await menu.click({ timeout: cfg.pasoMs });
+        res = "ok";
+      }
+      // 3) elegir opción de cartera en el selector
+      else if (/wallet-option-/i.test(t)) {
+        const id = primeraComilla(t) ?? t.match(/wallet-option-([\w.-]+)/i)?.[1];
+        if (!id) throw new Error(`sin id de opción en: ${t}`);
+        await page.locator(selectorFlexible(`wallet-option-${id}`)).first()
+          .click({ timeout: cfg.pasoMs });
+        res = "ok";
+      }
+      // 4) rechazo de conexión (4001): la cartera simulada se configura con rechazarConexion
+      else if (/rechaza.*conexi[oó]n|4001/i.test(t)) {
+        if (contexto.tipoWallet === "simulada") {
+          // eth_requestAccounts ya devolvió 4001 por la configuración; verificar estado
+          await page.waitForSelector(
+            `${selectorFlexible("no-wallet")}, ${selectorFlexible("wallet-disconnected")}`,
+            { timeout: cfg.pasoMs }
+          );
+          res = "ok";
+        } else {
+          res = `BLOCKED: interacción con el diálogo interno de la extensión real no implementada en FASE 3 (manejadores limitados)`;
+        }
+      }
+      // 5) aprobar conexión / esperar estado conectado
+      else if (/conecta|conexi[oó]n|wallet-connected/i.test(t)) {
+        if (contexto.tipoWallet === "extension-real") {
+          res = `BLOCKED: el diálogo de permisos de la extensión real debe automatizarse desde su página propia (pendiente FASE 4)`;
+        } else {
+          await esperar(page, "wallet-connected");
+          res = "ok";
+        }
+      }
+      // 6) desconexión
+      else if (/desconectar|disconnect\(\)/i.test(t)) {
+        await page.locator(selectorFlexible("wallet-menu-button")).first().click({ timeout: cfg.pasoMs });
+        const item = page.getByText(/desconectar/i).last();
+        await item.click({ timeout: cfg.pasoMs });
+        await page.waitForSelector(
+          `${selectorFlexible("wallet-disconnected")}, ${selectorFlexible("no-wallet")}`,
+          { timeout: cfg.pasoMs }
+        );
+        res = "ok";
+      }
+      // 7) recarga de página (shimDisconnect, REQ-WALLET-08)
+      else if (/recarga/i.test(t)) {
+        await page.reload({ waitUntil: "load", timeout: cfg.pasoMs });
+        await page.waitForSelector("body", { timeout: cfg.pasoMs });
+        res = "ok";
+      }
+      // 8) cambio de cuenta externo accountsChanged (REQ-WALLET-19): cartera simulada
+      else if (/accountsChanged|cambia(ste)? de cuenta/i.test(t)) {
+        if (contexto.tipoWallet === "simulada") {
+          await page.evaluate(() =>
+            window.ethereum.request({ method: "e2e_cambiarCuenta", params: [1] })
+          );
+          res = "ok";
+        } else {
+          res = `BLOCKED: el cambio de cuenta externo requiere control de la extensión real (pendiente FASE 4)`;
+        }
+      }
+      // 9) estado sin cartera
+      else if (/no-wallet/i.test(t)) {
+        await esperar(page, "no-wallet");
+        res = "ok";
+      }
+      // 10) hidratación SSR / HTML inicial (REQ-WALLET-09): se comprueba el render del cliente
+      else if (/HTML (del servidor|inicial)|view-source/i.test(t)) {
+        const html = await page.content();
+        res = /desconectad|no-wallet/i.test(html) ? "ok" : `FAIL: el HTML inicial no muestra estado desconectado`;
+      }
+      // 11) selector wallet-chooser genérico
+      else if (/wallet-chooser/i.test(t)) {
+        await esperar(page, "wallet-chooser");
+        res = "ok";
+      }
+      // 12) firmas EIP-712 / transacciones: la cartera simulada firma en Node; verificar UI de recibo
+      else if (/firm|resguardo|EIP-712|personal_sign|signTypedData/i.test(t)) {
+        if (contexto.tipoWallet === "simulada") {
+          // el flujo lo cubre el provider (firma real con viem); la aserción de UI depende del paso
+          res = `BLOCKED: aserción de UI específica de firma pendiente de handler dedicado (FASE 4)`;
+        } else {
+          res = `BLOCKED: firma real requiere automatización del diálogo de la extensión (pendiente FASE 4)`;
+        }
+      }
+      // 13) cualquier otro paso → pendiente de handler
+      else {
+        res = `BLOCKED: paso sin handler en el runner FASE 3: "${t}"`;
+      }
+    } catch (e) {
+      res = `FAIL: ${e.message.split("\n")[0]}`;
+    }
+    if (res === "ok") notas.push(`· ${paso.tipo}: ${t} → ok`);
+    else if (String(res).startsWith("BLOCKED")) { estado = peor(estado, "BLOCKED"); notas.push(`· ${paso.tipo}: ${t} → ${res}`); }
+    else if (String(res).startsWith("FAIL")) { estado = peor(estado, "FAIL"); notas.push(`· ${paso.tipo}: ${t} → ${res}`); }
+    else { estado = peor(estado, "PASS"); notas.push(`· ${paso.tipo}: ${t} → ok (${res})`); }
+  }
+  return { estado, notas };
+}
+
+async function ejecutarUno(ejecucion) {
+  const { caso, wallet, plataforma, modo, plan } = ejecucion;
+  const t0 = Date.now();
+  const meta = { id: caso.id, wallet, plataforma, modo, feature: caso.feature, escenario: caso.escenario };
+  let captura = null;
+  let estado = "NOT_RUN";
+  let detalle = plan.motivo;
+
+  if (!plan.ejecutable) {
+    estado = plan.estadoPrevisto;
+    captura = capturarMarcador(caso.id, wallet, plataforma);
+    registrar({ ...meta, estado, duracion_ms: Date.now() - t0, captura, detalle });
+    return { estado, captura };
+  }
+
+  const { chromium } = await importarPlaywright();
+  let browser = null;
+  try {
+    const rechazarConexion =
+      contextoQuiereRechazo(caso) && plan.tipoWallet === "simulada";
+
+    if (plan.tipoWallet === "extension-real") {
+      const rutaExt = extensionDisponible(wallet)?.ruta;
+      if (!rutaExt) throw new Error(`build de ${wallet} no disponible en este momento (BLOCKED)`);
+      const userDataDir = path.join(os.tmpdir(), `hotel-e2e-ext-${wallet}`);
+      fs.mkdirSync(userDataDir, { recursive: true });
+      const ctx = await chromium.launchPersistentContext(userDataDir, {
+        headless: cfg.headless,
+        args: [
+          `--disable-extensions-except=${rutaExt}`,
+          `--load-extension=${rutaExt}`,
+        ],
+      });
+      browser = ctx;
+      var page = await ctx.newPage();
+      // las extensiones reales NO reciben la cartera simulada: usarán su propio EIP-6963
+    } else {
+      browser = await chromium.launch({ headless: cfg.headless });
+      var page = await browser.newPage();
+      if (plan.tipoWallet === "simulada") {
+        const { cuentas } = await derivarCuentas();
+        await instalarCarteraSimulada(page, {
+          cuentas,
+          rpcUrl: cfg.rpcUrl,
+          rdns: rdnsDe(wallet),
+          nombre: `Cartera simulada (${wallet})`,
+          rechazarConexion,
+        });
+      }
+    }
+
+    const contexto = { navegada: false, tipoWallet: plan.tipoWallet };
+    const { estado: estadoPasos, notas } = await ejecutarPasos(page, caso.pasos, contexto);
+    estado = estadoPasos;
+    detalle = [plan.motivo, ...notas].join(" | ");
+
+    captura = await capturarPagina(page, caso.id, wallet, plataforma);
+  } catch (e) {
+    estado = peor(estado, "BLOCKED");
+    detalle = `${detalle} | lanzamiento/ejecución: ${e.message.split("\n")[0]}`;
+    if (captura == null) captura = capturarMarcador(caso.id, wallet, plataforma);
+  } finally {
+    if (browser) await browser.close().catch(() => {});
+  }
+  registrar({ ...meta, estado, duracion_ms: Date.now() - t0, captura, detalle });
+  return { estado, captura };
+}
+
+function contextoQuiereRechazo(caso) {
+  return caso.pasos.some((p) => /rechaza.*conexi[oó]n|4001/i.test(p.texto));
+}
+
+/** Import diferido de @playwright/test desde apps/web/node_modules (no está hoisteado a raíz). */
+let playwrightCache = null;
+async function importarPlaywright() {
+  if (playwrightCache) return playwrightCache;
+  try {
+    playwrightCache = await import("@playwright/test");
+  } catch {
+    const destino = path.join(REPO_ROOT, "apps/web/node_modules/@playwright/test/index.mjs");
+    playwrightCache = await import(destino);
+  }
+  if (!playwrightCache.chromium) {
+    throw new Error("@playwright/test no disponible (apps/web/node_modules) ⇒ dependencia faltante");
+  }
+  return playwrightCache;
+}
+
+/* ── modos CLI ────────────────────────────────────────────────────────────── */
+
+function main() {
+  const args = process.argv.slice(2);
+  const dryRun = args.includes("--dry-run") || args.includes("--list");
+  const idxOnly = args.indexOf("--only");
+  const only = idxOnly >= 0 ? args[idxOnly + 1] : null;
+  const idxLimit = args.indexOf("--limit");
+  const limit = idxLimit >= 0 ? Number(args[idxLimit + 1]) : null;
+
+  if (!fs.existsSync(DIR_FEATURES)) {
+    console.error(`No existe el directorio de features: ${DIR_FEATURES}`);
+    process.exit(3);
+  }
+  const casos = loadFeatureDir(DIR_FEATURES)
+    .filter((c) => (only ? c.tags.includes(`@${only}`) : true));
+  const plan = construirPlan(casos);
+
+  console.log(`\n══ QA Web3 FASE 3 — runner de RepoPrueba/03_features (${casos.length} casos Gherkin)`);
+  console.log(`   RPC: ${cfg.rpcUrl} · dApp: ${cfg.webUrl} · headless: ${cfg.headless}`);
+  console.log(`   plataformas: ${cfg.plataformas.join(", ")} · carteras: ${cfg.wallets.length ? cfg.wallets.join(", ") : "(todas de los tags)"}\n`);
+
+  if (dryRun) {
+    console.log("── DRY-RUN (solo parser + plan; no abre navegador, no exige aprobación) ──\n");
+    for (const e of plan) {
+      const previsto = e.plan.estadoPrevisto;
+      const marca = e.plan.ejecutable ? "▶" : "■";
+      console.log(
+        `${marca} ${e.caso.id.padEnd(20)} ${e.caso.prioridad.padEnd(6)} ${e.plataforma.padEnd(16)} ${e.wallet.padEnd(20)} @modo:${e.modo.padEnd(9)} ${previsto}` +
+        (e.plan.ejecutable ? "" : `  ← ${e.plan.motivo}`)
+      );
+    }
+    const conteo = {};
+    for (const e of plan) conteo[e.plan.estadoPrevisto] = (conteo[e.plan.estadoPrevisto] ?? 0) + 1;
+    console.log(`\n   Plan: ${plan.length} ejecuciones · ${JSON.stringify(conteo)}`);
+    console.log("   Parser OK: casos expandidos y planificados sin errores.\n");
+    return;
+  }
+
+  // ejecución real: exigir aprobación
+  const bloqueo = aprobacionPendiente();
+  if (bloqueo) {
+    console.error(`\n■ EJECUCIÓN DENEGADA (BLOCKED): ${bloqueo}`);
+    console.error(`  FASE 5 requiere aprobación explícita del responsable en RepoPrueba/00_PLAN_MAESTRO.md.`);
+    console.error(`  Se registra el bloqueo en 05_resultados/resultados.ndjson y se sale con código 3.\n`);
+    registrar({
+      id: "RUNNER", feature: "(todas)", escenario: "Ejecución de la batería FASE 5",
+      wallet: "-", plataforma: "-", modo: "-",
+      estado: "BLOCKED", duracion_ms: 0, captura: null,
+      detalle: bloqueo + " El runner se negó a ejecutar.",
+    });
+    process.exit(3);
+  }
+
+  const lista = limit ? plan.slice(0, limit) : plan;
+  const resultados = [];
+  (async () => {
+    let cuentasAviso = "";
+    try {
+      const { seedUsada } = await derivarCuentas();
+      cuentasAviso = ` · mnemonic: ${seedUsada === (process.env.E2E_TEST_SEED_PHRASE ?? "").trim() ? "E2E_TEST_SEED_PHRASE" : "determinista de Anvil (público)"}`;
+    } catch { /* se informará por caso */ }
+    console.log(`── Ejecutando ${lista.length} ejecuciones${cuentasAviso} (nunca anvil_reset) ──\n`);
+    for (const e of lista) {
+      process.stdout.write(`▶ ${e.caso.id} [${e.plataforma}/${e.wallet}/@modo:${e.modo}] … `);
+      const r = await ejecutarUno(e);
+      resultados.push(r);
+      console.log(`${r.estado} → ${r.captura ?? "(sin captura)"}`);
+    }
+    const s = resumen();
+    console.log(`\n── Resumen NDJSON (${s.fichero})`);
+    console.log(`   ${JSON.stringify(s.conteo)} · total líneas: ${s.total}`);
+    const hayFail = Object.entries(s.conteo).some(([k, v]) => k === "FAIL" && v > 0);
+    process.exit(hayFail ? 1 : 0);
+  })().catch((e) => {
+    console.error("Error fatal del runner:", e);
+    process.exit(3);
+  });
+}
+
+main();

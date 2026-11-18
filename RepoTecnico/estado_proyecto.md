@@ -7318,3 +7318,28 @@ consolidadas 200); promoción con doble `update-traffic --to-latest`. **Sirviend
 PDF de manuales actualizados en producción (p. ej. `manual-01-mantenimiento-y-terminal.pdf`,
 `manual-cu-pr-01-faucet.pdf` → 200). Rollback: revisión anterior `hotel-mcp-web-00017-loh`
 (`v4-txblv-8`).
+
+### 2026-11-18 — Batería de pruebas de cartera generada (`@bateriaPruebas`, FASES 0–4 sin ejecutar)
+
+Orden del responsable: `/test-battery-generator`; alcance confirmado: plataformas
+**extension-chrome + desktop + android** × carteras **MetaMask + WalletConnect (Rabby/Trust/Phantom)**
+con la dApp del proyecto como objetivo primario y el **mnemonic determinista del Anvil** como semilla
+de prueba. Solo documentación: la ejecución (FASE 5) exige las casillas de
+`RepoPrueba/00_PLAN_MAESTRO.md`.
+
+**Generado `RepoPrueba/`:** `01_analisis_proyecto.md` (24 CU + 11 [SUPUESTO]); `02_requisitos_ears.md`
+(44 REQ-WALLET con oráculo concreto; 126 cláusulas en 01–40 + apéndice 41–44); `03_features/`
+(**12 .feature**, 72 escenarios / 182 casos expandidos, trazabilidad 44/44 en
+`matriz_trazabilidad.md` generada con el parser propio); `04_script_automatizacion/`
+(runner con puerta de aprobación, cartera EIP-1193 inyectable con viem, capturas PNG obligatorias,
+NDJSON; dry-run del parser OK: **1009 ejecuciones planificadas → 518 ejecutables, 476 BLOCKED,
+15 N/A**); `00_PLAN_MAESTRO.md` (matriz plataformas×carteras con `@modo:real|simulada`/N/A,
+limitaciones Appium/builds de cartera ausentes ⇒ BLOCKED, riesgos y [SUPUESTO], casillas de
+aprobación SIN marcar).
+
+**Hallazgo del Lead (cierre de cobertura):** los REQ-37/38/39 (faucet on-chain y respaldo) quedaron
+sin escenario tras la FASE 2; añadido `12-faucet-y-respaldo.feature` y matriz bidireccional;
+contadores del plan recalculados (12 ficheros / 72 escenarios / 326 pares). Corregido el typo
+«estiko»→«estima» en REQ-23. **Reglas duras aplicadas**: nodo Anvil compartido con producción —
+prohibido `anvil_reset`, solo snapshots y `anvil_setBalance`; dependencia faltante = BLOCKED (no
+FAIL); mnemonic determinista verificado con `cast` (la variante «12×test» NO es BIP39 válida).
