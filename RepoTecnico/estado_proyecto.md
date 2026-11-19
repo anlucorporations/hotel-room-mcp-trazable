@@ -7320,7 +7320,6 @@ PDF de manuales actualizados en producción (p. ej. `manual-01-mantenimiento-y-t
 (`v4-txblv-8`).
 
 ### 2026-11-18 — Batería de pruebas de cartera generada (`@bateriaPruebas`, FASES 0–4 sin ejecutar)
-
 Orden del responsable: `/test-battery-generator`; alcance confirmado: plataformas
 **extension-chrome + desktop + android** × carteras **MetaMask + WalletConnect (Rabby/Trust/Phantom)**
 con la dApp del proyecto como objetivo primario y el **mnemonic determinista del Anvil** como semilla
@@ -7343,3 +7342,36 @@ contadores del plan recalculados (12 ficheros / 72 escenarios / 326 pares). Corr
 «estiko»→«estima» en REQ-23. **Reglas duras aplicadas**: nodo Anvil compartido con producción —
 prohibido `anvil_reset`, solo snapshots y `anvil_setBalance`; dependencia faltante = BLOCKED (no
 FAIL); mnemonic determinista verificado con `cast` (la variante «12×test» NO es BIP39 válida).
+
+### 2026-11-18/19 — Batería EJECUTADA (FASE 5, 1009/1009) y actualización COMPLETA de manuales (`v4-txblv-10`)
+
+Orden del responsable: «ejecuta la bateria de pruebas» y «actualiza completamente la plataforma y
+actualiza los manuales y los casos de usos» (`@manuales`). Commits `d3ee513`, `e245bae`, `54ea795`.
+
+**FASE 5 (corrida autorizada, completada):** 1009/1009 ejecuciones contra la dApp de producción,
+**cero transacciones firmadas** (el runner se detiene de forma segura antes): 34 FAIL — **6 casos
+únicos** (`REQ-WALLET-03_E1`, `REQ-WALLET-04_E1…E5`) por el **hallazgo H-1** (el chooser nunca
+ofrece la opción de cartera inyectada: auto-anuncio EIP-6963 del conector Coinbase ya declarado
+oculta el respaldo en `wallet-connectors.ts:132-141`; abierto, severidad media), 960 BLOCKED por
+dependencias declaradas (449 builds de MetaMask/Rabby, 21 Appium/Android, ~490 handlers FASE 4 del
+runner), 15 N/A (firma server-side), 0 PASS, 0 NOT_RUN. Cuatro defectos del runner corregidos
+durante la corrida (`CSS.escape`, handlers de indagación, inyección para la cartera del proyecto,
+cuentas operativas desde `anvil-accounts.txt`) + reuso de navegador. Artefactos:
+`RepoPrueba/05_informe_anomalias.md` (no técnico) y `06_estado_ejecucion.md` (estado viviente).
+
+**Actualización completa de manuales (`@manuales`, 7 agentes, tema nuevo `09-pruebas`):** batería
+documentada de punta a punta en `RepoTecnico/Manuales/09-pruebas/` + espejo literal
+`docs/Manuales/09-pruebas/` (3 infografías nuevas); H-1 añadido a CU-17, CU-40 y CASOS-DE-USO
+(§17 + preámbulo + §11 evidencia); **cifras corregidas con verificación on-chain**: saldos
+reales de las cuentas de plataforma = **10 ETH por cuenta** (la «10.000 ETH» del registro del
+2026-11-17 era sobrestimación) y acct1 porta además TREASURER; informe de anomalías/estado
+movidos a `RepoPrueba/` (canónico); `/ayuda` + `/ayuda/huesped` + 43 PDFs regenerados; 1254 tests
+en verde; imágenes `doc-arquitectura-txblv.png`/`doc-flujo-despliegue-txblv.png` a la release
+vigente; líneas de referencia de imagen añadidas a los manuales nuevos.
+
+**Despliegue `v4-txblv-10`:** build `web:v4-txblv-10` (Cloud Build `46330d87`, 6m52s, SUCCESS);
+canario `hotel-mcp-web-00021-buy` (config vigente: asistente opencode, relayer de quema) con la
+`/ayuda` nueva verificada (H-1 visible en CU-17, PDFs 200); promoción con doble `update-traffic
+--to-latest`. **Sirviendo 100 %**: `hotel-mcp-web-00021-buy` (`web:v4-txblv-10`); `/health/ready`
+200 READY y `/`, `/catalogo`, `/ayuda`, `/subastas` 200. Rollback: `hotel-mcp-web-00019-jem`
+(`v4-txblv-9`).
