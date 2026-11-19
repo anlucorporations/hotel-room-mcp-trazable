@@ -4,16 +4,12 @@
 > completas; en la 3 se indica **dónde** vive cada credencial, no su valor. El inventario completo
 > (con claves y contraseñas en claro) está en `~/.config/hotel-mcp/INVENTARIO-SISTEMA.md`, con
 > permisos `600` y **fuera del repositorio**: el proyecto se empuja a tres remotos.
-
-> **FICHERO SENSIBLE.** Contiene **claves privadas y contraseñas en claro**. Vive en
-> `~/.config/hotel-mcp/` (permisos `600`) **fuera del repositorio**, a propósito: el repo se empuja a
-> tres remotos (gitlab.com, github y codecrypto) y esto nunca debe entrar en git.
 >
-> Cadena: **Anvil de simulación** (chain-id **31337**), no una red pública. Las claves de Anvil son las
-> **deterministas** del entorno de desarrollo (públicas y conocidas): no protegen valor real.
+> Cadena: **Anvil global de simulación** (chain-id **31337**), no una red pública. Las claves de Anvil
+> son las del mnemónico de plataforma y no protegen valor real.
 >
-> Generado el 2026-10-05 a partir de la cadena viva, del fichero de
-> inyección y del `.env`. Si rotas credenciales, **regenera este fichero**.
+> **Actualizado el 2026-11-19** a partir de la cadena viva (bloque 248 714), de `/api/nfts` y del
+> `.env`. Si rotas credenciales, **regenera este fichero**.
 
 ---
 
@@ -24,15 +20,20 @@ de cobertura; los contratos usan Foundry y el navegador, Playwright.
 
 | Paquete | Runner | Config | Ficheros | Pruebas | Umbrales (st/fn/br/lines) |
 |---|---|---|---|---|---|
-| `packages/shared` | Vitest | `vitest.config.ts` | 47 | **457** | 78 / 74 / 79 / 78 |
-| `apps/web` | Vitest | `vitest.config.ts` | 81 | **697** | 23 / 52 / 73 / 23 |
-| `apps/worker` | Vitest | `vitest.config.ts` | 15 | **132** | 79 / 84 / 87 / 79 |
-| `apps/mcp` | Vitest | — | 4 | **38** | — |
-| `apps/monitor` | Vitest | — | 5 | **34** | — |
+| `packages/shared` | Vitest | `vitest.config.ts` | 77 | **780** | 78 / 74 / 79 / 78 |
+| `apps/web` | Vitest | `vitest.config.ts` | 139 | **1254** | 23 / 52 / 73 / 23 |
+| `apps/worker` | Vitest | `vitest.config.ts` | 22 | **209** | 79 / 84 / 87 / 79 |
+| `apps/mcp` | Vitest | — | 7 | **86** | — |
+| `apps/monitor` | Vitest | — | 5 | **42** | — |
 | `packages/contracts` | Foundry (`forge test`) | `foundry.toml` | 73 | **141** funciones `test*`/`invariant*` | — |
 
-**Total ejecutable aquí (Vitest): 1 358 pruebas.** Las de contrato **no se ejecutan en este entorno**
+**Total ejecutable (Vitest): 2 371 pruebas.** Las de contrato **no se ejecutan en este entorno**
 (`forge` no está instalado): el recuento es estático sobre `packages/contracts/test`.
+
+> **Corrida del 2026-11-19**: shared **780/780** (un timeout aislado de 30 s en
+> `auth.test.ts > Recovery Codes` durante la corrida completa; el fichero se reejecutó solo y pasó
+> **32/32** en 19,6 s), worker **209/209**, mcp **86/86**, monitor **42/42** y web **1254 pasadas**
+> (138 ficheros; 1 skip declarado).
 
 ### Qué cubre cada suite
 
@@ -64,6 +65,7 @@ de cobertura; los contratos usan Foundry y el navegador, Playwright.
 | **Carga** | `pnpm test:load` (node) · `pnpm test:load:k6` (k6) | `scripts/load-tests/` |
 | **Recuperación ante desastres** | `pnpm test:dr` | `scripts/backup/restore-verify.ts` |
 | **Contratos (humo)** | `pnpm --filter @hotel/contracts smoke` | Despliegue + `verify-accounts` |
+| **Batería de cartera** | `RepoPrueba/04_script_automatizacion/` (runner FASE 5) | 1009 ejecuciones planificadas; 12 features / 72 escenarios / 44 REQ-WALLET |
 
 ### Orquestación (CI)
 
@@ -78,62 +80,53 @@ de cobertura; los contratos usan Foundry y el navegador, Playwright.
 
 ---
 
-## 2. Cuentas desplegadas en Anvil (descripción detallada)
+## 2. Cuentas desplegadas en el Anvil global (estado 2026-11-19)
 
-**Cadena viva**: RPC `https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app` · `eth_chainId` = **31337**
-(`0x7a69`) · cliente `anvil/v1.5.1` · contrato **`0xc66ab83418c20a65c3f8e83b3d11c8c3a6097b6f`**
-(`HotelNights`) · bloque de despliegue **314** · `treasury()` = cuenta 0 · `paused()` = false ·
-`BURN_BATCH_MAX` = 50.
+**Cadena viva**: Anvil global de `vm-blockchain` · **chain-id 31337** (`0x7a69`) · bloque de consulta
+**248 714** · `HotelNights` **`0xC28A41F67436047D26bEa3C167eEd56A9cA80866`** (bloque 112677) ·
+`NightAuction` **`0x74Cfa4576797Ca3430F6bF236BcBb251DF4a9b1e`** (bloque 112785) · faucet on-chain
+`0x25C1bdB4aeCfe75Dd5e80A62dd46d7146457b476` · `treasury()` = acct0 · `paused()` = false ·
+`burnBatchMax()` = 50 · RPC público `https://hotel-anvil-proxy-173076294289.europe-west1.run.app`.
 
-Las **10 cuentas son las deterministas de Anvil** (semilla `test test … junk`), cada una con 10 000 ETH.
-Las claves de abajo se **derivan de esa semilla** (no son un secreto: cualquiera las conoce), pero se
-listan porque el entorno las usa como si fueran operativas.
+Las **10 cuentas** se derivan del mnemónico de plataforma (`m/44'/60'/0'/0/N`); sus claves viven fuera
+del repositorio (`~/.config/hotel-mcp/anvil-accounts.txt`, 600). Los saldos **no son homogéneos**:
+acct0–acct4 tienen 100 ETH y acct5–acct9, 10 ETH.
 
-| # | Dirección | Clave privada | Saldo | Roles on-chain (verificados) | Uso |
-|---|---|---|---|---|---|
-| 0 | `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266` | `«clave derivada de la semilla estándar de Anvil»` | 10 000 ETH | DEFAULT_ADMIN, MINTER, BURNER, TREASURER, RECEPTION, PAUSER · es `treasury()` | Desplegador + **cartera operadora del panel** + tesorería (83 noches de inventario) |
-| 1 | `0x70997970C51812dc3A010C7d01b50e0d17dc79C8` | `«clave derivada de la semilla estándar de Anvil»` | 10 000 ETH | MINTER | Hot-wallet de acuñación (mint del back-office) |
-| 2 | `0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC` | `«clave derivada de la semilla estándar de Anvil»` | 10 000 ETH | BURNER | Hot-wallet de quema (`burnExpired`); 5 noches compradas en la inyección |
-| 3 | `0x90F79bf6EB2c4f870365E785982E1f101E93b906` | `«redactada — ver `.env` del entorno»` | 10 000 ETH | RECEPTION | Hot-wallet de recepción (`markCheckedIn`); 2 noches compradas en la inyección |
-| 4 | `0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65` | `«clave derivada de la semilla estándar de Anvil»` | 10 000 ETH | — (huésped) | Huésped simulado |
-| 5 | `0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc` | `«clave derivada de la semilla estándar de Anvil»` | 10 000 ETH | — (huésped) | Huésped simulado |
-| 6 | `0x976EA74026E726554dB657fA54763abd0C3a0aa9` | `«clave derivada de la semilla estándar de Anvil»` | 10 000 ETH | — (huésped) | Huésped simulado |
-| 7 | `0x14dC79964da2C08b23698B3D3cc7Ca32193d9955` | `«clave derivada de la semilla estándar de Anvil»` | 10 000 ETH | — (huésped) | Huésped simulado |
-| 8 | `0x23618e81E3f5cdF7f54C3d65f7FBc0aBf5B21E8f` | `«clave derivada de la semilla estándar de Anvil»` | 10 000 ETH | — (huésped) | Huésped simulado |
-| 9 | `0xa0Ee7A142d267C1f36714E4a8F75612F20a79720` | `«clave derivada de la semilla estándar de Anvil»` | 10 000 ETH | — (huésped) | Huésped simulado |
+| # | Dirección | Saldo actual | Roles on-chain (verificados) | Uso |
+|---|---|---|---|---|
+| 0 | `0xb4eCE9a93c2d400e4322EfFF9Ae9dA284aD200DF` | **100 ETH** | `TREASURER_ROLE` | Desplegador y `treasury()` |
+| 1 | `0x9423e32e170E36dD5B33819629fB33bdaAA15cEF` | **100 ETH** | `DEFAULT_ADMIN_ROLE`, `MINTER_ROLE`, `PAUSER_ROLE`, `TREASURER_ROLE`, `ROYALTY_ADMIN_ROLE` | **Admin del panel** y hot-wallet de acuñación/pausa/tesorería/royalty |
+| 2 | `0x89Dd06d6f8b0CC425Eff702fE7b026e829AB4eBe` | **100 ETH** | `BURNER_ROLE` | Quema programada (clave en `hotel-burner-private-key`) |
+| 3 | `0xc4d47529Cf91Fab4dF069D2014C9B11065FdFB41` | **100 ETH** | `RECEPTION_ROLE` | Recepción (`markCheckedIn`) |
+| 4 | `0xf100d77F47B9ffF6a42C8b69Fe28295100B2C828` | **100 ETH** | — (huésped) | 2 noches (`10120261216`, `21020270120`) |
+| 5 | `0x2AeC7ad2C612BF3F4F09DD8d845DBaE673621f40` | **10 ETH** | — (huésped) | 1 noche (`10820261223`) |
+| 6 | `0xcE6E11e1260a16e1F92eA4F7DABF5D8b2f10C7EC` | **10 ETH** | — (huésped) | 1 noche (`11820261230`) |
+| 7 | `0x4d847937C12B289c2e3D6F3F08564c5ed008AE3a` | **10 ETH** | — (huésped) | 1 noche (`12420270106`) |
+| 8 | `0x63D6F5fCf959e1464544Be8cBB71D19c710EbFe6` | **10 ETH** | — (huésped) | 1 noche (`20220270113`) |
+| 9 | `0x7fE1B8BBFb363208104F396CDA095aA44ef1EA51` | **10 ETH** | — (huésped) | 0 noches (vendió `21020270120`) |
 
 ### Cuáles usa el **sistema** y cuáles son **usuarios**
 
 - **Cuentas del sistema (hot-wallets, 0–3)**:
-  - **0** — desplegador, **administrador** (único con `DEFAULT_ADMIN`), tesorería y **cartera con la que
-    firma el panel de administración** (evidencia: los 97 `Mint`, 7 `Burn` y 50 `RoomRegistered` de
-    esta cadena salieron de la cuenta 0). Conserva todos los roles a propósito: el panel firma con la
-    cartera conectada y no hay relayer en la web.
-  - **1** — acuñación (`MINTER`), documentada como `MINTER_RELAYER_PRIVATE_KEY`.
-  - **2** — quema (`BURNER`); su clave está en el secreto de GCP `hotel-burner-private-key` y es la que
-    usa el planificador del worker (12:00 Europe/Madrid).
+  - **0** — desplegador y tesorería; conserva `TREASURER_ROLE`.
+  - **1** — **administrador** (`DEFAULT_ADMIN_ROLE`) y hot-wallet operativa del panel: acuñación
+    (`MINTER`), pausa (`PAUSER`), tesorería (`TREASURER`) y royalty (`ROYALTY_ADMIN`).
+  - **2** — quema (`BURNER`); su clave está en el secreto `hotel-burner-private-key` y la usa el
+    planificador del worker (12:00 Europe/Madrid).
   - **3** — recepción (`RECEPTION`), para el ancla de check-in.
-- **Cuentas de usuario (4–9)**: los **huéspedes/compradores simulados**. No tienen ningún rol y, en los
-  datos actuales, ninguna posee noches.
-- **Inventario hoy**: cuenta 0 → 83 noches (tesorería); cuenta 2 → 5; cuenta 3 → 2 (compradas en la
-  inyección); cuentas 4–9 → 0.
+- **Cuentas de usuario (4–9)**: huéspedes/compradores. No tienen roles; acct4–acct8 conservan una
+  noche cada una (acct4 dos) y acct9 vendió la suya en reventa.
+- **Inventario hoy**: **6 noches vivas**, todas `SOLD`; las 50 de la ventana `2026-11-17` fueron
+  quemadas. No hay noches `AVAILABLE` en el catálogo.
 
 ### Gobernanza (estado y pendiente)
 
-Los cambios de rol se firmaron desde la cuenta 0 (que es `DEFAULT_ADMIN`):
-
-| Cambio | Tx | Bloque |
-|---|---|---|
-| `BURNER_ROLE` → cuenta 2 | `«clave derivada de la semilla estándar de Anvil»` | 486 |
-| `MINTER_ROLE` → cuenta 1 | `0xfc912ccd4d…` | 488 |
-| `RECEPTION_ROLE` → cuenta 3 | `0xb2ee17ed67…` | 489 |
-| `RECEPTION_ROLE` retirado de la cuenta 1 | `0x91de51d96c…` | 490 |
-
-**Pendiente para el mínimo privilegio estricto** (el desplegador sin roles operativos): o el operador
-importa las claves de las hot-wallets y conecta la que toca en cada pantalla, o se añade un **relayer
-en servidor** que firme las operaciones privilegiadas.
-
----
+- `DEFAULT_ADMIN_ROLE` está en **acct1**; acct0 quedó solo con `TREASURER_ROLE`.
+- Roles operativos separados: `MINTER`/`PAUSER`/`TREASURER`/`ROYALTY_ADMIN` en acct1, `BURNER` en
+  acct2 y `RECEPTION` en acct3.
+- **Pendiente de mínimo privilegio estricto**: acct1 acumula administración y operación. Para separar
+  funciones hay que conectar la hot-wallet correcta en cada pantalla o añadir un **relayer en
+  servidor** que firme las operaciones privilegiadas.
 
 ## 3. Credenciales de los operadores
 
@@ -151,7 +144,7 @@ Dos operadores, ambos **activos**, dados de alta el 2026-09-25:
 | URI para el authenticator | `«redactado — ver fichero protegido, línea 85»` |
 | Códigos de rescate | `«redactado — ver fichero protegido, línea 87»` |
 | QR | `~/.config/hotel-mcp/totp-admin.png` |
-| Cartera Anvil | #0 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 |
+| Cartera Anvil | #1 0x9423e32e170E36dD5B33819629fB33bdaAA15cEF |
 | Verificado | Sí: login + TOTP correctos (sesión `DEFAULT_ADMIN_ROLE`) |
 
 #### Operador `recepcion@hotel.es` — rol `RECEPTION_ROLE`
@@ -164,7 +157,7 @@ Dos operadores, ambos **activos**, dados de alta el 2026-09-25:
 | URI para el authenticator | `«redactado — ver fichero protegido, línea 95»` |
 | Códigos de rescate | `«redactado — ver fichero protegido, línea 97»` |
 | QR | `~/.config/hotel-mcp/totp-recepcion.png` |
-| Cartera Anvil | #1 0x70997970C51812dc3A010C7d01b50e0d17dc79C8 |
+| Cartera Anvil | #3 0xc4d47529Cf91Fab4dF069D2014C9B11065FdFB41 |
 | Verificado | Sí: login + TOTP correctos (sesión `RECEPTION_ROLE`) |
 
 > Acceso: `POST /api/auth/login` (usuario + contraseña) y `POST /api/auth/mfa/verify` (código TOTP de 6
@@ -173,41 +166,53 @@ Dos operadores, ambos **activos**, dados de alta el 2026-09-25:
 
 ### 3.2 On-chain (carteras y claves)
 
-| Cartera | Dirección | Clave privada | Variable | Rol on-chain |
+| Cartera | Dirección | Clave privada | Variable | Rol on-chain vigente |
 |---|---|---|---|---|
-| Desplegador / operador del panel | `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266` | `«clave derivada de la semilla estándar de Anvil»` | `DEPLOYER_PRIVATE_KEY` | `DEFAULT_ADMIN`, `MINTER`, `BURNER`, `TREASURER`, `RECEPTION`, `PAUSER` |
-| Hot-wallet de acuñación | `0x70997970C51812dc3A010C7d01b50e0d17dc79C8` | `«clave derivada de la semilla estándar de Anvil»` | `MINTER_RELAYER_PRIVATE_KEY` | `MINTER` |
-| Hot-wallet de quema | `0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC` | `«clave derivada de la semilla estándar de Anvil»` | `BURNER_WALLET_PRIVATE_KEY` / `BURNER_BOT_PRIVATE_KEY` | `BURNER` (en GCP: secreto `hotel-burner-private-key`) |
-| Hot-wallet de recepción | `0x90F79bf6EB2c4f870365E785982E1f101E93b906` | `«redactada — ver `.env` del entorno»` | `RECEPTION_WALLET_PRIVATE_KEY` | `RECEPTION` |
+| Desplegador / tesorería | `0xb4eCE9a93c2d400e4322EfFF9Ae9dA284aD200DF` | `«mnemónico de plataforma, fuera del repo»` | `DEPLOYER_PRIVATE_KEY` | `TREASURER` · es `treasury()` |
+| Admin / operador del panel | `0x9423e32e170E36dD5B33819629fB33bdaAA15cEF` | `«mnemónico de plataforma, fuera del repo»` | `MINTER_RELAYER_PRIVATE_KEY` | `DEFAULT_ADMIN`, `MINTER`, `PAUSER`, `TREASURER`, `ROYALTY_ADMIN` |
+| Hot-wallet de quema | `0x89Dd06d6f8b0CC425Eff702fE7b026e829AB4eBe` | `«mnemónico de plataforma, fuera del repo»` | `BURNER_WALLET_PRIVATE_KEY` / `BURNER_BOT_PRIVATE_KEY` | `BURNER` (en GCP: secreto `hotel-burner-private-key`) |
+| Hot-wallet de recepción | `0xc4d47529Cf91Fab4dF069D2014C9B11065FdFB41` | `«mnemónico de plataforma, fuera del repo»` | `RECEPTION_WALLET_PRIVATE_KEY` | `RECEPTION` |
 
-**Emparejamiento operador ↔ cartera que documenta la inyección:** `admin@hotel.es` → cuenta **0**;
-`recepcion@hotel.es` → cuenta **1**.
+**Emparejamiento operador ↔ cartera:** `admin@hotel.es` → cuenta **1**;
+`recepcion@hotel.es` → cuenta **3**.
 
-> ⚠️ **Aviso de coherencia**: tras la alineación de roles del 2026-10-05, la cuenta **1** tiene
-> `MINTER` (no `RECEPTION`). Si el operador de recepción firma `markCheckedIn` con la cuenta 1, la
-> transacción **revertirá** (`AccessControlUnauthorizedAccount`). Hoy funciona quien firme con la
-> **cuenta 0**. Opciones: (a) que recepción use la cuenta 0; (b) devolver `RECEPTION` también a la
-> cuenta 1; (c) que recepción use la cuenta 3.
+> ✅ **Coherencia verificada (2026-11-19)**: acct1 tiene `DEFAULT_ADMIN_ROLE`; acct3 tiene
+> `RECEPTION_ROLE`. El check-in debe firmarse con la cuenta 3. La cuenta 0 ya **no** conserva roles
+> operativos salvo `TREASURER_ROLE`.
 
 ### 3.3 Otras credenciales de infraestructura (misma carpeta protegida)
 
 | Fichero | Contenido |
 |---|---|
-| `~/.config/hotel-mcp/db-password` | Contraseña del usuario de Cloud SQL |
+| `~/.config/hotel-mcp/db-password` | Contraseña del usuario de PostgreSQL (`hotel_admin`) |
 | `~/.config/hotel-mcp/redis-password` | Contraseña de Redis |
 | `~/.config/hotel-mcp/DESPLIEGUE-GCP.md` | Notas del despliegue |
-| GCP Secret Manager (`hotel-mcp`) | `hotel-database-url`, `hotel-redis-url`, `hotel-jwt-secret`, `hotel-session-secret`, `hotel-aes-secret-key`, `hotel-checkin-secret-key`, `hotel-ticket-signing-secret`, `hotel-mcp-shared-secret`, `hotel-burner-private-key`, `hotel-db-password`, `PGADMIN_PASSWORD` |
+| GCP Secret Manager (`plataforma-txbarlovento`) | `hotel-database-url`, `hotel-redis-url`, `hotel-jwt-secret`, `hotel-session-secret`, `hotel-aes-secret-key`, `hotel-checkin-secret-key`, `hotel-ticket-signing-secret`, `hotel-mcp-shared-secret`, `hotel-burner-private-key`, `hotel-db-password`, `PGADMIN_PASSWORD`, `opcode-gateway-api-key` |
+
+> La BD vigente ya no es Cloud SQL: es **PostgreSQL 18 en Docker** en `vm-databases` (10.140.0.2:5433,
+> BD `hotel_nft`, usuario `hotel_admin`). El secreto sigue llamándose `hotel-database-url`.
 
 ---
 
 ## 4. Cómo comprobar que esto sigue vigente
 
 ```bash
-# Roles y cuentas on-chain
-pnpm --filter @hotel/contracts exec tsx scripts/verifica-anvil.ts   # (si existe en tu rama)
-# Operadores inscritos
-curl -s -b cookies.txt https://<web>/api/admin/system/users | jq
+# Roles y cuentas on-chain (lectura)
+cast call 0xC28A41F67436047D26bEa3C167eEd56A9cA80866 \
+  "hasRole(bytes32,address)(bool)" \
+  0x0000000000000000000000000000000000000000000000000000000000000000 \
+  0x9423e32e170E36dD5B33819629fB33bdaAA15cEF \
+  --rpc-url https://hotel-anvil-proxy-173076294289.europe-west1.run.app
+
+# Estado público de la aplicación
+curl -s https://hotel-mcp-web-szrmcf2hja-ew.a.run.app/health/ready | jq
+curl -s https://hotel-mcp-worker-szrmcf2hja-ew.a.run.app/health | jq
+curl -s 'https://hotel-mcp-web-szrmcf2hja-ew.a.run.app/api/nfts?limit=200' | jq '.total, (.items|group_by(.status)|map({status:.[0].status,n:length}))'
+
+# Operadores inscritos (requiere sesión)
+curl -s -b cookies.txt https://hotel-mcp-web-szrmcf2hja-ew.a.run.app/api/admin/system/users | jq
+
 # Suites
-pnpm test                 # Vitest (shared, web, worker, mcp, monitor) + forge
+pnpm test                 # Vitest (shared, web, worker, mcp, monitor)
 pnpm --filter @hotel/web test:e2e
 ```

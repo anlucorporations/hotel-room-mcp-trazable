@@ -1,4 +1,4 @@
-# Estructura de datos — alta de una habitación (2026-10-05)
+# Estructura de datos — alta de una habitación (actualizado 2026-11-19)
 
 > **Alcance de este documento** (§1–§4): alta de una habitación → script [`scripts/planta.ts`](../../scripts/planta.ts).
 > **Personal que opera el sistema** (§5): documento propio → [`estructura_datos_personal.md`](estructura_datos_personal.md).
@@ -88,15 +88,22 @@ trabajo», «jacuzzi» e «iluminación graduable» **no tienen código** de ser
 redactados en las descripciones (no se amplía el catálogo). «Vista a la piscina» se representa con
 `view_kind = GARDEN` (la piscina está en la zona de jardín), también descrito en el texto.
 
-## 4. Datos del plan `@planta` (aprobados)
+## 4. Datos vigentes del parque (2026-11-19)
 
-- **40 habitaciones**: plantas **1, 2, 3 y 4** · 10 por planta.
-- Por planta: `x01`–`x03` **dobles**, `x04`–`x05` **suites**, `x06`–`x10` **simples**.
-- Precios: **simple 0,06 ETH · doble 0,10 ETH · suite 0,80 ETH**.
-- Estado inicial: **`DRAFT`** (publicar forma parte del recorrido de casos de uso).
-- Fotos: se reutiliza **una imagen por tipo** de `docs/imagenes/`
-  (`101-Simple-…`, `116-Doble-…`, `201-Suite-…`) materializada con el nombre canónico de cada
-  habitación.
+El plan original de `@planta` (40 habitaciones en plantas 1–4) quedó **reemplazado** por la siembra
+F8 de la release `v4-txblv-6` y siguientes. Estado verificado on-chain y en BD:
+
+- **50 habitaciones**: `101–130` (30) y `201–220` (20). No hay plantas 3 ni 4.
+- Tipos: **15 simples** (`101–115`) · **15 dobles** (`116–130`) · **20 suites** (`201–220`).
+- **50 publicaciones** ancladas (`RoomPublished`) y **50 fotos** con su fila en `room_images`.
+- Las **50 noches** de la ventana `2026-11-17` se acuñaron y después se **quemaron**; hoy el catálogo
+  no tiene noches `AVAILABLE`.
+- Quedan **6 noches vivas** (`SOLD`): `10120261216`, `10820261223`, `11820261230`, `12420270106`,
+  `20220270113` y `21020270120`.
+- Precios de las 6 ventas: simple 0,05/0,06 ETH · doble 0,09/0,10 ETH · suite 0,25/0,30 ETH.
+
+> El histórico del plan de 40 habitaciones (plantas 1–4, 10 por planta) se conserva en
+> `RepoTecnico/estado_proyecto.md`; no es el parque actual.
 
 ---
 

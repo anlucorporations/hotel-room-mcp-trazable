@@ -1,6 +1,9 @@
 # Estado de la inyección de datos · @InyectaDatos
 
 > Memoria de avance del skill. Actualizar en cada paso.
+> **Última actualización: 2026-11-19** (release `v4-txblv-10`; estado de la cadena y de la BD
+> reverificado on-chain y por API). El estado vigente está en la última sección; las secciones
+> anteriores se conservan como historia.
 
 ## Avance
 
@@ -196,3 +199,82 @@ reinicios y sus meta-avisos se limpiaron de la cola; Mailtrap alcanzó su límit
 temporal y queda pendiente de renovación para envíos nuevos).
 **Estado de salud del worker**: `down` solo por el flag `emailDegraded` (defecto del consumidor de
 correo ya parcheado en código, pendiente de desplegar; la cola está vacía y todo entregado).
+
+---
+
+## Vigente · 2026-11-19 — release `v4-txblv-10` y estado real de la cadena/BD
+
+**Orden del responsable**: actualizar los archivos de la Base de Operaciones. Esta sección fija el
+estado **verificado hoy**; sustituye como referencia a los registros históricos anteriores.
+
+### Cadena y aplicación
+
+| Elemento | Estado verificado (2026-11-19) |
+|---|---|
+| Cadena | Anvil global `vm-blockchain`, **chainId 31337** (`0x7a69`); bloque de consulta **248 714** |
+| RPC público | `https://hotel-anvil-proxy-173076294289.europe-west1.run.app` |
+| `HotelNights` | `0xC28A41F67436047D26bEa3C167eEd56A9cA80866` (bloque 112677) |
+| `NightAuction` | `0x74Cfa4576797Ca3430F6bF236BcBb251DF4a9b1e` (bloque 112785) |
+| Faucet on-chain | `0x25C1bdB4aeCfe75Dd5e80A62dd46d7146457b476` |
+| Web | `web:v4-txblv-10` · revisión `hotel-mcp-web-00021-buy` al **100 %** |
+| Worker | `worker:v4-txblv-6` · revisión `hotel-mcp-worker-00025-mez`; `/health` 200, `lag 0`, `aggregateLag 0`, `emailDegraded false` |
+| MCP | `mcp:v4-txblv-6` · revisión `hotel-mcp-mcp-00006-guz`; `/health` 200 |
+| Web readiness | `/health/ready` 200: PostgreSQL **UP**, Redis **UP**, RPC **UP** |
+
+### Habitaciones y noches (on-chain + espejo BD)
+
+| Comprobación | Resultado |
+|---|---|
+| Habitaciones registradas | **50** (`101–130` y `201–220`) |
+| Tipos | **15 simple** (101–115) · **15 doble** (116–130) · **20 suite** (201–220) |
+| Publicaciones ancladas | **50** (`RoomPublished`) |
+| Noches acuñadas | **56** en total (histórico de eventos `Mint`) |
+| Noches quemadas | **50** (`Burn`), todas las de la ventana `2026-11-17` |
+| Noches vivas | **6**, todas `SOLD`; el catálogo público ya no tiene noches `AVAILABLE` |
+| Ventas | **7** = 6 primarias + 1 reventa (`21020270120`, 0,15 ETH, de acct9 a acct4) |
+| Check-ins on-chain | **0** en esta cadena (`CheckedIn` no emitido) |
+| Espejo BD | `/api/nfts` devuelve **56** filas: **50 `BURNED` + 6 `SOLD`**, titulares coincidentes con `ownerOf` |
+
+**Titulares de las 6 noches vivas**: acct4 tiene 2 (`10120261216` y `21020270120`); acct5, acct6,
+acct7 y acct8 tienen 1 cada una (`10820261223`, `11820261230`, `12420270106`, `20220270113`).
+Las cuentas 0–3 ya no conservan noches: su inventario de la ventana `2026-11-17` fue quemado.
+
+### Saldos y roles
+
+| Cuenta | Saldo actual | Roles on-chain verificados |
+|---|---|---|
+| acct0 `0xb4eCE9…00DF` | **100 ETH** | `TREASURER_ROLE` |
+| acct1 `0x9423e3…5cEF` | **100 ETH** | `DEFAULT_ADMIN_ROLE`, `MINTER_ROLE`, `PAUSER_ROLE`, `TREASURER_ROLE`, `ROYALTY_ADMIN_ROLE` |
+| acct2 `0x89Dd06…4eBe` | **100 ETH** | `BURNER_ROLE` |
+| acct3 `0xc4d475…FB41` | **100 ETH** | `RECEPTION_ROLE` |
+| acct4 `0xf100d7…C828` | **100 ETH** | — (huésped; 2 noches) |
+| acct5–acct9 | **10 ETH** cada una | — (huéspedes; 1 noche cada una salvo acct9) |
+
+> La cifra «10 ETH por cuenta» del registro del 2026-11-17 ya no es la vigente para acct0–acct4:
+> se han añadido fondos (faucet on-chain / `anvil_setBalance`) y esas cinco cuentas
+> tienen 100 ETH desde entonces. Las claves siguen siendo las del mnemónico de plataforma (fuera del repositorio).
+
+### Pruebas y entrega
+
+| Elemento | Estado |
+|---|---|
+| Batería de cartera (FASE 5) | **1009/1009 ejecuciones**: 34 FAIL, 960 BLOCKED, 15 N/A, 0 NOT_RUN |
+| Hallazgo abierto | **H-1** (severidad media): el selector no ofrece la cartera inyectada cuando Coinbase se auto-anuncia por EIP-6963 (`apps/web/src/lib/wallet-connectors.ts:132-141`) |
+| Causa de los 34 FAIL | 6 casos únicos (`REQ-WALLET-03_E1`, `REQ-WALLET-04_E1…E5`), todos por H-1; ningún fallo de lógica de negocio |
+| Tests web | **1254** en verde |
+| Documentación | Manuales técnicos/literales, `/ayuda`, 43 PDFs y casos de uso actualizados; tema nuevo `09-pruebas` |
+| Release | `v4-txblv-10` sirviendo al 100 %; rollback disponible en `hotel-mcp-web-00019-jem` (`v4-txblv-9`) |
+
+### Pendientes vigentes
+
+1. **H-1** — corregir `visibleWalletConnectors` para que el respaldo inyectado no quede oculto por el
+   auto-anuncio de Coinbase; añadir test de regresión y desplegar la corrección.
+2. **Cobertura real de carteras** — aportar builds de MetaMask/Rabby (`E2E_METAMASK_PATH`/`E2E_RABBY_PATH`)
+   y Appium/AVD para Android; hoy esas celdas quedan `BLOCKED` (no son fallos).
+3. **Handlers FASE 4** — firma de transacción + aserción de recibo para ejercitar compra/reventa/
+   subasta/check-in/quema con mutación real y controlada.
+4. **Cron de volcados de BD** — el respaldo manual está documentado; falta automatizarlo.
+5. **Manual completo de subastas (CU-48)** y limpieza de PDFs del reparto antiguo de suites.
+6. **Mailtrap** — la cola está vacía y las 18 notificaciones entregadas; renovar cuota si se
+   necesitan envíos nuevos.
+7. **Multisig Gnosis Safe (B-7)** — sigue fuera de alcance.

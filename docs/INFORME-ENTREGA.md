@@ -2,9 +2,9 @@
 
 > **Proyecto**: `hotel-room-mcp-trazable` — plataforma de noches tokenizadas (NFT) con
 > reventa, subastas, check-in anclado en cadena y back-office completo.
-> **Fecha del informe**: 18 de noviembre de 2026 · **Estado**: entregado y sirviendo en producción.
+> **Fecha del informe**: 19 de noviembre de 2026 · **Estado**: entregado y sirviendo en producción.
 > **Repositorio**: https://gitlab.com/anlucorporations/hotel-room-mcp-trazable · rama `Hotel-DSH-GCP-v3`
-> · commit de referencia `cd92227`. **Entorno GCP**: proyecto `plataforma-txbarlovento`
+> · commit de referencia `0706086`. **Entorno GCP**: proyecto `plataforma-txbarlovento`
 > (nº 173076294289), región `europe-west1`.
 
 ---
@@ -27,7 +27,7 @@
 
 | Servicio | Revisión vigente | Imagen | URL / acceso |
 |---|---|---|---|
-| `hotel-mcp-web` (dApp) | `hotel-mcp-web-00019-jem` (100 %) | `web:v4-txblv-9` | https://hotel-mcp-web-szrmcf2hja-ew.a.run.app |
+| `hotel-mcp-web` (dApp) | `hotel-mcp-web-00021-buy` (100 %) | `web:v4-txblv-10` | https://hotel-mcp-web-szrmcf2hja-ew.a.run.app |
 | `hotel-mcp-mcp` (servidor MCP) | `hotel-mcp-mcp-00006-guz` (100 %) | `mcp:v4-txblv-6` | https://hotel-mcp-mcp-szrmcf2hja-ew.a.run.app (endpoint `/mcp`) |
 | `hotel-mcp-worker` (listener + correo + quema) | `hotel-mcp-worker-00025-mez` (100 %) | `worker:v4-txblv-6` | https://hotel-mcp-worker-szrmcf2hja-ew.a.run.app (interno) |
 | `hotel-mcp-monitor` (worker pool, sin HTTP) | revisión `00002-xsc` | `monitor:v4-txblv-3` | pool `hotel-mcp-monitor` (sondeos REST) |
@@ -65,7 +65,8 @@ Registro de despliegue: `packages/shared/deployments/31337.json` y `packages/con
 | `v4-txblv-6` | 2026-11-16 | redespliegue general contra el Anvil global; faucet de Codecrypto retirado; BD migrada a `vm-databases`; correo live |
 | `v4-txblv-7` | 2026-11-17 | asistente IA con el gateway OpenCode |
 | `v4-txblv-8` | 2026-11-17 | superficie AdminLTE ampliada + 13 rutas admin en a11y |
-| `v4-txblv-9` | 2026-11-18 | manuales y `/ayuda` actualizados en producción (vigente) |
+| `v4-txblv-9` | 2026-11-18 | manuales y `/ayuda` actualizados en producción |
+| `v4-txblv-10` | 2026-11-18/19 | batería 1009/1009 documentada, H-1 abierto y manuales/`/ayuda` regenerados (vigente) |
 
 ---
 
@@ -203,15 +204,15 @@ nunca contra mainnet). Tres vías:
 
 | Vía | Script | Qué inyecta |
 |---|---|---|
-| Planta de habitaciones | `scripts/planta.ts` (`@planta`) | Crea las 50 habitaciones de las plantas 1–4 (3 dobles + 2 suites + 5 simples por planta) y materializa/sube la **foto** canónica de cada una vía la API de administración; nacen en `DRAFT` |
+| Planta de habitaciones | `scripts/planta.ts` (`@planta`) | Crea las **50 habitaciones vigentes** (`101–130` y `201–220`: 15 simples, 15 dobles y 20 suites) y materializa/sube la **foto** canónica de cada una vía la API de administración; nacen en `DRAFT` |
 | Pool E2E (publicación) | `scripts/e2e/pool/` (`publish-pool-nights`, `publish-plan`, `publish-run`, `publish-auctions`, `create-auctions`, `verify-hotel-only-auctions`) | Publica noches por fecha (forma parte del recorrido de CU), espera el mint on-chain, crea **subastas** reales en `NightAuction`, respeta el WAF (reintento ante 429) y verifica que toda subasta apunte al hotel vigente |
 | Inyección integral | `inject-data.ts` (job de Cloud Run en la VPC) | Cadena + BD de una vez: roles por hot-wallet, compradores (cuentas 4–9), reventa, check-ins firmados por acct3, operadores del back-office provisionados con TOTP |
 | Utilidades | `test-sale-email.mjs` (aviso de venta), `snapshot-estado.mjs` (fotografía del estado), `cast send` / `anvil_setBalance` (financiación puntual), faucet on-chain (30 ETH/24 h) | Apoyo operativo |
 
-**Estado vigente tras la inyección (producción)**: 50 habitaciones con foto, 50 noches publicadas
-y ancladas (`on_chain_anchored=TRUE`), subastas activas, 2 operadores provisionados, historial de
-correos con cola viva; verificación por `snapshot-estado.mjs` y los contadores de
-`worker_aggregate_counters` (agregados cuadrando en wei).
+**Estado vigente tras la inyección (producción, 2026-11-19)**: 50 habitaciones con foto y 50
+publicaciones ancladas; **56 noches acuñadas históricas, 50 quemadas y 6 vivas `SOLD`** (sin
+`AVAILABLE`), 2 operadores provisionados, cola de correo vacía (18/18 entregadas) y worker con
+`lag 0`; verificación por `/api/nfts`, `ownerOf` y los contadores de `worker_aggregate_counters`.
 
 ---
 
@@ -261,7 +262,7 @@ con el nodo **compartido con producción** (prohibido `anvil_reset`; solo snapsh
 
 Autorización registrada en `00_PLAN_MAESTRO.md` §6 (casillas **extension-chrome** y **desktop**
 marcadas por orden del responsable; android sin Appium ⇒ BLOCKED declarado). Objetivo de la
-corrida: la **dApp en producción** (`v4-txblv-9`) contra la cadena Anvil 31337 — el runner se
+corrida: la **dApp en producción** (`v4-txblv-9`, hoy `v4-txblv-10`) contra la cadena Anvil 31337 — el runner se
 detiene de forma segura **antes de firmar cualquier transacción** (handlers de firma pendientes de
 FASE 4 ⇒ sin mutación de cadena).
 
@@ -342,5 +343,5 @@ la batería de cartera de esta sección.
     `BURNER_MIN_BALANCE_NATIVE` (umbral 1 ETH) ya monitorizadas por el monitor worker pool.
 
 **Documentación**: los manuales (técnicos, literales, `/ayuda` con 43 PDFs) quedaron actualizados a
-la vigencia de esta entrega en la release `v4-txblv-9`; mantener la regla «la fuente de verdad de la
+la vigencia de esta entrega en la release `v4-txblv-10`; mantener la regla «la fuente de verdad de la
 documentación es el código» y regenerar `/ayuda` con `pnpm build:manuals` tras cada cambio de manual.

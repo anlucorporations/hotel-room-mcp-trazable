@@ -1,10 +1,63 @@
-# Cuentas del entorno · Anvil local (chain-id 81234)
+# Cuentas del entorno · Anvil global GCP (chain-id 31337)
 
-> ### ⚠️ Este documento describe el Anvil **local** (chain-id 81234, contrato `0x5FbD…`, 2026-02-27)
-> El **despliegue vigente** es otro: Anvil en GCP, **chain-id 31337**, contrato
-> **`0xc66ab83418c20a65c3f8e83b3d11c8c3a6097b6f`**. El mapa **verificado** de direcciones, roles y
-> posesión de noches de esa cadena está en la sección **«Estado verificado (2026-10-05)»** al final:
-> úsalo como referencia. Lo de arriba se conserva como historia del entorno local.
+> ### ✅ Estado vigente (2026-11-19, verificado on-chain)
+> Cadena **Anvil global** de `vm-blockchain`, **chain-id 31337** (`0x7a69`), bloque **248 714**.
+> Contrato **`HotelNights` `0xC28A41F67436047D26bEa3C167eEd56A9cA80866`** (bloque 112677),
+> **`NightAuction` `0x74Cfa4576797Ca3430F6bF236BcBb251DF4a9b1e`** (bloque 112785) y faucet on-chain
+> `0x25C1bdB4aeCfe75Dd5e80A62dd46d7146457b476`. RPC de consulta:
+> `https://hotel-anvil-proxy-173076294289.europe-west1.run.app`.
+>
+> **El resto del documento conserva la historia** del Anvil local (81234) y del despliegue anterior
+> `0xc66a…`; no debe usarse como estado operativo. La sección §0 resume lo vigente.
+
+## 0. Estado vigente (2026-11-19)
+
+### Cuentas y saldos
+
+| # | Dirección | Saldo actual | Rol on-chain vigente | Uso |
+|---|---|---|---|---|
+| 0 | `0xb4eCE9a93c2d400e4322EfFF9Ae9dA284aD200DF` | **100 ETH** | `TREASURER_ROLE` | Tesorería (`treasury()`) |
+| 1 | `0x9423e32e170E36dD5B33819629fB33bdaAA15cEF` | **100 ETH** | `DEFAULT_ADMIN_ROLE`, `MINTER_ROLE`, `PAUSER_ROLE`, `TREASURER_ROLE`, `ROYALTY_ADMIN_ROLE` | Admin / acuñación / pausa / tesorería / royalty |
+| 2 | `0x89Dd06d6f8b0CC425Eff702fE7b026e829AB4eBe` | **100 ETH** | `BURNER_ROLE` | Quema programada |
+| 3 | `0xc4d47529Cf91Fab4dF069D2014C9B11065FdFB41` | **100 ETH** | `RECEPTION_ROLE` | Check-in (`markCheckedIn`) |
+| 4 | `0xf100d77F47B9ffF6a42C8b69Fe28295100B2C828` | **100 ETH** | — | Huésped; 2 noches (`10120261216`, `21020270120`) |
+| 5 | `0x2AeC7ad2C612BF3F4F09DD8d845DBaE673621f40` | **10 ETH** | — | Huésped; 1 noche (`10820261223`) |
+| 6 | `0xcE6E11e1260a16e1F92eA4F7DABF5D8b2f10C7EC` | **10 ETH** | — | Huésped; 1 noche (`11820261230`) |
+| 7 | `0x4d847937C12B289c2e3D6F3F08564c5ed008AE3a` | **10 ETH** | — | Huésped; 1 noche (`12420270106`) |
+| 8 | `0x63D6F5fCf959e1464544Be8cBB71D19c710EbFe6` | **10 ETH** | — | Huésped; 1 noche (`20220270113`) |
+| 9 | `0x7fE1B8BBFb363208104F396CDA095aA44ef1EA51` | **10 ETH** | — | Huésped; 0 noches (vendió `21020270120` en reventa) |
+
+> Los saldos de acct0–acct4 ya no son 10 ETH: se han añadido fondos (faucet on-chain /
+> `anvil_setBalance`) y el resultado es 100 ETH. Las claves son las del mnemónico de plataforma, fuera del repo
+> (`~/.config/hotel-mcp/anvil-accounts.txt`, 600).
+
+### Cadena y datos operativos
+
+| Comprobación | Resultado |
+|---|---|
+| `paused()` | `false` |
+| `treasury()` | acct0 |
+| `minListingPrice()` | 0,01 ETH |
+| `burnBatchMax()` | 50 |
+| Habitaciones registradas | **50** (`101–130` y `201–220`): 15 simple, 15 doble, 20 suite |
+| Publicaciones | **50** (`RoomPublished`) |
+| Noches acuñadas / quemadas / vivas | **56 / 50 / 6** |
+| Ventas | **7** (6 primarias + 1 reventa) |
+| Check-ins on-chain | **0** en esta cadena |
+| Espejo BD (`/api/nfts`) | 56 filas: 50 `BURNED` + 6 `SOLD`; titulares = `ownerOf` |
+
+### Servicios
+
+- Web `web:v4-txblv-10` (`hotel-mcp-web-00021-buy`, 100 %); `/health/ready` 200 (PostgreSQL, Redis y
+  RPC UP).
+- Worker `worker:v4-txblv-6` (`hotel-mcp-worker-00025-mez`); `/health` 200, `lag 0`,
+  `aggregateLag 0`, `emailDegraded false`, quema diaria activa (`NO_TOKENS`).
+- MCP `mcp:v4-txblv-6` (`hotel-mcp-mcp-00006-guz`); `/health` 200, bloque 248 714.
+
+---
+
+> **Documento histórico** (Anvil local, 2026-02-27). Se conserva para trazabilidad del primer
+> despliegue y de la inyección local; no es el entorno vigente.
 
 > Generado por `@InyectaDatos` · Paso 3 (consulta con `cast`) · 2026-02-27
 > RPC: `http://localhost:8545` · Anvil arrancado con `--chain-id 81234 --block-time 2`
@@ -133,7 +186,9 @@ existían (2026-09-28 → 2026-10-04) **ya estaban quemadas**; hoy no hay ningun
 
 ---
 
-## Estado verificado en la cadena VIGENTE (2026-10-05)
+## Estado verificado en la cadena anterior (2026-10-05) — histórico
+
+> **Superado por el despliegue `0xC28A…0866` del 2026-11-15.** Se conserva como historia.
 
 Consulta directa por RPC contra `https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app`
 (**chain-id 31337**, contrato `0xc66ab83418c20a65c3f8e83b3d11c8c3a6097b6f`).
@@ -181,7 +236,10 @@ El panel de administración firma con la **cartera conectada en el navegador** (
 > 2. **Un relayer en servidor** que firme las operaciones privilegiadas (como ya hacen los E2E con
 >    `MINTER_RELAYER_PRIVATE_KEY`), y entonces sí revocar de la cuenta 0.
 
-### Noches vivas por dueño
+### Noches vivas por dueño (histórico 2026-10-05)
+
+> **No vigente**: el inventario de esa cadena fue reemplazado. El reparto actual (6 noches vivas)
+> está en §0.
 
 | Dueño | Noches | Lectura |
 |---|---|---|
@@ -203,8 +261,10 @@ El panel de administración firma con la **cartera conectada en el navegador** (
   (`blockchain-anvil-mnemonic`, REF-SEC-01/22), HD-path `m/44'/60'/0'/0/i`.
 - Motivo: pedido del dueño («reinicia los saldos de las cuentas de anvil en gcp»).
 - **Corrección de cifra (2026-11-18, verificado con `cast` contra el RPC público)**: el saldo
-  vigente es **10 ETH por cuenta** (acct0 `9,999286…`, acct1 `10,000000…`, acct2 `9,999839…`),
-  no «10.000 ETH» como se registró inicialmente en este apartado.
+  vigente entonces era **10 ETH por cuenta** (acct0 `9,999286…`, acct1 `10,000000…`, acct2
+  `9,999839…`), no «10.000 ETH» como se registró inicialmente en este apartado.
+- **Actualización (2026-11-19)**: tras las recargas (faucet on-chain / `anvil_setBalance`), acct0–acct4
+  tienen **100 ETH** y acct5–acct9 **10 ETH**; el detalle vigente está en §0.
 - **Sin reset del nodo**: los contratos Hotel (`0xC28A…0866`) y Auction (`0x74Cf…b1e`)
   quedaron intactos y operativos (verificado por código desplegado).
 - Snapshot posterior: `/home/lucci/gcp-tmp/anvil-snapshot-post-reset.json` (56 MB, 600).

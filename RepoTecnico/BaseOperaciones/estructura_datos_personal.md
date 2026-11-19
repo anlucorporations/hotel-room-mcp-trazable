@@ -1,4 +1,4 @@
-# Estructura de datos — Personal que opera el sistema (2026-10-05)
+# Estructura de datos — Personal que opera el sistema (actualizado 2026-11-19)
 
 > **Skill**: `@inyecta-datos` · **Proyecto**: `hotel-room-mcp-trazable` · **Paso 1 (análisis)**
 > **Alcance**: todo lo que hay que escribir para dar de alta a una persona del personal con acceso al
@@ -282,18 +282,21 @@ flowchart LR
 
 ---
 
-## 11. Estado actual y qué falta
+## 11. Estado actual y qué falta (verificado 2026-11-19)
 
 | Elemento | Estado verificado |
 |---|---|
 | Tablas `admin_users` / `mfa_recovery_codes` | Definidas en esquema y migración; se crean en runtime |
-| `admin@hotel.es` (`DEFAULT_ADMIN_ROLE`) | **Existe** (creado por `inject-data.ts`); no rotar sin motivo |
-| `recepcion@hotel.es` (`RECEPTION_ROLE`) | **Existe** (creado por `inject-data.ts`) |
+| `admin@hotel.es` (`DEFAULT_ADMIN_ROLE`) | **Existe**; wallet asociada **acct1** `0x9423e3…5cEF` |
+| `recepcion@hotel.es` (`RECEPTION_ROLE`) | **Existe**; wallet asociada **acct3** `0xc4d475…FB41` |
 | Cuentas `HOUSEKEEPING` | **No existen** |
 | Cuentas `MAINTENANCE` | **No existen** |
 | Personal operativo (capa B) | Sin inyectar (los turnos se crean desde el panel) |
 | Servidor MCP | **No** expone gestión de personal (verificado: sin herramientas de operadores) |
 | `DELETE` de operadores | No implementado (la baja es `active = false`) |
+
+> No ha habido altas de personal desde el 2026-10-05. La inyección de noviembre se limitó a
+> habitaciones, noches y ventas; los dos operadores siguen siendo los únicos usuarios del panel.
 
 ---
 
