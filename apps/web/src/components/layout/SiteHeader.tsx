@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { WalletMenu } from "@/components/wallet/WalletMenu";
 import { AssistantHeaderTrigger } from "@/components/assistant/AssistantDock";
 import { useAdminSession } from "@/components/admin/useAdminSession";
+import { VersionBadge } from "@/components/ui/VersionBadge";
 import { isActiveRoute } from "./navigation";
 
 type ShellLabelKey =
@@ -195,6 +196,9 @@ export function SiteHeader() {
         </nav>
 
         <div className="ml-auto flex items-center gap-1.5 tablet:gap-2">
+          {/* Versión desplegada (2026-11-20): visible en escritorio y móvil para saber qué build
+              está sirviendo la suite. En móvil va antes de los controles para no robarlos ancho. */}
+          <VersionBadge />
           {/* En móvil la cabecera se queda en logo + menú: el asistente y la wallet viven dentro
               del panel para no robar ancho ni romper el wordmark a 320–390 px. */}
           <div className="hidden tablet:block"><AssistantHeaderTrigger /></div>

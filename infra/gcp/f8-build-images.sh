@@ -77,6 +77,14 @@ echo "==> Tag de release: $TAG"
 
 WEB_SUBS="_NEXT_PUBLIC_SITE_URL=${GCP_WEB_URL},_NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID=${WALLETCONNECT_PROJECT_ID:-},_NEXT_PUBLIC_RPC_URL=${CHAIN_URL},_NEXT_PUBLIC_CHAIN_ID=${CHAIN_ID},_NEXT_PUBLIC_CONTRACT_ADDRESS=${CONTRACT},_NEXT_PUBLIC_DEPLOYMENT_BLOCK=${DEPLOY_BLOCK},_NEXT_PUBLIC_FAUCET_ADDRESS=${FAUCET},_NEXT_PUBLIC_NETWORK=${GCP_NETWORK_LABEL:-},_NEXT_PUBLIC_AUCTION_ADDRESS=${AUCTION},_NEXT_PUBLIC_AUCTION_DEPLOYMENT_BLOCK=${AUCTION_BLOCK}"
 
+# Identidad del artefacto (2026-11-20): la navbar de todas las suites muestra la versión y la fecha
+# del build. La etiqueta es el TAG de la imagen (la misma que identifica el artefacto en Artifact
+# Registry) y la fecha se fija AL CONSTRUIR, para que la etiqueta diga qué build está en servicio y
+# no el momento en que se mira la pantalla. Formato DD/MM/AAAA.
+BUILD_DATE="$(date +%d/%m/%Y)"
+echo "==> Versión embebida en la web: ${TAG} · ${BUILD_DATE}"
+WEB_SUBS="${WEB_SUBS},_NEXT_PUBLIC_APP_VERSION=${TAG},_NEXT_PUBLIC_BUILD_DATE=${BUILD_DATE}"
+
 build() {
   local app="$1" extra="$2"
   local image="${REGISTRY}/${app}:${TAG}"

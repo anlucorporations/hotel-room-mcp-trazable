@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { VersionBadge } from "@/components/ui/VersionBadge";
 
 /**
  * Shell de la Suite Front Office (F2 · D-32): barra de navegación **superior** minimalista, a
@@ -41,6 +42,8 @@ export function FrontOfficeShell({ children }: { children: ReactNode }) {
             </Link>
           );
         })}
+        {/* Versión desplegada (2026-11-20): al final de la barra de la suite Front Office. */}
+        <VersionBadge className="ml-auto" />
       </nav>
       {children}
     </div>

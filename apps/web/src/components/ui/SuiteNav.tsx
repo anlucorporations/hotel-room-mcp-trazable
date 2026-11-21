@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useId } from "react";
+import { VersionBadge } from "./VersionBadge";
 
 /**
  * Navegación de píldoras de las **suites de personal** (F4/F6). Cliente por `usePathname`: marca la
@@ -52,6 +53,9 @@ export function SuiteNav({
           </Link>
         );
       })}
+      {/* Versión desplegada (2026-11-20): cierra la barra de las suites de personal
+          (Mantenimiento y Ama de llaves comparten este componente). */}
+      <VersionBadge className="ml-auto" />
     </nav>
   );
 }

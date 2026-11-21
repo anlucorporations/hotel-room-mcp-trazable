@@ -2083,7 +2083,8 @@
     "apply": "Apply",
     "back": "Back",
     "remove": "Remove",
-    "processing": "Processing…"
+    "processing": "Processing…",
+    "versionLabel": "Deployed version"
   },
   "auctions": {
     "title": "Premium night auctions",

@@ -16,6 +16,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { BREAKPOINT_TABLET_PX, type RoleName } from "@hotel/shared/domain";
 import { WalletMenu } from "@/components/wallet/WalletMenu";
+import { VersionBadge } from "@/components/ui/VersionBadge";
 import { ADMIN_ICONS, ChevronIcon, CollapseIcon, HelpIcon, MenuIcon, UserIcon } from "./adminIcons";
 import {
   ADMIN_NAV_SECTIONS,
@@ -330,7 +331,10 @@ function Topbar({
           <span className="truncate">{t("brandTitle")}</span>
         </Link>
 
-        <div className="ml-auto flex items-center">
+        <div className="ml-auto flex items-center gap-2 tablet:gap-3">
+          {/* Versión desplegada (2026-11-20): el back-office es donde se opera, así que la
+              etiqueta va siempre visible, a la izquierda del enlace de Ayuda. */}
+          <VersionBadge tone="dark" />
           <Link
             href="/ayuda"
             data-testid="admin-help-link"

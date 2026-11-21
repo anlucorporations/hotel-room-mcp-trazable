@@ -216,9 +216,13 @@ if [[ "$ASSISTANT_PROVIDER_VALUE" == "opencode" ]]; then
   ASSISTANT_SECRETS="LLM_GATEWAY_API_KEY=opcode-gateway-api-key:latest"
   echo "==> Asistente ACTIVADO con el motor del gateway OpenCode (${GCP_LLM_MODEL_ID:-claude-haiku-5-5})"
 else
-  ASSISTANT_ENV="ASSISTANT_PROVIDER=vertex,GOOGLE_CLOUD_PROJECT=${GCP_PROJECT_ID},VERTEX_MODEL=gemini-2.5-flash-lite,VERTEX_LOCATION=${GCP_REGION},VERTEX_MAX_OUTPUT_TOKENS=512,VERTEX_THINKING_BUDGET=0,ASSISTANT_MAX_INPUT_TOKENS=6000,ASSISTANT_MAX_TURNS=12,ASSISTANT_MONTHLY_BUDGET_USD=5,ASSISTANT_BUDGET_MODE=hard"
+  # Modelo y ubicación son parámetros: no todos los proyectos tienen gemini-2.5-flash-lite en su
+  # región (en `plataforma-txbarlovento`, a 2026-11-20, solo responde `gemini-3-flash-preview` en `global`).
+  VERTEX_MODEL_VALUE="${GCP_VERTEX_MODEL:-gemini-2.5-flash-lite}"
+  VERTEX_LOCATION_VALUE="${GCP_VERTEX_LOCATION:-${GCP_REGION}}"
+  ASSISTANT_ENV="ASSISTANT_PROVIDER=vertex,GOOGLE_CLOUD_PROJECT=${GCP_PROJECT_ID},VERTEX_MODEL=${VERTEX_MODEL_VALUE},VERTEX_LOCATION=${VERTEX_LOCATION_VALUE},VERTEX_MAX_OUTPUT_TOKENS=512,VERTEX_THINKING_BUDGET=0,ASSISTANT_MAX_INPUT_TOKENS=6000,ASSISTANT_MAX_TURNS=12,ASSISTANT_MONTHLY_BUDGET_USD=5,ASSISTANT_BUDGET_MODE=hard"
   ASSISTANT_SECRETS=""
-  echo "==> Asistente con Vertex AI (gemini-2.5-flash-lite en ${GCP_REGION})"
+  echo "==> Asistente con Vertex AI (${VERTEX_MODEL_VALUE} en ${VERTEX_LOCATION_VALUE})"
 fi
 
 # Web Push (RF-37): la pública es pública (el navegador la necesita para suscribirse);
@@ -280,7 +284,7 @@ gcloud run deploy hotel-mcp-web \
   --service-account="$GCP_RUN_SA" \
   --port=3000 --allow-unauthenticated \
   --min-instances=0 --max-instances=3 --cpu=1 --memory=1Gi \
-  --set-env-vars="$(join_nonempty "$COMMON_ENV" "MCP_BASE_URL=${MCP_URL}/mcp" "WORKER_BASE_URL=${WORKER_URL}" "LOG_LEVEL=info" "$VAPID_ENV" "$ASSISTANT_ENV" "$RELAYER_ENV" "MINT_ON_PUBLISH_ENABLED=${MINT_ON_PUBLISH_ENABLED:-true}")" \
+  --set-env-vars="$(join_nonempty "$COMMON_ENV" "MCP_BASE_URL=${MCP_URL}/mcp" "WORKER_BASE_URL=${WORKER_URL}" "LOG_LEVEL=info" "APP_VERSION=${IMAGE_TAG}" "$VAPID_ENV" "$ASSISTANT_ENV" "$RELAYER_ENV" "MINT_ON_PUBLISH_ENABLED=${MINT_ON_PUBLISH_ENABLED:-true}")" \
   --set-secrets="$(join_nonempty "$COMMON_SECRETS" "$VAPID_SECRETS" "$RECEPTION_SECRETS" "$ASSISTANT_SECRETS" "SESSION_SECRET=hotel-session-secret:latest" "JWT_SECRET=hotel-jwt-secret:latest" "TICKET_SIGNING_SECRET=hotel-ticket-signing-secret:latest" "CHECKIN_SECRET_KEY=hotel-checkin-secret-key:latest" "AES_SECRET_KEY=hotel-aes-secret-key:latest" "MCP_SHARED_SECRET=hotel-mcp-shared-secret:latest" "$RELAYER_SECRETS")" \
   --network="$NETWORK" --subnet="$SUBNET" --vpc-egress=private-ranges-only \
   $CANARY_FLAGS \
