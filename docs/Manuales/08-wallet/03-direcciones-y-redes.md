@@ -24,9 +24,9 @@
 
 | Qué es | Dirección (entorno de pruebas) | Dónde la ves | Estado |
 |---|---|---|---|
-| Contrato de noches (HotelNights) | `0xC28A41F67436047D26bEa3C167eEd56A9cA80866` | Se usa en la web, no la copias a mano | Registro 31337 (bloque 112677). **Verificada** el 2026-11-15 y re-verificada el 2026-11-18 |
-| Grifo de pruebas (faucet) | `0x25C1bdB4aeCfe75Dd5e80A62dd46d7146457b476` | Botón «Conseguir ETH de prueba» | Registro 31337. **Verificada**: saldo 100 ETH y **30 ETH por petición** (re-verificado 2026-11-18) |
-| Contrato de subastas (NightAuction) | `0x74Cfa4576797Ca3430F6bF236BcBb251DF4a9b1e` | Subastas de noches premium | Registro 31337 (bloque 112785). Enlazado al contrato de noches |
+| Contrato de noches (HotelNights) | `0x3829e9ca6a17E3530233FF376F5DF3B1261373FC` | Se usa en la web, no la copias a mano | Registro 31337 (bloque 6803). **Verificada** el 2026-11-19 tras el redespliegue |
+| Grifo de pruebas (faucet) | — | Botón «Conseguir ETH de prueba» | **No desplegado** en la cadena vigente: el botón se oculta hasta que exista un grifo (RF-19 pendiente) |
+| Contrato de subastas (NightAuction) | `0x27f82c0a31FA30c827bd31d978c65e22B82D2f02` | Subastas de noches premium | Registro 31337 (bloque 6812). Enlazado al contrato de noches |
 | Cuenta de titular / tesorería | `0xb4eCE9a93c2d400e4322EfFF9Ae9dA284aD200DF` | Cuenta 0 de la plataforma (acct0) | **Verificado on-chain 2026-11-18**: es el `owner()` del contrato y lleva el rol de tesorería |
 | Tu dirección de cartera | La que muestra tu cartera (empieza por `0x`) | Tu cartera y el botón de la cabecera | La tuya |
 

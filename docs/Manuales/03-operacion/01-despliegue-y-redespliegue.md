@@ -72,21 +72,20 @@ solo si `DEPLOY_FAUCET=true`, y hace el **relevo de gobernanza** (el desplegador
 ```json
 {
   "chainId": 31337,
-  "address": "0xC28A41F67436047D26bEa3C167eEd56A9cA80866",
-  "deploymentBlock": 112677,
+  "address": "0x3829e9ca6a17E3530233FF376F5DF3B1261373FC",
+  "deploymentBlock": 6803,
   "abiHash": "0x17ba1919aaa02c8945822096b007790f6c63f844e35bfab4758edb7d56dfd6e2",
-  "deployedAt": "2026-11-15T20:45:23.193Z",
-  "faucet": "0x25C1bdB4aeCfe75Dd5e80A62dd46d7146457b476"
+  "deployedAt": "2026-11-19T22:55:17.787Z"
 }
 ```
 
 Cópialo al `.env`:
 
 ```
-CONTRACT_ADDRESS=0xC28A41F67436047D26bEa3C167eEd56A9cA80866
-NEXT_PUBLIC_CONTRACT_ADDRESS=0xC28A41F67436047D26bEa3C167eEd56A9cA80866
-NEXT_PUBLIC_DEPLOYMENT_BLOCK=112677
-NEXT_PUBLIC_FAUCET_ADDRESS=0x25C1bdB4aeCfe75Dd5e80A62dd46d7146457b476   # grifo on-chain (no hay web de grifo)
+CONTRACT_ADDRESS=0x3829e9ca6a17E3530233FF376F5DF3B1261373FC
+NEXT_PUBLIC_CONTRACT_ADDRESS=0x3829e9ca6a17E3530233FF376F5DF3B1261373FC
+NEXT_PUBLIC_DEPLOYMENT_BLOCK=6803
+NEXT_PUBLIC_FAUCET_ADDRESS=   # vacío: en el despliegue vigente NO hay grifo on-chain (RF-19 pendiente)
 ```
 
 Si cambias las `NEXT_PUBLIC_*`, reinicia el servidor de desarrollo o reconstruye la web.
@@ -118,11 +117,12 @@ cast call $C "royaltyInfo(uint256,uint256)(address,uint256)" 10220260615 1000000
 cast call $C "royaltyInfo(uint256,uint256)(address,uint256)" 20120260615 100000000000000000 --rpc-url $RPC
 ```
 
-Comprobar el **grifo de pruebas** (contrato on-chain; **no existe faucet HTTP** — el cliente de
-`faucet.codecrypto.academy` se borró en `v4-txblv-6`):
+Comprobar el **grifo de pruebas**: en el despliegue vigente **no hay contrato de grifo**
+(el registro `31337.json` no tiene campo `faucet`; RF-19 sigue pendiente). Para comprobar un grifo
+cuando se despliegue, verifica primero su dirección en el registro y luego su saldo:
 
 ```powershell
-cast balance 0x25C1bdB4aeCfe75Dd5e80A62dd46d7146457b476 --rpc-url $RPC
+cast balance <DIRECCION_DEL_GRIFO> --rpc-url $RPC
 ```
 
 ## Redespliegue: cuándo y cómo

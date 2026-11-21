@@ -86,8 +86,8 @@ sesiones anuladas en Redis. Protege todas las rutas de back-office y recepción.
 | `NEXT_PUBLIC_CHAIN_ID` | `31337` | La cartera puede apuntar a otra red |
 | `NEXT_PUBLIC_RPC_URL` | el proxy público del Anvil | El navegador no lee la cadena |
 | `NEXT_PUBLIC_CONTRACT_ADDRESS` | la misma que `CONTRACT_ADDRESS` | Se firmaría contra una dirección equivocada |
-| `NEXT_PUBLIC_DEPLOYMENT_BLOCK` | `112677` (registro vigente `31337.json`) | La lectura de eventos empezaría en un bloque equivocado |
-| `NEXT_PUBLIC_FAUCET_ADDRESS` | `0x25C1bdB4aeCfe75Dd5e80A62dd46d7146457b476` | El botón del grifo **se oculta** (comportamiento honesto) |
+| `NEXT_PUBLIC_DEPLOYMENT_BLOCK` | `6803` (registro vigente `31337.json`) | La lectura de eventos empezaría en un bloque equivocado |
+| `NEXT_PUBLIC_FAUCET_ADDRESS` | vacío (el despliegue vigente no tiene grifo) | El botón del grifo **se oculta** (comportamiento honesto) |
 | `NEXT_PUBLIC_NETWORK` | vacío | Etiqueta de red en la interfaz (la opción antigua `besu` ya no existe en el código) |
 
 ## Servicios propios y correo

@@ -66,9 +66,9 @@ detalle vivo sigue siendo cada manual.
    "global" en una máquina externa (`vm-blockchain`), al que se llega por un proxy;
    en un ordenador de desarrollo se arranca otro Anvil local con el **mismo** 31337.
    La red antigua Besu de Codecrypto (81234) está **retirada**: solo se menciona como historia.
-3. **El dinero de prueba lo da el grifo de la cadena** (un contrato on-chain,
-   `0x25C1bdB4aeCfe75Dd5e80A62dd46d7146457b476`), no una web externa. El grifo web antiguo
-   de Codecrypto está **eliminado**.
+3. **El dinero de prueba lo daba el grifo de la cadena** (un contrato on-chain), no una web
+   externa. El grifo web antiguo de Codecrypto está **eliminado** y en el despliegue vigente
+   (2026-11-19) **tampoco hay contrato de grifo**: RF-19 sigue pendiente de desplegar.
 
 ## Palabras que verás por todos los manuales
 

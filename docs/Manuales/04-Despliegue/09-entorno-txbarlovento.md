@@ -168,9 +168,9 @@ hace falta un puente preparado a propósito. Ver «Incidencias».
   (La red antigua Besu de Codecrypto, con `81234`, quedó **retirada** del código y de la
   operación en la release `v4-txblv-6`; solo se cita como historia.)
 - Contratos desplegados (registro `packages/shared/deployments/31337.json`):
-  - `HotelNights`: `0xC28A41F67436047D26bEa3C167eEd56A9cA80866` (bloque 112677).
-  - `NightAuction` (subastas): `0x74Cfa4576797Ca3430F6bF236BcBb251DF4a9b1e` (bloque 112785).
-  - Grifo de pruebas (contrato on-chain): `0x25C1bdB4aeCfe75Dd5e80A62dd46d7146457b476`.
+  - `HotelNights`: `0x3829e9ca6a17E3530233FF376F5DF3B1261373FC` (bloque 6803).
+  - `NightAuction` (subastas): `0x27f82c0a31FA30c827bd31d978c65e22B82D2f02` (bloque 6812).
+  - Grifo de pruebas: **no desplegado** en la cadena vigente (el registro no tiene campo `faucet`; RF-19 pendiente).
   - Roles: admin/minter/pauser = acct1, quemador = acct2, recepción = acct3.
   Las claves de estas cuentas están fuera del repositorio (archivo local con permisos 600).
 - El 2026-11-17 se reiniciaron los saldos de las 10 cuentas del Anvil a **10 ETH cada una**
@@ -289,7 +289,7 @@ Notas:
 
 - `--only=<servicio>` reconstruye solo lo que cambió.
 - La **subasta sí existe** en este entorno: el contrato `NightAuction`
-  (`0x74Cfa4576797Ca3430F6bF236BcBb251DF4a9b1e`) va inyectado en la web vigente.
+  (`0x27f82c0a31FA30c827bd31d978c65e22B82D2f02`) va inyectado en la web vigente.
 
 ### 2.3 — Desplegar las aplicaciones
 
@@ -469,7 +469,7 @@ El `/health` del worker debe decir: `ok`, `lag 0` (la cadena está al día) y
 - La cadena es un **Anvil de desarrollo**, no una red de producción. Vive en una
   VM externa gestionada con systemd.
 - **Subastas**: el contrato `NightAuction` sí está desplegado en este entorno
-  (`0x74Cfa4576797Ca3430F6bF236BcBb251DF4a9b1e`) y la web vigente lo lleva inyectado.
+  (`0x27f82c0a31FA30c827bd31d978c65e22B82D2f02`) y la web vigente lo lleva inyectado.
 - **Correo**: solo llega al dueño de la cuenta Mailtrap hasta verificar el
   dominio del hotel.
 - **Máquinas pequeñas** (Redis de gama baja, PostgreSQL en Docker en la VM
