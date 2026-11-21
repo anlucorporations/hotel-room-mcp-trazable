@@ -1,0 +1,245 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8" />
+<title>Módulo educativo de onboarding · 20261120</title><style>
+  :root{--mist:#f7f9fb;--mist2:#f2f4f6;--shell:#ffffff;--line:#e0e3e5;
+  --line-strong:#74777f;--ink:#000c1e;--ink-soft:#505f76;--pearl:#e9c176;
+  --gold:#a78541;--corn:#5d4201;--fern:#2f6b4f;}
+  *{box-sizing:border-box}
+  html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{margin:0;background:#dfe3e8;color:var(--ink);
+    font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;font-size:10.5pt;line-height:1.45}
+  h1,h2,h3,h4{font-family:"Manrope","Segoe UI",system-ui,sans-serif;font-weight:800;letter-spacing:-.02em;margin:0 0 3mm}
+  .slide{position:relative;width:297mm;height:167mm;padding:14mm 16mm 12mm;background:var(--shell);
+    margin:0 auto 8mm;overflow:hidden;border-top:3mm solid var(--ink);page-break-after:always;break-after:page}
+  .slide:last-child{page-break-after:auto;break-after:auto}
+  .slide .n{position:absolute;right:10mm;bottom:6mm;font-size:8pt;color:var(--line-strong);font-weight:700;letter-spacing:.1em}
+  .slide .brand{position:absolute;left:16mm;bottom:6mm;font-size:8pt;color:var(--line-strong);letter-spacing:.14em;text-transform:uppercase}
+  .slide h1{font-size:22pt;line-height:1.15}
+  .slide h2{font-size:17pt;line-height:1.2;padding-bottom:2.5mm;border-bottom:1px solid var(--line)}
+  .slide h3{font-size:12.5pt;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.08em}
+  .slide p{margin:0 0 2.5mm}
+  .slide ul,.slide ol{margin:0 0 2.5mm;padding-left:5.5mm}
+  .slide li{margin:0 0 1.6mm}
+  .slide a{color:var(--ink);text-decoration:underline;text-decoration-thickness:.5px}
+  .slide table{width:100%;border-collapse:collapse;font-size:9pt;margin:0 0 2.5mm}
+  .slide th,.slide td{text-align:left;padding:1.6mm 2mm;border-bottom:1px solid var(--line);vertical-align:top}
+  .slide th{background:var(--mist2);font-size:8.4pt;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft)}
+  .slide code{font-family:"JetBrains Mono",Consolas,monospace;font-size:8.2pt;background:var(--mist2);
+    border:1px solid var(--line);border-radius:3px;padding:.3mm 1mm}
+  .slide pre.code{background:var(--ink);color:#e8edf5;border-radius:4px;padding:2.6mm 3mm;font-size:7.6pt;
+    line-height:1.4;white-space:pre-wrap;word-break:break-word;margin:0 0 2.5mm;max-height:74mm;overflow:hidden;
+    font-family:"JetBrains Mono",Consolas,monospace}
+  .slide pre.code code{background:none;border:0;color:inherit;padding:0;font-size:inherit}
+  .slide blockquote{margin:0 0 2.5mm;padding:2mm 3mm;border-left:2.5px solid var(--gold);background:var(--mist2);
+    color:var(--ink-soft);font-size:9.4pt}
+  .slide hr{display:none}
+  .slide img{max-height:70mm;max-width:100%}
+  @page{size:297mm 167mm;margin:0}
+</style></head>
+<body><section class="slide"><p>&lt;!-- Módulo educativo de onboarding · Hotel Marina del Sol Audiencia: desarrolladores junior, QA y soporte técnico que se incorporan al proyecto. Formato: Markdown para Marp / Slidev (separadores <code>---</code>). Estructura: 12 diapositivas numeradas + portada + anexo de cierre. Fecha: 2026-11-20 · Versión: 1.0 Regla de fidelidad: todos los comandos y rutas se han verificado contra el repositorio. --&gt;</p>
+<blockquote><strong>Paquete documental:</strong> <code>@informeFinal</code> · <strong>Serial:</strong> <code>20261120</code> · <strong>Release:</strong> <code>v4-txblv-11</code> · <strong>Fecha:</strong> 2026-11-20</blockquote>
+<h2 id="onboarding-tecnico-de-la-plataforma-de-noches-nft">Onboarding técnico de la plataforma de noches NFT</h2>
+<p><strong>Hotel Marina del Sol</strong> · monorepo <code>hotel-room-mcp-trazable</code> 90 minutos · 12 diapositivas + anexo · nivel: junior con base de TypeScript y SQL</p>
+<blockquote><strong>Todo este recorrido es de DESARROLLO.</strong> Anvil local, claves públicas de prueba y base de datos local. Nada de lo que aparece aquí se ejecuta contra producción.</blockquote>
+  <span class="brand">Hotel Marina del Sol · Serial 20261120</span><span class="n">1 / 14</span></section>
+<section class="slide"><h2 id="1-objetivos-de-aprendizaje">1 · Objetivos de aprendizaje</h2>
+<p>Al terminar el módulo serás capaz de:</p>
+<ol><li><strong>Ejecutar</strong> el arranque local completo y <strong>verificar</strong> que <code>http://localhost:3000/health/ready</code> responde <code>READY</code> con <code>postgres</code>, <code>redis</code> y <code>polygonRPC</code> en <code>UP</code>.</li><li><strong>Calcular</strong> el <code>tokenId</code> de una noche y <strong>explicar</strong> por qué identifica habitación y fecha.</li><li><strong>Trazar</strong> una compra de punta a punta <strong>señalando</strong> cinco ficheros concretos del monorepo.</li><li><strong>Diagnosticar</strong> siete fallos de arranque, con un comando de verificación por caso.</li><li><strong>Demostrar</strong> con <code>cast</code> que el estado de la cadena y el índice coinciden tras una compra.</li></ol>
+<p>Son verbos observables: cada objetivo se puede comprobar mirando una salida de terminal.</p>
+  <span class="brand">Hotel Marina del Sol · Serial 20261120</span><span class="n">2 / 14</span></section>
+<section class="slide"><h2 id="2-conceptos-previos-i-la-noche-y-la-cadena">2 · Conceptos previos (I): la noche y la cadena</h2>
+<p><strong>Una noche = un token único (ERC-721).</strong> No se vende «una noche genérica»: cada habitación y fecha es un NFT distinto, propiedad de una cartera. El identificador se calcula, no se inventa:</p>
+<pre class="code" data-lang="bash"><code># tokenId = habitación × 100.000.000 + AAAA-MM-DD
+# Habitación 102, noche del 15 de junio de 2026  →  10220260615
+# La fórmula está en packages/contracts/src/HotelNights.sol
+grep -n &quot;ROOM_MULTIPLIER&quot; packages/contracts/src/HotelNights.sol</code></pre>
+<ul><li>Estados del índice: <code>AVAILABLE</code>, <code>CONFIRMING</code>, <code>SOLD</code>, <code>BURNED</code>, <code>CHECKED_IN</code>. En la cadena mandan los getters <code>soldOnce</code>, <code>isCheckedIn</code> y <code>isExpired</code>.</li><li><strong>Cadena de desarrollo (Anvil):</strong> una EVM local con el mismo <code>chainId</code> que la red del proyecto, <strong>31337</strong>. Bloque nuevo cada 2 s, cuentas deterministas y <strong>estado volátil</strong>: al reiniciarla se pierden noches, ventas y check-ins.</li><li><strong>RPC:</strong> el punto HTTP por el que se habla con la cadena (<code>http://127.0.0.1:8545</code> en local). Cada transacción paga <em>gas</em>. En Anvil se consolida con 1 confirmación (<code>REORG_CONFIRMATIONS</code>); en una red real harían falta muchas más.</li></ul>
+  <span class="brand">Hotel Marina del Sol · Serial 20261120</span><span class="n">3 / 14</span></section>
+<section class="slide"><h2 id="3-conceptos-previos-ii-base-de-datos-indexador-y-mcp">3 · Conceptos previos (II): base de datos, indexador y MCP</h2>
+<table><thead><tr><th>Pieza</th><th>Qué es</th><th>Quién manda</th></tr></thead><tbody><tr><td><strong>PostgreSQL</strong></td><td>Base relacional con el <strong>índice</strong> de la cadena y los datos de operación (operadores, recepción, correo).</td><td>Es <strong>reconstruible</strong></td></tr><tr><td><strong>Cadena</strong></td><td>Propiedad, ventas, check-ins y royalties.</td><td><strong>La verdad</strong></td></tr><tr><td><strong>Worker</strong></td><td>Indexador: lee eventos con <code>getLogs</code>, guarda un <em>checkpoint</em> y calcula agregados.</td><td>Obedece a la cadena</td></tr><tr><td><strong>MCP</strong></td><td>Servidor de herramientas de solo lectura y <code>buildPurchaseTx</code>. <strong>Nunca firma.</strong></td><td>Consulta</td></tr></tbody></table>
+<ul><li>El esquema se crea y actualiza <strong>solo</strong> al arrancar (<code>runMigrations</code>), con más de 60 tablas. Necesita la extensión <code>pgcrypto</code> (<code>gen_random_uuid()</code>), y el dinero se guarda en <strong>wei</strong>.</li><li>El worker es <strong>idempotente</strong>: la clave <code>txHash:logIndex</code> en <code>worker_processed_logs</code> impide contar dos veces el mismo evento. Su <code>/health</code> publica <code>lag</code> (bloques pendientes) y <code>emailDegraded</code>.</li><li>Cuando índice y cadena discrepan, <strong>manda la cadena</strong>. No se «arregla» el índice a mano.</li></ul>
+  <span class="brand">Hotel Marina del Sol · Serial 20261120</span><span class="n">4 / 14</span></section>
+<section class="slide"><h2 id="4-mapa-del-monorepo-arbol-real-y-comentado">4 · Mapa del monorepo (árbol real y comentado)</h2>
+<pre class="code" data-lang="bash"><code>hotel-room-mcp-trazable/
+├── apps/
+│   ├── web/          Next.js App Router: tienda, back-office, recepción y API
+│   ├── worker/       indexador: eventos, correo, quema y agregados
+│   ├── mcp/          herramientas read-only + buildPurchaseTx (no firma)
+│   └── monitor/      sondea los /health y alerta por correo
+├── packages/
+│   ├── contracts/    Foundry: HotelNights.sol, script/Deploy.s.sol,
+│   │                 scripts/inject-data.ts  ← la siembra
+│   ├── shared/       dominio, ABI, esquema SQL y deployments/31337.json
+│   └── config/       tsconfig, eslint y tailwind compartidos
+├── scripts/
+│   ├── dev/          deploy-local.ps1, smtp-sink.ts, start-redis.ps1
+│   ├── backup/       backup-postgres.sh, restore-verify.ts
+│   └── load-tests/   medidor de carga
+├── docs/             PRD, SRS, ADR y manuales literales
+└── RepoTecnico/      manuales técnicos, evidencias y despliegue inicial</code></pre>
+<p><strong>Empieza por aquí:</strong> <code>apps/web/src/config/chain.ts</code> (dirección y red), <code>packages/shared/src/domain/</code> (reglas de negocio puras) y <code>packages/contracts/src/HotelNights.sol</code> (la verdad on-chain).</p>
+  <span class="brand">Hotel Marina del Sol · Serial 20261120</span><span class="n">5 / 14</span></section>
+<section class="slide"><h2 id="5-tutorial-1-3-instalar-y-configurar">5 · Tutorial (1/3): instalar y configurar</h2>
+<pre class="code" data-lang="bash"><code>node --version        # debe ser &gt;= 24 (el repo fija .nvmrc = 24 y engines &gt;= 24)
+pnpm --version        # 10.32.1 (packageManager del package.json)
+forge --version &amp;&amp; anvil --version &amp;&amp; cast --version
+pnpm install          # instala todo el workspace (pnpm + Turborepo)
+cp .env.example .env  # plantilla: es el CONTRATO de variables
+node -e &quot;console.log(require('crypto').randomBytes(32).toString('hex'))&quot;</code></pre>
+<ul><li>Genera con ese comando <strong>seis</strong> secretos y pégalos en <code>.env</code>: <code>JWT_SECRET</code>, <code>AES_SECRET_KEY</code>, <code>CHECKIN_SECRET_KEY</code>, <code>TICKET_SIGNING_SECRET</code>, <code>SESSION_SECRET</code> y <code>MCP_SHARED_SECRET</code>. <code>AES_SECRET_KEY</code> y <code>CHECKIN_SECRET_KEY</code> deben ser <strong>64 caracteres hexadecimales</strong>.</li><li>Ajusta para local: <code>CHAIN_ID=31337</code>, <code>RPC_URL=http://127.0.0.1:8545</code>, <code>NEXT_PUBLIC_RPC_URL=http://127.0.0.1:8545</code>, <code>DATABASE_URL</code> y <code>REDIS_URL</code>.</li><li>Una variable <strong>obligatoria vacía</strong> equivale a no definirla: el proceso <strong>falla en cerrado</strong> (<code>MissingSecretError</code>). Un valor mal escrito también se rechaza. No hay secretos por defecto.</li><li>Infraestructura local (PostgreSQL y Redis):</li></ul>
+<pre class="code" data-lang="bash"><code>docker compose up -d &amp;&amp; docker compose ps   # SOLO desarrollo: el compose declara PostgreSQL 16</code></pre>
+<blockquote>⚠️ La referencia del proyecto es <strong>PostgreSQL 18</strong>. El <code>docker-compose.yml</code> está desalineado y se conserva como atajo; la ruta canónica está en <code>docs/Manuales/02-instalacion/</code>.</blockquote>
+<p>Ruta canónica, sin Docker (usuario, base y extensión que el esquema necesita):</p>
+<pre class="code" data-lang="bash"><code>psql -U postgres -c &quot;CREATE ROLE hotel_admin LOGIN PASSWORD 'hotel_secret_2026';&quot;
+psql -U postgres -c &quot;CREATE DATABASE hotel_nft_dev OWNER hotel_admin;&quot;
+psql -U postgres -d hotel_nft_dev -c 'CREATE EXTENSION IF NOT EXISTS &quot;pgcrypto&quot;;'</code></pre>
+  <span class="brand">Hotel Marina del Sol · Serial 20261120</span><span class="n">6 / 14</span></section>
+<section class="slide"><h2 id="6-tutorial-2-3-cadena-contrato-y-esquema">6 · Tutorial (2/3): cadena, contrato y esquema</h2>
+<pre class="code" data-lang="bash"><code>anvil --chain-id 31337 --block-time 2       # terminal A (dejar abierta)</code></pre>
+<pre class="code" data-lang="bash"><code>cast chain-id --rpc-url http://127.0.0.1:8545     # debe imprimir 31337
+export DEPLOYER_PRIVATE_KEY=0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80
+pnpm deploy:anvil                                  # forge script Deploy.s.sol --broadcast
+pnpm --filter @hotel/contracts sync                # escribe deployments/31337.json
+cat packages/shared/deployments/31337.json         # address + deploymentBlock</code></pre>
+<ul><li>Esa clave es la <strong>cuenta #0 del mnemónico de Anvil</strong>: pública y <strong>prohibida fuera de local</strong>. <code>Deploy.s.sol</code> la lee del <strong>entorno</strong> (<code>vm.envUint</code>): el <code>.env</code> copiado está en la raíz y Foundry busca el suyo en <code>packages/contracts/</code>, así que expórtala en la terminal.</li><li>Copia <code>address</code> y <code>deploymentBlock</code> al <code>.env</code>: <code>CONTRACT_ADDRESS</code>, <code>NEXT_PUBLIC_CONTRACT_ADDRESS</code> y <code>NEXT_PUBLIC_DEPLOYMENT_BLOCK</code>. Si cambias las <code>NEXT_PUBLIC_*</code>, <strong>reinicia</strong> la web.</li><li>Si exportaste <code>RPC_URL</code> en la terminal, comprueba que apunta a local antes de desplegar: <code>pnpm deploy:anvil</code> usa esa variable si existe.</li><li><strong>No existe un comando <code>pnpm migrate</code>.</strong> Las tablas las crea el worker al arrancar (<code>runMigrations</code>, en <code>packages/shared/src/db/migrator.ts</code>). Arrancarlo exige <code>CONTRACT_ADDRESS</code> válida, así que el orden correcto es <strong>desplegar → sincronizar → arrancar el worker</strong>:</li></ul>
+<pre class="code" data-lang="bash"><code>pnpm --filter @hotel/worker dev     # aplica el esquema y arranca el listener
+psql &quot;postgresql://hotel_admin:hotel_secret_2026@127.0.0.1:5432/hotel_nft_dev&quot; -c '\dt'</code></pre>
+  <span class="brand">Hotel Marina del Sol · Serial 20261120</span><span class="n">7 / 14</span></section>
+<section class="slide"><h2 id="7-tutorial-3-3-sembrar-arrancar-y-comprobar">7 · Tutorial (3/3): sembrar, arrancar y comprobar</h2>
+<pre class="code" data-lang="bash"><code>pnpm --filter @hotel/contracts exec tsx scripts/inject-data.ts --dry-run   # simulación
+pnpm inject:data                                                           # siembra real</code></pre>
+<ul><li>La siembra (<code>packages/contracts/scripts/inject-data.ts</code>) registra las 50 habitaciones, mintea noches, provisiona los operadores y deja ventas y una reventa. Si los operadores no existían, <strong>imprime sus credenciales TOTP una sola vez</strong>: guárdalas en ese momento.</li><li>Con <code>pnpm</code>, un <code>--</code> extra se cuela como argumento y rompe <code>parseArgs</code>: para pasar flags usa <code>pnpm --filter @hotel/contracts exec tsx scripts/inject-data.ts --dry-run</code>.</li><li>Arranca en el orden <strong>infraestructura → worker (ya arriba) → web → MCP → monitor</strong>:</li></ul>
+<pre class="code" data-lang="bash"><code>pnpm --filter @hotel/web dev        # http://localhost:3000
+pnpm --filter @hotel/mcp dev        # http://127.0.0.1:8788
+pnpm --filter @hotel/monitor dev
+curl -s http://localhost:3000/health/ready
+curl -s http://127.0.0.1:8787/health</code></pre>
+<p>Esperado: <code>{&quot;status&quot;:&quot;READY&quot;,&quot;dependencies&quot;:{&quot;postgres&quot;:&quot;UP&quot;,&quot;redis&quot;:&quot;UP&quot;,&quot;polygonRPC&quot;:&quot;UP&quot;}}</code> y un <code>lag</code> cercano a 0. Si no hay proveedor de correo, <code>emailDegraded: true</code> es <strong>normal</strong> en local.</p>
+<p><strong>Antes de dar el entorno por bueno:</strong> (1) <code>/health/ready</code> en <code>READY</code>; (2) <code>cast block-number</code> crece cada pocos segundos; (3) <code>nfts</code> tiene filas tras la siembra; (4) <code>pnpm typecheck</code> y <code>pnpm test</code> terminan sin errores.</p>
+<blockquote>⚠️ <code>docker compose</code> y Anvil son de desarrollo. El Anvil <strong>global</strong> del proyecto usa el mismo <code>chainId</code> pero otras cuentas: las claves clásicas de Anvil allí no tienen fondos ni roles.</blockquote>
+  <span class="brand">Hotel Marina del Sol · Serial 20261120</span><span class="n">8 / 14</span></section>
+<section class="slide"><h2 id="8-como-leer-el-codigo-la-compra-de-una-noche">8 · Cómo leer el código: la compra de una noche</h2>
+<ol><li><strong>Catálogo.</strong> <code>apps/web/src/app/catalogo/page.tsx</code> llama a <code>fetchCatalog()</code> (<code>apps/web/src/lib/nights.ts</code>): primero PostgreSQL, y si no hay índice, lectura RPC.</li><li><strong>Calldata.</strong> <code>apps/web/src/components/buy/BuyButton.tsx</code> construye la transacción con <code>buildPurchaseTxData()</code> (<code>packages/shared/src/domain/purchase-tx.ts</code>): <code>buy(tokenId)</code> o <code>buyResale(tokenId)</code>, con <code>value</code> = precio en wei.</li><li><strong>Revisión y firma.</strong> <code>usePurchaseReview.ts</code> relee <code>priceOf</code> (o <code>listingOf</code>) y <code>soldOnce</code>; <code>useBuyNight.ts</code> envía <strong>exactamente</strong> ese objeto con <code>useSendTransaction</code>. El servidor no firma.</li><li><strong>Contrato.</strong> <code>packages/contracts/src/HotelNights.sol</code> → <code>buy()</code>: comprueba disponibilidad, caducidad y pago, aplica <em>checks-effects-interactions</em> y emite <code>Sale</code>.</li><li><strong>Indexación.</strong> <code>apps/worker/src/listener-runtime.ts</code> → <code>EventListenerService</code> (<code>packages/shared/src/events/listener.ts</code>) lee los logs y <code>sale-processor.ts</code> encola el aviso de forma idempotente.</li><li><strong>Lectura.</strong> <code>sale_events</code>, <code>nfts</code> y <code>worker_sale_history</code> alimentan <code>/aggregates</code> y el panel.</li></ol>
+<p><strong>Truco de lectura:</strong> sigue el <code>tokenId</code> desde la URL del catálogo hasta <code>worker_processed_logs</code>. Si un dato no aparece en ese recorrido, no existe.</p>
+  <span class="brand">Hotel Marina del Sol · Serial 20261120</span><span class="n">9 / 14</span></section>
+<section class="slide"><h2 id="9-errores-comunes-i-arranque-y-configuracion">9 · Errores comunes (I): arranque y configuración</h2>
+<p><strong>1. Puerto ocupado.</strong> <code>EADDRINUSE</code>, o la web aparece en <code>:3001</code> sin avisar.</p>
+<pre class="code" data-lang="bash"><code>lsof -nP -iTCP:3000 -sTCP:LISTEN        # repite con 8545, 8787 y 8788</code></pre>
+<p>→ Libera el puerto. No dejes que Next cambie de puerto: <code>/health/ready</code> se comprueba en <strong>3000</strong>.</p>
+<p><strong>2. Falta <code>DATABASE_URL</code>.</strong> El proceso aborta con <code>MissingSecretError</code> al arrancar.</p>
+<pre class="code" data-lang="bash"><code>grep -E '^DATABASE_URL=' .env</code></pre>
+<p>→ Defínela con el DSN real. Una variable <strong>vacía</strong> (<code>DATABASE_URL=</code>) no cuenta como definida.</p>
+<p><strong>3. RPC caído.</strong> <code>polygonRPC: DOWN</code> en el <em>readiness</em>; el check-in responde <code>503 TITULARIDAD_NO_VERIFICABLE</code>.</p>
+<pre class="code" data-lang="bash"><code>cast block-number --rpc-url http://127.0.0.1:8545</code></pre>
+<p>→ Arranca Anvil. Si lo reiniciaste, <strong>redespliega</strong> y resincroniza: el estado anterior ya no existe.</p>
+<p><strong>4. Falta <code>AES_SECRET_KEY</code>.</strong> Nadie puede entrar: la semilla TOTP no se descifra.</p>
+<pre class="code" data-lang="bash"><code>grep -E '^AES_SECRET_KEY=' .env         # debe ser hexadecimal de 32 bytes (64 caracteres)</code></pre>
+<p>→ Restaura <strong>la misma</strong> clave. Si se perdió, vuelve a aprovisionar el operador (rota su TOTP). <code>provision:admin</code> e <code>inject-data</code> fallan en seco sin ella: es lo correcto, no un bug.</p>
+  <span class="brand">Hotel Marina del Sol · Serial 20261120</span><span class="n">10 / 14</span></section>
+<section class="slide"><h2 id="10-errores-comunes-ii-cadena-indice-y-asistente">10 · Errores comunes (II): cadena, índice y asistente</h2>
+<p><strong>5. Anvil con otro <code>chainId</code></strong> (por ejemplo, 1337). El <em>readiness</em> puede seguir en <code>READY</code>.</p>
+<pre class="code" data-lang="bash"><code>cast chain-id --rpc-url http://127.0.0.1:8545     # debe imprimir 31337</code></pre>
+<p>→ Rearranca con <code>--chain-id 31337</code> y redespliega. Ojo: <code>/health/ready</code> <strong>no</strong> compara el <code>chainId</code>, solo pide <code>eth_blockNumber</code>; un <code>READY</code> aquí no garantiza que la firma funcione.</p>
+<p><strong>6. El worker reindexa el pasado.</strong> <em>Checkpoint</em> por detrás o sin registro de despliegue.</p>
+<pre class="code" data-lang="bash"><code>curl -s http://127.0.0.1:8787/health
+psql &quot;$DATABASE_URL&quot; -c &quot;SELECT contract_address, last_block FROM worker_checkpoints;&quot;</code></pre>
+<p>→ Publica el registro con <code>pnpm --filter @hotel/contracts sync</code> o define <code>DEPLOYMENT_BLOCK</code>. En local, <code>pnpm --filter @hotel/shared reset:index -- --apply</code> (conserva los operadores).</p>
+<p><strong>7. Asistente sin proveedor de IA.</strong> <code>/api/assistant</code> responde <code>503 ASSISTANT_UNAVAILABLE</code>.</p>
+<pre class="code" data-lang="bash"><code>grep -E '^ASSISTANT_PROVIDER=' .env     # vertex | anthropic | opencode</code></pre>
+<p>→ Configura la clave de ese proveedor (<code>ANTHROPIC_API_KEY</code>, <code>LLM_GATEWAY_API_KEY</code> o ADC para Vertex) o asume la degradación: la interfaz ofrece navegación manual.</p>
+<p><strong>Regla de oro:</strong> la cadena decide lo que es cierto; la base de datos es un índice reconstruible. No borres estado, no te saltes una guarda y no simules éxito.</p>
+  <span class="brand">Hotel Marina del Sol · Serial 20261120</span><span class="n">11 / 14</span></section>
+<section class="slide"><h2 id="11-ejercicio-practico-final-25-min">11 · Ejercicio práctico final (25 min)</h2>
+<p><strong>Objetivo:</strong> comprar una noche en local y demostrar que cadena e índice coinciden.</p>
+<pre class="code" data-lang="bash"><code># desde la raíz del repositorio
+export RPC=http://127.0.0.1:8545
+export C=$(node -e &quot;process.stdout.write(require('./packages/shared/deployments/31337.json').address)&quot;)
+curl -s &quot;http://localhost:3000/api/nfts?status=AVAILABLE&amp;limit=3&quot;    # elige una noche
+read -rp &quot;tokenId: &quot; TOKEN_ID
+read -rp &quot;priceWei: &quot; PRECIO_WEI
+export GUEST_KEY=$(cast wallet private-key --mnemonic &quot;test test test test test test test test test test test junk&quot; --mnemonic-index 4)
+cast call $C &quot;priceOf(uint256)(uint256)&quot; $TOKEN_ID --rpc-url $RPC     # debe coincidir con PRECIO_WEI
+cast send $C &quot;buy(uint256)&quot; $TOKEN_ID --value $PRECIO_WEI --private-key $GUEST_KEY --rpc-url $RPC
+cast call $C &quot;ownerOf(uint256)(address)&quot; $TOKEN_ID --rpc-url $RPC
+psql &quot;postgresql://hotel_admin:hotel_secret_2026@127.0.0.1:5432/hotel_nft_dev&quot; \
+  -c &quot;SELECT token_id, status, current_owner FROM nfts WHERE token_id = '$TOKEN_ID';&quot;</code></pre>
+<p><strong>Criterios de aceptación:</strong> <code>ownerOf</code> devuelve la cuenta 4; <code>soldOnce</code> es <code>true</code>; el worker mantiene <code>lag</code> ≈ 0; la fila de <code>nfts</code> pasa a <code>SOLD</code>; la venta aparece en <code>/aggregates</code>. <strong>Pregunta de cierre:</strong> ¿por qué la compra no la firma el servidor? (Pista: <code>buildPurchaseTx</code> sí, <code>cast send</code> no.)</p>
+  <span class="brand">Hotel Marina del Sol · Serial 20261120</span><span class="n">12 / 14</span></section>
+<section class="slide"><h2 id="12-autoevaluacion">12 · Autoevaluación</h2>
+<p><strong>P1.</strong> ¿Por qué la noche de la habitación 102 el 2026-06-15 es <code>10220260615</code> y no un UUID?</p>
+<p><strong>P2.</strong> El worker lleva media hora con <code>lag</code> negativo y el panel a cero tras reiniciar Anvil. ¿Qué ha pasado y qué <strong>no</strong> harías?</p>
+<p><strong>P3.</strong> ¿Dónde se firma una compra y por qué el backend no puede firmarla por ti?</p>
+<h3 id="respuestas">Respuestas</h3>
+<ol><li>Porque el <code>tokenId</code> se <strong>calcula</strong>: <code>habitación × 100.000.000 + AAAAMMDD</code>. Así el propio número identifica habitación y fecha, y el contrato puede validar duplicados sin una tabla externa.</li><li>El <em>checkpoint</em> quedó por delante de la cadena nueva (misma dirección de contrato, estado borrado). El worker <strong>rebobina solo</strong> al bloque de despliegue. No borres filas a mano ni reinicies el worker «para despertarlo».</li><li>En la <strong>cartera del usuario</strong>, con el objeto que la web revisó y verificó. El backend solo construye y valida la transacción; firmar por el usuario exigiría su clave y rompería el modelo de custodia.</li></ol>
+  <span class="brand">Hotel Marina del Sol · Serial 20261120</span><span class="n">13 / 14</span></section>
+<section class="slide"><h2 id="anexo-pendientes-detectados">Anexo · Pendientes detectados</h2>
+<ol><li><strong>Orden del manual de instalación.</strong> El paso 7 arranca el worker para crear las tablas antes de desplegar el contrato (paso 8), pero <code>CONTRACT_ADDRESS</code> es obligatorio (<code>env.ethAddress</code>): con la plantilla tal cual, el worker <strong>no arranca</strong>. Hay que reordenar o permitir el arranque sin contrato para migrar.</li><li><strong><code>docker-compose.yml</code> desalineado.</strong> Declara PostgreSQL 16 y el entorno de referencia es 18. El manual técnico lo marca como «solo referencia»; decidir si se actualiza o se retira.</li><li><strong>Recuento de tablas contradictorio.</strong> 13 tablas en <code>docs/Manuales/02-instalacion/</code>, 61 en <code>RepoTecnico/DESPLIEGUE_INICIAL.md</code> y 63 sentencias <code>CREATE TABLE IF NOT EXISTS</code> en el migrador. Fijar una cifra única (o no citar ninguna).</li><li><strong><code>packages/contracts/scripts/smoke-deploy.sh</code> obsoleto.</strong> Usa <code>chainId 81234</code> (red retirada) y cuentas fijas. No debe usarse en onboarding: actualizar o retirar.</li><li><strong>Proveedor de IA por defecto.</strong> <code>.env.example</code> fija <code>ASSISTANT_PROVIDER=vertex</code>, mientras el manual de variables declara <code>opencode</code> como vigente. Alinear plantilla, código y manual.</li><li><strong>No hay script de migración.</strong> <code>runMigrations</code> solo se ejecuta dentro del worker, <code>provision:*</code> e <code>inject-data</code>. Documentarlo explícitamente o añadir un <code>pnpm migrate</code>.</li><li><strong>Foundry y el <code>.env</code> de la raíz.</strong> <code>forge</code> no lee el <code>.env</code> del monorepo: el despliegue exige <code>DEPLOYER_PRIVATE_KEY</code> exportada. Documentarlo o añadir un <code>.env</code> en <code>packages/contracts</code>.</li><li><strong>Equivalente Linux/macOS de los guiones de desarrollo.</strong> <code>scripts/dev/deploy-local.ps1</code> y <code>scripts/dev/start-redis.ps1</code> son PowerShell; no hay versión <code>.sh</code> para el arranque completo.</li><li><code>[PENDIENTE DE DEFINIR EN REPOSITORIO]</code> <strong>Cuentas de la cadena global.</strong> Las claves y el mapa de roles viven fuera del repositorio (<code>~/.config/hotel-mcp/anvil-accounts.txt</code>); no hay procedimiento reproducible para que una persona nueva opere el Anvil global.</li><li><code>[PENDIENTE DE DEFINIR EN REPOSITORIO]</code> <strong>Duración y evaluación formal del módulo.</strong> No consta una rúbrica de corrección ni un cuestionario puntuable aprobados por el responsable.</li></ol>
+  <span class="brand">Hotel Marina del Sol · Serial 20261120</span><span class="n">14 / 14</span></section>
+<script>
+/* Autoajuste y división de diapositivas.
+   1. Reduce la tipografía de cada diapositiva (hasta 7 pt) para que el contenido quepa en la caja
+      16:9, igual que hace el PDF, de modo que HTML y PDF se vean idénticos.
+   2. Si aun así no cabe, mueve el contenido sobrante a una diapositiva de «continuación» que
+      mantiene la misma numeración, para no recortar texto nunca. */
+(function () {
+  var MIN = 7.0;
+
+  function applySizes(slide, size) {
+    slide.style.fontSize = size + "pt";
+    var pres = slide.querySelectorAll("pre.code");
+    for (var i = 0; i < pres.length; i++) pres[i].style.fontSize = size - 2.4 + "pt";
+    var tables = slide.querySelectorAll("table");
+    for (var j = 0; j < tables.length; j++) tables[j].style.fontSize = size - 1.6 + "pt";
+  }
+
+  function overflows(slide) {
+    return slide.scrollHeight > slide.clientHeight + 1;
+  }
+
+  function fit(slide) {
+    var size = 10.5;
+    applySizes(slide, size);
+    while (overflows(slide) && size > MIN) {
+      size -= 0.3;
+      applySizes(slide, size);
+    }
+  }
+
+  function movable(slide) {
+    return [].filter.call(slide.children, function (child) {
+      return !/(^|s)(brand|n|cont-label)(s|$)/.test(child.className);
+    });
+  }
+
+  function split(slide) {
+    var guard = 0;
+    while (overflows(slide) && guard++ < 6) {
+      var cont = slide.cloneNode(false);
+      cont.classList.add("cont");
+      var label = document.createElement("h3");
+      label.className = "cont-label";
+      label.textContent = "Continuación";
+      cont.appendChild(label);
+      var kids = movable(slide);
+      var moved = 0;
+      while (kids.length > 1 && overflows(slide)) {
+        var last = kids.pop();
+        cont.insertBefore(last, cont.children[1] || null);
+        moved += 1;
+      }
+      if (!moved) break;
+      slide.parentNode.insertBefore(cont, slide.nextSibling);
+      slide = cont;
+      applySizes(slide, parseFloat(slide.style.fontSize) || 7);
+    }
+  }
+
+  // Crea la portada del deck a partir del primer bloque si este no trae encabezado propio.
+  fitAll();
+  function fitAll() {
+    var slides = [].slice.call(document.querySelectorAll(".slide"));
+    for (var i = 0; i < slides.length; i++) { fit(slides[i]); }
+    for (var k = 0; k < slides.length; k++) { if (overflows(slides[k])) split(slides[k]); }
+  }
+})();
+</script>
+</body></html>

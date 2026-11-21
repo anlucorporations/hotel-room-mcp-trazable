@@ -9,8 +9,8 @@
 
 | Paso | Estado | Notas |
 |---|---|---|
-| 1. Análisis / `estructura_datos.md` | ⏳ pendiente | Existe documentación previa en `RepoTecnico/` (diccionario_datos, diagrama_er) a reutilizar |
-| 2. Casos de uso / `casos_uso_inyeccion.md` | ⏳ pendiente | Reutilizar `docs/CASOS-DE-USO.md` y casos de incremento v2/v3 |
+| 1. Análisis / `estructura_datos.md` | ✅ hecho (actualizado 2026-11-19) | Alta de habitación (§1–§4) + mapa completo de la BD y de la cadena (§6). Personal en `estructura_datos_personal.md` |
+| 2. Casos de uso / `casos_uso_inyeccion.md` | ⏳ pendiente | No existe todavía. Reutilizar `docs/CASOS-DE-USO.md` y `RepoTecnico/casos_uso/` |
 | 3. Cuentas / `cuentas_anvil.md` | ✅ hecho | Ver below |
 | 4. Asignación de roles | ✅ hecho | Cuentas 0–3 internas confirmadas; huéspedes simulados = cuentas 4–9 (aprobado) |
 | 5. Plan de inyección | ✅ aprobado | Plan completo aprobado por el usuario (P1-P3 + huéspedes 4-9 + fases) |
@@ -278,3 +278,32 @@ Las cuentas 0–3 ya no conservan noches: su inventario de la ventana `2026-11-1
 6. **Mailtrap** — la cola está vacía y las 18 notificaciones entregadas; renovar cuota si se
    necesitan envíos nuevos.
 7. **Multisig Gnosis Safe (B-7)** — sigue fuera de alcance.
+
+---
+
+## Revisión completa · 2026-11-19 (análisis del proyecto y actualización de BaseOperaciones)
+
+**Qué se hizo**
+
+- Revisión del repositorio: estado git (solo `RepoComplemento/` sin seguir), monorepo, esquema de BD
+  (`packages/shared/src/db/schema.sql`, ~60 tablas en 14 dominios) y contrato `HotelNights.sol`.
+- Verificación on-chain contra `https://hotel-anvil-proxy-173076294289.europe-west1.run.app`:
+  chain-id 31337, bloque 248 714, `paused()=false`, `treasury()` = acct0, `minListingPrice()` = 0,01 ETH,
+  `burnBatchMax()` = 50, `ownerOf` de las 6 noches vivas coincide con la tabla de titulares.
+- Saldos de acct0–acct4 consultados: 100 ETH cada una (coincide). acct5–acct9 (0x2AeC…, 0xcE6E…, 0x4d84…,
+  0x63D6…) con 10 ETH cada una (coincide); acct9 0x7fE1… no consultada en esta pasada.
+- Actualizados: `estructura_datos.md` (nueva §6: mapa de dominios, entidades on-chain, flujo y estado del dato),
+  `estado_inyeccion.md` (tabla de avance corregida) y `cuentas_anvil.md` (verificación de hoy).
+
+**Hallazgos**
+
+| # | Hallazgo | Acción |
+|---|---|---|
+| 1 | Paso 1 aparecía como «pendiente» pese a existir `estructura_datos.md` | Corregido a hecho |
+| 2 | Paso 2 (`casos_uso_inyeccion.md`) sigue sin crearse | Pendiente |
+| 3 | `docs/inyeccion-datos.md` describe 4 cuentas y chain-id 81234; la realidad es 10 cuentas y 31337 | Pendiente de actualizar en `docs/` (fuera de BaseOperaciones) |
+| 4 | `totalSupply()` revierte en `HotelNights` | Documentado; el recuento sale de eventos |
+| 5 | Sin eventos `CheckedIn` on-chain (0 check-ins) | Pendiente de decisión: inyectar check-ins o dejarlo en BD |
+
+**Pendientes (sin cambios)**: H-1 (selector de carteras), cobertura MetaMask/Rabby y Android,
+handlers de la FASE 4, cron de volcados de BD, manual de subastas CU-48, multisig B-7.

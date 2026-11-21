@@ -31,7 +31,7 @@ Las imágenes se construyen con Cloud Build
 | VPC | `hotel-mcp-vpc` + subred `hotel-mcp-euw1` (10.10.0.0/24) + Private Service Access |
 | Cloud Run (runtime) | `hotel-mcp-run@plataforma-txbarlovento.iam.gserviceaccount.com` |
 | CI/CD | `ci-deployer@plataforma-txbarlovento.iam.gserviceaccount.com` |
-| Red blockchain | Anvil en `vm-blockchain` (chainId **31337**): RPC interno `http://10.140.0.4:8546` (servidores) y proxy público `https://hotel-anvil-proxy-173076294289.europe-west1.run.app` (navegador) |
+| Red blockchain | Anvil en `vm-blockchain` (chainId **31337**): RPC interno `http://10.140.0.4:8546` (servidores) y proxy público `https://vm-blockchain.tailb951ba.ts.net` (navegador) |
 | Secret Manager | `hotel-db-password`, `hotel-session-secret`, `hotel-jwt-secret`, `hotel-ticket-signing-secret`, `hotel-checkin-secret-key`, `hotel-aes-secret-key` |
 | Workload Identity | pool `github-pool` (provider `github-provider`), pool `gitlab-pool` (provider `gitlab-provider`) |
 

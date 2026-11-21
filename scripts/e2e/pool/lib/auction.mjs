@@ -11,7 +11,7 @@ import { ADMIN_ACCOUNT, requireAccounts } from "../accounts.mjs";
 const REG_AUCTION = new URL("../../../../packages/contracts/deployments/31337-auction.json", import.meta.url);
 export const AUCTION_ADDRESS = JSON.parse(readFileSync(REG_AUCTION, "utf8")).address;
 
-export const RPC_URL = "https://hotel-anvil-proxy-173076294289.europe-west1.run.app";
+export const RPC_URL = "https://vm-blockchain.tailb951ba.ts.net";
 
 export const chain = defineChain({
   id: 31337,

@@ -1,0 +1,354 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8" />
+<title>Presentación técnica · 20261120</title><style>
+  :root{--mist:#f7f9fb;--mist2:#f2f4f6;--shell:#ffffff;--line:#e0e3e5;
+  --line-strong:#74777f;--ink:#000c1e;--ink-soft:#505f76;--pearl:#e9c176;
+  --gold:#a78541;--corn:#5d4201;--fern:#2f6b4f;}
+  *{box-sizing:border-box}
+  html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{margin:0;background:#dfe3e8;color:var(--ink);
+    font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;font-size:10.5pt;line-height:1.45}
+  h1,h2,h3,h4{font-family:"Manrope","Segoe UI",system-ui,sans-serif;font-weight:800;letter-spacing:-.02em;margin:0 0 3mm}
+  .slide{position:relative;width:297mm;height:167mm;padding:14mm 16mm 12mm;background:var(--shell);
+    margin:0 auto 8mm;overflow:hidden;border-top:3mm solid var(--ink);page-break-after:always;break-after:page}
+  .slide:last-child{page-break-after:auto;break-after:auto}
+  .slide .n{position:absolute;right:10mm;bottom:6mm;font-size:8pt;color:var(--line-strong);font-weight:700;letter-spacing:.1em}
+  .slide .brand{position:absolute;left:16mm;bottom:6mm;font-size:8pt;color:var(--line-strong);letter-spacing:.14em;text-transform:uppercase}
+  .slide h1{font-size:22pt;line-height:1.15}
+  .slide h2{font-size:17pt;line-height:1.2;padding-bottom:2.5mm;border-bottom:1px solid var(--line)}
+  .slide h3{font-size:12.5pt;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.08em}
+  .slide p{margin:0 0 2.5mm}
+  .slide ul,.slide ol{margin:0 0 2.5mm;padding-left:5.5mm}
+  .slide li{margin:0 0 1.6mm}
+  .slide a{color:var(--ink);text-decoration:underline;text-decoration-thickness:.5px}
+  .slide table{width:100%;border-collapse:collapse;font-size:9pt;margin:0 0 2.5mm}
+  .slide th,.slide td{text-align:left;padding:1.6mm 2mm;border-bottom:1px solid var(--line);vertical-align:top}
+  .slide th{background:var(--mist2);font-size:8.4pt;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft)}
+  .slide code{font-family:"JetBrains Mono",Consolas,monospace;font-size:8.2pt;background:var(--mist2);
+    border:1px solid var(--line);border-radius:3px;padding:.3mm 1mm}
+  .slide pre.code{background:var(--ink);color:#e8edf5;border-radius:4px;padding:2.6mm 3mm;font-size:7.6pt;
+    line-height:1.4;white-space:pre-wrap;word-break:break-word;margin:0 0 2.5mm;max-height:74mm;overflow:hidden;
+    font-family:"JetBrains Mono",Consolas,monospace}
+  .slide pre.code code{background:none;border:0;color:inherit;padding:0;font-size:inherit}
+  .slide blockquote{margin:0 0 2.5mm;padding:2mm 3mm;border-left:2.5px solid var(--gold);background:var(--mist2);
+    color:var(--ink-soft);font-size:9.4pt}
+  .slide hr{display:none}
+  .slide img{max-height:70mm;max-width:100%}
+  @page{size:297mm 167mm;margin:0}
+</style></head>
+<body><section class="slide"><blockquote><strong>Paquete documental:</strong> <code>@informeFinal</code> · <strong>Serial:</strong> <code>20261120</code> · <strong>Release:</strong> <code>v4-txblv-11</code> · <strong>Fecha:</strong> 2026-11-20</blockquote>
+<blockquote>Release vigente <strong><code>v4-txblv-11</code></strong> · commit <strong><code>aa0be7c</code></strong> (+ cambios de despliegue sin confirmar) · GCP <strong><code>plataforma-txbarlovento</code></strong> (nº <code>173076294289</code>) · <strong><code>europe-west1</code></strong></blockquote>
+<pre class="code" data-lang="mermaid"><code>flowchart TB
+  subgraph GCP[&quot;GCP plataforma-txbarlovento · europe-west1&quot;]
+    AR[&quot;Artifact Registry&lt;br/&gt;europe-west1-docker.pkg.dev&quot;]
+    SM[&quot;Secret Manager&lt;br/&gt;prefijo hotel-*&quot;]
+    WEB[&quot;Cloud Run&lt;br/&gt;hotel-mcp-web&quot;]
+    MCP[&quot;Cloud Run&lt;br/&gt;hotel-mcp-mcp&quot;]
+    WRK[&quot;Cloud Run&lt;br/&gt;hotel-mcp-worker&quot;]
+    MON[&quot;Cloud Run worker pool&lt;br/&gt;hotel-mcp-monitor&quot;]
+    VPC[&quot;VPC hotel-mcp-vpc&lt;br/&gt;subred hotel-mcp-euw1&quot;]
+    RD[&quot;VM hotel-mcp-redis&lt;br/&gt;10.10.0.10:6379&quot;]
+  end
+  EXT[&quot;plataforma-vpc · peering peer-plataforma&quot;]
+  PG[&quot;PostgreSQL 18 Docker&lt;br/&gt;10.140.0.2:5433&quot;]
+  ANV[&quot;proxy TCP 10.140.0.4:8546&lt;br/&gt;→ Anvil chainId 31337&quot;]
+  AR --&gt; WEB &amp; MCP &amp; WRK &amp; MON
+  SM -.-&gt; WEB &amp; WRK
+  WEB &amp; MCP &amp; WRK &amp; MON --&gt; VPC
+  VPC --&gt; RD &amp; EXT
+  EXT --&gt; PG &amp; ANV</code></pre>
+<table><thead><tr><th>Capa</th><th>Lo que hay de verdad en el repositorio</th></tr></thead><tbody><tr><td>Monorepo y servicios</td><td>pnpm <code>10.32.1</code>, Turborepo <code>^2.3.3</code>, Node <code>&gt;=24</code>; <code>web</code>, <code>worker</code>, <code>mcp</code>, <code>monitor</code> (worker pool) y MCP SDK <code>^1.29.0</code></td></tr><tr><td>Web</td><td>Next.js <code>^14.2.20</code>, React 18, wagmi <code>^2.14.6</code>, viem <code>^2.21.55</code>; 117 rutas en <code>apps/web/src/app/api</code></td></tr><tr><td>Contratos</td><td>Solidity <code>0.8.24</code>, <code>evm_version = &quot;cancun&quot;</code>, Foundry (<code>packages/contracts/foundry.toml</code>); OpenZeppelin <code>ERC721URIStorage</code>/<code>ERC2981</code>/<code>AccessControl</code></td></tr><tr><td>Datos</td><td>PostgreSQL 18 en contenedor <code>hotel-postgres</code>; Redis 7.0.15 con <code>requirepass</code></td></tr><tr><td>IA</td><td>Proveedor conmutable <code>vertex</code> / <code>anthropic</code> / <code>opencode</code> (<code>apps/web/src/lib/assistant/llm-provider.ts</code>)</td></tr></tbody></table>
+  <span class="brand">Hotel Marina del Sol · Serial 20261120</span><span class="n">1 / 12</span></section>
+<section class="slide"><h1 id="2-flujo-de-datos-y-ciclo-de-vida-de-una-operacion">2 · Flujo de datos y ciclo de vida de una operación</h1>
+<p><code>tokenId = room * 100_000_000 + AAAAMMDD</code> (UTC) — <code>packages/contracts/src/HotelNights.sol:88-89</code></p>
+<pre class="code" data-lang="mermaid"><code>stateDiagram-v2
+  [*] --&gt; INVENTARIO: mint() a tesorería
+  INVENTARIO --&gt; VENDIDA: buy() primaria
+  VENDIDA --&gt; LISTADA: list() con suelo de precio
+  LISTADA --&gt; VENDIDA: buyResale() + royalty ERC-2981
+  VENDIDA --&gt; CONSUMIDA: markCheckedIn()
+  INVENTARIO --&gt; EXPIRADA: fecha UTC menor que hoy
+  EXPIRADA --&gt; [*]: burnExpired() del worker
+  CONSUMIDA --&gt; [*]</code></pre>
+<table><thead><tr><th>Etapa</th><th>On-chain</th><th>Off-chain</th></tr></thead><tbody><tr><td>Publicar</td><td><code>registerRoom</code> → <code>publishRoom</code> → <code>mint</code> (relayer del worker)</td><td><code>room_mint_jobs</code> → <code>room_publications</code> + <code>nfts.tx_hash_mint</code></td></tr><tr><td>Comprar</td><td><code>buy</code> / <code>buyResale</code> (emit <code>Sale</code>)</td><td>worker indexa <code>sale_events</code> y <code>worker_sale_history</code>; correo en cola</td></tr><tr><td>Check-in</td><td><code>markCheckedIn</code> (<code>RECEPTION_ROLE</code>)</td><td>resguardo JWS de un solo uso + <code>nfts.checked_in_at</code></td></tr><tr><td>Expirar</td><td><code>_isExpired</code> por umbral UTC</td><td>quema diaria 12:00 <code>Europe/Madrid</code> deja <code>nfts.burned_at</code></td></tr></tbody></table>
+<pre class="code" data-lang="solidity"><code>// packages/contracts/src/HotelNights.sol:174-204 (extracto)
+function buy(uint256 tokenId) external payable override nonReentrant whenNotPaused {
+    address seller = _ownerOf(tokenId);
+    if (seller == address(0) || _soldOnce[tokenId]) revert NightNotAvailable(tokenId);
+    if (_checkedIn[tokenId]) revert NightNotAvailable(tokenId);
+    if (_isExpired(tokenId)) revert NightExpired(tokenId);
+
+    uint256 price = _price[tokenId];
+    if (msg.value != price) revert IncorrectPayment(price, msg.value);
+
+    // Effects (CEI): marcar vendida antes de cualquier interacción.
+    _soldOnce[tokenId] = true;
+    delete _listings[tokenId];
+    emit Sale(tokenId, seller, msg.sender, price, SaleType.PRIMARY);
+
+    // Interaction 1: transferir el NFT (autorizado por el guard transient).
+    _unlockTransfer();
+    _safeTransfer(seller, msg.sender, tokenId, &quot;&quot;);
+
+    // Interaction 2: 100 % del importe a tesorería (la primaria no paga royalty).
+    (bool ok,) = payable(treasury).call{value: price}(&quot;&quot;);
+    if (!ok) revert EthTransferFailed();
+}</code></pre>
+  <span class="brand">Hotel Marina del Sol · Serial 20261120</span><span class="n">2 / 12</span></section>
+<section class="slide"><h1 id="3-modelo-de-datos-contratos-y-endpoints-clave">3 · Modelo de datos, contratos y endpoints clave</h1>
+<p>61 tablas en el esquema que aplica <code>runMigrations</code> (<code>packages/shared/src/db/migrator.ts</code>). <code>nfts</code> es <strong>espejo</strong>; la verdad de negocio está en la cadena.</p>
+<pre class="code" data-lang="sql"><code>-- packages/shared/src/db/migrator.ts:7-19
+CREATE TABLE IF NOT EXISTS nfts (
+    token_id VARCHAR(66) PRIMARY KEY,
+    room_number INT NOT NULL,
+    room_type VARCHAR(10) NOT NULL,
+    check_in_date DATE NOT NULL,
+    base_price_wei NUMERIC(78, 0) NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'AVAILABLE',
+    current_owner VARCHAR(42) NOT NULL,
+    check_in_secret_enc TEXT NULL,
+    minted_at TIMESTAMP NOT NULL DEFAULT NOW(),
+    checked_in_at TIMESTAMP NULL,
+    burned_at TIMESTAMP NULL,
+    tx_hash_mint VARCHAR(66) NOT NULL
+);</code></pre>
+<table><thead><tr><th>Tabla</th><th>Papel</th></tr></thead><tbody><tr><td><code>nfts</code>, <code>listings</code>, <code>sale_events</code></td><td>índice de noches, reventa activa, ventas con royalty</td></tr><tr><td><code>worker_checkpoints</code>, <code>worker_processed_logs</code></td><td>cursor del indexador e idempotencia por <code>log_key</code></td></tr><tr><td><code>worker_aggregate_counters</code>, <code>worker_sale_history</code></td><td>agregados (fila única <code>id = 0</code>) y ventas con marca temporal de bloque</td></tr><tr><td><code>admin_users</code>, <code>admin_sessions</code>, <code>mfa_recovery_codes</code></td><td>bcrypt + TOTP cifrado + refresh con rotación</td></tr><tr><td><code>room_publications</code>, <code>room_mint_jobs</code></td><td>publicación y outbox de minteo (ADR-32)</td></tr></tbody></table>
+<table><thead><tr><th>Contrato</th><th>Funciones y guardia real</th></tr></thead><tbody><tr><td><code>HotelNights</code></td><td><code>mint</code>/<code>burnExpired</code> (<code>MINTER_ROLE</code>/<code>BURNER_ROLE</code>, lote máx. 50); <code>markCheckedIn</code> (<code>RECEPTION_ROLE</code>); <code>list</code>/<code>buyResale</code> (solo dueño, no consumida, ≥ <code>minListingPrice</code>)</td></tr><tr><td><code>NightAuction</code></td><td><code>bid</code> (incremento 5 %, anti-sniping), <code>settle</code> con <code>AUCTION_ROLE</code> que <code>HotelNights</code> concede <strong>al contrato</strong></td></tr></tbody></table>
+<table><thead><tr><th>Endpoint real</th><th>Efecto observable</th></tr></thead><tbody><tr><td><code>POST /api/admin/rooms/[id]/publish</code></td><td><code>202 PENDING_ONCHAIN</code>: encola job, no publica aún</td></tr><tr><td><code>POST /api/reception/checkin</code></td><td>409/502/503 por <code>CheckInErrorCode</code>; nunca 200 sin ancla</td></tr><tr><td><code>GET /api/nfts</code>, <code>GET /api/public/rooms</code></td><td>catálogo desde el índice, no de la cadena por request</td></tr><tr><td><code>POST /api/assistant</code></td><td>503 <code>ASSISTANT_UNAVAILABLE</code> / <code>ASSISTANT_BUDGET_EXCEEDED</code></td></tr><tr><td><code>POST /mcp</code> · <code>GET /health/ready</code></td><td>Streamable HTTP del SDK (7 herramientas, ninguna firma) · 200 <code>READY</code> / 503 con postgres, redis y RPC</td></tr></tbody></table>
+  <span class="brand">Hotel Marina del Sol · Serial 20261120</span><span class="n">3 / 12</span></section>
+<section class="slide"><h1 id="4-decisiones-de-diseno-manejo-de-errores-y-seguridad">4 · Decisiones de diseño, manejo de errores y seguridad</h1>
+<table><thead><tr><th>ADR</th><th>Decisión vigente</th><th>Dónde se ve</th></tr></thead><tbody><tr><td>ADR-07</td><td>Guard de transferencias con <em>transient storage</em> (EIP-1153); <code>transferFrom</code> directo bloqueado</td><td><code>HotelNights._update</code></td></tr><tr><td>ADR-11</td><td>Nunca se firma una tx no verificada: calldata, <code>value</code> y destino canónico</td><td><code>verifiedTxRequest</code></td></tr><tr><td>ADR-15 · ADR-16</td><td>Cobros por <em>pull</em> (<code>claim</code>) y una sola venta primaria por noche (<code>soldOnce</code>)</td><td><code>claim</code>, <code>buy</code></td></tr><tr><td>ADR-24</td><td>Minimización de PII; traza de sesión con HMAC, no IP en claro</td><td><code>hashSessionTrace</code></td></tr><tr><td>ADR-32</td><td>Publicar = mintear; si falla el minteo, la publicación revierte</td><td><code>room_mint_jobs</code></td></tr><tr><td>ADR-34</td><td>Un solo indexador: el listener alimenta índice y agregados</td><td><code>listener-runtime.ts</code></td></tr></tbody></table>
+<pre class="code" data-lang="solidity"><code>// packages/contracts/src/HotelNights.sol:553-563
+function _update(address to, uint256 tokenId, address auth)
+    internal
+    override(ERC721)
+    returns (address)
+{
+    address from = _ownerOf(tokenId);
+    if (from != address(0) &amp;&amp; to != address(0)) {
+        if (!_isTransferUnlocked()) revert DirectTransferDisabled();
+        _consumeTransferUnlock();
+    }
+    return super._update(to, tokenId, auth);
+}</code></pre>
+<pre class="code" data-lang="ts"><code>// packages/shared/src/env/index.ts:71-77 — fail-fast sin valor por defecto
+export function requireSecret(variable: string, source: EnvSource = process.env): string {
+  const value = source[variable];
+  if (typeof value !== &quot;string&quot; || value.trim().length === 0) {
+    throw new MissingSecretError(variable);
+  }
+  return value;
+}</code></pre>
+<ul><li><strong>RS-2 (secretos):</strong> solo se versionan <em>nombres</em>; los valores viven en Secret Manager con prefijo <code>hotel-</code> y los crea <code>infra/gcp/50-secrets.sh</code> (idempotente: si existe, <strong>no rota</strong>).</li><li><strong>CSP y sanitización:</strong> <code>apps/web/src/middleware.ts</code> deriva <code>connect-src</code> del RPC real del despliegue, aplica CSP/HSTS/X-Frame-Options <code>DENY</code> y limita a 30 req/min por IP en <code>/api/admin</code> y <code>/api/reception</code>; la PII se enmascara en el punto de salida al LLM (<code>pii-sanitizer.ts</code>) y el presupuesto mensual corta en <code>hard</code> con 503 (<code>api/assistant/route.ts:156-159</code>).</li></ul>
+  <span class="brand">Hotel Marina del Sol · Serial 20261120</span><span class="n">4 / 12</span></section>
+<section class="slide"><h1 id="5-requisitos-de-despliegue-e-infraestructura">5 · Requisitos de despliegue e infraestructura</h1>
+<pre class="code" data-lang="mermaid"><code>flowchart LR
+  DEV[&quot;Repositorio&lt;br/&gt;monorepo pnpm&quot;] --&gt; CB[&quot;Cloud Build&lt;br/&gt;infra/docker/cloudbuild.yaml&quot;] --&gt; AR[&quot;Artifact Registry&lt;br/&gt;hotel-mcp/{web,worker,mcp,monitor}:v4-txblv-11&quot;] --&gt; CR[&quot;Cloud Run&lt;br/&gt;revisión canaria sin tráfico&quot;]
+  SM[&quot;Secret Manager&quot;] --&gt; CR
+  CR --&gt;|&quot;doble update-traffic&quot;| LIVE[&quot;100 % de tráfico&quot;]
+  LIVE --&gt; PG[(&quot;hotel_nft · 10.140.0.2:5433&quot;)]
+  LIVE --&gt; RD[(&quot;Redis · 10.10.0.10:6379&quot;)]
+  LIVE --&gt; LLM[&quot;Gateway LLM&lt;br/&gt;100.125.94.21:4090&quot;]</code></pre>
+<pre class="code" data-lang="bash"><code># infra/gcp/70-deploy-apps.sh:40-45 (red y cadena del proyecto)
+CHAIN_URL=&quot;${GCP_CHAIN_RPC_URL:-${GCP_ANVIL_URL:-http://10.140.0.4:8546}}&quot;
+CHAIN_ID=&quot;${GCP_CHAIN_ID:-${GCP_ANVIL_CHAIN_ID:-31337}}&quot;
+IMAGE_TAG=&quot;${GCP_IMAGE_TAG:-v1}&quot;
+REGISTRY=&quot;${GCP_REGION}-docker.pkg.dev/${GCP_PROJECT_ID}/hotel-mcp&quot;
+NETWORK=&quot;hotel-mcp-vpc&quot;
+SUBNET=&quot;hotel-mcp-euw1&quot;</code></pre>
+<pre class="code" data-lang="bash"><code># infra/gcp/f8-build-images.sh:78 — las NEXT_PUBLIC_* se inyectan en el BUILD, no en runtime
+WEB_SUBS=&quot;_NEXT_PUBLIC_SITE_URL=${GCP_WEB_URL},_NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID=${WALLETCONNECT_PROJECT_ID:-},_NEXT_PUBLIC_RPC_URL=${CHAIN_URL},_NEXT_PUBLIC_CHAIN_ID=${CHAIN_ID},_NEXT_PUBLIC_CONTRACT_ADDRESS=${CONTRACT},_NEXT_PUBLIC_DEPLOYMENT_BLOCK=${DEPLOY_BLOCK},_NEXT_PUBLIC_FAUCET_ADDRESS=${FAUCET},_NEXT_PUBLIC_NETWORK=${GCP_NETWORK_LABEL:-},_NEXT_PUBLIC_AUCTION_ADDRESS=${AUCTION},_NEXT_PUBLIC_AUCTION_DEPLOYMENT_BLOCK=${AUCTION_BLOCK}&quot;</code></pre>
+<table><thead><tr><th>Requisito verificado</th><th>Valor vigente</th></tr></thead><tbody><tr><td>Servicios Cloud Run</td><td>web <code>https://hotel-mcp-web-173076294289.europe-west1.run.app</code> · worker <code>…-worker-…/health</code> · mcp <code>…-mcp-…/health</code>; monitor = worker pool sin HTTP</td></tr><tr><td>RPC</td><td>navegador <code>https://vm-blockchain.tailb951ba.ts.net</code> (Tailscale Funnel, <code>eth_chainId</code> = <code>0x7a69</code> = 31337); servidores <code>http://10.140.0.4:8546</code></td></tr><tr><td>Contratos</td><td><code>HotelNights 0x3829e9ca6a17E3530233FF376F5DF3B1261373FC</code> (bloque 6803) · <code>NightAuction 0x27f82c0a31FA30c827bd31d978c65e22B82D2f02</code></td></tr><tr><td>Datos</td><td><code>hotel_nft</code> en <code>10.140.0.2:5433</code> (contenedor <code>hotel-postgres</code>, PG 18; Cloud SQL retirado el 2026-11-16)</td></tr><tr><td>Secretos e IAM</td><td><code>hotel-*</code> en Secret Manager; SA <code>hotel-mcp-run</code> + WIF; egress Direct VPC <code>--vpc-egress=private-ranges-only</code></td></tr></tbody></table>
+  <span class="brand">Hotel Marina del Sol · Serial 20261120</span><span class="n">5 / 12</span></section>
+<section class="slide"><h1 id="6-worker-indexador-outbox-y-checkpoint">6 · Worker: indexador, outbox y checkpoint</h1>
+<p>El worker es el único que escribe el índice desde la cadena (ADR-34) y el único que firma publicaciones y quemas.</p>
+<pre class="code" data-lang="ts"><code>// packages/shared/scripts/reset-all.ts:141-148 — orden real de ejecución
+const head = await chainHead();
+await pinCheckpoints(head);
+console.log(`checkpoints fijados en el bloque ${head}`);
+
+// Margen mínimo para que el worker observe los checkpoints nuevos antes de vaciar.
+await new Promise((resolve) =&gt; setTimeout(resolve, 2000));
+
+await wipeOperational(head);</code></pre>
+<pre class="code" data-lang="ts"><code>// apps/worker/src/checkpoint-store.ts:32-38 — cursor persistido, una fila por contrato
+await this.pool.query(
+  `INSERT INTO worker_checkpoints (contract_address, last_block, updated_at)
+   VALUES ($1, $2, NOW())
+   ON CONFLICT (contract_address)
+   DO UPDATE SET last_block = EXCLUDED.last_block, updated_at = NOW()`,
+  [normalize(contractAddress), block],
+);</code></pre>
+<ul><li>En el despliegue inicial, <code>worker_checkpoints</code> se fijó a la cabeza (bloque 6822) para no reindexar el pasado; <code>reset-all.ts --apply</code> repite el patrón en dos transacciones (TX1 fija checkpoints, TX2 borra en orden probado) y <code>worker_aggregate_counters</code> vuelve a 0 con <code>last_block = cabeza</code> (fila semilla <code>id = 0</code>).</li><li><strong>Outbox de publicación:</strong> <code>apps/worker/src/mint-publish-relayer.ts</code> ejecuta <code>registerRoom → publishRoom → mint</code> con una hot wallet con <code>DEFAULT_ADMIN_ROLE</code> + <code>MINTER_ROLE</code> (clave en <code>hotel-minter-relayer-private-key</code>); la web nunca firma (ADR-32).</li></ul>
+  <span class="brand">Hotel Marina del Sol · Serial 20261120</span><span class="n">6 / 12</span></section>
+<section class="slide"><h1 id="7-monitor-y-observabilidad-de-salud">7 · Monitor y observabilidad de salud</h1>
+<pre class="code" data-lang="ts"><code>// apps/monitor/src/monitor-core.ts:142-151 — umbral y dedupe de la alerta
+    const reachedThreshold = state.consecutiveFailures &gt;= this.config.FAILURE_THRESHOLD;
+    if (reachedThreshold &amp;&amp; !state.alerted) {
+      state.alerted = true;
+      this.logger.error(
+        { target: target.name, reason: failure.reason },
+        &quot;umbral de fallos alcanzado · enviando alerta&quot;,
+      );
+      await this.notifyAlert(target, failure);
+    }
+  }</code></pre>
+<p><code>FetchHealthProbe</code> traduce red rota o timeout a <code>{ ok: false, httpStatus: 0, report: null }</code> (<code>apps/monitor/src/probe.ts:25-40</code>), de modo que una caída del sondeo no tumba el bucle.</p>
+<table><thead><tr><th>Parámetro</th><th>Valor por defecto</th><th>Fuente</th></tr></thead><tbody><tr><td>Ciclo y umbral de fallos</td><td><code>POLL_INTERVAL_MS = 15000</code>; <code>HEALTH_FAILURE_THRESHOLD = 3</code></td><td><code>config.ts:58</code>, <code>constants.ts:85</code></td></tr><tr><td>Umbral de lag</td><td><code>LAG_THRESHOLD = 50</code> bloques</td><td><code>apps/monitor/src/config.ts:60</code></td></tr><tr><td>Motivos de alerta</td><td><code>COMPONENT_DOWN</code>, <code>LAG</code>, <code>ANCHOR_PENDING</code>, <code>ANCHOR_RETRY</code> + aviso de recuperación</td><td><code>monitor-core.ts</code></td></tr><tr><td>Despliegue del pool</td><td>REST v2 <code>workerPools/…:patch</code> con <code>updateMask=template.containers</code></td><td><code>infra/gcp/deploy-monitor.sh</code></td></tr></tbody></table>
+  <span class="brand">Hotel Marina del Sol · Serial 20261120</span><span class="n">7 / 12</span></section>
+<section class="slide"><h1 id="8-asistente-ia-con-gateway-llm">8 · Asistente IA con gateway LLM</h1>
+<pre class="code" data-lang="ts"><code>// apps/web/src/lib/assistant/llm-provider.ts:28-33
+export const DEFAULT_VERTEX_MODEL = &quot;gemini-2.5-flash-lite&quot;;
+export const DEFAULT_VERTEX_LOCATION = &quot;europe-west1&quot;;
+export const DEFAULT_ANTHROPIC_MODEL = &quot;claude-sonnet-4-6&quot;;
+/** Proveedor y modelo por defecto del gateway OpenCode (decisión del dueño, MANUAL_ASISTENTES_V2). */
+export const DEFAULT_OPENCODE_PROVIDER = &quot;opencode-go&quot;;
+export const DEFAULT_OPENCODE_MODEL = &quot;claude-haiku-5-5&quot;;</code></pre>
+<blockquote><strong>Configuración vigente en <code>plataforma-txbarlovento</code> (2026-11-20):</strong> el asistente corre con <code>ASSISTANT_PROVIDER=opencode</code>, <code>LLM_MODEL_PROVIDER=nvidia</code> y <code>LLM_MODEL_ID=nvidia/minimax-m3.1-flash</code> (motor definitivo por decisión del responsable), servido por el servidor OpenCode de <code>vm-dsh-dev:4090</code>; la clave del proveedor vive en el secreto <code>nvidia-api-key</code> y se inyecta por entorno (<code>{env:NVIDIA_API_KEY}</code>). Alternativa conmutable y más predecible: <code>vertex</code> con <code>gemini-3-flash-preview</code> en <code>global</code> (~2,6–3,8 s frente a ~21–25 s del motor actual).</blockquote>
+<pre class="code" data-lang="ts"><code>// apps/web/src/app/api/assistant/route.ts:156-159 — presupuesto mensual en modo hard
+if (budgetSettings.mode === &quot;hard&quot; &amp;&amp; monthlyBudget.spent() &gt;= budgetSettings.budgetUsd) {
+  console.error(&quot;[assistant] presupuesto mensual agotado:&quot;, monthlyBudget.spent());
+  return NextResponse.json({ error: &quot;ASSISTANT_BUDGET_EXCEEDED&quot; }, { status: 503 });
+}</code></pre>
+<table><thead><tr><th>Pieza</th><th>Configuración vigente</th></tr></thead><tbody><tr><td>Gateway</td><td><code>LLM_GATEWAY_URL=http://100.125.94.21:4090</code>, modelo <code>claude-haiku-5-5</code>, clave en secreto <code>opcode-gateway-api-key</code></td></tr><tr><td>Presupuesto</td><td>5 USD/mes; <code>ASSISTANT_BUDGET_MODE=hard</code> en el despliegue, <code>soft</code> por defecto en <code>.env.example</code></td></tr><tr><td>Ventana</td><td><code>ASSISTANT_MAX_INPUT_TOKENS=6000</code>, <code>ASSISTANT_MAX_TURNS=12</code> (<code>token-budget.ts</code>); cambiar de proveedor no toca el orquestador</td></tr><tr><td>Antifugas</td><td><code>prompt-leak-filter.ts</code> responde texto neutro si el modelo revela el sistema; <code>rate-limit.ts</code> acota por IP y wallet</td></tr><tr><td>PII</td><td><code>pii-sanitizer.ts</code> enmascara correo, teléfono, documento, cuenta y presentaciones explícitas de nombre <strong>antes</strong> de salir</td></tr><tr><td>Fallo cerrado</td><td>Sin URL o clave → 503 <code>ASSISTANT_UNAVAILABLE</code> sin gastar tokens; ni el MCP ni el LLM firman</td></tr></tbody></table>
+  <span class="brand">Hotel Marina del Sol · Serial 20261120</span><span class="n">8 / 12</span></section>
+<section class="slide"><h1 id="9-wallet-pago-y-check-in-verificable">9 · Wallet, pago y check-in verificable</h1>
+<pre class="code" data-lang="ts"><code>// apps/web/src/components/buy/verifiedTxRequest.ts:35-51
+export function verifiedTxRequest(
+  tx: PurchaseTxData,
+  expectedContract: Address,
+): VerifiedTxRequest {
+  // 1. Guardián de forma: el firmante solo acepta compras verificables.
+  decodePurchaseTx(tx.data);
+
+  // 2. Guardián de destino: el único contrato canónico (el calldata NO distingue generaciones).
+  if (getAddress(tx.to) !== getAddress(expectedContract)) {
+    throw new Error(
+      `El destino de la compra (${tx.to}) no es el contrato canónico (${expectedContract}).`,
+    );
+  }
+
+  // 3. Guardián de importe: `BigInt` lanza si el valor no es un entero en wei.
+  return { to: tx.to, data: tx.data, value: BigInt(tx.value) };
+}</code></pre>
+<pre class="code" data-lang="ts"><code>// packages/shared/src/passes/jws.ts:58-65 — el resguardo es de un solo uso por `jti`
+export async function verifyTicketJWS(token: string): Promise&lt;TicketPayload&gt; {
+  const { payload } = await jwtVerify(token, ticketSigningSecret());
+  if (payload.type !== &quot;checkin_ticket&quot;) {
+    throw new Error(&quot;Tipo de ticket JWS inválido&quot;);
+  }
+  if (typeof payload.jti !== &quot;string&quot; || payload.jti.length === 0) {
+    throw new Error(&quot;Ticket JWS sin identificador único (jti): no se puede garantizar el uso único&quot;);
+  }</code></pre>
+<table><thead><tr><th>Control</th><th>Implementación</th></tr></thead><tbody><tr><td>Firma</td><td>Único punto de firma <code>verifiedTxRequest</code>; el asistente re-verifica y el usuario confirma (ADR-11)</td></tr><tr><td>Resguardo</td><td>JWS <code>HS256</code> con <code>TICKET_SIGNING_SECRET</code>; <code>jti</code> consumido en Redis antes del ancla</td></tr><tr><td>Check-in</td><td><code>markCheckedIn</code> con <code>RECEPTION_ROLE</code>; sin hot wallet 503 <code>ANCLAJE_NO_CONFIGURADO</code>. Errores por código, no por texto: <code>TICKET_YA_USADO</code> 409, <code>TITULARIDAD_NO_VERIFICABLE</code> 503, <code>ANCLAJE_FALLIDO</code> 502</td></tr></tbody></table>
+  <span class="brand">Hotel Marina del Sol · Serial 20261120</span><span class="n">9 / 12</span></section>
+<section class="slide"><h1 id="10-publicacion-con-minteo-on-chain-y-subastas">10 · Publicación con minteo on-chain y subastas</h1>
+<pre class="code" data-lang="solidity"><code>// packages/contracts/src/NightAuction.sol:80-92 — la subasta solo admite inventario del hotel
+uint64 nowTs = uint64(block.timestamp);
+if (startTime &lt; nowTs) revert InvalidStartTime(startTime);
+if (endTime &lt; startTime + MIN_DURATION || endTime &gt; startTime + MAX_DURATION) {
+    revert InvalidDuration(startTime, endTime);
+}
+
+// B4: la subasta es una venta **primaria** del hotel ⇒ la noche debe seguir siendo suya,
+// futura, no vendida y sin consumir.
+address seller = hotel.treasury();
+if (hotel.ownerOf(tokenId) != seller) revert NightNotHotelInventory(tokenId);
+if (hotel.soldOnce(tokenId) || hotel.isCheckedIn(tokenId) || hotel.isExpired(tokenId)) {
+    revert NightNotSellable(tokenId);
+}</code></pre>
+<ul><li><strong>Puja</strong> (<code>NightAuction.bid</code>, <code>:134-163</code>): incremento mínimo 5 % con suelo <code>0.001 ether</code>, anti-sniping de 5 minutos y <em>pull payments</em> (la puja superada queda pendiente de retirada, nunca se reembolsa en el mismo <code>bid</code>).</li><li><strong>Liquidación</strong>: <code>settle</code> llama a <code>HotelNights.settleAuction</code>, que marca <code>soldOnce</code> y entrega con <code>_transfer</code> (no <code>_safeTransfer</code>). La cola de publicación es la tabla <code>room_mint_jobs</code> con <code>FOR UPDATE SKIP LOCKED</code>, no Redis; el relayer expone <code>registerRoom</code>/<code>publishRoom</code>/<code>mint</code> (<code>mint-publish-relayer.ts:48-58</code>).</li></ul>
+  <span class="brand">Hotel Marina del Sol · Serial 20261120</span><span class="n">10 / 12</span></section>
+<section class="slide"><h1 id="11-entrega-release-y-operacion-verificable">11 · Entrega, release y operación verificable</h1>
+<pre class="code" data-lang="ts"><code>// apps/web/src/app/health/ready/route.ts:6-10 — la web solo sirve si sus tres dependencias responden
+export async function GET(): Promise&lt;NextResponse&gt; {
+  const result = await checkReadiness();
+  const statusCode = result.status === &quot;READY&quot; ? 200 : 503;
+  return NextResponse.json(result, { status: statusCode });
+}</code></pre>
+<pre class="code" data-lang="bash"><code># infra/gcp/70-deploy-apps.sh:34-35 — la revisión nace sin tráfico, con etiqueta
+CANARY_FLAGS=&quot;&quot;
+if [[ &quot;$CANARY&quot; == &quot;1&quot; ]]; then CANARY_FLAGS=&quot;--no-traffic --tag=canary&quot;; fi
+
+# Promoción (patrón de 09-entorno-txbarlovento.md §2.3.1): DOBLE update-traffic
+gcloud run services update-traffic hotel-mcp-web --region=europe-west1 --to-latest
+gcloud run services update-traffic hotel-mcp-web --region=europe-west1 --to-latest</code></pre>
+<table><thead><tr><th>Verificación</th><th>Comando / URL</th><th>Esperado</th></tr></thead><tbody><tr><td>Revisión publicada</td><td><code>gcloud run services describe hotel-mcp-web --region=europe-west1</code></td><td>imagen <code>web:v4-txblv-11</code> al 100 %</td></tr><tr><td>Web sana</td><td><code>GET …/health/ready</code></td><td><code>READY</code> con postgres, redis y <code>polygonRPC</code> UP</td></tr><tr><td>Worker al día</td><td><code>GET …-worker-…/health</code></td><td><code>ok</code>, <code>lag 0</code>, <code>emailDegraded=false</code>, <code>burn.scheduler=enabled</code></td></tr><tr><td>Cadena y contratos</td><td><code>cast chain-id --rpc-url https://vm-blockchain.tailb951ba.ts.net</code></td><td><code>31337</code> (<code>eth_chainId</code> = <code>0x7a69</code>); <code>HotelNights</code> bloque 6803, <code>NightAuction</code> 6812</td></tr><tr><td>Rollback</td><td><code>update-traffic --to-revisions=&lt;anterior&gt;=100</code></td><td>vuelve la revisión anterior</td></tr></tbody></table>
+  <span class="brand">Hotel Marina del Sol · Serial 20261120</span><span class="n">11 / 12</span></section>
+<section class="slide"><h1 id="12-deuda-tecnica-y-mejoras-futuras">12 · Deuda técnica y mejoras futuras</h1>
+<table><thead><tr><th>Deuda declarada</th><th>Evidencia</th><th>Impacto</th></tr></thead><tbody><tr><td>Cron de dumps de BD a bucket sin confirmar</td><td><code>09-entorno-txbarlovento.md</code> §1.4.1</td><td>Sin backup gestionado tras salir de Cloud SQL</td></tr><tr><td><code>db/schema.sql</code> legado de 6 tablas frente a 61 del migrador</td><td><code>architecture-guardian.test.ts:152-163</code></td><td>Divergencia documental (paridad vigilada por test)</td></tr><tr><td>Dos filas de checkpoint por capitalización</td><td><code>DESPLIEGUE_INICIAL.md</code> §5.3</td><td>Limpieza pendiente, sin efecto funcional</td></tr><tr><td>Endpoint de quema sin TOTP ni auditoría nominal</td><td><code>api/admin/expired/burn/route.ts</code></td><td>Sin traza de quién ordena una quema</td></tr><tr><td>JWT <code>HS256</code> mientras el SRS describe <code>RS256</code></td><td><code>ADR-04</code>, <code>.env.example</code></td><td>Deuda declarada, no rompe el sistema</td></tr><tr><td>Rate limit y presupuesto del asistente en memoria</td><td><code>api/assistant/route.ts:31-44</code></td><td>Solo válido en instancia única</td></tr><tr><td>Ventas y reventa de prueba a 0</td><td><code>DESPLIEGUE_INICIAL.md</code> §6</td><td>Flujo secundario sin evidencia E2E en producción</td></tr><tr><td>Subastas sin manual y sin datos sembrados</td><td><code>09-entorno-txbarlovento.md</code> §3.6.1</td><td>CU-48 operativo pero no documentado</td></tr></tbody></table>
+<pre class="code" data-lang="mermaid"><code>flowchart LR
+  A[&quot;Corto plazo&lt;br/&gt;cron de dumps + limpieza de checkpoints&quot;] --&gt; B[&quot;Medio plazo&lt;br/&gt;RS256, auditoría de quema,&lt;br/&gt;rate limit en Redis&quot;]
+  B --&gt; C[&quot;Largo plazo&lt;br/&gt;failover multi-RPC,&lt;br/&gt;cadena productiva y backups gestionados&quot;]</code></pre>
+<ul><li><strong>Custodia:</strong> cuatro claves on-chain (admin, burner, reception, minter-relayer); rotarlas y vigilar saldo es operación recurrente, no un cierre.</li><li><strong>Cadena:</strong> 31337 es un piloto declarado; como el código solo conoce <code>anvilChain</code>, migrar de red es configuración + redespliegue (ADR-22), no refactor.</li></ul>
+<h2 id="anexo-pendientes-detectados">Anexo · Pendientes detectados</h2>
+<ol><li><strong>Backup automático de <code>hotel_nft</code></strong>: cron de dumps a bucket sin confirmar (<code>09-entorno-txbarlovento.md</code> §1.4.1); periodicidad y bucket <code>[PENDIENTE DE DEFINIR EN REPOSITORIO]</code>.</li><li><strong>Ventas y reventa de prueba</strong>: 0 registradas; faltan cuentas de huésped con clave propia en <code>inject-data.ts</code> (<code>DESPLIEGUE_INICIAL.md</code> §6).</li><li><strong>Manual de subastas</strong>: <code>/admin/subastas</code> (CU-48) sin manual ni datos sembrados.</li><li><strong>Auditoría de quemas</strong>: no hay tabla de auditoría ni segundo factor en <code>POST /api/admin/expired/burn</code> (<code>INFORME_OPTIMIZACION_V6.md</code>).</li><li><strong>Secretos en claro</strong>: <code>DESPLIEGUE_INICIAL.md</code> contiene credenciales y debe rotarse tras la entrega (decisión del responsable).</li><li><strong>SMTP</strong>: <code>reservas@demomailtrap.co</code> solo entrega al buzón dueño de Mailtrap hasta verificar el dominio del hotel.</li><li><strong>Asistente</strong>: rate limit y presupuesto en memoria; en multi-instancia exigen almacén compartido (Redis/Upstash).</li><li><strong>Monitor</strong>: <code>[PENDIENTE DE DEFINIR EN REPOSITORIO]</code> la URL pública del worker pool (no expone HTTP) y su panel de métricas.</li><li><strong>Datos no fijados</strong>: <code>[PENDIENTE DE DEFINIR EN REPOSITORIO]</code> la versión exacta de OpenZeppelin (no consta en los manifiestos leídos) y el coste real del gateway LLM (los 5 USD/mes son estimación en memoria; manda la facturación de GCP).</li></ol>
+  <span class="brand">Hotel Marina del Sol · Serial 20261120</span><span class="n">12 / 12</span></section>
+<script>
+/* Autoajuste y división de diapositivas.
+   1. Reduce la tipografía de cada diapositiva (hasta 7 pt) para que el contenido quepa en la caja
+      16:9, igual que hace el PDF, de modo que HTML y PDF se vean idénticos.
+   2. Si aun así no cabe, mueve el contenido sobrante a una diapositiva de «continuación» que
+      mantiene la misma numeración, para no recortar texto nunca. */
+(function () {
+  var MIN = 7.0;
+
+  function applySizes(slide, size) {
+    slide.style.fontSize = size + "pt";
+    var pres = slide.querySelectorAll("pre.code");
+    for (var i = 0; i < pres.length; i++) pres[i].style.fontSize = size - 2.4 + "pt";
+    var tables = slide.querySelectorAll("table");
+    for (var j = 0; j < tables.length; j++) tables[j].style.fontSize = size - 1.6 + "pt";
+  }
+
+  function overflows(slide) {
+    return slide.scrollHeight > slide.clientHeight + 1;
+  }
+
+  function fit(slide) {
+    var size = 10.5;
+    applySizes(slide, size);
+    while (overflows(slide) && size > MIN) {
+      size -= 0.3;
+      applySizes(slide, size);
+    }
+  }
+
+  function movable(slide) {
+    return [].filter.call(slide.children, function (child) {
+      return !/(^|s)(brand|n|cont-label)(s|$)/.test(child.className);
+    });
+  }
+
+  function split(slide) {
+    var guard = 0;
+    while (overflows(slide) && guard++ < 6) {
+      var cont = slide.cloneNode(false);
+      cont.classList.add("cont");
+      var label = document.createElement("h3");
+      label.className = "cont-label";
+      label.textContent = "Continuación";
+      cont.appendChild(label);
+      var kids = movable(slide);
+      var moved = 0;
+      while (kids.length > 1 && overflows(slide)) {
+        var last = kids.pop();
+        cont.insertBefore(last, cont.children[1] || null);
+        moved += 1;
+      }
+      if (!moved) break;
+      slide.parentNode.insertBefore(cont, slide.nextSibling);
+      slide = cont;
+      applySizes(slide, parseFloat(slide.style.fontSize) || 7);
+    }
+  }
+
+  // Crea la portada del deck a partir del primer bloque si este no trae encabezado propio.
+  fitAll();
+  function fitAll() {
+    var slides = [].slice.call(document.querySelectorAll(".slide"));
+    for (var i = 0; i < slides.length; i++) { fit(slides[i]); }
+    for (var k = 0; k < slides.length; k++) { if (overflows(slides[k])) split(slides[k]); }
+  }
+})();
+</script>
+</body></html>

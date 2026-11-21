@@ -1,6 +1,12 @@
 # Cuentas del entorno · Anvil global GCP (chain-id 31337)
 
-> ### ✅ Estado vigente (2026-11-19, verificado on-chain)
+> ### ⚠️ Anvil reiniciado el 2026-11-19 (~19:07 UTC): el estado de abajo ya NO es vigente
+> El reinicio de `anvil.service` (sin `--state`) borró los contratos. Verificado tras el reinicio:
+> cadena en bloque 0xe, **HotelNights, NightAuction y faucet sin código**, nonces 0 en las 10 cuentas.
+> Volcado previo: `vm-blockchain:~/anvil-backups/state-20261119-190734.hex`. Hay que redesplegar los
+> contratos y actualizar esta sección. Lo que sigue (estado anterior) queda como historia.
+>
+> ### (Anterior) Estado vigente (2026-11-19, verificado on-chain)
 > Cadena **Anvil global** de `vm-blockchain`, **chain-id 31337** (`0x7a69`), bloque **248 714**.
 > Contrato **`HotelNights` `0xC28A41F67436047D26bEa3C167eEd56A9cA80866`** (bloque 112677),
 > **`NightAuction` `0x74Cfa4576797Ca3430F6bF236BcBb251DF4a9b1e`** (bloque 112785) y faucet on-chain
@@ -268,3 +274,23 @@ El panel de administración firma con la **cartera conectada en el navegador** (
 - **Sin reset del nodo**: los contratos Hotel (`0xC28A…0866`) y Auction (`0x74Cf…b1e`)
   quedaron intactos y operativos (verificado por código desplegado).
 - Snapshot posterior: `/home/lucci/gcp-tmp/anvil-snapshot-post-reset.json` (56 MB, 600).
+
+---
+
+## Verificación 2026-11-19
+
+Consulta con `cast` contra el RPC público de la cadena 31337 (bloque 248 714):
+
+| Cuenta | Saldo | Nonce | Resultado |
+|---|---|---|---|
+| acct0 `0xb4eCE9…00DF` | 100 ETH | 102 | coincide |
+| acct1 `0x9423e3…5cEF` | 100 ETH | 161 | coincide |
+| acct2 `0x89Dd06…4eBe` | 100 ETH | 24 | coincide |
+| acct3 `0xc4d475…FB41` | 100 ETH | 7 | coincide |
+| acct4 `0xf100d7…C828` | 100 ETH | 37 | coincide |
+| acct5 `0x2AeC7a…1f40` | 10 ETH | 5 | coincide |
+| acct6 `0xcE6E11…0C7EC` | 10 ETH | 4 | coincide |
+| acct7 `0x4d8479…8AE3a` | 10 ETH | 1 | coincide |
+| acct8 `0x63D6F5…bFe6` | 10 ETH | 1 | coincide |
+
+Dueños de las noches vivas (`ownerOf`): acct4 (2 noches), acct5, acct6, acct7 y acct8 (1 cada una). Coincide con la tabla de titulares.

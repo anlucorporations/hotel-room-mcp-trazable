@@ -6,6 +6,28 @@
 
 ---
 
+## 0. Parámetros globales de la plataforma (vigente)
+
+> Fuente de verdad: `/home/lucci/workspace/PlataformaGlobal/` (`PARAMETROS_GLOBALES.md`,
+> `INVENTARIO_SERVICIOS.md`, `plataforma-global.env`). No duplicar secretos aquí (RS-2).
+
+| Servicio | Dirección pública (Funnel, navegador) | Dirección interna (servidores / tailnet / VPC) |
+|---|---|---|
+| RPC EVM (Anvil, chainId **31337**) | `https://vm-blockchain.tailb951ba.ts.net` | `http://10.140.0.4:8546` (Cloud Run, VPC) · `http://100.85.239.67:8545` (tailnet) |
+| Gateway LLM OpenCode | — (solo tailnet) | `http://100.125.94.21:4090` (`LLM_GATEWAY_URL`) |
+| PostgreSQL global | — (solo tailnet/VPC) | `100.89.28.1:5432` (ver nota de BD abajo) |
+| DSH / Coolify / pgAdmin | `https://vm-dsh-dev…` / `https://vm-preview…` / `https://vm-databases…` | no usados por la aplicación |
+
+- El **RPC público** (`NEXT_PUBLIC_RPC_URL`, `RPC_URL` de despliegue, `GCP_PUBLIC_RPC_URL`) apunta a
+  Tailscale Funnel desde 2026-11-19 (responde `eth_chainId` = `0x7a69` y `Access-Control-Allow-Origin: *`).
+  El proxy de Cloud Run `hotel-anvil-proxy` queda como alternativa de respaldo.
+- El **RPC interno** para servicios en Cloud Run sigue en la VPC (`10.140.0.4:8546`).
+- **Nota BD**: la base de la aplicación es el contenedor `hotel-postgres` (PostgreSQL 18, puerto 5433,
+  BD `hotel_nft`) y **no** se ha migrado a `100.89.28.1:5432`; la convención `proj_<nombre>` de los
+  parámetros globales queda pendiente de decisión del responsable.
+
+---
+
 ## 1. Repositorios y rama
 
 > **Regla vigente (2026-10-07)**: en la línea de trabajo de la **v3** (asistente IA y manuales del

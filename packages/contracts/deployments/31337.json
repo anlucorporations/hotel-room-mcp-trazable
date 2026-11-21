@@ -1,6 +1,5 @@
 {
-  "address": "0xC28A41F67436047D26bEa3C167eEd56A9cA80866",
+  "address": "0x3829e9ca6a17E3530233FF376F5DF3B1261373FC",
   "chainId": 31337,
-  "deploymentBlock": 112677,
-  "faucet": "0x25C1bdB4aeCfe75Dd5e80A62dd46d7146457b476"
+  "deploymentBlock": 6801
 }

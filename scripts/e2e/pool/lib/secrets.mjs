@@ -27,5 +27,5 @@ export function readGcpDocField(field) {
  * `NEXT_PUBLIC_RPC_URL` y el pool lo consume vía `RPC_URL`.
  */
 export const WEB_URL = process.env.WEB_URL ?? "https://hotel-mcp-web-173076294289.europe-west1.run.app";
-export const RPC_URL = process.env.RPC_URL ?? "https://hotel-anvil-proxy-173076294289.europe-west1.run.app";
+export const RPC_URL = process.env.RPC_URL ?? "https://vm-blockchain.tailb951ba.ts.net";
 export const CHAIN_ID = Number(process.env.CHAIN_ID ?? 31337);

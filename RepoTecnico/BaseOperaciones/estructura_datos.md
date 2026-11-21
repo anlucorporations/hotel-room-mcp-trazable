@@ -117,3 +117,79 @@ proceso `provisionUser` y la relación con el personal operativo (capa B, sin FK
 En resumen: la cuenta vive en **`admin_users`** (bcrypt + TOTP cifrado + rol) con sus 8 códigos de
 rescate en **`mfa_recovery_codes`**, y el nombre de la persona se referencia después como **texto
 libre** en turnos, repartos e incidencias.
+
+---
+
+## 6. Mapa completo de la plataforma (verificado 2026-11-19)
+
+Análisis de `packages/shared/src/db/schema.sql`, de `packages/contracts/src/HotelNights.sol` y de la
+cadena viva (chain-id 31337, bloque de consulta 248 714). Los campos de cada tabla están en el
+esquema; aquí solo el mapa por dominio.
+
+### 6.1 Dominios de la base de datos (PostgreSQL)
+
+| Dominio | Tablas | Qué guarda |
+|---|---|---|
+| **Espejo de cadena** | `nfts`, `listings`, `sale_events`, `worker_checkpoints`, `worker_processed_logs`, `worker_sale_history`, `worker_aggregate_counters`, `on_chain_signatures` | Copia legible de las noches (token = habitación + fecha), listados, ventas y el progreso del worker sobre los eventos |
+| **Catálogo de habitaciones** | `rooms`, `room_types`, `room_amenities`, `room_amenity_links`, `room_space_types`, `room_spaces`, `room_images`, `room_publications`, `room_mint_jobs`, `room_status_history`, `room_cleaning_checklists`, `room_cleaning_checklist_items` | Ficha de cada habitación, fotos, publicación y cola de acuñación (D-85) |
+| **Reservas y estancias** | `reservations`, `reservation_nights`, `reservation_contacts`, `reservation_status_history`, `folios`, `additional_charges`, `stay_checkouts`, `checkin_contingency_logs`, `checkout_incidents`, `damage_charge_guest_notifications`, `hotel_offers`, `reviews`, `activities`, `activity_schedules`, `activity_bookings`, `hotel_images` | Lo que compra y consume el huésped durante la estancia |
+| **Operación (housekeeping)** | `housekeeping_shifts`, `housekeeping_assignments`, `housekeeping_inspections`, `housekeeping_room_logs`, `housekeeping_damage_charges` | Turnos, asignaciones y limpiezas |
+| **Mantenimiento** | `maintenance_areas`, `maintenance_area_types`, `maintenance_area_tasks`, `maintenance_area_logs`, `maintenance_incidents`, `maintenance_incident_events`, `preventive_plans`, `preventive_tasks` | Incidencias y planes preventivos por área |
+| **Suministros** | `supply_items`, `supply_stock_movements`, `supply_alerts` | Stock y alertas de reposición |
+| **Personal y acceso** | `admin_users`, `mfa_recovery_codes`, `admin_sessions`, `operator_wallets`, `terminal_operators`, `operator_audit_log` | Operadores, MFA, sesiones y auditoría (ver §5 y `estructura_datos_personal.md`) |
+| **Notificaciones** | `email_notifications`, `push_subscriptions` | Cola de correo y web push |
+| **Configuración** | `platform_settings` | Parámetros de plataforma |
+
+### 6.2 Entidades on-chain (`HotelNights`)
+
+| Función | Qué escribe | Espejo en BD |
+|---|---|---|
+| `registerRoom(room, roomType)` | Alta de habitación en cadena | `rooms` (`room_number`) |
+| `publishRoom(room, contentHash)` | Publicación anclada con hash de contenido | `room_publications` |
+| `mint(room, date, price, metadataURI)` | Noche = token ERC-721 | `nfts` (`AVAILABLE`) |
+| `buy(tokenId)` / `buyResale(tokenId)` | Venta primaria / reventa con royalty (EIP-2981) | `sale_events`, `nfts` |
+| `burnExpired(tokenIds[])` (máx. `burnBatchMax()` = 50) | Quema de noches caducadas | `nfts` (`BURNED`) |
+| `markCheckedIn(...)` | Check-in firmado por recepción | pendiente de aparecer en esta cadena |
+| `royaltyBpsOf(roomType)` / `royaltyInfo(...)` | Royalty por tipo | — |
+| `withdrawFunds` / `treasury()` | Retiro a tesorería | — |
+
+Roles: `DEFAULT_ADMIN_ROLE`, `MINTER_ROLE`, `PAUSER_ROLE`, `TREASURER_ROLE`, `ROYALTY_ADMIN_ROLE`,
+`BURNER_ROLE`, `RECEPTION_ROLE`. Quién los tiene: ver [`cuentas_anvil.md`](cuentas_anvil.md).
+
+### 6.3 Flujo principal: noche desde la alta hasta la quema
+
+```mermaid
+flowchart TD
+  A[Alta habitación<br/>rooms + amenities + spaces] --> B[registerRoom on-chain]
+  B --> C[Fotos: room_images]
+  C --> D[Publicar: TOTP + publishRoom]
+  D --> E[room_mint_jobs → mint por relayer]
+  E --> F[(nfts AVAILABLE)]
+  F -->|buy| G[(sale_events SOLD)]
+  G -->|buyResale| G
+  G --> H[Reserva / check-in<br/>markCheckedIn por recepción]
+  F -->|burnExpired programado| I[(nfts BURNED)]
+  H --> I
+```
+
+### 6.4 Estado vigente del dato (2026-11-19)
+
+| Dato | Valor |
+|---|---|
+| Habitaciones registradas | 50 (`101–130`, `201–220`) |
+| Noches acuñadas / quemadas / vivas | 56 / 50 / 6 (todas `SOLD`) |
+| Ventas | 7 (6 primarias + 1 reventa) |
+| Check-ins on-chain | 0 |
+| Pausa del contrato | no |
+| `minListingPrice()` | 0,01 ETH |
+| `burnBatchMax()` | 50 |
+
+**Hallazgos del análisis**
+
+1. `totalSupply()` **revierte** en `HotelNights`: no hay contador global; el recuento se obtiene del
+   histórico de eventos `Mint`/`Burn`.
+2. El check-in no tiene ningún evento `CheckedIn` en esta cadena: el dato de recepción vive solo en
+   BD (`reservations`, `reservation_status_history`) hasta que se inyecte on-chain.
+3. La documentación de `docs/inyeccion-datos.md` describe **cuatro cuentas** de Anvil y la cadena
+   `chainId 81234`; la cadena actual es **31337** con topología de 10 cuentas. Ese documento está
+   desfasado y debe actualizarse (ver `estado_inyeccion.md`).

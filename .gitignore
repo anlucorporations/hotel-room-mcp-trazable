@@ -73,3 +73,5 @@ docs/pdf/
 # Documento con secretos en claro generado por orden del responsable (2026-11-16): cuentas de
 # Anvil y credenciales de operadores. Solo en el workspace (respaldo de Drive), nunca en git.
 RepoTecnico/BaseOperaciones/cuentas-y-credenciales.md
+# Copia local del acta de despliegue CON credenciales en claro: nunca se versiona (2026-11-20).
+RepoTecnico/DESPLIEGUE_INICIAL.con-credenciales.md
