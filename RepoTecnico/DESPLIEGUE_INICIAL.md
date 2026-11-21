@@ -1,6 +1,6 @@
 # Despliegue inicial completo — Hotel Marina del Sol
 
-> **Versión de release:** `v4-txblv-12` (web, con la etiqueta de versión en las navbars — §10) · **Servicios sin cambios de código:** worker, mcp y monitor siguen en `v4-txblv-11`.
+> **Versión de release:** `v4-txblv-13` — **las cuatro imágenes** (web, worker, mcp y monitor) construidas y desplegadas el 2026-11-21 con el mismo tag y la misma fecha de build.
 > **Base de código:** commit `aa0be7c` + cambios de despliegue sin confirmar (RPC público Funnel, `.env.example`, scripts E2E, etiqueta de versión, direcciones de los manuales).
 > **Proyecto GCP:** `plataforma-txbarlovento` (nº 173076294289) · **Región:** `europe-west1` · **Fecha:** 2026-11-19
 > **Contenido sensible:** la versión de git **no contiene credenciales en claro**. Las claves reales de los
@@ -18,7 +18,7 @@
 | Operador administrador `admin@hotel.es` | ✅ creado (`create-admin`) |
 | Contratos desplegados en la cadena actual | ✅ `HotelNights` y `NightAuction` (la cadena se reinició; el contrato anterior ya no existe) |
 | Registro `packages/shared/deployments/31337.json` | ✅ sincronizado (bloque 6803) |
-| Imágenes Cloud Build (web, worker, mcp, monitor) | ✅ web `v4-txblv-12` (con metadatos de versión embebidos) · worker, mcp y monitor `v4-txblv-11` (su código no cambió en esta release) |
+| Imágenes Cloud Build (web, worker, mcp, monitor) | ✅ **`v4-txblv-13` las cuatro** (web con metadatos de versión embebidos: `v4-txblv-13 · 21/11/2026`) |
 | Cloud Run: worker, mcp, web | ✅ desplegados; `/health/ready` web = READY (postgres, redis, polygonRPC UP) |
 | Monitor (worker pool) | ✅ redesplegado con `monitor:v4-txblv-11` |
 | Siembra `inject-data.ts` | ✅ operadores recepción, 50 habitaciones on-chain, 6 noches minteadas. ⚠️ **sin ventas ni reventa** (faltan cuentas de huésped con clave propia) |
@@ -350,11 +350,11 @@ suites muestran ahora una etiqueta con la versión y la fecha del build.
 | Elemento | Detalle |
 |---|---|
 | Visible en | suite pública (incluye terminal), back-office, Front Office (recepción), Mantenimiento, Ama de llaves y la cabecera de Housekeeping |
-| Texto | `v4-txblv-12 · 20/11/2026` (versión + fecha **DD/MM/AAAA**) |
+| Texto | `v4-txblv-13 · 21/11/2026` (versión + fecha **DD/MM/AAAA**) |
 | Origen de la versión | `NEXT_PUBLIC_APP_VERSION`, inyectada en el **build** con el tag de la imagen (`f8-build-images.sh` → Cloud Build → Dockerfile) |
 | Origen de la fecha | `NEXT_PUBLIC_BUILD_DATE`, generada en el build (`date +%d/%m/%Y`): identifica el artefacto, no el momento de mirar la pantalla |
 | Componente | `apps/web/src/components/ui/VersionBadge.tsx` (+ `apps/web/src/config/version.ts`) |
-| Verificación HTTP | `GET /api/health` → `{"status":"ok","service":"web","version":"v4-txblv-12","builtAt":"20/11/2026"}` |
+| Verificación HTTP | `GET /api/health` → `{"status":"ok","service":"web","version":"v4-txblv-13","builtAt":"21/11/2026"}` |
 | Responsive | por debajo de `tablet` solo se muestra la versión (la fecha cabe en el `title`/`aria-label` para no desbordar la cabecera en 320–390 px) |
 | En desarrollo | no se pinta etiqueta (sin metadatos de build): una etiqueta `dev` sería ruido, no información |
 

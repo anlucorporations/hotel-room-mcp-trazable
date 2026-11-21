@@ -55,7 +55,7 @@
 | RPC interno (tailnet) | `http://100.85.239.67:8545` |
 | Proxy RPC de respaldo | Cloud Run `hotel-anvil-proxy` (nginx → `10.140.0.4:8546`) |
 | Bloque observado | `44372` (2026-11-20); contratos desplegados en `6803`/`6812` |
-| Versión en pantalla | **Navbar de todas las suites**: `v4-txblv-12 · 20/11/2026` (release + fecha del build, embebidas en la imagen) · verificable en `GET /api/health` |
+| Versión en pantalla | **Navbar de todas las suites**: `v4-txblv-13 · 21/11/2026` (release + fecha del build, embebidas en la imagen) · verificable en `GET /api/health` |
 | LLM del asistente (vigente, 2026-11-20) | **NVIDIA NIM vía servidor OpenCode** · `nvidia/minimax-m3.1-flash` (**motor definitivo**) · clave en secreto `nvidia-api-key` · ~21–25 s |
 | LLM alternativo (Vertex) | **Vertex AI · `gemini-3-flash-preview` en `global`** · SA `hotel-mcp-run` con `roles/aiplatform.user`, sin claves (~2,6–3,8 s) |
 | Servidor OpenCode (`vm-dsh-dev:4090`) | `http://100.125.94.21:4090` (tailnet) · `http://10.140.0.3:4090` (VPC) · proveedores `nvidia` y `qwencloud` · contraseña en secreto `opcode-gateway-api-key` |
