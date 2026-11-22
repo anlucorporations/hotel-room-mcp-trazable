@@ -123,7 +123,7 @@ libre** en turnos, repartos e incidencias.
 ## 6. Mapa completo de la plataforma (verificado 2026-11-19)
 
 Análisis de `packages/shared/src/db/schema.sql`, de `packages/contracts/src/HotelNights.sol` y de la
-cadena viva (chain-id 31337, bloque de consulta 248 714). Los campos de cada tabla están en el
+cadena viva (chain-id 31337, bloque de consulta 6822). Los campos de cada tabla están en el
 esquema; aquí solo el mapa por dominio.
 
 ### 6.1 Dominios de la base de datos (PostgreSQL)
@@ -142,8 +142,11 @@ esquema; aquí solo el mapa por dominio.
 
 ### 6.2 Entidades on-chain (`HotelNights`)
 
+| Elemento | Valor |
+|---|---|
+| Contrato `HotelNights` | `0x3829e9ca6a17E3530233FF376F5DF3B1261373FC` (bloque 6803) |
+| Contrato `NightAuction` | `0x27f82c0a31FA30c827bd31d978c65e22B82D2f02` (bloque 6812) |
 | Función | Qué escribe | Espejo en BD |
-|---|---|---|
 | `registerRoom(room, roomType)` | Alta de habitación en cadena | `rooms` (`room_number`) |
 | `publishRoom(room, contentHash)` | Publicación anclada con hash de contenido | `room_publications` |
 | `mint(room, date, price, metadataURI)` | Noche = token ERC-721 | `nfts` (`AVAILABLE`) |
@@ -154,7 +157,7 @@ esquema; aquí solo el mapa por dominio.
 | `withdrawFunds` / `treasury()` | Retiro a tesorería | — |
 
 Roles: `DEFAULT_ADMIN_ROLE`, `MINTER_ROLE`, `PAUSER_ROLE`, `TREASURER_ROLE`, `ROYALTY_ADMIN_ROLE`,
-`BURNER_ROLE`, `RECEPTION_ROLE`. Quién los tiene: ver [`cuentas_anvil.md`](cuentas_anvil.md).
+`AUCTION_ADMIN_ROLE`, `BURNER_ROLE`, `RECEPTION_ROLE`. Quién los tiene: ver [`cuentas_anvil.md`](cuentas_anvil.md).
 
 ### 6.3 Flujo principal: noche desde la alta hasta la quema
 
@@ -172,7 +175,7 @@ flowchart TD
   H --> I
 ```
 
-### 6.4 Estado vigente del dato (2026-11-19)
+### 6.4 Estado vigente del dato (2026-11-21)
 
 | Dato | Valor |
 |---|---|

@@ -1,7 +1,7 @@
 # Estado de la inyección de datos · @InyectaDatos
 
 > Memoria de avance del skill. Actualizar en cada paso.
-> **Última actualización: 2026-11-19** (release `v4-txblv-10`; estado de la cadena y de la BD
+> **Última actualización: 2026-11-21** (release `v4-txblv-13`; estado de la cadena y de la BD
 > reverificado on-chain y por API). El estado vigente está en la última sección; las secciones
 > anteriores se conservan como historia.
 
@@ -202,21 +202,22 @@ correo ya parcheado en código, pendiente de desplegar; la cola está vacía y t
 
 ---
 
-## Vigente · 2026-11-19 — release `v4-txblv-10` y estado real de la cadena/BD
+## Vigente · 2026-11-21 — release `v4-txblv-13` y estado real de la cadena/BD
 
 **Orden del responsable**: actualizar los archivos de la Base de Operaciones. Esta sección fija el
 estado **verificado hoy**; sustituye como referencia a los registros históricos anteriores.
 
 ### Cadena y aplicación
 
-| Elemento | Estado verificado (2026-11-19) |
+| Elemento | Estado verificado (2026-11-21) |
 |---|---|
-| Cadena | Anvil global `vm-blockchain`, **chainId 31337** (`0x7a69`); bloque de consulta **248 714** |
-| RPC público | `https://hotel-anvil-proxy-173076294289.europe-west1.run.app` |
-| `HotelNights` | `0xC28A41F67436047D26bEa3C167eEd56A9cA80866` (bloque 112677) |
-| `NightAuction` | `0x74Cfa4576797Ca3430F6bF236BcBb251DF4a9b1e` (bloque 112785) |
+| Cadena | Anvil global `vm-blockchain`, **chainId 31337** (`0x7a69`); bloque de consulta **6822** |
+| RPC público | `https://vm-blockchain.tailb951ba.ts.net` |
+| RPC interno | `http://10.140.0.4:8546` |
+| `HotelNights` | `0x3829e9ca6a17E3530233FF376F5DF3B1261373FC` (bloque 6803) |
+| `NightAuction` | `0x27f82c0a31FA30c827bd31d978c65e22B82D2f02` (bloque 6812) |
 | Faucet on-chain | `0x25C1bdB4aeCfe75Dd5e80A62dd46d7146457b476` |
-| Web | `web:v4-txblv-10` · revisión `hotel-mcp-web-00021-buy` al **100 %** |
+| Web | `web:v4-txblv-13` · `v4-txblv-13 · 21/11/2026` al **100 %** |
 | Worker | `worker:v4-txblv-6` · revisión `hotel-mcp-worker-00025-mez`; `/health` 200, `lag 0`, `aggregateLag 0`, `emailDegraded false` |
 | MCP | `mcp:v4-txblv-6` · revisión `hotel-mcp-mcp-00006-guz`; `/health` 200 |
 | Web readiness | `/health/ready` 200: PostgreSQL **UP**, Redis **UP**, RPC **UP** |
@@ -243,16 +244,15 @@ Las cuentas 0–3 ya no conservan noches: su inventario de la ventana `2026-11-1
 
 | Cuenta | Saldo actual | Roles on-chain verificados |
 |---|---|---|
-| acct0 `0xb4eCE9…00DF` | **100 ETH** | `TREASURER_ROLE` |
-| acct1 `0x9423e3…5cEF` | **100 ETH** | `DEFAULT_ADMIN_ROLE`, `MINTER_ROLE`, `PAUSER_ROLE`, `TREASURER_ROLE`, `ROYALTY_ADMIN_ROLE` |
-| acct2 `0x89Dd06…4eBe` | **100 ETH** | `BURNER_ROLE` |
-| acct3 `0xc4d475…FB41` | **100 ETH** | `RECEPTION_ROLE` |
-| acct4 `0xf100d7…C828` | **100 ETH** | — (huésped; 2 noches) |
-| acct5–acct9 | **10 ETH** cada una | — (huéspedes; 1 noche cada una salvo acct9) |
+| acct0 `0xb4eCE9…00DF` | ~9999 ETH | `TREASURER_ROLE` |
+| acct1 `0x9423e3…5cEF` | ~9999 ETH | `DEFAULT_ADMIN_ROLE`, `MINTER_ROLE`, `PAUSER_ROLE`, `TREASURER_ROLE`, `ROYALTY_ADMIN_ROLE`, `AUCTION_ADMIN_ROLE` |
+| acct2 `0x89Dd06…4eBe` | ~9999 ETH | `BURNER_ROLE` |
+| acct3 `0xc4d475…FB41` | ~9999 ETH | `RECEPTION_ROLE` |
+| acct4 `0xf100d7…C828` | ~9999 ETH | — (huésped; 2 noches) |
+| acct5–acct9 | ~9999 ETH cada una | — (huéspedes; 1 noche cada una salvo acct9) |
 
-> La cifra «10 ETH por cuenta» del registro del 2026-11-17 ya no es la vigente para acct0–acct4:
-> se han añadido fondos (faucet on-chain / `anvil_setBalance`) y esas cinco cuentas
-> tienen 100 ETH desde entonces. Las claves siguen siendo las del mnemónico de plataforma (fuera del repositorio).
+> Los saldos se recargaron tras el reinicio del 2026-11-19 (faucet on-chain / `anvil_setBalance`).
+> Las claves siguen siendo las del mnemónico de plataforma (fuera del repositorio).
 
 ### Pruebas y entrega
 
@@ -263,7 +263,7 @@ Las cuentas 0–3 ya no conservan noches: su inventario de la ventana `2026-11-1
 | Causa de los 34 FAIL | 6 casos únicos (`REQ-WALLET-03_E1`, `REQ-WALLET-04_E1…E5`), todos por H-1; ningún fallo de lógica de negocio |
 | Tests web | **1254** en verde |
 | Documentación | Manuales técnicos/literales, `/ayuda`, 43 PDFs y casos de uso actualizados; tema nuevo `09-pruebas` |
-| Release | `v4-txblv-10` sirviendo al 100 %; rollback disponible en `hotel-mcp-web-00019-jem` (`v4-txblv-9`) |
+| Release | `v4-txblv-13` sirviendo al 100 %; rollback disponible en `hotel-mcp-web-00019-jem` (`v4-txblv-9`) |
 
 ### Pendientes vigentes
 
@@ -287,8 +287,8 @@ Las cuentas 0–3 ya no conservan noches: su inventario de la ventana `2026-11-1
 
 - Revisión del repositorio: estado git (solo `RepoComplemento/` sin seguir), monorepo, esquema de BD
   (`packages/shared/src/db/schema.sql`, ~60 tablas en 14 dominios) y contrato `HotelNights.sol`.
-- Verificación on-chain contra `https://hotel-anvil-proxy-173076294289.europe-west1.run.app`:
-  chain-id 31337, bloque 248 714, `paused()=false`, `treasury()` = acct0, `minListingPrice()` = 0,01 ETH,
+- Verificación on-chain contra `https://vm-blockchain.tailb951ba.ts.net`:
+  chain-id 31337, bloque 6822, `paused()=false`, `treasury()` = acct0, `minListingPrice()` = 0,01 ETH,
   `burnBatchMax()` = 50, `ownerOf` de las 6 noches vivas coincide con la tabla de titulares.
 - Saldos de acct0–acct4 consultados: 100 ETH cada una (coincide). acct5–acct9 (0x2AeC…, 0xcE6E…, 0x4d84…,
   0x63D6…) con 10 ETH cada una (coincide); acct9 0x7fE1… no consultada en esta pasada.

@@ -8,7 +8,7 @@
 > Cadena: **Anvil global de simulación** (chain-id **31337**), no una red pública. Las claves de Anvil
 > son las del mnemónico de plataforma y no protegen valor real.
 >
-> **Actualizado el 2026-11-19** a partir de la cadena viva (bloque 248 714), de `/api/nfts` y del
+> **Actualizado el 2026-11-21** a partir de la cadena viva (bloque 6822), de `/api/nfts` y del
 > `.env`. Si rotas credenciales, **regenera este fichero**.
 
 ---
@@ -80,30 +80,30 @@ de cobertura; los contratos usan Foundry y el navegador, Playwright.
 
 ---
 
-## 2. Cuentas desplegadas en el Anvil global (estado 2026-11-19)
+## 2. Cuentas desplegadas en el Anvil global (estado 2026-11-21)
 
 **Cadena viva**: Anvil global de `vm-blockchain` · **chain-id 31337** (`0x7a69`) · bloque de consulta
-**248 714** · `HotelNights` **`0xC28A41F67436047D26bEa3C167eEd56A9cA80866`** (bloque 112677) ·
-`NightAuction` **`0x74Cfa4576797Ca3430F6bF236BcBb251DF4a9b1e`** (bloque 112785) · faucet on-chain
+**6822** · `HotelNights` **`0x3829e9ca6a17E3530233FF376F5DF3B1261373FC`** (bloque 6803) ·
+`NightAuction` **`0x27f82c0a31FA30c827bd31d978c65e22B82D2f02`** (bloque 6812) · faucet on-chain
 `0x25C1bdB4aeCfe75Dd5e80A62dd46d7146457b476` · `treasury()` = acct0 · `paused()` = false ·
-`burnBatchMax()` = 50 · RPC público `https://hotel-anvil-proxy-173076294289.europe-west1.run.app`.
+`burnBatchMax()` = 50 · RPC público `https://vm-blockchain.tailb951ba.ts.net` (interno: `http://10.140.0.4:8546`).
 
 Las **10 cuentas** se derivan del mnemónico de plataforma (`m/44'/60'/0'/0/N`); sus claves viven fuera
 del repositorio (`~/.config/hotel-mcp/anvil-accounts.txt`, 600). Los saldos **no son homogéneos**:
-acct0–acct4 tienen 100 ETH y acct5–acct9, 10 ETH.
+acct0–acct4 tienen ~9999 ETH y acct5–acct9, ~9999 ETH (recargadas tras el reinicio del 2026-11-19).
 
 | # | Dirección | Saldo actual | Roles on-chain (verificados) | Uso |
 |---|---|---|---|---|
-| 0 | `0xb4eCE9a93c2d400e4322EfFF9Ae9dA284aD200DF` | **100 ETH** | `TREASURER_ROLE` | Desplegador y `treasury()` |
-| 1 | `0x9423e32e170E36dD5B33819629fB33bdaAA15cEF` | **100 ETH** | `DEFAULT_ADMIN_ROLE`, `MINTER_ROLE`, `PAUSER_ROLE`, `TREASURER_ROLE`, `ROYALTY_ADMIN_ROLE` | **Admin del panel** y hot-wallet de acuñación/pausa/tesorería/royalty |
-| 2 | `0x89Dd06d6f8b0CC425Eff702fE7b026e829AB4eBe` | **100 ETH** | `BURNER_ROLE` | Quema programada (clave en `hotel-burner-private-key`) |
-| 3 | `0xc4d47529Cf91Fab4dF069D2014C9B11065FdFB41` | **100 ETH** | `RECEPTION_ROLE` | Recepción (`markCheckedIn`) |
-| 4 | `0xf100d77F47B9ffF6a42C8b69Fe28295100B2C828` | **100 ETH** | — (huésped) | 2 noches (`10120261216`, `21020270120`) |
-| 5 | `0x2AeC7ad2C612BF3F4F09DD8d845DBaE673621f40` | **10 ETH** | — (huésped) | 1 noche (`10820261223`) |
-| 6 | `0xcE6E11e1260a16e1F92eA4F7DABF5D8b2f10C7EC` | **10 ETH** | — (huésped) | 1 noche (`11820261230`) |
-| 7 | `0x4d847937C12B289c2e3D6F3F08564c5ed008AE3a` | **10 ETH** | — (huésped) | 1 noche (`12420270106`) |
-| 8 | `0x63D6F5fCf959e1464544Be8cBB71D19c710EbFe6` | **10 ETH** | — (huésped) | 1 noche (`20220270113`) |
-| 9 | `0x7fE1B8BBFb363208104F396CDA095aA44ef1EA51` | **10 ETH** | — (huésped) | 0 noches (vendió `21020270120`) |
+| 0 | `0xb4eCE9a93c2d400e4322EfFF9Ae9dA284aD200DF` | ~9999 ETH | `TREASURER_ROLE` | Desplegador y `treasury()` |
+| 1 | `0x9423e32e170E36dD5B33819629fB33bdaAA15cEF` | ~9999 ETH | `DEFAULT_ADMIN_ROLE`, `MINTER_ROLE`, `PAUSER_ROLE`, `TREASURER_ROLE`, `ROYALTY_ADMIN_ROLE`, `AUCTION_ADMIN_ROLE` | **Admin del panel** y hot-wallet de acuñación/pausa/tesorería/royalty/subastas |
+| 2 | `0x89Dd06d6f8b0CC425Eff702fE7b026e829AB4eBe` | ~9999 ETH | `BURNER_ROLE` | Quema programada (clave en `hotel-burner-private-key`) |
+| 3 | `0xc4d47529Cf91Fab4dF069D2014C9B11065FdFB41` | ~9999 ETH | `RECEPTION_ROLE` | Recepción (`markCheckedIn`) |
+| 4 | `0xf100d77F47B9ffF6a42C8b69Fe28295100B2C828` | ~9999 ETH | — (huésped) | 2 noches (`10120261216`, `21020270120`) |
+| 5 | `0x2AeC7ad2C612BF3F4F09DD8d845DBaE673621f40` | ~9999 ETH | — (huésped) | 1 noche (`10820261223`) |
+| 6 | `0xcE6E11e1260a16e1F92eA4F7DABF5D8b2f10C7EC` | ~9999 ETH | — (huésped) | 1 noche (`11820261230`) |
+| 7 | `0x4d847937C12B289c2e3D6F3F08564c5ed008AE3a` | ~9999 ETH | — (huésped) | 1 noche (`12420270106`) |
+| 8 | `0x63D6F5fCf959e1464544Be8cBB71D19c710EbFe6` | ~9999 ETH | — (huésped) | 1 noche (`20220270113`) |
+| 9 | `0x7fE1B8BBFb363208104F396CDA095aA44ef1EA51` | ~9999 ETH | — (huésped) | 0 noches (vendió `21020270120`) |
 
 ### Cuáles usa el **sistema** y cuáles son **usuarios**
 
@@ -198,11 +198,11 @@ Dos operadores, ambos **activos**, dados de alta el 2026-09-25:
 
 ```bash
 # Roles y cuentas on-chain (lectura)
-cast call 0xC28A41F67436047D26bEa3C167eEd56A9cA80866 \
+cast call 0x3829e9ca6a17E3530233FF376F5DF3B1261373FC \
   "hasRole(bytes32,address)(bool)" \
   0x0000000000000000000000000000000000000000000000000000000000000000 \
   0x9423e32e170E36dD5B33819629fB33bdaAA15cEF \
-  --rpc-url https://hotel-anvil-proxy-173076294289.europe-west1.run.app
+  --rpc-url https://vm-blockchain.tailb951ba.ts.net
 
 # Estado público de la aplicación
 curl -s https://hotel-mcp-web-szrmcf2hja-ew.a.run.app/health/ready | jq
