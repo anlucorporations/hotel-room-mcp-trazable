@@ -13,6 +13,9 @@
  *   pnpm --filter @hotel/shared exec tsx ../../scripts/planta.ts --images-only --apply --yes
  *                                                                                # materializa y **sube**
  *                                                                                # a las habitaciones que ya existan
+ *   pnpm --filter @hotel/shared exec tsx ../../scripts/planta.ts --apply --publish
+ *                                                                                # crea habitaciones,
+ *                                                                                # sube fotos y las **publica**
  *
  * Entorno:
  *   PLANTA_BASE_URL      (por defecto, la web de producción)
@@ -24,8 +27,13 @@
  * UNIQUE y el servidor sirve las fotos desde esa carpeta. La fila de `room_images` (la «dirección
  * off-chain» que consume el frontend) se crea subiendo esa misma imagen por la API de administración.
  *
- * El script **no** publica las habitaciones: nacen en `DRAFT` para que publicar forme parte del
- * recorrido de casos de uso.
+ * Imágenes por tipo (fuentes web consultadas):
+ *   - Simple: https://www.alamy.com/a-room-in-a-cheap-hotel-minimalistic-interior-of-an-economy-class-hotel-room-overnight-stay-for-the-traveler-several-beds-and-a-table-image416294054.html
+ *   - Doble:  https://www.istockphoto.com/photo/standard-double-room-interior-in-hotel-gm1366246862-436827561
+ *   - Suite:  https://stockcake.com/i/luxurious-navy-suite_1817499_1259840
+ *
+ * El script **no** publica las habitaciones por defecto: nacen en `DRAFT`. Con `--apply --publish`
+ * se publica cada habitación tras crear la ficha y subir su foto (requiere TOTP del operador owner).
  */
 import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync, appendFileSync } from "node:fs";
 import path from "node:path";
@@ -43,6 +51,7 @@ const BASE_URL = (process.env.PLANTA_BASE_URL ?? "https://hotel-mcp-web-d6jlzeq5
 const APPLY = process.argv.includes("--apply");
 const ASSUME_YES = process.argv.includes("--yes");
 const IMAGES_ONLY = process.argv.includes("--images-only");
+const PUBLISH = process.argv.includes("--publish");
 
 type RoomType = "SIMPLE" | "DOBLE" | "SUITE";
 
@@ -527,6 +536,37 @@ async function uploadPhotoForExistingRoom(
   });
 }
 
+/** Publica una habitación llamando a POST /api/admin/rooms/[id]/publish con TOTP. */
+async function publishRoom(
+  baseUrl: string,
+  session: Session,
+  roomId: string,
+  roomNumber: number,
+  totpSecret: string,
+): Promise<boolean> {
+  const code = totp(totpSecret);
+  const res = await requestWithRetry(
+    `${baseUrl}/api/admin/rooms/${roomId}/publish`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json", cookie: session.cookie },
+      body: JSON.stringify({ confirmTotpCode: code }),
+    },
+    `publicar ${roomNumber}`,
+  );
+  if (res.status === 409) {
+    log(`  · ${roomNumber} ya estaba publicada`);
+    return true;
+  }
+  if (!res.ok) {
+    const data = (await res.json().catch(() => ({}))) as { error?: string; message?: string };
+    log(`  ✗ ${roomNumber} no se publicó: HTTP ${res.status} ${data.error ?? data.message ?? ""}`);
+    return false;
+  }
+  log(`  ✓ ${roomNumber} publicada`);
+  return true;
+}
+
 // ── Flujo principal ─────────────────────────────────────────────────────────────────────────────
 
 /** Resumen legible del plan (plantas y tipos). */
@@ -552,7 +592,7 @@ async function main(): Promise<void> {
     for (const room of plan) {
       log(`  ${room.roomNumber} · planta ${room.floor} · ${room.template.type} · ${room.template.baseRateEth} ETH · ${room.imageFileName}`);
     }
-    log("MODO SECO: revisa el plan y añade --apply para ejecutarlo.");
+    log("MODO SECO: revisa el plan y añade --apply para ejecutarlo." + (PUBLISH ? "  Con --publicar también se publicarán las habitaciones." : ""));
     return;
   }
 
@@ -561,7 +601,9 @@ async function main(): Promise<void> {
       ? APPLY
         ? `¿Subir una foto a cada habitación que ya exista y no tenga, en ${BASE_URL}?`
         : `¿Materializar ${plan.length} fotos en docs/imagenes?`
-      : `¿Crear ${plan.length} habitaciones en ${BASE_URL} y subir sus fotos?`,
+      : PUBLISH
+        ? `¿Crear ${plan.length} habitaciones, subir sus fotos y publicarlas en ${BASE_URL}?`
+        : `¿Crear ${plan.length} habitaciones en ${BASE_URL} y subir sus fotos?`,
   );
   if (!confirmed) {
     log("cancelado por el usuario");
@@ -654,6 +696,32 @@ async function main(): Promise<void> {
   }
 
   log(`resumen: ${created} creadas · ${skipped} omitidas · ${photos} fotos`);
+
+  // — Fase 4: publicar las habitaciones que tengan foto y no estén publicadas —
+  if (PUBLISH) {
+    const totpSecret = process.env.ADMIN_TOTP_SECRET;
+    if (!totpSecret) {
+      throw new Error("falta ADMIN_TOTP_SECRET en el entorno para publicar");
+    }
+    log("publicando habitaciones con foto que no estén publicadas…");
+    // Volver a listar para incluir las recién creadas en la fase 3
+    const allRooms = await fetchExistingRooms(BASE_URL, session);
+    let published = 0;
+    let skippedPub = 0;
+    let failedPub = 0;
+    for (const [roomNumber, room] of allRooms) {
+      const hasPhoto = room.hasImage === null ? await fetchRoomImageCount(BASE_URL, session, room.id) > 0 : room.hasImage;
+      if (!hasPhoto) {
+        skippedPub += 1;
+        continue;
+      }
+      const ok = await publishRoom(BASE_URL, session, room.id, roomNumber, totpSecret);
+      if (ok) published += 1; else failedPub += 1;
+      await sleep(600);
+    }
+    log(`resumen publicación: ${published} publicadas · ${skippedPub} sin foto · ${failedPub} fallidas`);
+  }
+
   log(`registro en ${LOG_FILE}`);
 }
 

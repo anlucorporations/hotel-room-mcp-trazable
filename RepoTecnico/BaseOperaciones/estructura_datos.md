@@ -88,7 +88,7 @@ trabajo», «jacuzzi» e «iluminación graduable» **no tienen código** de ser
 redactados en las descripciones (no se amplía el catálogo). «Vista a la piscina» se representa con
 `view_kind = GARDEN` (la piscina está en la zona de jardín), también descrito en el texto.
 
-## 4. Datos vigentes del parque (2026-11-19)
+## 4. Datos vigentes del parque (2026-11-21)
 
 El plan original de `@planta` (40 habitaciones en plantas 1–4) quedó **reemplazado** por la siembra
 F8 de la release `v4-txblv-6` y siguientes. Estado verificado on-chain y en BD:
@@ -101,6 +101,35 @@ F8 de la release `v4-txblv-6` y siguientes. Estado verificado on-chain y en BD:
 - Quedan **6 noches vivas** (`SOLD`): `10120261216`, `10820261223`, `11820261230`, `12420270106`,
   `20220270113` y `21020270120`.
 - Precios de las 6 ventas: simple 0,05/0,06 ETH · doble 0,09/0,10 ETH · suite 0,25/0,30 ETH.
+
+### Publicación de habitaciones
+
+El script `scripts/planta.ts` ahora incluye una fase de publicación opcional con `--apply --publish`.
+Tras crear cada habitación y subir su foto, llama a `POST /api/admin/rooms/[id]/publish` con TOTP
+del operador owner para pasar la ficha de `DRAFT` a `PUBLICADA`. Requiere que la habitación tenga
+descripción en español y al menos una imagen (D-6, D-20, D-21).
+
+```bash
+# Solo plan (modo seco)
+pnpm --filter @hotel/shared exec tsx ../../scripts/planta.ts
+
+# Crear habitaciones, subir fotos y publicarlas
+ADMIN_USER=admin@hotel.es ADMIN_PASSWORD=... ADMIN_TOTP_SECRET=... \
+  pnpm --filter @hotel/shared exec tsx ../../scripts/planta.ts --apply --publish --yes
+
+# Solo publicar habitaciones existentes que tengan foto
+ADMIN_USER=admin@hotel.es ADMIN_PASSWORD=... ADMIN_TOTP_SECRET=... \
+  pnpm --filter @hotel/shared exec tsx ../../scripts/planta.ts --images-only --apply --publish --yes
+```
+
+Las imágenes por tipo se toman de `docs/imagenes/` (una imagen por tipo, reutilizada para todas las
+habitaciones de ese tipo):
+
+| Tipo | Imagen de origen en `docs/imagenes/` | Fuente web consultada |
+|------|--------------------------------------|----------------------|
+| Simple | `101-Simple-2026-09-28-1.jpg` | [Alamy - economía hotelera](https://www.alamy.com/a-room-in-a-cheap-hotel-minimalistic-interior-of-an-economy-class-hotel-room-overnight-stay-for-the-traveler-several-beds-and-a-table-image416294054.html) |
+| Doble | `116-Doble-2026-09-28-1.jpg` | [iStock - habitación doble estándar](https://www.istockphoto.com/photo/standard-double-room-interior-in-hotel-gm1366246862-436827561) |
+| Suite | `201-Suite-2026-09-28-1.jpg` | [StockCake - suite de lujo](https://stockcake.com/i/luxurious-navy-suite_1817499_1259840) |
 
 > El histórico del plan de 40 habitaciones (plantas 1–4, 10 por planta) se conserva en
 > `RepoTecnico/estado_proyecto.md`; no es el parque actual.

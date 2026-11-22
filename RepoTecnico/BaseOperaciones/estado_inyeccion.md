@@ -278,6 +278,9 @@ Las cuentas 0–3 ya no conservan noches: su inventario de la ventana `2026-11-1
 6. **Mailtrap** — la cola está vacía y las 18 notificaciones entregadas; renovar cuota si se
    necesitan envíos nuevos.
 7. **Multisig Gnosis Safe (B-7)** — sigue fuera de alcance.
+8. **Publicación de habitaciones** — usar `scripts/planta.ts --apply --publish` para publicar las
+   habitaciones creadas (requiere ADMIN_TOTP_SECRET). Las 50 habitaciones del parque actual ya
+   tienen publicación anclada; esta fase es para nuevas habitaciones o reposiciones.
 
 ---
 
