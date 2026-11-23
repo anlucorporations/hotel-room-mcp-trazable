@@ -180,7 +180,7 @@ describe("runWorker · ciclo y salud", () => {
 });
 
 describe("runWorker · salud de email se rearma tras recuperación SMTP (MAJOR 1)", () => {
-  it("down tras agotar reintentos y vuelve a ok tras un envío posterior correcto", async () => {
+  it("degrada el correo sin tumbar la salud y vuelve a ok tras un envío posterior correcto", async () => {
     const store = new InMemoryCheckpointStore();
     const health = createWorkerHealthState();
     const emailHooks = {
@@ -207,7 +207,9 @@ describe("runWorker · salud de email se rearma tras recuperación SMTP (MAJOR 1
       logger: silentLogger(),
       health,
     });
-    expect(health.toReport().status).toBe("down");
+    // El correo es una notificación opcional: su degradación se refleja en `details`, pero no
+    // marca el componente como `down` (antes tumbaba la salud de todo el worker).
+    expect(health.toReport().status).toBe("ok");
     expect(health.toReport().details?.emailDegraded).toBe(true);
 
     // Ciclo 2: la cadena avanza con una nueva venta y el SMTP se ha recuperado ⇒ el envío

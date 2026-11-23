@@ -17,6 +17,8 @@ import {
   RoomMintJobsRepository,
   RoomsRepository,
   runMigrations,
+  type DashboardAggregates,
+  type SaleHistoryEntry,
 } from "@hotel/shared";
 import { tryReadDeployment } from "@hotel/shared/deployments";
 import { loadWorkerConfig, type WorkerConfig } from "./config";
@@ -101,8 +103,53 @@ async function main(): Promise<void> {
     );
   }
 
+  const health = createWorkerHealthState();
+
+  // Levantar el servidor HTTP lo antes posible: Cloud Run necesita detectar que el contenedor
+  // escucha en el puerto sin esperar a migraciones, Redis ni el listener de cadena. Los endpoints
+  // de datos devolverán 503 hasta que las dependencias estén listas, pero /health responderá
+  // inmediatamente para que el contenedor se considere "serving".
+  let currentGetAggregates: () => Promise<DashboardAggregates> = async () => {
+    throw new Error("agregados no listos aún");
+  };
+  let currentGetHistory: () => Promise<SaleHistoryEntry[]> = async () => {
+    throw new Error("histórico no listo aún");
+  };
+
+  const server = await startWorkerHttpServer({
+    host: config.WORKER_HOST,
+    port: config.WORKER_PORT,
+    provider: workerHealthProvider(health),
+    data: {
+      getAggregates: () => currentGetAggregates(),
+      getHistory: () => currentGetHistory(),
+    },
+    onError: (error: unknown) =>
+      logger.error({ error }, "fallo al servir una petición HTTP del worker"),
+  });
+
+  logger.info({ port: config.WORKER_PORT }, "servidor HTTP del worker escuchando");
+
+  // Ahora sí: aplicar esquema PostgreSQL (puede tardar; el servidor ya está arriba).
   const store = new PgCheckpointStore(pool);
   const aggregateStore = new PgAggregateStore(pool);
+  try {
+    await runMigrations(pool);
+  } catch (error: unknown) {
+    logger.error(
+      {
+        error,
+        errorMessage: describeError(error),
+        chainId: config.CHAIN_ID,
+      },
+      "MIGRATION_FAILED · no se pudo aplicar el esquema PostgreSQL",
+    );
+    await closeDbPool();
+    throw new Error(
+      `esquema PostgreSQL no disponible al arrancar el worker (runMigrations falló): ${describeError(error)}`,
+    );
+  }
+
   const chainSource = new ViemChainSource({
     rpcUrl: config.RPC_URL,
     chain,
@@ -115,18 +162,18 @@ async function main(): Promise<void> {
   );
   const notificationQueue = new NotificationQueueService(pool);
 
-  // Lectura de agregados/histórico para los endpoints HTTP: comparte el `aggregateStore` con el
-  // ingestor que escribe desde el flujo canónico del listener (ADR-34).
+  // Lectura de agregados/histórico para los endpoints HTTP.
   const aggregateReader = new AggregateProcessor({
     chainSource,
     store: aggregateStore,
   });
 
-  const health = createWorkerHealthState();
+  // Conectar los providers reales de datos al servidor HTTP (ya está escuchando).
+  currentGetAggregates = () => aggregateReader.getAggregates();
+  currentGetHistory = () => aggregateReader.getHistory();
 
   // Indexador único (ADR-34): el listener publica el flujo canónico y este ingestor alimenta los
-  // agregados/histórico desde la MISMA pasada que mantiene el índice `nfts`. La salud usa los mismos
-  // umbrales que antes observaba el escaneo propio del procesador de agregados.
+  // agregados/histórico desde la MISMA pasada que mantiene el índice `nfts`.
   const aggregateIngestor = new AggregateEventIngestor({
     writer: aggregateReader,
     getBlockTimestamp: (blockNumber) => chainSource.getBlockTimestamp(blockNumber),
@@ -134,8 +181,7 @@ async function main(): Promise<void> {
     onFailure: () => health.recordAggregateFailure(),
   });
 
-  // Consumidor de la cola única de correo (D-03). El pipeline de ventas solo ENCOLA; entregar es
-  // responsabilidad de este consumidor, y la salud refleja si el correo sale de verdad.
+  // Consumidor de la cola única de correo (D-03).
   const emailConsumer = startEmailConsumer({
     queue: notificationQueue,
     sender: new SmtpEmailSender(
@@ -152,23 +198,8 @@ async function main(): Promise<void> {
     logger,
     onDelivered: () => health.clearEmailDegraded(),
     onFailed: () => health.markEmailDegraded(),
-    // Un correo que agota los reintentos avisa a DevOps en vez de quedar `FAILED` en silencio (M8).
     devopsEmail: config.DEVOPS_ALERT_EMAIL,
-    // Los planes gratuitos de SMTP limitan el ritmo (Mailtrap: ~1 correo/10 s). Con concurrencia 5
-    // el consumidor los agotaba y la salud se degradaba; ahora se espacian de serie.
     minIntervalMs: config.EMAIL_MIN_INTERVAL_MS,
-  });
-
-  const server = await startWorkerHttpServer({
-    host: config.WORKER_HOST,
-    port: config.WORKER_PORT,
-    provider: workerHealthProvider(health),
-    data: {
-      getAggregates: () => aggregateReader.getAggregates(),
-      getHistory: () => aggregateReader.getHistory(),
-    },
-    onError: (error: unknown) =>
-      logger.error({ error }, "fallo al servir una petición HTTP del worker"),
   });
 
   // Cierre limpio (MINOR 12): SIGINT/SIGTERM sólo abortan el bucle; los stores se cierran DESPUÉS

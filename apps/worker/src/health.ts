@@ -144,7 +144,8 @@ export class WorkerHealthState {
     if (this.consecutiveRpcFailures >= this.rpcFailureThreshold) return true;
     if (this.consecutiveAggregateFailures >= this.aggregateFailureThreshold)
       return true;
-    if (this.emailDegraded) return true;
+    // El email es una notificación opcional: su degradación no debe marcar el worker como `down`
+    // (el propio script de despliegue avisa que sin secreto SMTP los avisos fallarán).
     if (this.processingDegraded) return true;
     if (isAheadOfChain(this.lag)) return true;
     // Los agregados se escriben en el bucle del listener: se tolera el desfase de unos bloques
