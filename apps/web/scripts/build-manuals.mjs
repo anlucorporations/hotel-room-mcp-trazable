@@ -969,6 +969,24 @@ const PRINT_CSS = `
     margin-top: 2mm;
     font-style: italic;
   }
+  /* Botón «Volver a la home»: visible al leer el HTML en el navegador, oculto
+     al imprimir/exportar a PDF para no ensuciar la versión descargable. */
+  .btn-home {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    background: var(--azure-deep);
+    color: #ffffff !important;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 10pt;
+    padding: 2.6mm 5mm;
+    border-radius: 3px;
+    border: 1px solid var(--azure-deep);
+    margin: 0 0 4mm 18mm;
+  }
+  .btn-home:hover { background: var(--navy); }
+  @media print { .btn-home { display: none !important; } }
 `;
 
 /** Pie de página del PDF: título del manual + «Página X de Y». */
@@ -1013,6 +1031,7 @@ function buildPrintableHtml(doc, generatedAt) {
 <style>${PRINT_CSS}</style>
 </head>
 <body>
+  <a href="/" class="btn-home">← Volver a la home</a>
   <header class="cover">
     <p class="eyebrow">Manuales · Hotel Marina del Sol</p>
     <h1>${escapeHtml(doc.title)}</h1>

@@ -119,9 +119,30 @@
     border-radius: 6px; color: var(--ink-soft); font-size: 10.5pt; text-align: center;
     break-inside: avoid; page-break-inside: avoid;
   }
+
+  /* Botón «Volver a la home»: visible al leer el HTML en el navegador, oculto
+     al imprimir/exportar a PDF para no ensuciar la versión descargable. */
+  .btn-home {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    background: var(--azure-deep);
+    color: #ffffff !important;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 10pt;
+    padding: 2.6mm 5mm;
+    border-radius: 3px;
+    border: 1px solid var(--azure-deep);
+    margin: 0 0 4mm 18mm;
+  }
+  .btn-home:hover { background: var(--navy); }
+  @media print { .btn-home { display: none !important; } }
+
 </style>
 </head>
 <body>
+  <a href="/" class="btn-home">← Volver a la home</a>
 <div class="running-head"><span class="brand">Manual del hu&#233;sped &#183; Hotel Marina del Sol</span><span>docs/Manuales/06-huesped</span></div>
 <div class="running-foot"><span class="brand">Hotel Marina del Sol</span><span>Generado el 7 de octubre de 2026</span></div>
 
