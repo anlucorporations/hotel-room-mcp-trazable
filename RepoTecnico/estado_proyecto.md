@@ -7383,9 +7383,9 @@ release **`f8`** (`builtAt` 23/11/2026), contrato `0x3829e9ca…373fc` (bloque 6
 
 | Servicio | Revisión | Estado |
 |---|---|---|
-| `hotel-mcp-web` | `hotel-mcp-web-00020-v4n` | 100 % · `/api/health` `ok` (`version=f8`) |
+| `hotel-mcp-web` | `hotel-mcp-web-00021-cs6` | 100 % · `/api/health` `ok` (`version=f8`) |
 | `hotel-mcp-mcp` | `hotel-mcp-mcp-00008-kcm` | 100 % · `/health` `ok` |
-| `hotel-mcp-worker` | **`hotel-mcp-worker-00035-pdd`** | **100 % · `/health` `ok`** (tras el arreglo) |
+| `hotel-mcp-worker` | **`hotel-mcp-worker-00036-dnm`** | **100 % · `/health` `ok`** (tras el arreglo) |
 
 **Incidente (revisiones `00028`–`00034`, `00031`/`00042`):** el worker moría en bucle con
 `exit(1)` y Cloud Run lo marcaba «container failed to start and listen on PORT=8080». La causa real
@@ -7401,7 +7401,11 @@ fijada a una revisión concreta, así que las nuevas quedaban al 0 % y se retira
 
 **Arreglo aplicado:** redespliegue `GCP_IMAGE_TAG=f8 GCP_SMTP_MODE=live GCP_SMTP_USER=api
 bash infra/gcp/70-deploy-apps.sh --only=worker` + `update-traffic --to-latest`. Resultado:
-`00035-pdd` sirviendo al 100 %, `lag 0`, agregados al día y `/health` en **`ok`**.
+`00035-pdd` sirviendo al 100 %, `lag 0`, agregados al día y `/health` en **`ok`**. Tras commitear
+los cambios (`002ff35`) se reconstruyeron `worker:f8` y `web:f8` desde el estado versionado
+(builds `377b48bd` web y `3d9f3620` worker, 16:44/16:52 UTC) y se promocionaron: **worker
+`00036-dnm`** y **web `00021-cs6`**, ambos al 100 % con `latestRevision`, `/`, `/catalogo`,
+`/ayuda` y `/subastas` 200.
 
 **Cambios de código incluidos en la imagen `f8`** (commit `002ff35`):
 `apps/worker/src/health.ts` — `emailDegraded` deja de marcar el worker como `down` (el correo es una
