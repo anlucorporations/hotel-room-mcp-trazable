@@ -7375,3 +7375,44 @@ canario `hotel-mcp-web-00021-buy` (config vigente: asistente opencode, relayer d
 --to-latest`. **Sirviendo 100 %**: `hotel-mcp-web-00021-buy` (`web:v4-txblv-10`); `/health/ready`
 200 READY y `/`, `/catalogo`, `/ayuda`, `/subastas` 200. Rollback: `hotel-mcp-web-00019-jem`
 (`v4-txblv-9`).
+
+### 2026-11-23 — Release `f8` y cierre del incidente del worker (SMTP + tráfico anclado)
+
+**Estado de producción** (proyecto `plataforma-txbarlovento`, `europe-west1`): imágenes de la
+release **`f8`** (`builtAt` 23/11/2026), contrato `0x3829e9ca…373fc` (bloque 6803, chainId 31337).
+
+| Servicio | Revisión | Estado |
+|---|---|---|
+| `hotel-mcp-web` | `hotel-mcp-web-00020-v4n` | 100 % · `/api/health` `ok` (`version=f8`) |
+| `hotel-mcp-mcp` | `hotel-mcp-mcp-00008-kcm` | 100 % · `/health` `ok` |
+| `hotel-mcp-worker` | **`hotel-mcp-worker-00035-pdd`** | **100 % · `/health` `ok`** (tras el arreglo) |
+
+**Incidente (revisiones `00028`–`00034`, `00031`/`00042`):** el worker moría en bucle con
+`exit(1)` y Cloud Run lo marcaba «container failed to start and listen on PORT=8080». La causa real
+no eran las migraciones sino la **validación de entorno**: `EnvironmentValidationError —
+SMTP_USER: es obligatorio`. El despliegue se había lanzado sin `GCP_SMTP_MODE=live` /
+`GCP_SMTP_USER=api`, por lo que el script pasaba `SMTP_USER=` vacío (solo avisaba por consola) y
+`schema.nonEmpty` abortaba antes de abrir el puerto.
+
+**Segunda causa (por qué las revisiones buenas no servían):** el tráfico estaba **anclado por
+nombre** a `hotel-mcp-worker-00022-4pb`; `gcloud run deploy` no mueve el tráfico cuando la ruta está
+fijada a una revisión concreta, así que las nuevas quedaban al 0 % y se retiraban. Se corrigió con
+`gcloud run services update-traffic --to-latest`.
+
+**Arreglo aplicado:** redespliegue `GCP_IMAGE_TAG=f8 GCP_SMTP_MODE=live GCP_SMTP_USER=api
+bash infra/gcp/70-deploy-apps.sh --only=worker` + `update-traffic --to-latest`. Resultado:
+`00035-pdd` sirviendo al 100 %, `lag 0`, agregados al día y `/health` en **`ok`**.
+
+**Cambios de código incluidos en la imagen `f8`** (commit `002ff35`):
+`apps/worker/src/health.ts` — `emailDegraded` deja de marcar el worker como `down` (el correo es una
+notificación opcional); `apps/worker/src/main.ts` — el servidor HTTP arranca antes de migraciones y
+se ejecuta `runMigrations` al arrancar con error explícito `MIGRATION_FAILED`.
+
+**Observación vigente:** `emailDegraded=true` en `/health`. No degrada el servicio, pero los avisos
+de venta no se entregan: el modo live usa `live.smtp.mailtrap.io` con `ADMIN_EMAIL=admin@example.com`
+y el plan de Mailtrap solo entrega al buzón dueño de la cuenta hasta verificar el dominio del hotel.
+Pendiente: fijar `GCP_ADMIN_EMAIL` al buzón real y verificar el dominio.
+
+**Defecto de procedimiento detectado:** `70-deploy-apps.sh` avisa pero no falla cuando
+`SMTP_USER` queda vacío; convendría que abortara o que el esquema tratase el correo como opcional
+(como ya hace `SMTP_PASS`).
