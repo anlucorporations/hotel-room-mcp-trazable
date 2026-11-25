@@ -40,15 +40,15 @@ export GCP_SECRET_DB_PASSWORD="${GCP_SECRET_DB_PASSWORD:-hotel-db-password}"
 export GCP_LOCAL_SECRETS_DIR="${GCP_LOCAL_SECRETS_DIR:-$HOME/.config/hotel-mcp}"
 
 # ---------------------------------------------------------------------------
-# Red del proyecto: **Anvil** en `vm-blockchain` (espejo de la Besu privada, chainId 31337)
+# Red del proyecto: **Anvil global en GCP Cloud Run** (chainId 31337)
 # ---------------------------------------------------------------------------
-# El nodo RPC público es Tailscale Funnel (https://vm-blockchain.tailb951ba.ts.net). Internamente
-# responde en Tailscale (100.85.239.67:8545) y por el proxy interno de la VM
-# (10.140.0.4:8546). Los servicios de Cloud Run alcanzan el proxy interno por la VPC + peering;
-# el navegador del cliente usa el proxy público (Cloud Run). Elegir la cadena es cambiar estas
-# variables.
-export GCP_CHAIN_RPC_URL="${GCP_CHAIN_RPC_URL:-http://10.140.0.4:8546}"      # servidor (VPC)
-export GCP_PUBLIC_RPC_URL="${GCP_PUBLIC_RPC_URL:-https://vm-blockchain.tailb951ba.ts.net}"  # navegador (build web)
+# El proyecto usa el servicio Anvil global desplegado en GCP Cloud Run
+# (https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app) en lugar de un proxy sobre la VM
+# `vm-blockchain`. Tanto los servidores de Cloud Run (VPC) como el navegador del cliente
+# apuntan directamente a ese servicio; no hay proxy TCP en `vm-blockchain` ni Tailscale Funnel.
+# Elegir la cadena es cambiar estas variables.
+export GCP_CHAIN_RPC_URL="${GCP_CHAIN_RPC_URL:-https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app}"  # servidor (VPC)
+export GCP_PUBLIC_RPC_URL="${GCP_PUBLIC_RPC_URL:-https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app}"  # navegador (build web)
 # URL pública de la web (metadata Open Graph/Twitter). Se inyecta en el BUILD de la imagen.
 export GCP_WEB_URL="${GCP_WEB_URL:-https://hotel-mcp-web-173076294289.europe-west1.run.app}"
 

@@ -6,10 +6,9 @@
  */
 
 // ── Red del proyecto (ADR-01/17, migración a txbarlovento 2026-11-16) ──────────
-// La red vigente es el **Anvil de producción del proyecto** (`vm-blockchain`, service
-// `anvil.service`, cuenta txbarlovento en GCP), chainId **31337**, servido por el proxy público
-// `hotel-anvil-proxy`. Los RPC y contratos concretos se leen del registro de despliegue
-// (`deployments/31337.json`). La red Besu de Codecrypto (81234) quedó retirada.
+// La red vigente es el **Anvil global en GCP Cloud Run** (https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app),
+// chainId **31337**, servido directamente (sin proxy en vm-blockchain). Los RPC y contratos concretos
+// se leen del registro de despliegue (`deployments/31337.json`). La red Besu de Codecrypto (81234) quedó retirada.
 export const CHAIN_ID = 31337 as const;
 export const NETWORK_NAME = "Anvil Hotel Marina del Sol" as const;
 export const CURRENCY_SYMBOL = "ETH" as const;

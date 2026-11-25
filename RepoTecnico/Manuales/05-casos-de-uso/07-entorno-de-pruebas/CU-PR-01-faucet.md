@@ -29,8 +29,7 @@
   `apps/web/src/components/wallet/FaucetButton.tsx:25`; ABI `packages/shared/src/abi/faucet.ts:4`.
 
 > **Vigencia (noviembre 2026, release v4-txblv-6/v4-txblv-8).** La cadena de este CU es el **Anvil
-> global de `vm-blockchain`** (Tailscale `100.85.239.67:8545`; el navegador usa el proxy público
-> `https://hotel-anvil-proxy-173076294289.europe-west1.run.app`), **chainId 31337**
+> global en GCP Cloud Run** (`https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app`), **chainId 31337**
 > (`packages/shared/src/constants.ts:13`). La instancia vigente del faucet es la del registro de
 > despliegue: **`0x25C1bdB4aeCfe75Dd5e80A62dd46d7146457b476`**
 > (`packages/shared/deployments/31337.json:7`), verificado on-chain el 2026-11-18: tiene código,

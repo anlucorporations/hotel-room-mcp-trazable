@@ -4,9 +4,9 @@ import type * as ChainConfig from "./chain";
 /**
  * Selección de red del cliente (migración a 31337, 2026-11-16).
  *
- * La red del proyecto es el **Anvil global de `vm-blockchain`** (txbarlovento, GCP, chainId
- * **31337**). El RPC local de desarrollo/CI se resuelve por URL (localhost) apuntando a la misma
- * cadena. La red de Codecrypto (Besu, 81234) quedó retirada: no hay rama alternativa de red.
+ * La red del proyecto es el **Anvil global en GCP Cloud Run** (chainId **31337**). El RPC local de
+ * desarrollo/CI se resuelve por URL (localhost) apuntando a la misma cadena. La red de Codecrypto
+ * (Besu, 81234) quedó retirada: no hay rama alternativa de red.
  */
 
 const MANAGED = ["NEXT_PUBLIC_RPC_URL", "NEXT_PUBLIC_CHAIN_ID"] as const;
@@ -39,17 +39,17 @@ afterEach(() => {
 describe("config/chain · Anvil 31337 del Anvil global por defecto", () => {
   it("con RPC remoto del proyecto (Anvil) la cadena activa es la red vigente", async () => {
     setEnv({
-      NEXT_PUBLIC_RPC_URL: "https://hotel-anvil-proxy-173076294289.europe-west1.run.app",
+      NEXT_PUBLIC_RPC_URL: "https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app",
       NEXT_PUBLIC_CHAIN_ID: "31337",
     });
 
     const { activeChain, isLocalRpc } = await loadChain();
 
-    expect(isLocalRpc("https://hotel-anvil-proxy-173076294289.europe-west1.run.app")).toBe(false);
+    expect(isLocalRpc("https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app")).toBe(false);
     expect(activeChain.id).toBe(31337);
     expect(activeChain.name).toBe("Anvil Hotel Marina del Sol");
     expect(activeChain.rpcUrls.default.http[0]).toBe(
-      "https://hotel-anvil-proxy-173076294289.europe-west1.run.app",
+      "https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app",
     );
   });
 

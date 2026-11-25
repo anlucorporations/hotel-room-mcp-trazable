@@ -24,7 +24,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 | Variable | Obligatoria | Ejemplo | Si falta |
 |---|---|---|---|
 | `CHAIN_ID` | **Sí** | `31337` | Arranque rechazado si no vale la red canónica (Anvil local **y** global; la Besu `81234` quedó retirada) |
-| `RPC_URL` | **Sí** | `http://127.0.0.1:8545` (dev) · `https://hotel-anvil-proxy-173076294289.europe-west1.run.app` (despliegue) | Worker, MCP y la web (servidor) no pueden leer la cadena |
+| `RPC_URL` | **Sí** | `http://127.0.0.1:8545` (dev) · `https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app` (despliegue) | Worker, MCP y la web (servidor) no pueden leer la cadena |
 | `CONTRACT_ADDRESS` | **Sí** | `0x5fbdb2315678afecb367f032d93f642f64180aa3` | El worker y el MCP no saben qué contrato indexar/consultar |
 | `HOTEL_NFT_ADDRESS`, `HOTEL_MARKETPLACE_ADDRESS` | No — **retiradas** | — | Generación **legacy**: fuera del runtime (ADR-02) |
 | `RPC_FALLBACK_URL` | No — **retirada** | — | No hay *failover* multi-RPC (ADR-26) |
@@ -32,7 +32,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ## 3. Despliegue y wallets
 
 > ⚠️ **Los ejemplos de esta tabla (cuentas 0–4 del mnemonic clásico de Anvil, «test…junk») son
-> las de un Anvil LOCAL de desarrollo.** En la cadena GLOBAL (`vm-blockchain`, chainId 31337, la
+> las de un Anvil LOCAL de desarrollo.** En la cadena GLOBAL (Anvil en GCP Cloud Run, chainId 31337,
 > de operación) esas cuentas están a **0 ETH** y sin roles (verificado con `cast` el
 > 2026-11-18): los roles y fondos viven en las cuentas derivadas del **mnemonic de la
 > plataforma** (acct0 `0xb4eCE9a9…200DF` = TREASURER/owner y desplegador · acct1 `0x9423…5cEF`
@@ -85,7 +85,7 @@ Sistema canónico **único**: contraseña + TOTP obligatorio + JWT de 15 min con
 | Variable | Obligatoria | Ejemplo | Si falta |
 |---|---|---|---|
 | `NEXT_PUBLIC_CHAIN_ID` | Sí en la práctica | `31337` | La wallet puede apuntar a otra red |
-| `NEXT_PUBLIC_RPC_URL` | Sí | `https://hotel-anvil-proxy-173076294289.europe-west1.run.app` (despliegue) · `http://127.0.0.1:8545` (dev) | El navegador no lee la cadena |
+| `NEXT_PUBLIC_RPC_URL` | Sí | `https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app` (despliegue) · `http://127.0.0.1:8545` (dev) | El navegador no lee la cadena |
 | `NEXT_PUBLIC_CONTRACT_ADDRESS` | **Sí** | misma que `CONTRACT_ADDRESS` | El cliente firma contra una dirección por defecto del código: **no debe ocurrir** |
 | `NEXT_PUBLIC_DEPLOYMENT_BLOCK` | **Sí** | `112677` (registro vigente `31337.json`) | El escaneo de eventos empieza en un bloque equivocado |
 | `NEXT_PUBLIC_NETWORK` | No — **rango retirado** | vacío (Anvil; la opción `besu` ya no existe en el código desde `v4-txblv-6`) | Etiqueta de red en la interfaz |

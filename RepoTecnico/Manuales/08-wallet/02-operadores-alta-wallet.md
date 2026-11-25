@@ -4,15 +4,15 @@
 
 ## Red y direcciones de este manual
 
-La cadena del proyecto es el **Anvil, `chainId 31337`** (Anvil local en desarrollo; Anvil global de
-`vm-blockchain` en el despliegue, vía el proxy público
-`https://hotel-anvil-proxy-173076294289.europe-west1.run.app`):
+La cadena del proyecto es el **Anvil, `chainId 31337`** (Anvil local en desarrollo; Anvil global en
+GCP Cloud Run en el despliegue,
+`https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app`):
 
 | Campo | Valor |
 |---|---|
 | Red a registrar en la cartera | Red personalizada «Anvil Hotel Marina del Sol» |
 | `chainId` | `31337` (`packages/shared/src/constants.ts:13`) |
-| RPC (desarrollo / servidor) | `http://127.0.0.1:8545` · proxy público en el despliegue (`RPC_URL` para verificaciones server-side, `apps/web/src/lib/chain-admin.ts:22-26`) |
+| RPC (desarrollo / servidor) | `http://127.0.0.1:8545` · `RPC_URL` en el despliegue (Anvil global en GCP Cloud Run, `apps/web/src/lib/chain-admin.ts:22-26`) |
 | Contrato HotelNights (despliegue vigente) | `0xC28A41F67436047D26bEa3C167eEd56A9cA80866` (`packages/shared/deployments/31337.json:2`) |
 | Owner del contrato (verificado on-chain 2026-11-18) | `0xb4eCE9a93c2d400e4322EfFF9Ae9dA284aD200DF` |
 

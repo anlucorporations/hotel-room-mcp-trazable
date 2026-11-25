@@ -129,13 +129,26 @@ export function pickPreferredConnector<T extends WalletConnectorLike>(
 /**
  * Conectores que se ofrecen en el selector.
  *
- * Cuando el descubrimiento EIP-6963 ha encontrado carteras, el `injected()` declarado es un
- * **duplicado** de la que ocupa `window.ethereum` (suele ser la propia MetaMask) y solo confunde: se
- * oculta. Si no se descubrió ninguna, se mantiene como único respaldo.
+ * Cuando el descubrimiento EIP-6963 ha encontrado carteras reales (con `rdns`), el `injected()`
+ * declarado es un **duplicado** de la que ocupa `window.ethereum` y solo confunde: se oculta.
+ * Si no se descubrió ninguna cartera externa por EIP-6963, se mantiene `injected` como único
+ * respaldo (la cartera headless del proyecto se inyecta directamente en `window.ethereum` sin
+ * anunciarse por EIP-6963, así que debe seguir siendo visible).
+ *
+ * Solo se considera "descubierta" una cartera si tiene `rdns` (viene de EIP-6963). Los conectores
+ * declarados del proyecto (`injected`, `coinbaseWallet`, `walletConnect`) no cuentan como
+ * descubiertos.
  */
 export function visibleWalletConnectors<T extends WalletConnectorLike>(
   connectors: readonly T[],
 ): readonly T[] {
-  const hasDiscovered = connectors.some((connector) => !DECLARED_IDS.includes(connector.id));
-  return hasDiscovered ? connectors.filter((connector) => connector.id !== "injected") : connectors;
+  const hasDiscovered = connectors.some(
+    (connector) => connector.rdns && !DECLARED_IDS.includes(connector.id),
+  );
+  if (!hasDiscovered) {
+    // Sin carteras EIP-6963 descubiertas: solo `injected` (cartera headless del proyecto)
+    // se ofrece; Coinbase y WalletConnect son innecesarias sin descubiertas.
+    return connectors.filter((connector) => connector.id === "injected");
+  }
+  return connectors.filter((connector) => connector.id !== "injected");
 }

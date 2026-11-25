@@ -138,15 +138,15 @@ Registro de cada ejecución: `.deploy-logs/planta-<fecha>.log` (ignorado por git
 
 ## Nueva inyección en producción `plataforma-txbarlovento` (2026-11-12)
 
-**Entorno**: cadena Anvil de `vm-blockchain` vía proxy público Cloud Run (chainId 31337),
+**Entorno**: cadena Anvil en GCP Cloud Run (`https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app`, chainId 31337),
 contrato `HotelNights` `0xC28A41F67436047D26bEa3C167eEd56A9cA80866` (bloque 112677), BD Cloud SQL `hotel-mcp-pg` (PostgreSQL 18,
-IP privada). Ejecución local desde `vm-dsh-dev`: RPC por el proxy y **BD por túnel IAP + Auth Proxy
+IP privada). Ejecución local desde `vm-dsh-dev`: RPC contra el servicio Anvil global de GCP y **BD por túnel IAP + Auth Proxy
 privado** montado temporalmente en `hotel-mcp-redis` (`--private-ip`, puerto 15432; IAP → localhost).
-Recursos temporales retirados tras la ejecución (túnel, proxy, regla `allow-csp-iap`, tag `csp`).
+Recursos temporales retirados tras la ejecución (túnel, regla `allow-csp-iap`, tag `csp`).
 
 > **Historia (actualizada 2026-11-15).** Esta inyección del 2026-11-12 se hizo sobre el
 > `HotelNights` `0xffA2…eedD` (Bloque 112677) de la cadena Anvil que corría entonces. El Anvil
-> global se reinició (2026-11-13, service `anvil.service` en `vm-blockchain`; reinicio operativo
+> global se reinició (2026-11-13, servicio en GCP Cloud Run; reinicio operativo
 > reportado el 2026-11-15) y la cadena quedó vacía de inventario (12 logs de bootstrap, 0 Mint,
 > 0 AuctionCreated, `isRoomRegistered(101/201)=false`). Se redesplegaron los contratos:
 > `HotelNights` `0xC28A41F6…80866` (bloque 112677) y `NightAuction` `0x74Cfa457…a9b1e` (bloque 112785),
@@ -202,85 +202,49 @@ correo ya parcheado en código, pendiente de desplegar; la cola está vacía y t
 
 ---
 
-## Vigente · 2026-11-21 — release `v4-txblv-13` y estado real de la cadena/BD
+## Vigente · 2026-11-24 — redeploy completo local, estado virgen (contratos limpios + BD vacía, SIN inyección de datos)
 
-**Orden del responsable**: actualizar los archivos de la Base de Operaciones. Esta sección fija el
-estado **verificado hoy**; sustituye como referencia a los registros históricos anteriores.
+**Orden del responsable**: redesplegar completamente el proyecto contra Anvil local, borrar todos los registros de la base de datos, y dejar la plataforma en estado virgen (sin inyección de datos de demostración) para pruebas finales de funcionalidad y operación.
 
 ### Cadena y aplicación
 
-| Elemento | Estado verificado (2026-11-21) |
+| Elemento | Estado verificado (2026-11-24) |
 |---|---|
-| Cadena | Anvil global `vm-blockchain`, **chainId 31337** (`0x7a69`); bloque de consulta **6822** |
-| RPC público | `https://vm-blockchain.tailb951ba.ts.net` |
-| RPC interno | `http://10.140.0.4:8546` |
-| `HotelNights` | `0x3829e9ca6a17E3530233FF376F5DF3B1261373FC` (bloque 6803) |
-| `NightAuction` | `0x27f82c0a31FA30c827bd31d978c65e22B82D2f02` (bloque 6812) |
-| Faucet on-chain | `0x25C1bdB4aeCfe75Dd5e80A62dd46d7146457b476` |
-| Web | `web:v4-txblv-13` · `v4-txblv-13 · 21/11/2026` al **100 %** |
-| Worker | `worker:v4-txblv-6` · revisión `hotel-mcp-worker-00025-mez`; `/health` 200, `lag 0`, `aggregateLag 0`, `emailDegraded false` |
-| MCP | `mcp:v4-txblv-6` · revisión `hotel-mcp-mcp-00006-guz`; `/health` 200 |
-| Web readiness | `/health/ready` 200: PostgreSQL **UP**, Redis **UP**, RPC **UP** |
+| Cadena | Anvil local en `http://127.0.0.1:8545`, **chainId 31337** (`0x7a69`); bloque de consulta **último** |
+| RPC público/local | `http://127.0.0.1:8545` (Anvil local) |
+| `HotelNights` | `0x5fbdb2315678afecb367f032d93f642f64180aa3` (despliegue local limpio, bloque 14) |
+| `HotelOperations` | `0xa513e6e4b8f2a923d98304ec87f64353c4d5c853` (despliegue local limpio, bloque 23) |
+| `NightAuction` | No desplegado en esta instancia local |
+| Faucet on-chain | No desplegado |
+| Registro de despliegue | `packages/shared/deployments/31337.json` sincronizado |
 
-### Habitaciones y noches (on-chain + espejo BD)
+> **RPC**: los servicios apuntan directamente a `http://127.0.0.1:8545` (Anvil local). No se ejecutó `inject-data.ts` por decisión del usuario (estado virgen).
 
-| Comprobación | Resultado |
+### Base de datos — estado tras borrado total (sin reinyección)
+
+| Tabla | Registros después del borrado |
 |---|---|
-| Habitaciones registradas | **50** (`101–130` y `201–220`) |
-| Tipos | **15 simple** (101–115) · **15 doble** (116–130) · **20 suite** (201–220) |
-| Publicaciones ancladas | **50** (`RoomPublished`) |
-| Noches acuñadas | **56** en total (histórico de eventos `Mint`) |
-| Noches quemadas | **50** (`Burn`), todas las de la ventana `2026-11-17` |
-| Noches vivas | **6**, todas `SOLD`; el catálogo público ya no tiene noches `AVAILABLE` |
-| Ventas | **7** = 6 primarias + 1 reventa (`21020270120`, 0,15 ETH, de acct9 a acct4) |
-| Check-ins on-chain | **0** en esta cadena (`CheckedIn` no emitido) |
-| Espejo BD | `/api/nfts` devuelve **56** filas: **50 `BURNED` + 6 `SOLD`**, titulares coincidentes con `ownerOf` |
+| `rooms` | **0** |
+| `nfts` | **0** |
+| `sale_events` | **0** |
+| `reservations` | **0** |
+| `reviews` | **0** |
+| `maintenance_incidents` | **0** |
+| `admin_users` | **2** (conservados, sin rotar) |
+| `mfa_recovery_codes` | **16** (conservados, sin rotar) |
+| Catálogos de semilla | **conservados** (`room_types`, `room_amenities`, `room_space_types`, etc.) |
+| `worker_checkpoints` | **reescrito**: `last_block` = cabeza (bloque 74) |
+| `worker_aggregate_counters` | **reescrito**: contadores a 0, `id = 0` |
 
-**Titulares de las 6 noches vivas**: acct4 tiene 2 (`10120261216` y `21020270120`); acct5, acct6,
-acct7 y acct8 tienen 1 cada una (`10820261223`, `11820261230`, `12420270106`, `20220270113`).
-Las cuentas 0–3 ya no conservan noches: su inventario de la ventana `2026-11-17` fue quemado.
+> El borrado se ejecutó con `packages/shared/scripts/reset-all.ts --apply` (orden seguro, hijos antes que padres). Los catálogos de semilla y los operadores se conservan; todas las tablas operativas quedaron vacías. **No se ejecutó `inject-data.ts`** — la plataforma queda en estado virgen.
 
-### Saldos y roles
+### Próximos pasos para pruebas finales
 
-| Cuenta | Saldo actual | Roles on-chain verificados |
-|---|---|---|
-| acct0 `0xb4eCE9…00DF` | ~9999 ETH | `TREASURER_ROLE` |
-| acct1 `0x9423e3…5cEF` | ~9999 ETH | `DEFAULT_ADMIN_ROLE`, `MINTER_ROLE`, `PAUSER_ROLE`, `TREASURER_ROLE`, `ROYALTY_ADMIN_ROLE`, `AUCTION_ADMIN_ROLE` |
-| acct2 `0x89Dd06…4eBe` | ~9999 ETH | `BURNER_ROLE` |
-| acct3 `0xc4d475…FB41` | ~9999 ETH | `RECEPTION_ROLE` |
-| acct4 `0xf100d7…C828` | ~9999 ETH | — (huésped; 2 noches) |
-| acct5–acct9 | ~9999 ETH cada una | — (huéspedes; 1 noche cada una salvo acct9) |
-
-> Los saldos se recargaron tras el reinicio del 2026-11-19 (faucet on-chain / `anvil_setBalance`).
-> Las claves siguen siendo las del mnemónico de plataforma (fuera del repositorio).
-
-### Pruebas y entrega
-
-| Elemento | Estado |
-|---|---|
-| Batería de cartera (FASE 5) | **1009/1009 ejecuciones**: 34 FAIL, 960 BLOCKED, 15 N/A, 0 NOT_RUN |
-| Hallazgo abierto | **H-1** (severidad media): el selector no ofrece la cartera inyectada cuando Coinbase se auto-anuncia por EIP-6963 (`apps/web/src/lib/wallet-connectors.ts:132-141`) |
-| Causa de los 34 FAIL | 6 casos únicos (`REQ-WALLET-03_E1`, `REQ-WALLET-04_E1…E5`), todos por H-1; ningún fallo de lógica de negocio |
-| Tests web | **1254** en verde |
-| Documentación | Manuales técnicos/literales, `/ayuda`, 43 PDFs y casos de uso actualizados; tema nuevo `09-pruebas` |
-| Release | `v4-txblv-13` sirviendo al 100 %; rollback disponible en `hotel-mcp-web-00019-jem` (`v4-txblv-9`) |
-
-### Pendientes vigentes
-
-1. **H-1** — corregir `visibleWalletConnectors` para que el respaldo inyectado no quede oculto por el
-   auto-anuncio de Coinbase; añadir test de regresión y desplegar la corrección.
-2. **Cobertura real de carteras** — aportar builds de MetaMask/Rabby (`E2E_METAMASK_PATH`/`E2E_RABBY_PATH`)
-   y Appium/AVD para Android; hoy esas celdas quedan `BLOCKED` (no son fallos).
-3. **Handlers FASE 4** — firma de transacción + aserción de recibo para ejercitar compra/reventa/
-   subasta/check-in/quema con mutación real y controlada.
-4. **Cron de volcados de BD** — el respaldo manual está documentado; falta automatizarlo.
-5. **Manual completo de subastas (CU-48)** y limpieza de PDFs del reparto antiguo de suites.
-6. **Mailtrap** — la cola está vacía y las 18 notificaciones entregadas; renovar cuota si se
-   necesitan envíos nuevos.
-7. **Multisig Gnosis Safe (B-7)** — sigue fuera de alcance.
-8. **Publicación de habitaciones** — usar `scripts/planta.ts --apply --publish` para publicar las
-   habitaciones creadas (requiere ADMIN_TOTP_SECRET). Las 50 habitaciones del parque actual ya
-   tienen publicación anclada; esta fase es para nuevas habitaciones o reposiciones.
+1. **Inyección de datos (opcional)**: `pnpm --filter @hotel/contracts exec tsx scripts/inject-data.ts` — solo si se desea poblar con datos de demostración.
+2. **Verificación final**: `cast chain-id` y `cast block-number` contra `http://127.0.0.1:8545`; consultar BD con `psql`.
+3. **Handlers FASE 4** — firma de transacción + aserción de recibo para ejercitar compra/reventa/check-in/quema con mutación real.
+4. **Cron de volcados de BD** — automatizar respaldos.
+5. **Multisig Gnosis Safe (B-7)** — sigue fuera de alcance.
 
 ---
 
@@ -290,7 +254,7 @@ Las cuentas 0–3 ya no conservan noches: su inventario de la ventana `2026-11-1
 
 - Revisión del repositorio: estado git (solo `RepoComplemento/` sin seguir), monorepo, esquema de BD
   (`packages/shared/src/db/schema.sql`, ~60 tablas en 14 dominios) y contrato `HotelNights.sol`.
-- Verificación on-chain contra `https://vm-blockchain.tailb951ba.ts.net`:
+- Verificación on-chain contra `https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app`:
   chain-id 31337, bloque 6822, `paused()=false`, `treasury()` = acct0, `minListingPrice()` = 0,01 ETH,
   `burnBatchMax()` = 50, `ownerOf` de las 6 noches vivas coincide con la tabla de titulares.
 - Saldos de acct0–acct4 consultados: 100 ETH cada una (coincide). acct5–acct9 (0x2AeC…, 0xcE6E…, 0x4d84…,

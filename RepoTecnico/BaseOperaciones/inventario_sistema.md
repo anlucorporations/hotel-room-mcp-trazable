@@ -80,30 +80,24 @@ de cobertura; los contratos usan Foundry y el navegador, Playwright.
 
 ---
 
-## 2. Cuentas desplegadas en el Anvil global (estado 2026-11-21)
+## 2. Cuentas desplegadas en Anvil local (estado 2026-11-24, redeploy completo — estado virgen)
 
-**Cadena viva**: Anvil global de `vm-blockchain` · **chain-id 31337** (`0x7a69`) · bloque de consulta
-**6822** · `HotelNights` **`0x3829e9ca6a17E3530233FF376F5DF3B1261373FC`** (bloque 6803) ·
-`NightAuction` **`0x27f82c0a31FA30c827bd31d978c65e22B82D2f02`** (bloque 6812) · faucet on-chain
-`0x25C1bdB4aeCfe75Dd5e80A62dd46d7146457b476` · `treasury()` = acct0 · `paused()` = false ·
-`burnBatchMax()` = 50 · RPC público `https://vm-blockchain.tailb951ba.ts.net` (interno: `http://10.140.0.4:8546`).
+**Cadena viva**: Anvil local en `http://127.0.0.1:8545` · **chain-id 31337** (`0x7a69`) · bloque de
+consulta: último desplegado · `HotelNights` **`0x5fbdb2315678afecb367f032d93f642f64180aa3`** ·
+`HotelOperations` **`0xa513e6e4b8f2a923d98304ec87f64353c4d5c853`** · `treasury()` = acct0 · `paused()`
+= false · `burnBatchMax()` = 50 · RPC `http://127.0.0.1:8545` (Anvil local, sin proxy en
+`vm-blockchain`).
 
-Las **10 cuentas** se derivan del mnemónico de plataforma (`m/44'/60'/0'/0/N`); sus claves viven fuera
-del repositorio (`~/.config/hotel-mcp/anvil-accounts.txt`, 600). Los saldos **no son homogéneos**:
-acct0–acct4 tienen ~9999 ETH y acct5–acct9, ~9999 ETH (recargadas tras el reinicio del 2026-11-19).
+Las **10 cuentas** son las deterministas de Anvil (mnemonico "test test ... junk"); sus claves viven
+en `packages/contracts/scripts/dev-accounts.ts`. Los saldos son 10000 ETH cada una.
 
 | # | Dirección | Saldo actual | Roles on-chain (verificados) | Uso |
 |---|---|---|---|---|
-| 0 | `0xb4eCE9a93c2d400e4322EfFF9Ae9dA284aD200DF` | ~9999 ETH | `TREASURER_ROLE` | Desplegador y `treasury()` |
-| 1 | `0x9423e32e170E36dD5B33819629fB33bdaAA15cEF` | ~9999 ETH | `DEFAULT_ADMIN_ROLE`, `MINTER_ROLE`, `PAUSER_ROLE`, `TREASURER_ROLE`, `ROYALTY_ADMIN_ROLE`, `AUCTION_ADMIN_ROLE` | **Admin del panel** y hot-wallet de acuñación/pausa/tesorería/royalty/subastas |
-| 2 | `0x89Dd06d6f8b0CC425Eff702fE7b026e829AB4eBe` | ~9999 ETH | `BURNER_ROLE` | Quema programada (clave en `hotel-burner-private-key`) |
-| 3 | `0xc4d47529Cf91Fab4dF069D2014C9B11065FdFB41` | ~9999 ETH | `RECEPTION_ROLE` | Recepción (`markCheckedIn`) |
-| 4 | `0xf100d77F47B9ffF6a42C8b69Fe28295100B2C828` | ~9999 ETH | — (huésped) | 2 noches (`10120261216`, `21020270120`) |
-| 5 | `0x2AeC7ad2C612BF3F4F09DD8d845DBaE673621f40` | ~9999 ETH | — (huésped) | 1 noche (`10820261223`) |
-| 6 | `0xcE6E11e1260a16e1F92eA4F7DABF5D8b2f10C7EC` | ~9999 ETH | — (huésped) | 1 noche (`11820261230`) |
-| 7 | `0x4d847937C12B289c2e3D6F3F08564c5ed008AE3a` | ~9999 ETH | — (huésped) | 1 noche (`12420270106`) |
-| 8 | `0x63D6F5fCf959e1464544Be8cBB71D19c710EbFe6` | ~9999 ETH | — (huésped) | 1 noche (`20220270113`) |
-| 9 | `0x7fE1B8BBFb363208104F396CDA095aA44ef1EA51` | ~9999 ETH | — (huésped) | 0 noches (vendió `21020270120`) |
+| 0 | `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266` | ~9999 ETH | `TREASURER_ROLE` | Desplegador y `treasury()` |
+| 1 | `0x70997970C51812dc3A010C7d01b50e0d17dc79C8` | 10000 ETH | `DEFAULT_ADMIN_ROLE`, `MINTER_ROLE`, `PAUSER_ROLE`, `TREASURER_ROLE`, `ROYALTY_ADMIN_ROLE` | **Admin del panel** y hot-wallet de acuñación/pausa/tesorería/royalty |
+| 2 | `0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC` | 10000 ETH | `BURNER_ROLE` | Quema programada |
+| 3 | `0x90F79bf6EB2c4f870365E785982E1f101E93b906` | 10000 ETH | `RECEPTION_ROLE` | Recepción (`markCheckedIn`) |
+| 4–9 | (pool determinista) | 10000 ETCada una | — | Huéspedes simulados (sin asignación aún) |
 
 ### Cuáles usa el **sistema** y cuáles son **usuarios**
 
@@ -111,13 +105,20 @@ acct0–acct4 tienen ~9999 ETH y acct5–acct9, ~9999 ETH (recargadas tras el re
   - **0** — desplegador y tesorería; conserva `TREASURER_ROLE`.
   - **1** — **administrador** (`DEFAULT_ADMIN_ROLE`) y hot-wallet operativa del panel: acuñación
     (`MINTER`), pausa (`PAUSER`), tesorería (`TREASURER`) y royalty (`ROYALTY_ADMIN`).
-  - **2** — quema (`BURNER`); su clave está en el secreto `hotel-burner-private-key` y la usa el
-    planificador del worker (12:00 Europe/Madrid).
+  - **2** — quema (`BURNER`); su clave es `BURNER_PRIVATE_KEY` y la usa el planificador del worker.
   - **3** — recepción (`RECEPTION`), para el ancla de check-in.
-- **Cuentas de usuario (4–9)**: huéspedes/compradores. No tienen roles; acct4–acct8 conservan una
-  noche cada una (acct4 dos) y acct9 vendió la suya en reventa.
-- **Inventario hoy**: **6 noches vivas**, todas `SOLD`; las 50 de la ventana `2026-11-17` fueron
-  quemadas. No hay noches `AVAILABLE` en el catálogo.
+- **Cuentas de usuario (4–9)**: huéspedes/compradores simulados. No tienen roles ni noches asignadas
+  (estado virgen).
+- **Inventario hoy**: **0 noches vivas**, 0 habitaciones registradas on-chain (BD vacía, estado virgen).
+
+> **Borrado total de BD (2026-11-24)**: tras el redeploy completo local, se ejecutó
+> `packages/shared/scripts/reset-all.ts --apply` borrando todos los registros operativos de la base
+> de datos (`rooms`, `nfts`, `sale_events`, `reservations`, `reviews`, `maintenance_incidents` y
+> todas las tablas de `WIPE_ORDER`). Se conservaron los catálogos de semilla y los operadores
+> (`admin_users`: 2 sin rotar, `mfa_recovery_codes`: 16 sin rotar). Los checkpoints del worker se
+> reescribieron a la cabeza de la cadena con contadores en 0. **No se ejecutó `inject-data.ts`** —
+> la plataforma queda en estado virgen. Véase
+> `RepoTecnico/BaseOperaciones/redeploy-reset-2026-11-23.md` y `.deploy-logs/redeploy-2026-11-23.log`.
 
 ### Gobernanza (estado y pendiente)
 
@@ -202,7 +203,7 @@ cast call 0x3829e9ca6a17E3530233FF376F5DF3B1261373FC \
   "hasRole(bytes32,address)(bool)" \
   0x0000000000000000000000000000000000000000000000000000000000000000 \
   0x9423e32e170E36dD5B33819629fB33bdaAA15cEF \
-  --rpc-url https://vm-blockchain.tailb951ba.ts.net
+  --rpc-url https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app
 
 # Estado público de la aplicación
 curl -s https://hotel-mcp-web-szrmcf2hja-ew.a.run.app/health/ready | jq

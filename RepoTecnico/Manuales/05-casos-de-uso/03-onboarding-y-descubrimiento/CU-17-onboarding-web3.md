@@ -66,7 +66,7 @@
 - **Red correcta.** Comparación de enteros `chainId !== activeChain.id`
   (`useOnboarding.ts:51`); `activeChain.id` sale de `NEXT_PUBLIC_CHAIN_ID`, que en producción
   (entorno txbarlovento, verificado 2026-11-18) vale **31337** (red Anvil global del
-  proyecto, RPC `https://hotel-anvil-proxy-173076294289.europe-west1.run.app`, moneda ETH).
+  proyecto, RPC `https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app` (Anvil global en GCP Cloud Run), moneda ETH).
   El valor por defecto ya coincide: `CHAIN_ID = 31337` en el fuente
   (`packages/shared/src/constants.ts:13`, alineado en la v4-txblv-6); en desarrollo el RPC es el
   Anvil local sobre la misma cadena. Ver §7.
@@ -179,9 +179,8 @@ conexión la resuelve wagmi contra el proveedor del navegador.
   menú (`WalletMenu.tsx:259`). La descripción antigua se conserva como historia; el flujo
   conector→red→compra sigue siendo el mismo. Actualizar a fondo el recorrido queda **pendiente de
   confirmar** (regeneración puntual del §2).
-- **Vigencia de red (actualizada 2026-11-18).** En producción la red vigente es **Anvil global de
-  `vm-blockchain`, chainId 31337** (RPC del nodo `http://100.85.239.67:8545` dentro de Tailscale;
-  el navegador pasa por el proxy público `https://hotel-anvil-proxy-173076294289.europe-west1.run.app`),
+- **Vigencia de red (actualizada 2026-11-18).** En producción la red vigente es **Anvil global en
+  GCP Cloud Run, chainId 31337** (RPC `https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app`),
   con los contratos `HotelNights` `0xC28A41F67436047D26bEa3C167eEd56A9cA80866` (bloque 112677) y
   `NightAuction` `0x74Cfa4576797Ca3430F6bF236BcBb251DF4a9b1e` (bloque 112785), moneda ETH
   (`packages/shared/deployments/31337.json`). **Resuelto (v4-txblv-6):** el fuente ya declara

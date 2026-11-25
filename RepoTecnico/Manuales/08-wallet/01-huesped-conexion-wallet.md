@@ -1,13 +1,13 @@
 # Huésped: conectar la cartera, la red y el dinero de prueba
 
-> Manual técnico para el **huésped**. Explica cómo se conecta la cartera digital al sitio, cómo se comprueba la red y cómo se obtiene el ETH de prueba (Anvil, `chainId 31337`: Anvil local en desarrollo y Anvil global de `vm-blockchain` en el despliegue).
+> Manual técnico para el **huésped**. Explica cómo se conecta la cartera digital al sitio, cómo se comprueba la red y cómo se obtiene el ETH de prueba (Anvil, `chainId 31337`: Anvil local en desarrollo y Anvil global en GCP Cloud Run en el despliegue).
 
 ## Alcance y red de este manual
 
 La cadena del proyecto es **una sola**: el Anvil, **`chainId 31337`**. En desarrollo el RPC es el
-Anvil local (`http://127.0.0.1:8545`); en el despliegue txbarlovento el RPC es el Anvil global de
-`vm-blockchain`, servido al navegador por el proxy público
-`https://hotel-anvil-proxy-173076294289.europe-west1.run.app`. La red se distingue por la URL del
+Anvil local (`http://127.0.0.1:8545`); en el despliegue txbarlovento el RPC es el Anvil global en
+GCP Cloud Run, servido directamente al navegador
+`https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app`. La red se distingue por la URL del
 RPC, no por el `chainId` (`apps/web/src/config/chain.ts:83`–`:85`).
 
 | Campo | Valor |
@@ -15,7 +15,7 @@ RPC, no por el `chainId` (`apps/web/src/config/chain.ts:83`–`:85`).
 | Red a registrar en la cartera | Red personalizada «Anvil Hotel Marina del Sol» |
 | `chainId` | `31337` (`packages/shared/src/constants.ts:13`) |
 | RPC (desarrollo) | `http://127.0.0.1:8545` (`packages/shared/src/constants.ts:18`) |
-| RPC (despliegue txbarlovento) | `https://hotel-anvil-proxy-173076294289.europe-west1.run.app` (proxy del Anvil global en `100.85.239.67:8545`) |
+| RPC (despliegue txbarlovento) | `https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app` (Anvil global en GCP Cloud Run) |
 | Símbolo | `ETH` (18 decimales) |
 | Contrato HotelNights (despliegue vigente) | `0xC28A41F67436047D26bEa3C167eEd56A9cA80866` (`packages/shared/deployments/31337.json:2`) |
 | Faucet vigente | `0x25C1bdB4aeCfe75Dd5e80A62dd46d7146457b476` (`packages/shared/deployments/31337.json:7`) |
@@ -42,7 +42,7 @@ Las direcciones de ejemplo que aparecen en el resto de manuales de huésped (`0x
 #### Servicio local en marcha
 
 - Anvil debe estar escuchando con la cadena **31337** (`anvil --chain-id 31337`): en desarrollo en
-  `http://127.0.0.1:8545`, o alcanzable el Anvil global de `vm-blockchain` por el proxy. Sin RPC
+  `http://127.0.0.1:8545`, o alcanzable el Anvil global en GCP Cloud Run. Sin RPC
   activo la cartera no podrá leer saldo ni enviar transacciones.
 - La cadena se distingue por la URL del RPC: si contiene `127.0.0.1` o `localhost` se usa la configuración de Anvil (`apps/web/src/config/chain.ts:83-85`, `:87-92`).
 
@@ -55,7 +55,7 @@ Si la cartera no conoce la red, el propio sitio la añade (ver «Cambio de red»
 | Campo de la cartera | Valor a introducir |
 |---|---|
 | Nombre de la red | `Anvil Hotel Marina del Sol` |
-| URL de RPC | `http://127.0.0.1:8545` (desarrollo) · `https://hotel-anvil-proxy-173076294289.europe-west1.run.app` (despliegue) |
+| URL de RPC | `http://127.0.0.1:8545` (desarrollo) · `https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app` (despliegue) |
 | ID de cadena (Chain ID) | `31337` |
 | Símbolo de moneda | `ETH` |
 | URL del explorador | *(vacío: la red no tiene explorador)* |

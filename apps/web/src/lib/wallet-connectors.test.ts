@@ -78,9 +78,9 @@ describe("elección de la cartera (MetaMask por RDNS)", () => {
     expect(list.map((c) => c.id)).toEqual(["coinbaseWallet", METAMASK_RDNS]);
   });
 
-  it("mantiene el `injected` como único respaldo si no se descubrió ninguna cartera", () => {
+  it("mantiene solo el `injected` como respaldo si no se descubrió ninguna cartera", () => {
     const list = visibleWalletConnectors([injected, coinbase]);
-    expect(list.map((c) => c.id)).toEqual(["injected", "coinbaseWallet"]);
+    expect(list.map((c) => c.id)).toEqual(["injected"]);
   });
 });
 

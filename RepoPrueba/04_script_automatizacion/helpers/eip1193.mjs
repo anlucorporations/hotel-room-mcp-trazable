@@ -304,10 +304,15 @@ export async function instalarCarteraSimulada(page, opts) {
 
   const hexABig = (h) => (h == null ? undefined : BigInt(h));
 
+  /** Último hash de transacción difundido por el puente (para aserción FASE 4). */
+  let ultimoHashTx = null;
+
   const manejar = async (method, params) => {
     switch (method) {
       case "e2e_conectar":
         return { cuentas: cuentas.map((c) => c.address) };
+      case "e2e_ultimoHashTx":
+        return ultimoHashTx;
       case "personal_sign": {
         const [mensaje] = params;
         const firma = await cuenta.signMessage({
@@ -355,6 +360,7 @@ export async function instalarCarteraSimulada(page, opts) {
         };
         const firmada = await cuentaTx.signTransaction(sinFirmar);
         const hash = await rpc("eth_sendRawTransaction", [firmada]);
+        ultimoHashTx = hash;
         return hash;
       }
       case "e2e_cambiarCuenta":

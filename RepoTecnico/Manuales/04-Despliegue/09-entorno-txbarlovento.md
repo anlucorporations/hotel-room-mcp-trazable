@@ -44,12 +44,12 @@
 
 | Plano | Componente | Dónde |
 |---|---|---|
-| Edge público | `hotel-mcp-web`, `hotel-mcp-mcp`, `hotel-anvil-proxy` | Cloud Run `europe-west1` |
+| Edge público | `hotel-mcp-web`, `hotel-mcp-mcp` | Cloud Run `europe-west1` |
 | Proceso interno | `hotel-mcp-worker` (HTTP interno para `/health`) | Cloud Run `europe-west1` |
 | Vigilancia | Worker pool `hotel-mcp-monitor` (sin HTTP) | Cloud Run v2 worker pool |
 | Base de datos | **PostgreSQL 18 en Docker** (`hotel-postgres`) en VM `vm-databases` (10.140.0.2:**5433**) | VPC `plataforma-vpc` + peering `peer-plataforma` (Cloud SQL **retirada** el 2026-11-16) |
 | Caché/sesiones | Redis 7.0.15 en VM `hotel-mcp-redis` (10.10.0.10) | VPC `hotel-mcp-vpc` |
-| Cadena | Anvil (**chainId 31337**) en VM externa `vm-blockchain` (Tailscale 100.85.239.67:8545); proxy interno `10.140.0.4:8546` y proxy público `hotel-anvil-proxy` | Tailscale + proxy TCP |
+| Cadena | Anvil (**chainId 31337**) en GCP Cloud Run (`https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app`); alcanzado directamente desde navegador y servidores, sin proxy TCP en `vm-blockchain` | GCP Cloud Run |
 | Registro | Artifact Registry `europe-west1-docker.pkg.dev/plataforma-txbarlovento/hotel-mcp` | — |
 | Secretos | Secret Manager (prefijo `hotel-`) | — |
 
@@ -73,7 +73,6 @@ Estado a 2026-11-11 (release `v1-txblv`), fuente:
 | worker | `hotel-mcp-worker-00004-5vg` (SMTP live) | `https://hotel-mcp-worker-173076294289.europe-west1.run.app` | `ok` · lag 0 · `emailDegraded=false` |
 | mcp | `hotel-mcp-mcp-00001` | `https://hotel-mcp-mcp-173076294289.europe-west1.run.app` | `ok` · RPC al día |
 | web | `hotel-mcp-web-00001-rhl` | `https://hotel-mcp-web-173076294289.europe-west1.run.app` | `READY` (postgres/redis/RPC UP) |
-| proxy RPC | `hotel-anvil-proxy` | `https://hotel-anvil-proxy-173076294289.europe-west1.run.app` | chainId 31337 · bloques avanzando |
 
 #### Sub-sección 1.2.2 — Configuración de red de los servicios
 
@@ -100,13 +99,12 @@ Redis (10.10.0.10), el egress de Cloud Run y el destino del peering.
 #### Sub-sección 1.3.2 — Peering con `plataforma-vpc` y acceso a la cadena
 
 El peering `hotel-mcp-vpc ↔ plataforma-vpc` es lo que permite a Cloud Run alcanzar, por red
-privada, la cadena (Anvil en `vm-blockchain`) y los servicios privados. Se creó junto con:
+privada, los servicios privados. La cadena (Anvil en GCP Cloud Run) se alcanza directamente
+desde Cloud Run y desde el navegador sin necesidad de peering ni proxy TCP intermedio:
 
-- Proxy TCP `hotel-anvil-proxy.service` en `vm-blockchain`: escucha `0.0.0.0:8546` y
-  reenvía a `100.85.239.67:8545` (Anvil solo escucha en la interfaz Tailscale). Systemd
-  independiente: no toca el Anvil ni su estado.
-- Firewall GCP `allow-anvil-proxy` en `plataforma-vpc`: tcp:8546 desde `10.10.0.0/24` hacia
-  el tag de red `anvil-proxy`, más regla ufw en `vm-blockchain` (el host tenía política DROP).
+- **Anvil global en GCP Cloud Run**: `https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app` (chainId 31337).
+  El navegador y los servicios de Cloud Run se conectan directamente a esta URL; no hay proxy TCP
+  en `vm-blockchain` ni Tailscale Funnel en la ruta de RPC.
 
 #### Sub-sección 1.3.3 — Private Service Access (Cloud SQL) — **HISTÓRICO, retirado**
 

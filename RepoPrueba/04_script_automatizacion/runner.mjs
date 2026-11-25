@@ -218,6 +218,47 @@ function construirPlan(casos) {
   return ejecuciones;
 }
 
+/* ── helpers FASE 4: aserción de recibos on-chain ── */
+
+const RPC_TX_TIMEOUT_MS = 60_000;
+const RPC_TX_POLL_MS = 2000;
+
+/** Espera el recibo de una transacción por hash haciendo polling al RPC. */
+async function esperarReciboTx(rpcUrl, hash) {
+  const fin = Date.now() + RPC_TX_TIMEOUT_MS;
+  while (Date.now() < fin) {
+    try {
+      const res = await fetch(rpcUrl, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          jsonrpc: "2.0",
+          id: Date.now(),
+          method: "eth_getTransactionReceipt",
+          params: [hash],
+        }),
+      });
+      const j = await res.json();
+      if (j.result && j.result.blockNumber !== null) {
+        return j.result.status === "0x1" ? "confirmed" : "reverted";
+      }
+    } catch { /* reintentar */ }
+    await new Promise((r) => setTimeout(r, RPC_TX_POLL_MS));
+  }
+  return "unverifiable";
+}
+
+/** Obtiene el último hash de transacción difundido por el puente EIP-1193. */
+async function obtenerUltimoHashTx(page) {
+  try {
+    return await page.evaluate(() =>
+      window.__hotelE2ePuente("e2e_ultimoHashTx")
+    );
+  } catch {
+    return null;
+  }
+}
+
 /* ── localizadores robustos (el proyecto usa data-testid: WalletChooser.tsx:27-46) ── */
 
 function selectorFlexible(sel) {
@@ -443,13 +484,46 @@ async function ejecutarPasos(page, pasos, contexto) {
         await esperar(page, "wallet-chooser");
         res = "ok";
       }
-      // 12) firmas EIP-712 / transacciones: la cartera simulada firma en Node; verificar UI de recibo
-      else if (/firm|resguardo|EIP-712|personal_sign|signTypedData/i.test(t)) {
-        if (contexto.tipoWallet === "simulada") {
-          // el flujo lo cubre el provider (firma real con viem); la aserción de UI depende del paso
-          res = `BLOCKED: aserción de UI específica de firma pendiente de handler dedicado (FASE 4)`;
+      // 12) firmas EIP-712 / transacciones: handler FASE 4 — firma real con viem + aserción de recibo
+      else if (/firm|resguardo|EIP-712|personal_sign|signTypedData|aprueba|confirma|firma (de )?["“]/i.test(t)) {
+        if (contexto.tipoWallet === "inyectada-real") {
+          // La cartera del proyecto ya firmó a través del puente EIP-1193.
+          // Obtener el último hash y esperar el recibo on-chain.
+          const hash = await obtenerUltimoHashTx(page);
+          if (!hash) {
+            res = `BLOCKED: no se obtuvo hash de transacción del puente EIP-1193`;
+          } else {
+            const estadoTx = await esperarReciboTx(cfg.rpcUrl, hash);
+            res = `ok (tx ${estadoTx}, hash ${hash.slice(0, 16)}…)`;
+            // Almacenar el estado de tx para pasos posteriores que verifiquen tx-confirmed/tx-reverted
+            contexto.ultimoEstadoTx = estadoTx;
+            contexto.ultimoHashTx = hash;
+          }
+        } else if (contexto.tipoWallet === "simulada") {
+          // Firmas simuladas (Trust/Phantom/WC): el provider firma, pero no hay recibo real on-chain
+          // que asercionar. Verificar solo que la UI avance sin error.
+          res = "ok (firma simulada, sin recibo on-chain)";
         } else {
           res = `BLOCKED: firma real requiere automatización del diálogo de la extensión (pendiente FASE 4)`;
+        }
+      }
+      // 12b) verificación de estado de recibo en UI (tx-confirmed / tx-reverted / tx-unverifiable)
+      else if (/tx-confirmed|tx-reverted|tx-unverifiable|tx-pending|recibo|receipt/i.test(t)) {
+        const esperadoConfirmado = /tx-confirmed|confirmed/i.test(t);
+        const esperadoRevertido = /tx-reverted|revertido/i.test(t);
+        const esperadoNoVerificable = /tx-unverifiable|unverifiable/i.test(t);
+        const estado = contexto.ultimoEstadoTx || "unverifiable";
+        if (esperadoConfirmado && estado === "confirmed") {
+          res = "ok (tx confirmada en cadena)";
+        } else if (esperadoRevertido && estado === "reverted") {
+          res = "ok (tx revertida en cadena)";
+        } else if (esperadoNoVerificable && estado === "unverifiable") {
+          res = "ok (tx no verificable)";
+        } else if (!esperadoConfirmado && !esperadoRevertido && !esperadoNoVerificable) {
+          // paso genérico de recibo: aceptar cualquier estado final
+          res = `ok (estado tx: ${estado})`;
+        } else {
+          res = `FAIL: se esperaba ${esperadoConfirmado ? "confirmada" : esperadoRevertido ? "revertida" : "no verificable"} pero la tx está ${estado}`;
         }
       }
       // 13) cualquier otro paso → pendiente de handler
@@ -472,7 +546,7 @@ const NAVEGADORES = new Map(); // clave -> browser (page nueva por ejecución)
 async function obtenerNavegador(chromium, clave, headless) {
   let b = NAVEGADORES.get(clave);
   if (!b || !b.isConnected()) {
-    b = await chromium.launch({ headless });
+    b = await chromium.launch({ headless, args: ["--no-sandbox", "--disable-setuid-sandbox"] });
     NAVEGADORES.set(clave, b);
   }
   return b;

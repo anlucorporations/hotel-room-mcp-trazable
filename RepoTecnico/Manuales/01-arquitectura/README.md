@@ -2,10 +2,10 @@
 
 > **Fuente**: [`docs/SRS.md`](../../../docs/SRS.md) §2 (arquitectura), §3 (contrato), §4 (interfaces),
 > [`docs/adr/README.md`](../../../docs/adr/README.md) (decisiones normativas).
-> **Red canónica**: Anvil **global** en la VM `vm-blockchain` (Tailscale `100.85.239.67:8545`),
-> `chainId 31337`; el navegador la alcanza por el proxy público `hotel-anvil-proxy` y los servidores
-> de Cloud Run por el proxy interno `http://10.140.0.4:8546`. En desarrollo local se usa un Anvil
-> propio con la misma cadena `31337` (registro vigente
+> **Red canónica**: Anvil **global en GCP Cloud Run** (https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app),
+> `chainId 31337`; el navegador y los servidores de Cloud Run alcanzan ese servicio directamente.
+> **No hay proxy TCP en `vm-blockchain` ni Tailscale Funnel en la ruta de RPC.** En desarrollo local se usa
+> un Anvil propio con la misma cadena `31337` (registro vigente
 > [`packages/shared/deployments/31337.json`](../../../packages/shared/deployments/31337.json);
 > ADR-01; la red Besu `81234` está **retirada**, ver ADR-17).
 

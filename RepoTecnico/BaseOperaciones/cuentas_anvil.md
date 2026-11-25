@@ -1,14 +1,13 @@
-# Cuentas del entorno · Anvil global GCP (chain-id 31337)
+# Cuentas del entorno · Anvil local (chain-id 31337)
 
-> ### Estado vigente (2026-11-21, release `v4-txblv-13`)
-> Cadena **Anvil global** de `vm-blockchain`, **chain-id 31337** (`0x7a69`).
-> Contrato **`HotelNights` `0x3829e9ca6a17E3530233FF376F5DF3B1261373FC`** (bloque 6803),
-> **`NightAuction` `0x27f82c0a31FA30c827bd31d978c65e22B82D2f02`** (bloque 6812) y faucet on-chain
-> `0x25C1bdB4aeCfe75Dd5e80A62dd46d7146457b476`. RPC de consulta:
-> `https://vm-blockchain.tailb951ba.ts.net` (interno: `http://10.140.0.4:8546`).
+> ### Estado vigente (2026-11-24, redeploy completo — estado virgen)
+> Cadena **Anvil local en `http://127.0.0.1:8545`**, **chain-id 31337** (`0x7a69`).
+> Contrato **`HotelNights` `0x5fbdb2315678afecb367f032d93f642f64180aa3`** y
+> **`HotelOperations` `0xa513e6e4b8f2a923d98304ec87f64353c4d5c853`**. RPC de consulta:
+> `http://127.0.0.1:8545` (Anvil local).
 >
-> Los roles on-chain fueron handover ejecutados el 2026-11-20: cuenta #0 sin roles operativos
-> (solo `treasury()`), #1 con `DEFAULT_ADMIN`+`MINTER`+`PAUSER`+`TREASURER`+`ROYALTY_ADMIN`+`AUCTION_ADMIN`,
+> Los roles on-chain fueron configurados en el redeploy 2026-11-24: cuenta #0 sin roles operativos
+> (solo `treasury()`), #1 con `DEFAULT_ADMIN`+`MINTER`+`PAUSER`+`TREASURER`+`ROYALTY_ADMIN`,
 > #2 con `BURNER`, #3 con `RECEPTION`. Verificado con `hasRole` y llamadas restringidas.
 
 ---
@@ -19,16 +18,11 @@
 
 | # | Dirección | Saldo actual | Rol on-chain vigente | Uso |
 |---|---|---|---|---|
-| 0 | `0xb4eCE9a93c2d400e4322EfFF9Ae9dA284aD200DF` | ~9999 ETH | `TREASURER_ROLE` | Tesorería (`treasury()`) |
-| 1 | `0x9423e32e170E36dD5B33819629fB33bdaAA15cEF` | ~9999 ETH | `DEFAULT_ADMIN_ROLE`, `MINTER_ROLE`, `PAUSER_ROLE`, `TREASURER_ROLE`, `ROYALTY_ADMIN_ROLE`, `AUCTION_ADMIN_ROLE` | Admin / acuñación / pausa / tesorería / royalty / subastas |
-| 2 | `0x89Dd06d6f8b0CC425Eff702fE7b026e829AB4eBe` | ~9999 ETH | `BURNER_ROLE` | Quema programada |
-| 3 | `0xc4d47529Cf91Fab4dF069D2014C9B11065FdFB41` | ~9999 ETH | `RECEPTION_ROLE` | Check-in (`markCheckedIn`) |
-| 4 | `0xf100d77F47B9ffF6a42C8b69Fe28295100B2C828` | ~9999 ETH | — | Huésped; 2 noches (`10120261216`, `21020270120`) |
-| 5 | `0x2AeC7ad2C612BF3F4F09DD8d845DBaE673621f40` | ~9999 ETH | — | Huésped; 1 noche (`10820261223`) |
-| 6 | `0xcE6E11e1260a16e1F92eA4F7DABF5D8b2f10C7EC` | ~9999 ETH | — | Huésped; 1 noche (`11820261230`) |
-| 7 | `0x4d847937C12B289c2e3D6F3F08564c5ed008AE3a` | ~9999 ETH | — | Huésped; 1 noche (`12420270106`) |
-| 8 | `0x63D6F5fCf959e1464544Be8cBB71D19c710EbFe6` | ~9999 ETH | — | Huésped; 1 noche (`20220270113`) |
-| 9 | `0x7fE1B8BBFb363208104F396CDA095aA44ef1EA51` | ~9999 ETH | — | Huésped; 0 noches (vendió `21020270120` en reventa) |
+| 0 | `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266` | ~9999 ETH | `TREASURER_ROLE` | Tesorería (`treasury()`) |
+| 1 | `0x70997970C51812dc3A010C7d01b50e0d17dc79C8` | 10000 ETH | `DEFAULT_ADMIN_ROLE`, `MINTER_ROLE`, `PAUSER_ROLE`, `TREASURER_ROLE`, `ROYALTY_ADMIN_ROLE` | Admin / acuñación / pausa / tesorería / royalty |
+| 2 | `0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC` | 10000 ETH | `BURNER_ROLE` | Quema programada |
+| 3 | `0x90F79bf6EB2c4f870365E785982E1f101E93b906` | 10000 ETH | `RECEPTION_ROLE` | Check-in (`markCheckedIn`) |
+| 4–9 | (pool determinista) | 10000 ETCada una | — | Huéspedes simulados (sin asignación aún, estado virgen) |
 
 > Los saldos se recargaron tras el reinicio del 2026-11-19 (faucet on-chain / `anvil_setBalance`).
 > Las claves privadas son las del mnemónico de plataforma, fuera del repo
@@ -81,11 +75,11 @@ para el proyecto son las **4 primeras** (cuentas internas / hot-wallets):
 Comandos usados:
 
 ```bash
-cast chain-id --rpc-url https://vm-blockchain.tailb951ba.ts.net        # → 31337
-cast rpc eth_accounts --rpc-url https://vm-blockchain.tailb951ba.ts.net
-cast balance <cuenta> --ether --rpc-url https://vm-blockchain.tailb951ba.ts.net
-cast nonce  <cuenta> --rpc-url https://vm-blockchain.tailb951ba.ts.net
-cast code 0x3829e9ca6a17E3530233FF376F5DF3B1261373FC --rpc-url https://vm-blockchain.tailb951ba.ts.net  # → código desplegado
+cast chain-id --rpc-url https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app        # → 31337
+cast rpc eth_accounts --rpc-url https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app
+cast balance <cuenta> --ether --rpc-url https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app
+cast nonce  <cuenta> --rpc-url https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app
+cast code 0x3829e9ca6a17E3530233FF376F5DF3B1261373FC --rpc-url https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app  # → código desplegado
 ```
 
 ## 2. Mapa teórico de cuentas internas (según documentación vigente)
@@ -96,9 +90,9 @@ de funciones](../Manuales/04-mantenimiento/01-seguridad.md)):
 | Hot-wallet | Variable de entorno | Rol on-chain | Función interna |
 |---|---|---|---|
 | Desplegador | `DEPLOYER_PRIVATE_KEY` | — (renuncia tras *handover*) | Despliega `HotelNights`; dirección `treasury()` |
-| Minter relayer | `MINTER_RELAYER_PRIVATE_KEY` | `MINTER_ROLE` | Firma el mint on-chain del back-office |
-| Burner bot | `BURNER_BOT_PRIVATE_KEY` / `BURNER_WALLET_PRIVATE_KEY` | `BURNER_ROLE` | `burnExpired` programado (12:00 Europe/Madrid) |
-| Recepción | `RECEPTION_WALLET_PRIVATE_KEY` | `RECEPTION_ROLE` | Firma `markCheckedIn` (ancla del check-in) |
+| Minter relayer | `MINTER_RELAYER_PRIVATE_KEY` / `ADMIN_PRIVATE_KEY` | `MINTER_ROLE` | Firma el mint on-chain del back-office |
+| Burner bot | `BURNER_WALLET_PRIVATE_KEY` / `BURNER_PRIVATE_KEY` | `BURNER_ROLE` | `burnExpired` programado (12:00 Europe/Madrid) |
+| Recepción | `RECEPTION_WALLET_PRIVATE_KEY` / `RECEPTION_PRIVATE_KEY` | `RECEPTION_ROLE` | Firma `markCheckedIn` (ancla del check-in) |
 | *(Opcional)* Gnosis Safe | `GNOSIS_SAFE_ADDRESS` | — | Multisig 2-of-3, pendiente B-7, sin desplegar |
 
 ## 3. Verificación de coherencia `.env` ↔ Anvil en marcha ✅
@@ -132,14 +126,18 @@ Derivada la dirección pública de cada clave con `cast wallet address`, el `.en
 - Anvil expone 10 cuentas: las 4–9 sobrantes son candidatas a simular
   huéspedes/compradores en la inyección.
 
-## 6. Resultado de la inyección (2026-11-21 · release `v4-txblv-13`)
+## 6. Resultado de la inyección (2026-11-24, redeploy completo — estado virgen)
+
+**No se ejecutó `inject-data.ts`** por decisión del usuario. La plataforma queda en estado virgen.
 
 | Operación | Cuenta firmante | Resultado |
 |---|---|---|
-| Registro de habitaciones (`registerRoom`) | 1 (DEFAULT_ADMIN) | 50/50 ✅ |
-| Mint de 6 noches (simple/doble/suite) | 1 (MINTER) | 6 ✅ |
-| Ventas primarias | huéspedes 4–9 | 6 ✅ |
-| Reventa (cuenta 7 → cuenta 4) | 7 lista, 4 compra | 1 ✅ |
-| Royalty de reventa | — | Retenido en `pendingWithdrawals` ✅ |
-| Check-ins anclados (`markCheckedIn`) | 3 (RECEPTION) | 0 (pendiente de uso real) |
-| Quema (`burnExpired`) | 2 (BURNER) | Diaria, `NO_TOKENS` cuando no hay caducadas |
+| Despliegue `HotelNights` | 0 (DEPLOYER) | `0x5fbdb2315678afecb367f032d93f642f64180aa3` ✅ |
+| Despliegue `HotelOperations` | 0 (DEPLOYER) | `0xa513e6e4b8f2a923d98304ec87f64353c4d5c853` ✅ |
+| Registro de habitaciones (`registerRoom`) | — | Omitido (estado virgen, no ejecutado) |
+| Mint de noches | — | Omitido (estado virgen, no ejecutado) |
+| Ventas primarias | — | Omitido (estado virgen, no ejecutado) |
+| Reventa | — | Omitido (estado virgen, no ejecutado) |
+| Operadores de BD rotados | — | No rotados (conservados del estado anterior) |
+| Check-ins anclados (`markCheckedIn`) | — | Omitido (estado virgen, no ejecutado) |
+| Quema (`burnExpired`) | — | Omitido (estado virgen, no ejecutado) |

@@ -38,11 +38,11 @@ for arg in "$@"; do
 done
 
 REGISTRY="${GCP_REGION}-docker.pkg.dev/${GCP_PROJECT_ID}/${GCP_AR_REPO}"
-# Red del proyecto: Anvil espejo (chainId 31337). `GCP_ANVIL_*` se mantiene como alias heredado.
-# El bundle del cliente necesita la URL PÚBLICA del proxy (el navegador no está en la VPC);
-# los servidores usan `GCP_CHAIN_RPC_URL` (interna, 70-deploy-apps.sh).
+# Red del proyecto: Anvil global en GCP Cloud Run (chainId 31337). `GCP_ANVIL_*` se mantiene como alias heredado.
+# El bundle del cliente necesita la URL PÚBLICA del servicio Anvil global (el navegador no está en la VPC);
+# los servidores usan `GCP_CHAIN_RPC_URL` (misma URL, GCP Cloud Run).
 CHAIN_ID="${GCP_CHAIN_ID:-${GCP_ANVIL_CHAIN_ID:-31337}}"
-CHAIN_URL="${GCP_PUBLIC_RPC_URL:-${GCP_CHAIN_RPC_URL:-${GCP_ANVIL_URL:-http://10.140.0.4:8546}}}"
+CHAIN_URL="${GCP_PUBLIC_RPC_URL:-${GCP_CHAIN_RPC_URL:-https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app}}"
 DEP_FILE="$REPO_ROOT/packages/shared/deployments/${CHAIN_ID}.json"
 
 if [[ ! -f "$DEP_FILE" ]]; then
