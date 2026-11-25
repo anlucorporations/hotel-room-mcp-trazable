@@ -47,7 +47,7 @@
  *
  * ── Red del proyecto (Besu de Codecrypto) ───────────────────────────────────────────────────────
  *
- *   RPC_URL=https://hotel-anvil-proxy-173076294289.europe-west1.run.app CHAIN_ID=31337 \
+ *   RPC_URL=https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app CHAIN_ID=31337 \
  *   CONTRACT_ADDRESS=0x676f…d9C DATABASE_URL=postgres://… DEPLOYER_PRIVATE_KEY=0x… \
  *   pnpm --filter @hotel/contracts exec tsx scripts/inject-data.ts --dry-run
  *
@@ -207,7 +207,7 @@ const ROLES: readonly { name: string; slot: number; why: string }[] = [
  * El `id` sale de `CHAIN_ID` (entorno) y el RPC de `RPC_URL`: si no coinciden con la red real, viem
  * firma con otro `chainId` y la transacción se rechaza con "Transaction creation failed.".
  */
-// Red del proyecto: el Anvil global de vm-blockchain (o su espejo local en dev). El `id` se
+// Red del proyecto: el Anvil global en GCP Cloud Run (o su espejo local en dev). El `id` se
 // fuerza a `CHAIN_ID` y el RPC a `RPC_URL`.
 const baseChain = anvilChain;
 const activeChain = {
