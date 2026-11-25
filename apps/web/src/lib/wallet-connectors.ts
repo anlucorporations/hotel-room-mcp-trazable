@@ -97,7 +97,7 @@ export interface WalletConnectorLike {
 export const METAMASK_RDNS = "io.metamask";
 
 /** Ids de los conectores que **declara** el proyecto (no provienen del descubrimiento EIP-6963). */
-const DECLARED_IDS: readonly string[] = ["injected", "coinbaseWallet", "walletConnect"];
+const DECLARED_IDS: readonly string[] = ["injected", "coinbaseWalletSDK", "walletConnect"];
 
 /** ¿El conector es MetaMask? Se mira por id, por `rdns` y, como último recurso, por nombre. */
 export function isMetaMaskConnector(connector: WalletConnectorLike): boolean {
