@@ -47,7 +47,7 @@
  *
  * ── Red del proyecto (Besu de Codecrypto) ───────────────────────────────────────────────────────
  *
- *   RPC_URL=https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app CHAIN_ID=31337 \
+ *   RPC_URL=https://vm-blockchain.tailb951ba.ts.net CHAIN_ID=31337 \
  *   CONTRACT_ADDRESS=0x676f…d9C DATABASE_URL=postgres://… DEPLOYER_PRIVATE_KEY=0x… \
  *   pnpm --filter @hotel/contracts exec tsx scripts/inject-data.ts --dry-run
  *

@@ -138,7 +138,7 @@ Registro de cada ejecución: `.deploy-logs/planta-<fecha>.log` (ignorado por git
 
 ## Nueva inyección en producción `plataforma-txbarlovento` (2026-11-12)
 
-**Entorno**: cadena Anvil en GCP Cloud Run (`https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app`, chainId 31337),
+**Entorno**: cadena Anvil en GCP Cloud Run (`https://vm-blockchain.tailb951ba.ts.net`, chainId 31337),
 contrato `HotelNights` `0xC28A41F67436047D26bEa3C167eEd56A9cA80866` (bloque 112677), BD Cloud SQL `hotel-mcp-pg` (PostgreSQL 18,
 IP privada). Ejecución local desde `vm-dsh-dev`: RPC contra el servicio Anvil global de GCP y **BD por túnel IAP + Auth Proxy
 privado** montado temporalmente en `hotel-mcp-redis` (`--private-ip`, puerto 15432; IAP → localhost).
@@ -254,7 +254,7 @@ correo ya parcheado en código, pendiente de desplegar; la cola está vacía y t
 
 - Revisión del repositorio: estado git (solo `RepoComplemento/` sin seguir), monorepo, esquema de BD
   (`packages/shared/src/db/schema.sql`, ~60 tablas en 14 dominios) y contrato `HotelNights.sol`.
-- Verificación on-chain contra `https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app`:
+- Verificación on-chain contra `https://vm-blockchain.tailb951ba.ts.net`:
   chain-id 31337, bloque 6822, `paused()=false`, `treasury()` = acct0, `minListingPrice()` = 0,01 ETH,
   `burnBatchMax()` = 50, `ownerOf` de las 6 noches vivas coincide con la tabla de titulares.
 - Saldos de acct0–acct4 consultados: 100 ETH cada una (coincide). acct5–acct9 (0x2AeC…, 0xcE6E…, 0x4d84…,

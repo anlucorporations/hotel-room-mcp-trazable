@@ -64,7 +64,7 @@ const monitorEnvSchema = z.object({
   // ── Email de alerta (CU-16, docs/SRS.md §9, RF-09) ───────────────────────────────────────────
   SMTP_HOST: env.nonEmpty,
   SMTP_PORT: env.port.default(587),
-  SMTP_USER: env.nonEmpty,
+  SMTP_USER: emptyAsUndefined(env.nonEmpty).default(""), // opcional: vacío permitido en dev/demo
   SMTP_PASS: z.string().default(""),
   SMTP_FROM: env.emailWithDisplay,
   ALERT_EMAIL: env.email,
@@ -106,7 +106,16 @@ const monitorEnvSchema = z.object({
   PENDING_ALERT_MIN: z.coerce.number().int().positive().default(10),
   /** Reintentos acumulados de una firma (`maxRetryCount`) antes de alertar. */
   RETRY_ALERT_COUNT: z.coerce.number().int().positive().default(5),
+
+  // ── Puerto de escucha (Cloud Run inyecta PORT=8080) ────────
+  MONITOR_PORT: resolveMonitorPort(),
 });
+
+function resolveMonitorPort(): z.ZodDefault<z.ZodNumber> {
+  const portFromCloudRun = process.env.PORT ? Number(process.env.PORT) : undefined;
+  const defaultPort = Number.isInteger(portFromCloudRun) && portFromCloudRun > 0 ? portFromCloudRun : 8788;
+  return z.coerce.number().int().positive().default(defaultPort);
+}
 
 export type MonitorConfig = z.infer<typeof monitorEnvSchema>;
 

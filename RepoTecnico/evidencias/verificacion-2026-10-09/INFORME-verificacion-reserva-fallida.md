@@ -9,7 +9,7 @@
 
 ## 0. Caso concreto aportado por el usuario — la transacción **SE ASENTÓ**
 
-Datos aportados: tx `0xe281c5f13f73acb5e084a3d2cf26ba16a1e3f7903b20b2de31403cff8cc357fc` · wallet `0x7e42E367dEc8621F4b76B4340E41fc220aAC4eB8`. Consultados contra el **Anvil de producción** (`https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app`, chainId 31337) y el contrato `0xC66AB83418C20A65C3f8e83B3d11c8C3a6097b6F` (el `NEXT_PUBLIC_CONTRACT_ADDRESS` de la web).
+Datos aportados: tx `0xe281c5f13f73acb5e084a3d2cf26ba16a1e3f7903b20b2de31403cff8cc357fc` · wallet `0x7e42E367dEc8621F4b76B4340E41fc220aAC4eB8`. Consultados contra el **Anvil de producción** (`https://vm-blockchain.tailb951ba.ts.net`, chainId 31337) y el contrato `0xC66AB83418C20A65C3f8e83B3d11c8C3a6097b6F` (el `NEXT_PUBLIC_CONTRACT_ADDRESS` de la web).
 
 | Comprobación | Resultado |
 |---|---|

@@ -7,7 +7,7 @@
 La cadena del proyecto es **una sola**: el Anvil, **`chainId 31337`**. En desarrollo el RPC es el
 Anvil local (`http://127.0.0.1:8545`); en el despliegue txbarlovento el RPC es el Anvil global en
 GCP Cloud Run, servido directamente al navegador
-`https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app`. La red se distingue por la URL del
+`https://vm-blockchain.tailb951ba.ts.net`. La red se distingue por la URL del
 RPC, no por el `chainId` (`apps/web/src/config/chain.ts:83`–`:85`).
 
 | Campo | Valor |
@@ -15,7 +15,7 @@ RPC, no por el `chainId` (`apps/web/src/config/chain.ts:83`–`:85`).
 | Red a registrar en la cartera | Red personalizada «Anvil Hotel Marina del Sol» |
 | `chainId` | `31337` (`packages/shared/src/constants.ts:13`) |
 | RPC (desarrollo) | `http://127.0.0.1:8545` (`packages/shared/src/constants.ts:18`) |
-| RPC (despliegue txbarlovento) | `https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app` (Anvil global en GCP Cloud Run) |
+| RPC (despliegue txbarlovento) | `https://vm-blockchain.tailb951ba.ts.net` (Anvil global en GCP Cloud Run) |
 | Símbolo | `ETH` (18 decimales) |
 | Contrato HotelNights (despliegue vigente) | `0xC28A41F67436047D26bEa3C167eEd56A9cA80866` (`packages/shared/deployments/31337.json:2`) |
 | Faucet vigente | `0x25C1bdB4aeCfe75Dd5e80A62dd46d7146457b476` (`packages/shared/deployments/31337.json:7`) |
@@ -55,7 +55,7 @@ Si la cartera no conoce la red, el propio sitio la añade (ver «Cambio de red»
 | Campo de la cartera | Valor a introducir |
 |---|---|
 | Nombre de la red | `Anvil Hotel Marina del Sol` |
-| URL de RPC | `http://127.0.0.1:8545` (desarrollo) · `https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app` (despliegue) |
+| URL de RPC | `http://127.0.0.1:8545` (desarrollo) · `https://vm-blockchain.tailb951ba.ts.net` (despliegue) |
 | ID de cadena (Chain ID) | `31337` |
 | Símbolo de moneda | `ETH` |
 | URL del explorador | *(vacío: la red no tiene explorador)* |

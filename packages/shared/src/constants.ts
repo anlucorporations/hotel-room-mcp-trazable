@@ -6,7 +6,7 @@
  */
 
 // ── Red del proyecto (ADR-01/17, migración a txbarlovento 2026-11-16) ──────────
-// La red vigente es el **Anvil global en GCP Cloud Run** (https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app),
+// La red vigente es el **Anvil global en GCP Cloud Run** (https://vm-blockchain.tailb951ba.ts.net),
 // chainId **31337**, servido directamente (sin proxy en vm-blockchain). Los RPC y contratos concretos
 // se leen del registro de despliegue (`deployments/31337.json`). La red Besu de Codecrypto (81234) quedó retirada.
 export const CHAIN_ID = 31337 as const;

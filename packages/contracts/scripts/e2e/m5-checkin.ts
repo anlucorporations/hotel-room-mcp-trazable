@@ -46,9 +46,11 @@ import {
   NotificationQueueService,
   PmsAdapter,
   QR_REDOWNLOAD_DOMAIN,
-  QR_REDOWNLOAD_TYPES,
   ReceptionService,
   RedisTicketUseStore,
+  TICKET_AUTHORIZATION_TYPES,
+  TICKET_AUTHORIZATION_MOTIVO,
+  ticketAuthorizationMessage,
   anvilChain,
   closeDbPool,
   closeRedisClient,
@@ -305,17 +307,22 @@ async function main(): Promise<void> {
 
   // 2. Autorización EIP-712 del titular (la que exige /api/qr): firma real + consumo del nonce
   const nonce = `m5-${Date.now()}`;
+  const expiresAt = BigInt(Math.floor(Date.now() / 1000) + 120);
   const signingDomain = {
     ...QR_REDOWNLOAD_DOMAIN,
     chainId: anvilChain.id,
     verifyingContract: CONTRACT,
   };
-  const expiresAt = BigInt(Math.floor(Date.now() / 1000) + 120);
+  const message = ticketAuthorizationMessage({
+    tokenId: tokenQr,
+    nonce,
+    expiresAtSeconds: expiresAt,
+  });
   const signature = await ACCOUNTS.guest.signTypedData({
     domain: signingDomain,
-    types: QR_REDOWNLOAD_TYPES,
-    primaryType: "DownloadTicket",
-    message: { tokenId: tokenQr, nonce, expiresAt },
+    types: TICKET_AUTHORIZATION_TYPES,
+    primaryType: "TicketAuthorization",
+    message,
   });
   expect(
     await verifyEIP712TicketRequest(

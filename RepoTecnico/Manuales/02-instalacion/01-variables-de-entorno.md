@@ -24,7 +24,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 | Variable | Obligatoria | Ejemplo | Si falta |
 |---|---|---|---|
 | `CHAIN_ID` | **Sí** | `31337` | Arranque rechazado si no vale la red canónica (Anvil local **y** global; la Besu `81234` quedó retirada) |
-| `RPC_URL` | **Sí** | `http://127.0.0.1:8545` (dev) · `https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app` (despliegue) | Worker, MCP y la web (servidor) no pueden leer la cadena |
+| `RPC_URL` | **Sí** | `http://127.0.0.1:8545` (dev) · `https://vm-blockchain.tailb951ba.ts.net` (despliegue) | Worker, MCP y la web (servidor) no pueden leer la cadena |
 | `CONTRACT_ADDRESS` | **Sí** | `0x5fbdb2315678afecb367f032d93f642f64180aa3` | El worker y el MCP no saben qué contrato indexar/consultar |
 | `HOTEL_NFT_ADDRESS`, `HOTEL_MARKETPLACE_ADDRESS` | No — **retiradas** | — | Generación **legacy**: fuera del runtime (ADR-02) |
 | `RPC_FALLBACK_URL` | No — **retirada** | — | No hay *failover* multi-RPC (ADR-26) |
@@ -85,7 +85,7 @@ Sistema canónico **único**: contraseña + TOTP obligatorio + JWT de 15 min con
 | Variable | Obligatoria | Ejemplo | Si falta |
 |---|---|---|---|
 | `NEXT_PUBLIC_CHAIN_ID` | Sí en la práctica | `31337` | La wallet puede apuntar a otra red |
-| `NEXT_PUBLIC_RPC_URL` | Sí | `https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app` (despliegue) · `http://127.0.0.1:8545` (dev) | El navegador no lee la cadena |
+| `NEXT_PUBLIC_RPC_URL` | Sí | `https://vm-blockchain.tailb951ba.ts.net` (despliegue) · `http://127.0.0.1:8545` (dev) | El navegador no lee la cadena |
 | `NEXT_PUBLIC_CONTRACT_ADDRESS` | **Sí** | misma que `CONTRACT_ADDRESS` | El cliente firma contra una dirección por defecto del código: **no debe ocurrir** |
 | `NEXT_PUBLIC_DEPLOYMENT_BLOCK` | **Sí** | `112677` (registro vigente `31337.json`) | El escaneo de eventos empieza en un bloque equivocado |
 | `NEXT_PUBLIC_NETWORK` | No — **rango retirado** | vacío (Anvil; la opción `besu` ya no existe en el código desde `v4-txblv-6`) | Etiqueta de red en la interfaz |

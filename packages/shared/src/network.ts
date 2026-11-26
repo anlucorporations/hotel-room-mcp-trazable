@@ -11,7 +11,7 @@ import {
  * Configuración de red para viem/wagmi (ADR-17).
  *
  * La red del proyecto es el **Anvil global en GCP Cloud Run**
- * (https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app), chainId **31337**, servido directamente.
+ * (https://vm-blockchain.tailb951ba.ts.net), chainId **31337**, servido directamente.
  * En desarrollo/CI el RPC es un Anvil local sobre la misma cadena. La red de Besu de Codecrypto (81234)
  * quedó retirada: el proyecto se despliega siempre contra el Anvil global.
  *

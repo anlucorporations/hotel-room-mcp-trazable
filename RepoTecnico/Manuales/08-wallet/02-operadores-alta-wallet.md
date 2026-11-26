@@ -6,7 +6,7 @@
 
 La cadena del proyecto es el **Anvil, `chainId 31337`** (Anvil local en desarrollo; Anvil global en
 GCP Cloud Run en el despliegue,
-`https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app`):
+`https://vm-blockchain.tailb951ba.ts.net`):
 
 | Campo | Valor |
 |---|---|

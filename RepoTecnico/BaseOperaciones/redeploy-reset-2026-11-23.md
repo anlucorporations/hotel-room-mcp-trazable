@@ -2,7 +2,7 @@
 
 > **Proyecto**: `hotel-room-mcp-trazable` · **Entorno**: GCP `plataforma-txbarlovento` · **Fecha**: 2026-11-23
 > **Objetivo**: redesplegar todas las aplicaciones (web, worker, mcp, monitor) contra el **Anvil global en GCP Cloud Run**
-> (`https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app`, chainId 31337) y **borrar todos los registros de la base de datos** (off-chain),
+> (`https://vm-blockchain.tailb951ba.ts.net`, chainId 31337) y **borrar todos los registros de la base de datos** (off-chain),
 > dejando la plataforma en estado inicial para un nuevo recorrido de casos de uso.
 
 ---
@@ -37,10 +37,10 @@ export GCP_IMAGE_TAG=redeploy-2026-11-23
 Comprobar que el Anvil global responde:
 
 ```bash
-cast chain-id --rpc-url https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app
+cast chain-id --rpc-url https://vm-blockchain.tailb951ba.ts.net
 # Debe devolver 31337 (0x7a69)
 
-cast block-number --rpc-url https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app
+cast block-number --rpc-url https://vm-blockchain.tailb951ba.ts.net
 # Debe devolver el bloque actual (cabeza de cadena)
 ```
 
@@ -53,7 +53,7 @@ bash infra/gcp/f8-build-images.sh --execute --tag=v4-txblv-14 --only=web,worker,
 ```
 
 Esto inyecta en el bundle de la web:
-- `NEXT_PUBLIC_RPC_URL=https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app`
+- `NEXT_PUBLIC_RPC_URL=https://vm-blockchain.tailb951ba.ts.net`
 - `NEXT_PUBLIC_CHAIN_ID=31337`
 - `NEXT_PUBLIC_CONTRACT_ADDRESS` (desde `deployments/31337.json`)
 - `NEXT_PUBLIC_DEPLOYMENT_BLOCK` (desde `deployments/31337.json`)
@@ -67,13 +67,13 @@ bash infra/gcp/70-deploy-apps.sh --execute --only=web,worker,mcp
 ```
 
 El despliegue configura:
-- `RPC_URL=https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app` (Anvil global GCP, sin proxy en `vm-blockchain`)
+- `RPC_URL=https://vm-blockchain.tailb951ba.ts.net` (Anvil global GCP, sin proxy en `vm-blockchain`)
 - `CHAIN_ID=31337`
 - `CONTRACT_ADDRESS` desde el registro de despliegue
 - Secretos de Secret Manager (`DATABASE_URL`, `REDIS_URL`, `AES_SECRET_KEY`, `JWT_SECRET`, etc.)
 - `MINTER_RELAYER_PRIVATE_KEY`, `RECEPTION_WALLET_PRIVATE_KEY`, `BURNER_WALLET_PRIVATE_KEY`, `RELAYER_WALLET_PRIVATE_KEY`
 
-**Nota**: el servicio `hotel-anvil-proxy` (proxy sobre `vm-blockchain`) **ya no se usa**. Tanto el navegador como los servicios de Cloud Run se conectan directamente a `https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app`.
+**Nota**: el servicio `hotel-anvil-proxy` (proxy sobre `vm-blockchain`) **ya no se usa**. Tanto el navegador como los servicios de Cloud Run se conectan directamente a `https://vm-blockchain.tailb951ba.ts.net`.
 
 ---
 
@@ -84,7 +84,7 @@ El script `reset-all.ts` vacía **todas las tablas operativas** excepto los cat�
 ### Ejecución (modo seco primero)
 
 ```bash
-RPC_URL=https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app \
+RPC_URL=https://vm-blockchain.tailb951ba.ts.net \
 CONTRACT_ADDRESS=0x3829e9ca6a17E3530233FF376F5DF3B1261373FC \
 DATABASE_URL=postgresql://... \
 AES_SECRET_KEY=... \
@@ -94,7 +94,7 @@ node --import tsx packages/shared/scripts/reset-all.ts
 ### Ejecución real (borra todo)
 
 ```bash
-RPC_URL=https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app \
+RPC_URL=https://vm-blockchain.tailb951ba.ts.net \
 CONTRACT_ADDRESS=0x3829e9ca6a17E3530233FF376F5DF3B1261373FC \
 DATABASE_URL=postgresql://... \
 AES_SECRET_KEY=... \
@@ -138,7 +138,7 @@ Tras el borrado, volver a crear las 50 habitaciones y registrarlas en el contrat
 pnpm --filter @hotel/shared exec tsx ../../scripts/planta.ts --apply --yes
 
 # 2. Registrar on-chain e inyectar datos (registerRoom + mint de noches de demo)
-RPC_URL=https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app \
+RPC_URL=https://vm-blockchain.tailb951ba.ts.net \
 CHAIN_ID=31337 \
 CONTRACT_ADDRESS=0x3829e9ca6a17E3530233FF376F5DF3B1261373FC \
 DATABASE_URL=postgresql://... \
@@ -184,8 +184,8 @@ curl https://hotel-mcp-worker-173076294289.europe-west1.run.app/health
 curl https://hotel-mcp-mcp-173076294289.europe-west1.run.app/health
 
 # Cadena
-cast chain-id --rpc-url https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app
-cast block-number --rpc-url https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app
+cast chain-id --rpc-url https://vm-blockchain.tailb951ba.ts.net
+cast block-number --rpc-url https://vm-blockchain.tailb951ba.ts.net
 
 # BD: conteo de tablas clave (tras reset-all, sin re-siembra)
 # rooms = 0, nfts = 0, sale_events = 0, reservations = 0, admin_users = 2 (o 0 si se hizo borrado absoluto)

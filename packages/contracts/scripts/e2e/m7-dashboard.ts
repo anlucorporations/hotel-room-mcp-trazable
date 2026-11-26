@@ -474,7 +474,11 @@ async function main(): Promise<void> {
     );
     await store.setLastBlock(deploymentBlock);
   }
-  await processor.catchUp(head);
+  // Leer eventos de la cadena y aplicarlos al store (reemplaza catchUp que ya no existe en
+  // AggregateProcessor tras ADR-34: el indexador único es el listener; aquí leemos directamente)
+  const chainEvents = await chainSource.getDomainLogs(BigInt(deploymentBlock), head);
+  await processor.apply(chainEvents);
+  await store.setLastBlock(Number(head));
 
   // Relleno de fechas del histórico anterior a M7 (H6): recupera la fecha de su bloque.
   const backfill = await processor.backfillTimestamps();

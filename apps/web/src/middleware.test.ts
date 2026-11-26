@@ -17,13 +17,13 @@ describe('Edge Middleware & Seguridad Perimetral (Fase 2: WAF Cloudflare)', () =
 
   it('permite en connect-src el RPC del despliegue, derivado del entorno (2026-10-05)', () => {
     const previous = process.env.NEXT_PUBLIC_RPC_URL;
-    process.env.NEXT_PUBLIC_RPC_URL = 'https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app';
+    process.env.NEXT_PUBLIC_RPC_URL = 'https://vm-blockchain.tailb951ba.ts.net';
     try {
       const res = middleware(new NextRequest('http://localhost:3000/catalogo'));
       const csp = res.headers.get('Content-Security-Policy') ?? '';
       // Sin esto el navegador rechazaba la conexión y el frontend se quedaba sin leer la cadena.
-      expect(csp).toContain('https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app');
-      expect(csp).toContain('wss://mcc-foundry-anvil-slzlptbcla-ew.a.run.app');
+      expect(csp).toContain('https://vm-blockchain.tailb951ba.ts.net');
+      expect(csp).toContain('wss://vm-blockchain.tailb951ba.ts.net');
     } finally {
       if (previous === undefined) delete process.env.NEXT_PUBLIC_RPC_URL;
       else process.env.NEXT_PUBLIC_RPC_URL = previous;

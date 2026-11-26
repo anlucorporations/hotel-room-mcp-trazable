@@ -39,17 +39,17 @@ afterEach(() => {
 describe("config/chain · Anvil 31337 del Anvil global por defecto", () => {
   it("con RPC remoto del proyecto (Anvil) la cadena activa es la red vigente", async () => {
     setEnv({
-      NEXT_PUBLIC_RPC_URL: "https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app",
+      NEXT_PUBLIC_RPC_URL: "https://vm-blockchain.tailb951ba.ts.net",
       NEXT_PUBLIC_CHAIN_ID: "31337",
     });
 
     const { activeChain, isLocalRpc } = await loadChain();
 
-    expect(isLocalRpc("https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app")).toBe(false);
+    expect(isLocalRpc("https://vm-blockchain.tailb951ba.ts.net")).toBe(false);
     expect(activeChain.id).toBe(31337);
     expect(activeChain.name).toBe("Anvil Hotel Marina del Sol");
     expect(activeChain.rpcUrls.default.http[0]).toBe(
-      "https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app",
+      "https://vm-blockchain.tailb951ba.ts.net",
     );
   });
 

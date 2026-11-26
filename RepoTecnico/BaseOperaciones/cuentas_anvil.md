@@ -75,11 +75,11 @@ para el proyecto son las **4 primeras** (cuentas internas / hot-wallets):
 Comandos usados:
 
 ```bash
-cast chain-id --rpc-url https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app        # → 31337
-cast rpc eth_accounts --rpc-url https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app
-cast balance <cuenta> --ether --rpc-url https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app
-cast nonce  <cuenta> --rpc-url https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app
-cast code 0x3829e9ca6a17E3530233FF376F5DF3B1261373FC --rpc-url https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app  # → código desplegado
+cast chain-id --rpc-url https://vm-blockchain.tailb951ba.ts.net        # → 31337
+cast rpc eth_accounts --rpc-url https://vm-blockchain.tailb951ba.ts.net
+cast balance <cuenta> --ether --rpc-url https://vm-blockchain.tailb951ba.ts.net
+cast nonce  <cuenta> --rpc-url https://vm-blockchain.tailb951ba.ts.net
+cast code 0x3829e9ca6a17E3530233FF376F5DF3B1261373FC --rpc-url https://vm-blockchain.tailb951ba.ts.net  # → código desplegado
 ```
 
 ## 2. Mapa teórico de cuentas internas (según documentación vigente)

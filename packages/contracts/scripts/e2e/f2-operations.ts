@@ -87,7 +87,12 @@ const domain = operationsDomain(chainId, address);
 const entityUuid = "3f2504e0-4f89-11d3-9a0c-0305e82c3301";
 const payload = { roomNumber: 101, reason: "f2-e2e", until: null };
 const nonce = deriveActionNonce(`f2-e2e-${Date.now()}`);
-const deadline = BigInt(Math.floor(Date.now() / 1000) + 3600);
+// El `deadline` se calcula desde el `block.timestamp` de la cadena (hora de la verdad),
+// no desde `Date.now()` (reloj de la máquina). En el Anvil global el reloj de la cadena
+// está muy por delante del de la máquina, así que un `deadline` basado en `Date.now()`
+// ya estaría expirado cuando el contrato evalúa `block.timestamp > deadline`.
+const latestBlock = await publicClient.getBlock({ blockTag: "latest" });
+const deadline = Number(latestBlock.timestamp) + 3600; // +1 h desde la hora de la cadena
 const entityId = entityIdOf("ROOM_BLOCK", entityUuid);
 const payloadHash = payloadHashOf("ROOM_BLOCK", payload);
 const message = {

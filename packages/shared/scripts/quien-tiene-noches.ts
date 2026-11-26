@@ -1,7 +1,7 @@
 /** Sondeo (solo lectura): qué direcciones poseen noches hoy en el Anvil desplegado. */
 import { createPublicClient, http, parseAbiItem, getAddress } from "viem";
 
-const RPC = process.env.RPC_URL ?? "https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app";
+const RPC = process.env.RPC_URL ?? "https://vm-blockchain.tailb951ba.ts.net";
 const ADDRESS = (process.env.CONTRACT_ADDRESS ?? "0xc66ab83418c20a65c3f8e83b3d11c8c3a6097b6f") as `0x${string}`;
 const client = createPublicClient({ transport: http(RPC) });
 const SALE = parseAbiItem("event Sale(uint256 indexed tokenId, address indexed seller, address indexed buyer, uint256 price, uint8 saleType)");

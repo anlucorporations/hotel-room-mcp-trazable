@@ -2,7 +2,7 @@
 
 > **Fase**: F8 · *riesgo muy alto* · **corte único** (D-24) · **parcialmente adelantado**
 > **Decisiones**: D-3, D-4, D-10, D-11, D-13, D-14, D-15, D-16, D-17, D-24
-> **Proyecto GCP**: `hotel-mcp` · **Anvil global**: `https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app` (chainId 31337)
+> **Proyecto GCP**: `hotel-mcp` · **Anvil global**: `https://vm-blockchain.tailb951ba.ts.net` (chainId 31337)
 > Fecha de este runbook: 2026-09-27
 
 ---
@@ -104,7 +104,7 @@ gcloud sql backups create --instance=hotel-mcp-pg --project=hotel-mcp \
 ```bash
 export PATH="$HOME/.foundry/bin:$PATH"
 cd packages/contracts
-RPC_URL=https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app \
+RPC_URL=https://vm-blockchain.tailb951ba.ts.net \
 DEPLOYER_PRIVATE_KEY=0xac0974... \
 DEPLOY_FAUCET=true FAUCET_FUND_WEI=... \
   forge script script/Deploy.s.sol:Deploy --rpc-url "$RPC_URL" --broadcast --slow
@@ -124,7 +124,7 @@ node --env-file=../../.env --import tsx packages/shared/scripts/reset-index.ts -
 ### Fase D — Sembrar habitaciones y registrar on-chain (D-3/D-13/D-14)
 
 ```bash
-RPC_URL=https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app CHAIN_ID=31337 \
+RPC_URL=https://vm-blockchain.tailb951ba.ts.net CHAIN_ID=31337 \
 CONTRACT_ADDRESS=<nueva dirección> \
   pnpm --filter @hotel/contracts inject:data -- --skip-db    # rooms desde el maestro + registerRoom
 # o bien, con la BD del entorno:  pnpm --filter @hotel/contracts inject:data

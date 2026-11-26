@@ -90,7 +90,7 @@ export class ViemChainSource implements ChainSource {
   constructor(options: ViemChainSourceOptions) {
     this.client = createPublicClient({
       chain: options.chain,
-      transport: http(options.rpcUrl),
+      transport: http(options.rpcUrl, { timeout: 10_000 }),
     });
     this.contractAddress = options.contractAddress;
   }

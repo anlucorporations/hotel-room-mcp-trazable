@@ -15,7 +15,7 @@ vigila. Todos los componentes consumen **servicios globales compartidos**:
 
 | Servicio global | Dónde | Identificador |
 |---|---|---|
-| **Anvil (Foundry)** | Ya existente en el proyecto `mcc-ecommerce` | `https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app` — chainId **31337** |
+| **Anvil (Foundry)** | Ya existente en el proyecto `mcc-ecommerce` | `https://vm-blockchain.tailb951ba.ts.net` — chainId **31337** |
 | **PostgreSQL** | Cloud SQL del proyecto | `hotel-mcp-pg` — IP privada `10.104.0.3`, base `hotel_nft` |
 | **Redis** | VM privada nueva | `hotel-mcp-redis` — `10.10.0.10:6379` |
 
@@ -240,7 +240,7 @@ bash infra/gcp/bootstrap.sh
 #    (ver §3.3; el script 40 crea la red, no la VM de Redis)
 
 # 3) Contratos en el Anvil global
-RPC_URL=https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app \
+RPC_URL=https://vm-blockchain.tailb951ba.ts.net \
 DEPLOYER_PRIVATE_KEY=0xac0974... \
   forge script script/Deploy.s.sol:Deploy --rpc-url "$RPC_URL" --broadcast --slow
 
@@ -1478,7 +1478,7 @@ devolvían **201**), así que el fallo tenía que estar en el navegador. Se veri
 (Playwright)** contra producción y apareció el defecto, repetido en todas las páginas:
 
 ```
-Connecting to 'https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app/' violates the following
+Connecting to 'https://vm-blockchain.tailb951ba.ts.net/' violates the following
 Content Security Policy directive: "connect-src 'self' https://*.alchemy.com https://*.infura.io …"
 Fetch API cannot load … Refused to connect because it violates the document's Content Security Policy.
 ```

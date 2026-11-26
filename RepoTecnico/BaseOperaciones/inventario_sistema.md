@@ -203,7 +203,7 @@ cast call 0x3829e9ca6a17E3530233FF376F5DF3B1261373FC \
   "hasRole(bytes32,address)(bool)" \
   0x0000000000000000000000000000000000000000000000000000000000000000 \
   0x9423e32e170E36dD5B33819629fB33bdaAA15cEF \
-  --rpc-url https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app
+  --rpc-url https://vm-blockchain.tailb951ba.ts.net
 
 # Estado público de la aplicación
 curl -s https://hotel-mcp-web-szrmcf2hja-ew.a.run.app/health/ready | jq

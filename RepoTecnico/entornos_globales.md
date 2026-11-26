@@ -13,7 +13,7 @@
 
 | Servicio | Dirección pública (navegador) | Dirección interna (servidores / VPC) |
 |---|---|---|
-| RPC EVM (Anvil, chainId **31337**) | `https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app` (GCP Cloud Run) | `https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app` (GCP Cloud Run, VPC) |
+| RPC EVM (Anvil, chainId **31337**) | `https://vm-blockchain.tailb951ba.ts.net` (GCP Cloud Run) | `https://vm-blockchain.tailb951ba.ts.net` (GCP Cloud Run, VPC) |
 | Gateway LLM OpenCode | — (solo tailnet) | `http://100.125.94.21:4090` (`LLM_GATEWAY_URL`) |
 | PostgreSQL global | — (solo tailnet/VPC) | `100.89.28.1:5432` (ver nota de BD abajo) |
 | DSH / Coolify / pgAdmin | `https://vm-dsh-dev…` / `https://vm-preview…` / `https://vm-databases…` | no usados por la aplicación |

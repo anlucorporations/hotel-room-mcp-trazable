@@ -42,7 +42,7 @@ REGISTRY="${GCP_REGION}-docker.pkg.dev/${GCP_PROJECT_ID}/${GCP_AR_REPO}"
 # El bundle del cliente necesita la URL PÚBLICA del servicio Anvil global (el navegador no está en la VPC);
 # los servidores usan `GCP_CHAIN_RPC_URL` (misma URL, GCP Cloud Run).
 CHAIN_ID="${GCP_CHAIN_ID:-${GCP_ANVIL_CHAIN_ID:-31337}}"
-CHAIN_URL="${GCP_PUBLIC_RPC_URL:-${GCP_CHAIN_RPC_URL:-https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app}}"
+CHAIN_URL="${GCP_PUBLIC_RPC_URL:-${GCP_CHAIN_RPC_URL:-https://vm-blockchain.tailb951ba.ts.net}}"
 DEP_FILE="$REPO_ROOT/packages/shared/deployments/${CHAIN_ID}.json"
 
 if [[ ! -f "$DEP_FILE" ]]; then

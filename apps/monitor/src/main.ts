@@ -1,4 +1,5 @@
 import { fileURLToPath } from "node:url";
+import { createServer } from "node:http";
 import { EmailAlerter } from "./alerter";
 import { startChainMonitor } from "./chain-monitor";
 import { loadMonitorConfig } from "./config";
@@ -71,6 +72,24 @@ async function main(): Promise<void> {
     },
     "monitor activo · sondeando /health → alerta por email",
   );
+
+  // Servidor HTTP para Cloud Run: responde /health en el puerto inyectado por PORT.
+  const httpServer = createServer((req, res) => {
+    const path = new URL(req.url ?? "/", "http://localhost").pathname;
+    if (req.method === "GET" && path === "/health") {
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end(JSON.stringify({ status: "ok", component: "monitor" }));
+      return;
+    }
+    res.writeHead(404, { "content-type": "application/json" });
+    res.end(JSON.stringify({ error: "NOT_FOUND" }));
+  });
+  await new Promise<void>((resolve) => {
+    httpServer.listen({ port: config.MONITOR_PORT, host: "0.0.0.0" }, () => {
+      logger.info({ port: config.MONITOR_PORT }, "servidor HTTP del monitor escuchando");
+      resolve();
+    });
+  });
 
   await core.start(controller.signal);
 }

@@ -2360,7 +2360,7 @@ defecto de plantilla, y queda declarada abajo.
 precio on-chain** (`priceOf`/`listingOf`) del contrato. Es el mecanismo de seguridad ADR-11: sin
 lectura no se firma. La causa NO es el RPC ni la red: `/health/ready` responde `READY`
 (postgres/redis/polygonRPC `UP`), el worker marca `lag 0`, y las lecturas `priceOf` contra el Anvil
-de producción (`https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app`, chainId 31337, contrato
+de producción (`https://vm-blockchain.tailb951ba.ts.net`, chainId 31337, contrato
 `0xc66a…7b6F`, v12) responden con normalidad desde esta máquina.
 
 **Causa raíz medida (dos defectos reales, ambos de coherencia catálogo ↔ cadena):**

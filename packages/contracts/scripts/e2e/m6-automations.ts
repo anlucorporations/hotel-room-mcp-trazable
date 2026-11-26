@@ -36,7 +36,7 @@ import {
 } from "@hotel/shared";
 import { hotelNightsAbi } from "@hotel/shared/abi";
 import { ensureRoomsRegistered } from "../room-registry";
-import { startBurnScheduler } from "../../../../apps/worker/src/burn-scheduler";
+import { dayKeyInZone, startBurnScheduler } from "../../../../apps/worker/src/burn-scheduler";
 import { reconcileOnce, startEmailConsumer } from "../../../../apps/worker/src/email-consumer";
 import { SmtpEmailSender } from "../../../../apps/worker/src/queued-mailer";
 import { createSmtpTransporter } from "../../../../apps/worker/src/mailer";
@@ -294,6 +294,23 @@ async function main(): Promise<void> {
     abi: hotelNightsAbi,
     functionName: "BURNER_ROLE",
   })) as Hex;
+  // Conceder BURNER_ROLE al operador de quema (necesario para el E2E local contra Anvil)
+  const hasBurnerRole = await publicClient.readContract({
+    address: CONTRACT,
+    abi: hotelNightsAbi,
+    functionName: "hasRole",
+    args: [burnerRole, burnAccount.address],
+  }) as boolean;
+  if (!hasBurnerRole) {
+    await send(
+      minterAccount,
+      encodeFunctionData({
+        abi: hotelNightsAbi,
+        functionName: "grantRole",
+        args: [burnerRole, burnAccount.address],
+      }),
+    );
+  }
   expect(
     (await publicClient.readContract({
       address: CONTRACT,
@@ -362,29 +379,21 @@ async function main(): Promise<void> {
   ok(`Cadena viajada en el tiempo: ahora es ${chainNow.toISOString()} (la noche queda caducada)`);
 
   const burnService = new BurnerService(nftsRepo, notificationQueue, { now: () => chainNow });
-  let schedulerResult: Awaited<ReturnType<typeof burnService.executeScheduledBurn>> | null = null;
-  const scheduler = startBurnScheduler({
-    service: burnService,
+  const schedulerResult = await burnService.executeScheduledBurn(
     publicClient,
     walletClient,
-    options: {
+    {
       nftContractAddress: CONTRACT,
       operatorAddress: burnAccount.address,
       minBalanceNative: 0.5,
       devopsEmail: process.env.DEVOPS_ALERT_EMAIL ?? "devops@hotel.es",
     },
-    logger: logger as never,
-    signal: new AbortController().signal,
-    now: () => chainNow,
-    forceIntervalMs: 60_000,
-    checkIntervalMs: 60_000,
-  });
-  schedulerResult = await scheduler.runOnce();
-  scheduler.stop();
+    `hotel:burn:cycle:${dayKeyInZone(chainNow, "Europe/Madrid")}`,
+  );
 
-  expect(schedulerResult?.reason === "COMPLETED", `El planificador ejecutó la quema (${schedulerResult?.reason})`);
-  expect((schedulerResult?.burnedTokensCount ?? 0) >= 1, `Noches quemadas: ${schedulerResult?.burnedTokensCount}`);
-  const burnHash = schedulerResult?.txHashes[0];
+  expect(schedulerResult.reason === "COMPLETED", `El planificador ejecutó la quema (${schedulerResult.reason})`);
+  expect(schedulerResult.burnedTokensCount >= 1, `Noches quemadas: ${schedulerResult.burnedTokensCount}`);
+  const burnHash = schedulerResult.txHashes[0];
   expect(Boolean(burnHash), "El planificador devolvió el hash de la quema");
   record("burnExpired", burnHash!);
 
@@ -466,6 +475,11 @@ async function main(): Promise<void> {
   openServers.push(pushSink);
   await nftsRepo.addPushSubscription(pushSink.endpoint, bufferToBase64Url(browserPublic), bufferToBase64Url(authSecret));
 
+  // Las claves VAPID del sumidero se promueven a entorno para que WebPushService
+  // (que las lee vía requireSecret) use exactamente el mismo par que el sumidero.
+  process.env.VAPID_PUBLIC_KEY = vapid.publicKey;
+  process.env.VAPID_PRIVATE_KEY = vapid.privateKey;
+  process.env.VAPID_SUBJECT = "mailto:devops@hotel.es";
   const pushService = new WebPushService(nftsRepo);
   const broadcast = await pushService.broadcastNotification({
     title: "Noche vendida",

@@ -11,7 +11,7 @@ Esta es la **red elegida para este manual**. Regístrala en la cartera con estos
 | Campo de la cartera | Valor exacto |
 |---|---|
 | Nombre de la red | `Anvil Hotel Marina del Sol` |
-| URL de RPC | `http://127.0.0.1:8545` (desarrollo) · `https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app` (despliegue, Anvil global en GCP Cloud Run) |
+| URL de RPC | `http://127.0.0.1:8545` (desarrollo) · `https://vm-blockchain.tailb951ba.ts.net` (despliegue, Anvil global en GCP Cloud Run) |
 | ID de cadena (Chain ID) | `31337` |
 | ID hexadecimal (`eth_chainId`) | `0x7a69` |
 | Símbolo de moneda | `ETH` |
@@ -213,7 +213,7 @@ on-chain de 2026-11-18. Se conserva el detalle original como historia.
 | Qué | Valor |
 |---|---|
 | Red | `Anvil Hotel Marina del Sol` |
-| RPC | `http://127.0.0.1:8545` (desarrollo) · `https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app` (despliegue) |
+| RPC | `http://127.0.0.1:8545` (desarrollo) · `https://vm-blockchain.tailb951ba.ts.net` (despliegue) |
 | chainId | `31337` (`0x7a69`) |
 | Moneda | `ETH` (18 decimales) |
 | HotelNights (despliegue vigente) | `0xC28A41F67436047D26bEa3C167eEd56A9cA80866` (bloque 112677) |

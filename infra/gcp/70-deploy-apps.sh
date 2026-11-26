@@ -7,7 +7,7 @@
 #
 # Servicios globales consumidos:
 #   - Red:      **Anvil global en GCP Cloud Run**, chainId 31337; RPC
-#               https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app (servidor y navegador,
+#               https://vm-blockchain.tailb951ba.ts.net (servidor y navegador,
 #               sin proxy en vm-blockchain).
 #   - Postgres: Cloud SQL hotel-mcp-pg (IP privada)
 #   - Redis:    VM hotel-mcp-redis (10.10.0.10)
@@ -37,7 +37,7 @@ if [[ "$CANARY" == "1" ]]; then CANARY_FLAGS="--no-traffic --tag=canary"; fi
 should() { [[ ",${ONLY}," == *",$1,"* ]]; }
 
 # Red del proyecto: Anvil global en GCP Cloud Run (chainId 31337). `GCP_ANVIL_*` se mantiene como alias heredado.
-CHAIN_URL="${GCP_CHAIN_RPC_URL:-${GCP_ANVIL_URL:-https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app}}"
+CHAIN_URL="${GCP_CHAIN_RPC_URL:-${GCP_ANVIL_URL:-https://vm-blockchain.tailb951ba.ts.net}}"
 CHAIN_ID="${GCP_CHAIN_ID:-${GCP_ANVIL_CHAIN_ID:-31337}}"
 IMAGE_TAG="${GCP_IMAGE_TAG:-v1}"
 REGISTRY="${GCP_REGION}-docker.pkg.dev/${GCP_PROJECT_ID}/hotel-mcp"

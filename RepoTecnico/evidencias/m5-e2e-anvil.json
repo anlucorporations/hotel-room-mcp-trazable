@@ -1,29 +1,29 @@
 {
   "hito": "M5",
   "premisa": "check-in con markCheckedIn on-chain, resguardo de un solo uso y contingencia sin PII",
-  "fecha": "2026-09-23T18:29:31.898Z",
+  "fecha": "2026-11-26T19:40:51.542Z",
   "red": {
-    "chainId": 81234,
-    "rpc": "http://127.0.0.1:8545",
+    "chainId": 31337,
+    "rpc": "https://vm-blockchain.tailb951ba.ts.net",
     "contrato": "0x5FbDB2315678afecb367f032d93F642f64180aa3"
   },
   "transacciones": {
-    "mint_105": "0x0434b44b4db167dc836d2de752c3564af2012ece8efd59eba47eb0c29e41c56b",
-    "buy_105": "0xd096ebbe0106f3a4b5d9e9828eba2f96b8cddc3c0b13bf35839242cfe804b663",
-    "markCheckedIn_onChain": "0xfe74fa20293da65f4e8ee87c73ff52c495202fcca60233cbd9c3f2be802dd567",
-    "mint_106": "0x1b4c62b2cc2047307be59e72d1a323fbb207015cba901d36027a8c888bc0ec1b",
-    "buy_106": "0x3e3189cfcc0dddc177b6b55854a5e3a2f79fef5f00886fc0da9f707ac7efdf07",
-    "markCheckedIn_contingency": "0xb836eace179d7562185fb952e99703253caeff6038f40eb935d8d56881de453e"
+    "mint_105": "0xb89d2b7c71565ebc5652b1b3b694cbc656695500440e24a574e502cebd21ff79",
+    "buy_105": "0xea5aa0c8de217917f557e0ccf55972c8f0a8136c4c1d1391674f67832f26cd5f",
+    "markCheckedIn_onChain": "0x599aafb34b3438424f7d8477b0e0f82e21404b5feb7007c4849402e3ebeeffa9",
+    "mint_106": "0x1f45caca99e5c96ae463f0107a12a5dec443eb4253d13b41efe226592962b332",
+    "buy_106": "0xba05c6ce4ba00920c77fa9ea0571e9bc8db91f777e1f1565ca08f0cb53417c56",
+    "markCheckedIn_contingency": "0xcae68e0bb44b4f26288e66001149b9ee054e97f9978b554fa51ebc44b3eadd56"
   },
   "comprobaciones": [
     "La cadena responde y es la esperada",
     "El contrato canónico tiene código desplegado",
     "Recepción NO es administradora (solo RECEPTION_ROLE): separación de funciones",
-    "La noche 10520271003 es del huésped tras la compra primaria",
+    "La noche 10520261226 es del huésped tras la compra primaria",
     "La firma EIP-712 del titular valida (es lo que exige el pase)",
     "El nonce de la autorización se consume una vez (Redis real)",
     "Reutilizar el mismo nonce se rechaza (replay)",
-    "Check-in completado con ancla on-chain (19 ms)",
+    "Check-in completado con ancla on-chain (112 ms)",
     "El ancla on-chain se difundió en el mismo flujo",
     "El recibo del ancla confirma la transacción",
     "La cadena marca la noche como consumida (isCheckedIn)",
@@ -53,14 +53,14 @@
   "resultado": "COMPLETO",
   "noches": {
     "qr": {
-      "tokenId": "10520271003",
+      "tokenId": "10520261226",
       "room": "105",
-      "date": "2027-10-03"
+      "date": "2026-12-26"
     },
     "contingencia": {
-      "tokenId": "10620271001",
+      "tokenId": "10620261226",
       "room": "106",
-      "date": "2027-10-01"
+      "date": "2026-12-26"
     }
   },
   "precioPrimarioWei": "110000000000000000"

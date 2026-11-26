@@ -4,7 +4,7 @@
  */
 import { createPublicClient, http, parseAbi } from "viem";
 
-const RPC = process.env.RPC_URL ?? "https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app";
+const RPC = process.env.RPC_URL ?? "https://vm-blockchain.tailb951ba.ts.net";
 const ADDRESS = (process.env.CONTRACT_ADDRESS ?? "0xc66ab83418c20a65c3f8e83b3d11c8c3a6097b6f") as `0x${string}`;
 
 const abi = parseAbi([

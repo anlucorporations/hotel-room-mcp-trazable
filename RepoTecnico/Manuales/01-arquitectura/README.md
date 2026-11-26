@@ -2,7 +2,7 @@
 
 > **Fuente**: [`docs/SRS.md`](../../../docs/SRS.md) §2 (arquitectura), §3 (contrato), §4 (interfaces),
 > [`docs/adr/README.md`](../../../docs/adr/README.md) (decisiones normativas).
-> **Red canónica**: Anvil **global en GCP Cloud Run** (https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app),
+> **Red canónica**: Anvil **global en GCP Cloud Run** (https://vm-blockchain.tailb951ba.ts.net),
 > `chainId 31337`; el navegador y los servidores de Cloud Run alcanzan ese servicio directamente.
 > **No hay proxy TCP en `vm-blockchain` ni Tailscale Funnel en la ruta de RPC.** En desarrollo local se usa
 > un Anvil propio con la misma cadena `31337` (registro vigente

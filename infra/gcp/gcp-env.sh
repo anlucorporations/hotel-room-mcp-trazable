@@ -43,12 +43,12 @@ export GCP_LOCAL_SECRETS_DIR="${GCP_LOCAL_SECRETS_DIR:-$HOME/.config/hotel-mcp}"
 # Red del proyecto: **Anvil global en GCP Cloud Run** (chainId 31337)
 # ---------------------------------------------------------------------------
 # El proyecto usa el servicio Anvil global desplegado en GCP Cloud Run
-# (https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app) en lugar de un proxy sobre la VM
+# (https://vm-blockchain.tailb951ba.ts.net) en lugar de un proxy sobre la VM
 # `vm-blockchain`. Tanto los servidores de Cloud Run (VPC) como el navegador del cliente
 # apuntan directamente a ese servicio; no hay proxy TCP en `vm-blockchain` ni Tailscale Funnel.
 # Elegir la cadena es cambiar estas variables.
-export GCP_CHAIN_RPC_URL="${GCP_CHAIN_RPC_URL:-https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app}"  # servidor (VPC)
-export GCP_PUBLIC_RPC_URL="${GCP_PUBLIC_RPC_URL:-https://mcc-foundry-anvil-slzlptbcla-ew.a.run.app}"  # navegador (build web)
+export GCP_CHAIN_RPC_URL="${GCP_CHAIN_RPC_URL:-https://vm-blockchain.tailb951ba.ts.net}"  # servidor (VPC)
+export GCP_PUBLIC_RPC_URL="${GCP_PUBLIC_RPC_URL:-https://vm-blockchain.tailb951ba.ts.net}"  # navegador (build web)
 # URL pública de la web (metadata Open Graph/Twitter). Se inyecta en el BUILD de la imagen.
 export GCP_WEB_URL="${GCP_WEB_URL:-https://hotel-mcp-web-173076294289.europe-west1.run.app}"
 

@@ -1,10 +1,10 @@
 {
   "hito": "M4",
   "premisa": "compra primaria y reventa operativas con el calldata verificado y firmado (D-07)",
-  "fecha": "2026-09-23T18:34:35.201Z",
+  "fecha": "2026-11-26T19:39:17.931Z",
   "red": {
-    "chainId": 81234,
-    "rpc": "http://127.0.0.1:8545",
+    "chainId": 31337,
+    "rpc": "https://vm-blockchain.tailb951ba.ts.net",
     "contrato": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
     "treasury": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
   },
@@ -12,24 +12,24 @@
     "room": "102",
     "mintPriceWei": "100000000000000000",
     "resalePriceWei": "200000000000000000",
-    "dateYYYYMMDD": "20280102"
+    "dateYYYYMMDD": "20261227"
   },
   "transacciones": {
-    "mint": "0x897d88bb0b59922e76b6943ed23d85096f6d31d25f1cc960e6c744cfaf7603f6",
-    "buyPrimary": "0x96bd323638284e09f9b1cdf12eaf0d8a82e66f887adf8d190c1b81954040ad1e",
-    "list": "0x19328e80d94e011e10a7ab747eec61665fdf81c9682cf39a60d20ee04dc404ec",
-    "unlist": "0x69df56c5fae2fae9737f930f86a7343c73a86fb5653dbcf30b08df3cb5d1a5f3",
-    "relist": "0xa29dbec0aa30e5a3b25d3602be919a162dccbad9142f747b430435a74e8eeab3",
-    "buyResale": "0x94ed4901b6989b920409113b28b0bbad73dde44d990e18f5fd5bffac17c8c9d3",
-    "claim": "0xa6475c0bffd92ed76667668a341e7bd4268aaca45700d78b5771325a47aa2189",
-    "markCheckedIn": "0x6183f40fa224cc07df2c35e950cf59f4980255e328368ad0a97959449c1c8509"
+    "mint": "0xb31399b7e8a773a2bc5888449691150c04578d811a6b1709df7147d902531386",
+    "buyPrimary": "0x784ea6a052e8d62eda3474ccdc97e64ca109cfff8fbb80e550af88fe313c40f3",
+    "list": "0x36443b3fde92f33f0e5ca191f881df968959d556c7e1f6df93f5688464a92dfb",
+    "unlist": "0xa68e9cd3c9a2944de0447f75107f13d21f6170b7ab01492242787d540fe0a7d2",
+    "relist": "0x2340e08334e9263cb1b9604859144a286583b9b6ed19ab2dd138b865d2ddad2c",
+    "buyResale": "0x97e0ec407170831c9c4917d2f12b432542eee0eef84997b6308c00fe0e8e5ff1",
+    "claim": "0x7043a496491fdc7320626497794f1fa7a30884f6173f7205b09490ba8b4d9785",
+    "markCheckedIn": "0x2a9529e92871c99bb580e4415914e99f1cc291674faa2301bf884489ad93b6f0"
   },
   "comprobaciones": [
-    "La cadena responde y es la esperada (81234)",
+    "La cadena responde y es la esperada (31337)",
     "El contrato canónico HotelNights tiene código desplegado",
     "El admin definitivo tiene DEFAULT_ADMIN_ROLE",
     "El EOA desplegador ya no es administrador (handover de gobernanza)",
-    "Mint emitido para el tokenId 10220280102",
+    "Mint emitido para el tokenId 10220261227",
     "La noche minteada es de tipo simple (royalty 5 %)",
     "priceOf = 0.1 ETH",
     "buyPrimary: el calldata verificado llama a buy",
@@ -66,7 +66,7 @@
     "list revierte con NightNotResellable"
   ],
   "resultado": "COMPLETO",
-  "tokenId": "10220280102",
+  "tokenId": "10220261227",
   "royaltyWei": "10000000000000000",
   "vendedorPendienteWei": "190000000000000000"
 }

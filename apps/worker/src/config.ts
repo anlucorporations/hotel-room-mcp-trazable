@@ -11,7 +11,18 @@ import { emptyAsUndefined, env, loadEnv, z, type EnvSource } from "@hotel/shared
  *
  * Las variables OPCIONALES se declaran con `emptyAsUndefined`: la plantilla las deja vacías
  * (`VAR=`), y sin eso el propio `.env.example` producía un worker que no arrancaba.
+ *
+ * Cloud Run inyecta `PORT` (típicamente 8080); el worker debe escucharlo obligatoriamente.
+ * En desarrollo local se usa `WORKER_PORT` (default 8787).
  */
+function resolveWorkerPort(): z.ZodDefault<z.ZodNumber> {
+  // Cloud Run inyecta PORT; si existe, úsalo. Si no, WORKER_PORT (default 8787).
+  const portFromCloudRun = process.env.PORT ? Number(process.env.PORT) : undefined;
+  const defaultPort = Number.isInteger(portFromCloudRun) && portFromCloudRun > 0
+    ? portFromCloudRun
+    : 8787;
+  return z.coerce.number().int().positive().default(defaultPort);
+}
 
 /** Valor por defecto de `ANCHOR_BACKOFF` (segundos). */
 export const DEFAULT_ANCHOR_BACKOFF = "30,60,120,300,600";
@@ -55,12 +66,12 @@ const workerEnvSchema = z.object({
   CONTRACT_ADDRESS: env.ethAddress,
   CHAIN_ID: z.coerce.number().int().positive().default(CHAIN_ID),
   WORKER_HOST: z.string().min(1).default("0.0.0.0"),
-  WORKER_PORT: env.port.default(8787),
+  WORKER_PORT: resolveWorkerPort(),
 
   // ── Email (CU-10, docs/SRS.md §9, RF-09) ───────────────────────────────────────────────────
   SMTP_HOST: env.nonEmpty,
   SMTP_PORT: env.port.default(587),
-  SMTP_USER: env.nonEmpty,
+  SMTP_USER: emptyAsUndefined(env.nonEmpty).default(""), // opcional: vacío permitido en dev/demo
   // Vacío permitido: en desarrollo o demo puede no haber proveedor de correo. El envío fallará
   // y quedará registrado para reconciliación, pero el worker arranca y el resto del sistema es
   // utilizable. En producción se define siempre.
