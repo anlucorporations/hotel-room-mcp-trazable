@@ -1,23 +1,23 @@
 {
   "hito": "M6",
   "premisa": "quema programada con evidencia, cola única de correo, push real y alerta de silencio (D-03, D-12)",
-  "fecha": "2026-11-26T19:47:00.489Z",
+  "fecha": "2026-11-27T02:41:44.596Z",
   "red": {
     "chainId": 31337,
-    "rpc": "https://vm-blockchain.tailb951ba.ts.net",
+    "rpc": "http://127.0.0.1:8545",
     "contrato": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
     "operadorQuema": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
   },
   "transacciones": {
-    "mint": "0xf21b8e94c3f4b79ce5092e4fa4be303190431945e583c08a20ddd027530d2d98",
-    "burnExpired": "0x48b504ecab02259df0af877ec7eca41615652bb2282eedcb00f280215181f435"
+    "mint": "0xd774a0c34e2647941757943b13996596df64e5f8cebf5731dc93917a27474f6d",
+    "burnExpired": "0xe14c8025bbd1c5f068895ca09427c2d8fc06ac2982dc98feea1b7e962c6ef8b4"
   },
   "comprobaciones": [
     "La cadena responde y es la esperada",
     "El operador de quema tiene BURNER_ROLE en el contrato canónico",
     "Noche minteada para el E2E (inventario impago del hotel)",
     "El listener escribió la fila del índice desde el evento Mint (sin sembrarla a mano)",
-    "Cadena viajada en el tiempo: ahora es 2027-05-05T19:47:05.000Z (la noche queda caducada)",
+    "Cadena viajada en el tiempo: ahora es 2027-04-10T01:00:06.000Z (la noche queda caducada)",
     "El planificador ejecutó la quema (COMPLETED)",
     "Noches quemadas: 1",
     "El planificador devolvió el hash de la quema",
@@ -36,14 +36,14 @@
   ],
   "resultado": "COMPLETO",
   "noche": {
-    "tokenId": "10820270430",
+    "tokenId": "10820270405",
     "room": "108",
-    "date": "2027-04-30",
+    "date": "2027-04-05",
     "priceWei": "120000000000000000"
   },
   "quema": {
     "reason": "COMPLETED",
     "nochesQuemadas": 1,
-    "hash": "0x48b504ecab02259df0af877ec7eca41615652bb2282eedcb00f280215181f435"
+    "hash": "0xe14c8025bbd1c5f068895ca09427c2d8fc06ac2982dc98feea1b7e962c6ef8b4"
   }
 }

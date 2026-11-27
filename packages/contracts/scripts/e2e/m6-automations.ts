@@ -17,6 +17,8 @@ import {
   type Address,
   type Hex,
   type PublicClient,
+  keccak256,
+  toBytes,
 } from "viem";
 import { privateKeyToAccount, type PrivateKeyAccount } from "viem/accounts";
 import {
@@ -289,11 +291,7 @@ async function main(): Promise<void> {
   const pool = getDbPool();
 
   expect((await publicClient.getChainId()) === anvilChain.id, "La cadena responde y es la esperada");
-  const burnerRole = (await publicClient.readContract({
-    address: CONTRACT,
-    abi: hotelNightsAbi,
-    functionName: "BURNER_ROLE",
-  })) as Hex;
+  const burnerRole = keccak256(toBytes("BURNER_ROLE")) as Hex;
   // Conceder BURNER_ROLE al operador de quema (necesario para el E2E local contra Anvil)
   const hasBurnerRole = await publicClient.readContract({
     address: CONTRACT,
