@@ -217,9 +217,10 @@ if [[ "$ASSISTANT_PROVIDER_VALUE" == "opencode" ]]; then
   echo "==> Asistente ACTIVADO con el motor del gateway OpenCode (${GCP_LLM_MODEL_ID:-claude-haiku-5-5})"
 else
   # Modelo y ubicación son parámetros: no todos los proyectos tienen gemini-2.5-flash-lite en su
-  # región (en `plataforma-txbarlovento`, a 2026-11-20, solo responde `gemini-3-flash-preview` en `global`).
-  VERTEX_MODEL_VALUE="${GCP_VERTEX_MODEL:-gemini-2.5-flash-lite}"
-  VERTEX_LOCATION_VALUE="${GCP_VERTEX_LOCATION:-${GCP_REGION}}"
+  # región (en `plataforma-txbarlovento`, a 2026-11-20, solo responde `gemini-3-flash-preview` en `global`;
+  # `gemini-2.5-*` devuelve 404 en todas las regiones probadas).
+  VERTEX_MODEL_VALUE="${GCP_VERTEX_MODEL:-gemini-3-flash-preview}"
+  VERTEX_LOCATION_VALUE="${GCP_VERTEX_LOCATION:-global}"
   ASSISTANT_ENV="ASSISTANT_PROVIDER=vertex,GOOGLE_CLOUD_PROJECT=${GCP_PROJECT_ID},VERTEX_MODEL=${VERTEX_MODEL_VALUE},VERTEX_LOCATION=${VERTEX_LOCATION_VALUE},VERTEX_MAX_OUTPUT_TOKENS=512,VERTEX_THINKING_BUDGET=0,ASSISTANT_MAX_INPUT_TOKENS=6000,ASSISTANT_MAX_TURNS=12,ASSISTANT_MONTHLY_BUDGET_USD=5,ASSISTANT_BUDGET_MODE=hard"
   ASSISTANT_SECRETS=""
   echo "==> Asistente con Vertex AI (${VERTEX_MODEL_VALUE} en ${VERTEX_LOCATION_VALUE})"
