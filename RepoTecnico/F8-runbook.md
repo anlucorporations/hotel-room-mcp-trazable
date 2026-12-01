@@ -247,3 +247,23 @@ implementarla y probarla debe considerarse F8 cerrada.
     de la web en verde y `forge test` **14 suites / 139 pruebas**.
   - **Lo que queda de F8 es operativo y depende del cliente** (no del código): publicar las 50 fichas
     (necesitan descripción ES e imagen definitivas) y las credenciales SMTP reales.
+
+---
+
+## 11. Nota sobre el despliegue actual (2026-12-01)
+
+Este documento describe el corte F8 ejecutado el 2026-09-27. El despliegue actual de producción se ejecutó el 2026-12-01 con los siguientes valores vigentes:
+
+| Elemento | Valor vigente (2026-12-01) |
+|---|---|
+| Contrato `HotelNights` | `0x64b1ab5883875da132588cdc892cb30a42df8d2a` (bloque 36818) |
+| `HotelOperations` | `0xa513e6e4b8f2a923d98304ec87f64353c4d5c853` (bloque 40035) |
+| `NightAuction` | `0x27f82c0a31FA30c827bd31d978c65e22B82D2f02` |
+| Faucet | `0x3fAD05677e8e9F1B9375FBff88695aA501eaA3da` |
+| Cadena | Anvil global `https://vm-blockchain.tailb951ba.ts.net`, chainId 31337, bloque 42795 |
+| Imágenes Cloud Run | `v4-global` (web, worker, mcp, monitor) |
+| Base de datos | `hotel_nft` en Cloud SQL `hotel-mcp-pg` (IP privada `10.223.0.3`), estado virgen (0 registros operativos) |
+| Servicios | web, mcp, worker, monitor desplegados y respondiendo `/health` → OK |
+| `.env` | Adaptado a servicios globales (vm-blockchain, vm-database, vm-preview) |
+
+Para repetir un despliegue completo similar, usar los comandos de `DESPLIEGUE_INICIAL.md` §7 con `GCP_IMAGE_TAG=v4-global`.
