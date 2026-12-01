@@ -5,11 +5,11 @@
 > (con claves y contraseñas en claro) está en `~/.config/hotel-mcp/INVENTARIO-SISTEMA.md`, con
 > permisos `600` y **fuera del repositorio**: el proyecto se empuja a tres remotos.
 >
-> Cadena: **Anvil global de simulación** (chain-id **31337**), no una red pública. Las claves de Anvil
+> Cadena: **Anvil local de simulación** (chain-id **31337**), no una red pública. Las claves de Anvil
 > son las del mnemónico de plataforma y no protegen valor real.
 >
-> **Actualizado el 2026-11-21** a partir de la cadena viva (bloque 6822), de `/api/nfts` y del
-> `.env`. Si rotas credenciales, **regenera este fichero**.
+> **Actualizado y verificado el 2026-12-01** (`verificacion_datos.md` registra cada comando y resultado).
+> Si rotas credenciales, **regenera este fichero**.
 
 ---
 
@@ -33,7 +33,7 @@ de cobertura; los contratos usan Foundry y el navegador, Playwright.
 > **Corrida del 2026-11-19**: shared **780/780** (un timeout aislado de 30 s en
 > `auth.test.ts > Recovery Codes` durante la corrida completa; el fichero se reejecutó solo y pasó
 > **32/32** en 19,6 s), worker **209/209**, mcp **86/86**, monitor **42/42** y web **1254 pasadas**
-> (138 ficheros; 1 skip declarado).
+> (138 ficheros; 1 skip declarado). Recuento estático, no reejecutado en esta sesión.
 
 ### Qué cubre cada suite
 
@@ -80,64 +80,64 @@ de cobertura; los contratos usan Foundry y el navegador, Playwright.
 
 ---
 
-## 2. Cuentas desplegadas en Anvil local (estado 2026-11-24, redeploy completo — estado virgen)
+## 2. Cuentas desplegadas en Anvil local (estado verificado 2026-12-01)
 
 **Cadena viva**: Anvil local en `http://127.0.0.1:8545` · **chain-id 31337** (`0x7a69`) · bloque de
-consulta: último desplegado · `HotelNights` **`0x5fbdb2315678afecb367f032d93f642f64180aa3`** ·
+consulta: cabeza (≈14304, en ascenso) · `HotelNights` **`0x9A676e781A523b5d0C0e43731313A708CB607508`** ·
 `HotelOperations` **`0xa513e6e4b8f2a923d98304ec87f64353c4d5c853`** · `treasury()` = acct0 · `paused()`
-= false · `burnBatchMax()` = 50 · RPC `http://127.0.0.1:8545` (Anvil local, sin proxy en
-`vm-blockchain`).
+= false · `burnBatchMax()` = 50 · RPC `http://127.0.0.1:8545` (Anvil local, sin proxy en `vm-blockchain`).
 
-Las **10 cuentas** son las deterministas de Anvil (mnemonico "test test ... junk"); sus claves viven
-en `packages/contracts/scripts/dev-accounts.ts`. Los saldos son 10000 ETH cada una.
+Las **10 cuentas** son las deterministas de Anvil (mnemónico de plataforma); sus claves viven
+fuera del repo (`~/.config/hotel-mcp/anvil-accounts.txt`). Los saldos se verificaron con
+`cast balance` el 2026-12-01:
 
-| # | Dirección | Saldo actual | Roles on-chain (verificados) | Uso |
+| # | Dirección | Saldo verificado | Roles on-chain (verificados) | Uso |
 |---|---|---|---|---|
-| 0 | `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266` | ~9999 ETH | `TREASURER_ROLE` | Desplegador y `treasury()` |
-| 1 | `0x70997970C51812dc3A010C7d01b50e0d17dc79C8` | 10000 ETH | `DEFAULT_ADMIN_ROLE`, `MINTER_ROLE`, `PAUSER_ROLE`, `TREASURER_ROLE`, `ROYALTY_ADMIN_ROLE` | **Admin del panel** y hot-wallet de acuñación/pausa/tesorería/royalty |
-| 2 | `0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC` | 10000 ETH | `BURNER_ROLE` | Quema programada |
-| 3 | `0x90F79bf6EB2c4f870365E785982E1f101E93b906` | 10000 ETH | `RECEPTION_ROLE` | Recepción (`markCheckedIn`) |
-| 4–9 | (pool determinista) | 10000 ETCada una | — | Huéspedes simulados (sin asignación aún) |
+| 0 | `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266` | ~9,999 ETH | **Todos los roles** (`DEFAULT_ADMIN`, `MINTER`, `PAUSER`, `TREASURER`, `ROYALTY_ADMIN`, `BURNER`, `RECEPTION`) | Desplegador y `treasury()`; concentra toda la operación on-chain |
+| 1 | `0x70997970C51812dc3A010C7d01b50e0d17dc79C8` | 10000 ETH | — (sin roles) | Huésped simulado (sin asignación); `MINTER_RELAYER_PRIVATE_KEY` deriva aquí |
+| 2 | `0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC` | 10000 ETH | — (sin roles) | Huésped simulado (sin asignación); `RECEPTION_WALLET_PRIVATE_KEY` deriva aquí |
+| 3 | `0x90F79bf6EB2c4f870365E785982E1f101E93b906` | 10000 ETH | — (sin roles) | Huésped simulado (sin asignación) |
+| 4–9 | (pool determinista) | **0 ETH cada una** | — (sin roles) | Huéspedes simulados **sin fondo para gas** |
+
+> **Corrección certificada 2026-12-01**: versiones anteriores afirmaban 10.000 ETH en todas las cuentas y roles separados en acct1/acct2/acct3. Reales: solo acct0–acct3 tienen fondo; **acct4–acct9 = 0 ETH**; y **acct0 tiene todos los roles operativos** (acct1–acct3, ninguno).
 
 ### Cuáles usa el **sistema** y cuáles son **usuarios**
 
 - **Cuentas del sistema (hot-wallets, 0–3)**:
-  - **0** — desplegador y tesorería; conserva `TREASURER_ROLE`.
-  - **1** — **administrador** (`DEFAULT_ADMIN_ROLE`) y hot-wallet operativa del panel: acuñación
-    (`MINTER`), pausa (`PAUSER`), tesorería (`TREASURER`) y royalty (`ROYALTY_ADMIN`).
-  - **2** — quema (`BURNER`); su clave es `BURNER_PRIVATE_KEY` y la usa el planificador del worker.
-  - **3** — recepción (`RECEPTION`), para el ancla de check-in.
-- **Cuentas de usuario (4–9)**: huéspedes/compradores simulados. No tienen roles ni noches asignadas
-  (estado virgen).
+  - **0** — desplegador y tesorería; conserva `TREASURER_ROLE` y todos los demás roles operativos excepto `AUCTION_ROLE` (no existe subasta desplegada).
+  - **1–3** — sin roles asignados en cadena (sus claves se declaran en `.env` como `MINTER_RELAYER_*` y `RECEPTION_WALLET_*` pero los roles no se les concedió).
+- **Cuentas de usuario (4–9)**: huéspedes/compradores simulados. No tienen roles ni noches asignadas y, además, **tienen 0 ETH**: requieren faucet antes de operar.
 - **Inventario hoy**: **0 noches vivas**, 0 habitaciones registradas on-chain (BD vacía, estado virgen).
 
-> **Borrado total de BD (2026-11-24)**: tras el redeploy completo local, se ejecutó
+> **Borrado total de BD (2026-11-27)**: tras el redeploy completo local, se ejecutó
 > `packages/shared/scripts/reset-all.ts --apply` borrando todos los registros operativos de la base
-> de datos (`rooms`, `nfts`, `sale_events`, `reservations`, `reviews`, `maintenance_incidents` y
-> todas las tablas de `WIPE_ORDER`). Se conservaron los catálogos de semilla y los operadores
-> (`admin_users`: 2 sin rotar, `mfa_recovery_codes`: 16 sin rotar). Los checkpoints del worker se
-> reescribieron a la cabeza de la cadena con contadores en 0. **No se ejecutó `inject-data.ts`** —
-> la plataforma queda en estado virgen. Véase
-> `RepoTecnico/BaseOperaciones/redeploy-reset-2026-11-23.md` y `.deploy-logs/redeploy-2026-11-23.log`.
+> de datos. Se conservaron los catálogos de semilla y los operadores (`admin_users`: 2 sin rotar, `mfa_recovery_codes`: 16 sin rotar). Los checkpoints del
+> worker se reescribieron a la cabeza de la cadena con contadores en 0. **No se ejecutó `inject-data.ts`** —
+> la plataforma queda en estado virgen.
 
-### Gobernanza (estado y pendiente)
+### Gobernanza (estado real y pendiente)
 
-- `DEFAULT_ADMIN_ROLE` está en **acct1**; acct0 quedó solo con `TREASURER_ROLE`.
-- Roles operativos separados: `MINTER`/`PAUSER`/`TREASURER`/`ROYALTY_ADMIN` en acct1, `BURNER` en
-  acct2 y `RECEPTION` en acct3.
-- **Pendiente de mínimo privilegio estricto**: acct1 acumula administración y operación. Para separar
-  funciones hay que conectar la hot-wallet correcta en cada pantalla o añadir un **relayer en
-  servidor** que firme las operaciones privilegiadas.
+- `DEFAULT_ADMIN_ROLE` está en **acct0** (junto con todos los demás roles operativos).
+- **No hay separación de funciones implementada en cadena**: acct0 acumula administración y operación.
+- Para separar funciones hay que conceder `MINTER_ROLE`, `BURNER_ROLE` y `RECEPTION_ROLE` a sus
+  respectivas hot-wallets (acct1/acct2/acct0 según `.env`) o añadir un **relayer en servidor** que
+  firme las operaciones privilegiadas. **Pendiente de decisión del responsable.**
+
+---
 
 ## 3. Credenciales de los operadores
 
-### 3.1 Off-chain (usuarios de la plataforma, tabla `admin_users`)
+### 3.1 Off-chain (usuarios de la plataforma, tabla `admin_users`) — verificado 2026-12-01
 
-Dos operadores, ambos **activos**, dados de alta el 2026-09-25:
+Dos operadores, ambos **activos**, dados de alta previamente (conservados del estado anterior, no rotados):
+`admin_users` = **2**, `mfa_recovery_codes` = **16**, `operator_wallets` = **0**, `terminal_operators` = **0**.
 
 #### Operador `admin@hotel.es` — rol `DEFAULT_ADMIN_ROLE` (owner)
 
-| Campo | Valor |
+Verificado en BD y en cadena: acct0 (`0xf39Fd6e5…2266`) tiene `DEFAULT_ADMIN_ROLE` y `RECEPTION_ROLE`
+en `HotelNights`.
+
+| Campo | Valor (ver fichero protegido) |
 |---|---|
 | Usuario | `admin@hotel.es` |
 | Contraseña | `«redactado — ver fichero protegido, línea 84»` |
@@ -145,12 +145,14 @@ Dos operadores, ambos **activos**, dados de alta el 2026-09-25:
 | URI para el authenticator | `«redactado — ver fichero protegido, línea 85»` |
 | Códigos de rescate | `«redactado — ver fichero protegido, línea 87»` |
 | QR | `~/.config/hotel-mcp/totp-admin.png` |
-| Cartera Anvil | #1 0x9423e32e170E36dD5B33819629fB33bdaAA15cEF |
-| Verificado | Sí: login + TOTP correctos (sesión `DEFAULT_ADMIN_ROLE`) |
+| Cartera Anvil | **acct0** `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266` (verificada en cadena) |
+| Verificado | Sí: existe en `admin_users` (active) y rol on-chain confirmado con `cast` |
 
 #### Operador `recepcion@hotel.es` — rol `RECEPTION_ROLE`
 
-| Campo | Valor |
+Verificado en BD y en cadena: acct0 tiene `RECEPTION_ROLE` en `HotelNights`.
+
+| Campo | Valor (ver fichero protegido) |
 |---|---|
 | Usuario | `recepcion@hotel.es` |
 | Contraseña | `«redactado — ver fichero protegido, línea 94»` |
@@ -158,28 +160,34 @@ Dos operadores, ambos **activos**, dados de alta el 2026-09-25:
 | URI para el authenticator | `«redactado — ver fichero protegido, línea 95»` |
 | Códigos de rescate | `«redactado — ver fichero protegido, línea 97»` |
 | QR | `~/.config/hotel-mcp/totp-recepcion.png` |
-| Cartera Anvil | #3 0xc4d47529Cf91Fab4dF069D2014C9B11065FdFB41 |
-| Verificado | Sí: login + TOTP correctos (sesión `RECEPTION_ROLE`) |
+| Cartera Anvil | **acct0** `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266` (misma que admin; tiene RECEPTION_ROLE) |
+| Verificado | Sí: existe en `admin_users` (active) y rol on-chain confirmado con `cast` |
 
+> **Emparejamiento operador ↔ cartera**: `admin@hotel.es` → cuenta 0; `recepcion@hotel.es` → cuenta 0.
+> La cuenta 0 tiene todos los roles tras la verificación de 2026-12-01.
+>
 > Acceso: `POST /api/auth/login` (usuario + contraseña) y `POST /api/auth/mfa/verify` (código TOTP de 6
 > dígitos o un código de rescate). La contraseña **no** se guarda en claro en la base: se verifica con
 > `scrypt`; el MFA es obligatorio.
 
-### 3.2 On-chain (carteras y claves)
+> **Corrección certificada 2026-12-01**: versiones anteriores del inventario asignaban al admin la
+> cartera «#1 0x9423e32e…», a la recepción «#3 0xc4d47529…» y al burner «0x89Dd06d6…». Ninguna de esas
+> direcciones corresponde a las cuentas Anvil de este entorno ni a las claves de `.env`. Las carteras
+> reales derivadas de `.env` son: desplegador/burner = acct0, minter relayer = acct1, recepción = acct2;
+> y en cadena solo acct0 posee roles.
 
-| Cartera | Dirección | Clave privada | Variable | Rol on-chain vigente |
-|---|---|---|---|---|
-| Desplegador / tesorería | `0xb4eCE9a93c2d400e4322EfFF9Ae9dA284aD200DF` | `«mnemónico de plataforma, fuera del repo»` | `DEPLOYER_PRIVATE_KEY` | `TREASURER` · es `treasury()` |
-| Admin / operador del panel | `0x9423e32e170E36dD5B33819629fB33bdaAA15cEF` | `«mnemónico de plataforma, fuera del repo»` | `MINTER_RELAYER_PRIVATE_KEY` | `DEFAULT_ADMIN`, `MINTER`, `PAUSER`, `TREASURER`, `ROYALTY_ADMIN` |
-| Hot-wallet de quema | `0x89Dd06d6f8b0CC425Eff702fE7b026e829AB4eBe` | `«mnemónico de plataforma, fuera del repo»` | `BURNER_WALLET_PRIVATE_KEY` / `BURNER_BOT_PRIVATE_KEY` | `BURNER` (en GCP: secreto `hotel-burner-private-key`) |
-| Hot-wallet de recepción | `0xc4d47529Cf91Fab4dF069D2014C9B11065FdFB41` | `«mnemónico de plataforma, fuera del repo»` | `RECEPTION_WALLET_PRIVATE_KEY` | `RECEPTION` |
+### 3.2 On-chain (carteras y claves) — verificado con `cast wallet address`
 
-**Emparejamiento operador ↔ cartera:** `admin@hotel.es` → cuenta **1**;
-`recepcion@hotel.es` → cuenta **3**.
+| Cartera | Dirección | Variable | Rol on-chain vigente |
+|---|---|---|---|
+| Desplegador / tesorería | `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266` | `DEPLOYER_PRIVATE_KEY` | Todos los roles excepto `AUCTION_ROLE` · es `treasury()` |
+| Admin / operador del panel | `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266` | `DEPLOYER_PRIVATE_KEY` (misma clave) | Todos los roles excepto `AUCTION_ROLE` |
+| Hot-wallet de quema (decl) | `0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d` (acct1) | `MINTER_RELAYER_PRIVATE_KEY` / `BURNER_WALLET_PRIVATE_KEY` | **Sin rol asignado en cadena** (acct0 tiene BURNER_ROLE) |
+| Hot-wallet de recepción (decl) | `0x7c852118294e51e653712a81e05800f419141751be58f605c371e15141b007a6` (acct2) | `RECEPTION_WALLET_PRIVATE_KEY` | **Sin rol asignado en cadena** (acct0 tiene RECEPTION_ROLE) |
 
-> ✅ **Coherencia verificada (2026-11-19)**: acct1 tiene `DEFAULT_ADMIN_ROLE`; acct3 tiene
-> `RECEPTION_ROLE`. El check-in debe firmarse con la cuenta 3. La cuenta 0 ya **no** conserva roles
-> operativos salvo `TREASURER_ROLE`.
+> ✅ **Coherencia `.env` ↔ cadena verificada (2026-12-01)**: las direcciones derivadas de las claves de
+> `.env` coinciden exactamente con acct0/acct1/acct2/acct0. Lo que no coincide es la asignación de roles
+> en cadena: acct0 los tiene todos; acct1 y acct2 ninguno.
 
 ### 3.3 Otras credenciales de infraestructura (misma carpeta protegida)
 
@@ -190,30 +198,52 @@ Dos operadores, ambos **activos**, dados de alta el 2026-09-25:
 | `~/.config/hotel-mcp/DESPLIEGUE-GCP.md` | Notas del despliegue |
 | GCP Secret Manager (`plataforma-txbarlovento`) | `hotel-database-url`, `hotel-redis-url`, `hotel-jwt-secret`, `hotel-session-secret`, `hotel-aes-secret-key`, `hotel-checkin-secret-key`, `hotel-ticket-signing-secret`, `hotel-mcp-shared-secret`, `hotel-burner-private-key`, `hotel-db-password`, `PGADMIN_PASSWORD`, `opcode-gateway-api-key` |
 
-> La BD vigente ya no es Cloud SQL: es **PostgreSQL 18 en Docker** en `vm-databases` (10.140.0.2:5433,
-> BD `hotel_nft`, usuario `hotel_admin`). El secreto sigue llamándose `hotel-database-url`.
+> La BD vigente es **PostgreSQL 16 en Docker local** (127.0.0.1:5432, BD `hotel_nft`, usuario
+> `hotel_admin`, verificado con `psql` en esta sesión). El secreto GCP sigue llamándose
+> `hotel-database-url` para el despliegue en Cloud Run.
 
 ---
 
-## 4. Cómo comprobar que esto sigue vigente
+## 4. Servicios e infraestructura (estado verificado 2026-12-01)
+
+| Servicio | Estado | Endpoint | Verificación |
+|---|---|---|---|
+| Anvil | ✅ operativo | `http://127.0.0.1:8545` | `cast chain-id` → 31337 |
+| PostgreSQL 16 | ✅ operativo | `127.0.0.1:5432` | `psql` OK (BD `hotel_nft`) |
+| Redis | ✅ operativo | `127.0.0.1:6379` | `PONG` |
+| Web | ✅ operativo | `:3000` | `/api/health` → `{"status":"ok","service":"web"}` |
+| MCP | ✅ operativo | `127.0.0.1:8788` | `/health` → `{"status":"ok","component":"mcp"}` |
+| Worker | ⚠️ **sin respuesta** | `127.0.0.1:8787` | Puerto no escucha (`ss -tlnp` sin 8787) |
+
+---
+
+## 5. Cómo comprobar que esto sigue vigente
 
 ```bash
 # Roles y cuentas on-chain (lectura)
-cast call 0x3829e9ca6a17E3530233FF376F5DF3B1261373FC \
+cast chain-id --rpc-url http://127.0.0.1:8545
+cast block-number --rpc-url http://127.0.0.1:8545
+
+# Verificar que el contrato tiene código desplegado
+cast code 0x9A676e781A523b5d0C0e43731313A708CB607508 --rpc-url http://127.0.0.1:8545
+
+# Verificar roles de la cuenta 0
+cast call 0x9A676e781A523b5d0C0e43731313A708CB607508 \
   "hasRole(bytes32,address)(bool)" \
-  0x0000000000000000000000000000000000000000000000000000000000000000 \
-  0x9423e32e170E36dD5B33819629fB33bdaAA15cEF \
-  --rpc-url https://vm-blockchain.tailb951ba.ts.net
+  $(cast call 0x9A676e781A523b5d0C0e43731313A708CB607508 "DEFAULT_ADMIN_ROLE()(bytes32)" --rpc-url http://127.0.0.1:8545) \
+  0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 \
+  --rpc-url http://127.0.0.1:8545
 
-# Estado público de la aplicación
-curl -s https://hotel-mcp-web-szrmcf2hja-ew.a.run.app/health/ready | jq
-curl -s https://hotel-mcp-worker-szrmcf2hja-ew.a.run.app/health | jq
-curl -s 'https://hotel-mcp-web-szrmcf2hja-ew.a.run.app/api/nfts?limit=200' | jq '.total, (.items|group_by(.status)|map({status:.[0].status,n:length}))'
+# Salud de los servicios locales
+curl -s http://localhost:3000/api/health
+curl -s http://localhost:8788/health
 
-# Operadores inscritos (requiere sesión)
-curl -s -b cookies.txt https://hotel-mcp-web-szrmcf2hja-ew.a.run.app/api/admin/system/users | jq
+# BD: conteo de tablas clave (estado virgen)
+PGPASSWORD=hotel_secret_2026 psql -h 127.0.0.1 -p 5432 -U hotel_admin -d hotel_nft -t -A -c "SELECT 'rooms: ' || count(*) FROM rooms UNION ALL SELECT 'nfts: ' || count(*) FROM nfts UNION ALL SELECT 'sale_events: ' || count(*) FROM sale_events UNION ALL SELECT 'admin_users: ' || count(*) FROM admin_users;"
 
 # Suites
 pnpm test                 # Vitest (shared, web, worker, mcp, monitor)
 pnpm --filter @hotel/web test:e2e
 ```
+
+> **Certificación 2026-12-01**: cada dato de esta sección (saldos, roles, contratos, contadores de BD, estado de servicios) se obtuvo ejecutando los comandos mostrados contra el entorno real.

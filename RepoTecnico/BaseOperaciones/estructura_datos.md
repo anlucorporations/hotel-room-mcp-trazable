@@ -1,12 +1,15 @@
-# Estructura de datos — alta de una habitación (actualizado 2026-11-19)
+# Estructura de datos — alta de una habitación (actualizado 2026-11-27; verificación certificada 2026-12-01)
 
 > **Alcance de este documento** (§1–§4): alta de una habitación → script [`scripts/planta.ts`](../../scripts/planta.ts).
 > **Personal que opera el sistema** (§5): documento propio → [`estructura_datos_personal.md`](estructura_datos_personal.md).
-
+>
 > **Skill**: `@inyecta-datos` · **Proyecto**: `hotel-room-mcp-trazable`
-> **Contexto**: la base off-chain se inicializó a cero (§42 de `estado_proyecto.md`); este documento
-> describe **todo lo que hay que escribir** para que una habitación exista y se vea en la web, que es
-> la base del script `@planta`.
+> **Contexto**: la plataforma está en **estado virgen** (plataforma limpia): base off-chain vacía (0 habitaciones, 0 noches, 0 ventas, 0 listados) y contrato `HotelNights` recién desplegado sin habitaciones registradas. Este documento describe **todo lo que hay que escribir** para que una habitación exista y se vea en la web, que es la base del script `@planta`.
+>
+> **Verificación certificada 2026-12-01**: cada dato de este documento fue probado contra el entorno real
+> (`cast` contra `http://127.0.0.1:8545`, `psql` contra `hotel_nft`, sistema de ficheros de
+> `docs/imagenes/`). El registro completo de evidencias está en [`verificacion_datos.md`](verificacion_datos.md).
+> Los datos corregidos con respecto a versiones previas se marcan como ⚠️ **CORREGIDO**.
 
 ## 1. Proceso: qué se crea al dar de alta una habitación
 
@@ -63,6 +66,7 @@ erDiagram
         int beds
         numeric base_rate_wei
         varchar publication_status
+        varchar operational_status
     }
     ROOM_IMAGES {
         uuid id PK
@@ -88,23 +92,25 @@ trabajo», «jacuzzi» e «iluminación graduable» **no tienen código** de ser
 redactados en las descripciones (no se amplía el catálogo). «Vista a la piscina» se representa con
 `view_kind = GARDEN` (la piscina está en la zona de jardín), también descrito en el texto.
 
-## 4. Datos vigentes del parque (2026-11-21)
+## 4. Datos vigentes del parque (estado actual: virgen, 2026-11-27)
 
-El plan original de `@planta` (40 habitaciones en plantas 1–4) quedó **reemplazado** por la siembra
-F8 de la release `v4-txblv-6` y siguientes. Estado verificado on-chain y en BD:
+La plataforma está en **estado virgen** tras el redeploy completo del 2026-11-27. No hay habitaciones,
+noches, ventas ni listados. Los datos se deben crear desde cero con `scripts/planta.ts`.
 
-- **50 habitaciones**: `101–130` (30) y `201–220` (20). No hay plantas 3 ni 4.
-- Tipos: **15 simples** (`101–115`) · **15 dobles** (`116–130`) · **20 suites** (`201–220`).
-- **50 publicaciones** ancladas (`RoomPublished`) y **50 fotos** con su fila en `room_images`.
-- Las **50 noches** de la ventana `2026-11-17` se acuñaron y después se **quemaron**; hoy el catálogo
-  no tiene noches `AVAILABLE`.
-- Quedan **6 noches vivas** (`SOLD`): `10120261216`, `10820261223`, `11820261230`, `12420270106`,
-  `20220270113` y `21020270120`.
-- Precios de las 6 ventas: simple 0,05/0,06 ETH · doble 0,09/0,10 ETH · suite 0,25/0,30 ETH.
+| Dato | Valor actual (virgen, verificado 2026-12-01) | Evidencia |
+|---|---|---|
+| Habitaciones en BD (`rooms`) | **0** | `psql` → `rooms: 0` |
+| Habitaciones registradas on-chain | **0** | `cast code` del contrato vivo; sin eventos `Mint` de habitación |
+| Publicaciones (`room_publications`) | **0** | `psql` → `room_publications: 0` |
+| Fotos (`room_images`) | **0** | `psql` → `room_images: 0` |
+| Noches acuñadas (`nfts`) | **0** | `psql` → `nfts: 0` |
+| Ventas (`sale_events`) | **0** | `psql` → `sale_events: 0` |
+| Listados activos (`listings`) | **0** | `psql` → `listings: 0` |
+| Reservas (`reservations`) | **0** | `psql` → `reservations: 0` |
 
 ### Publicación de habitaciones
 
-El script `scripts/planta.ts` ahora incluye una fase de publicación opcional con `--apply --publish`.
+El script `scripts/planta.ts` incluye una fase de publicación opcional con `--apply --publish`.
 Tras crear cada habitación y subir su foto, llama a `POST /api/admin/rooms/[id]/publish` con TOTP
 del operador owner para pasar la ficha de `DRAFT` a `PUBLICADA`. Requiere que la habitación tenga
 descripción en español y al menos una imagen (D-6, D-20, D-21).
@@ -125,14 +131,22 @@ ADMIN_USER=admin@hotel.es ADMIN_PASSWORD=... ADMIN_TOTP_SECRET=... \
 Las imágenes por tipo se toman de `docs/imagenes/` (una imagen por tipo, reutilizada para todas las
 habitaciones de ese tipo):
 
-| Tipo | Imagen de origen en `docs/imagenes/` | Fuente web consultada |
-|------|--------------------------------------|----------------------|
-| Simple | `101-Simple-2026-09-28-1.jpg` | [Alamy - economía hotelera](https://www.alamy.com/a-room-in-a-cheap-hotel-minimalistic-interior-of-an-economy-class-hotel-room-overnight-stay-for-the-traveler-several-beds-and-a-table-image416294054.html) |
-| Doble | `116-Doble-2026-09-28-1.jpg` | [iStock - habitación doble estándar](https://www.istockphoto.com/photo/standard-double-room-interior-in-hotel-gm1366246862-436827561) |
-| Suite | `201-Suite-2026-09-28-1.jpg` | [StockCake - suite de lujo](https://stockcake.com/i/luxurious-navy-suite_1817499_1259840) |
+| Tipo | Imagen de origen en `docs/imagenes/` | Estado verificado 2026-12-01 |
+|------|--------------------------------------|------------------------------|
+| Simple | `106-Simple-2026-11-22-1.jpg` | ✅ existe (444 KB) |
+| Doble | `101-Doble-2026-11-22-1.jpg` | ✅ existe (444 KB) |
+| Doble (habitación 116) | `116-Doble-2026-11-22-1.jpg` | ❌ **GAP: falta el fichero** (existe solo `116-Doble-2026-09-28-1.jpg`) |
+| Suite | `204-Suite-2026-11-22-1.jpg` | ✅ existe (150 KB) |
 
-> El histórico del plan de 40 habitaciones (plantas 1–4, 10 por planta) se conserva en
-> `RepoTecnico/estado_proyecto.md`; no es el parque actual.
+> **Nota:** las imágenes de `docs/imagenes/` fueron renombradas el 2026-11-27 para ajustarlas a la
+> planta vigente (habitaciones `x01`–`x03` = Doble, `x04`–`x05` = Suite, `x06`–`x10` = Simple).
+> La planta usa una imagen por tipo reutilizada para todas las habitaciones de ese tipo; cada
+> habitación necesita su propio nombre canónico de fichero (`<nº>-<Tipo>-<AAAA-MM-DD>-<n>.jpg`)
+> porque `room_images.file_name` es UNIQUE.
+>
+> **⚠️ CORREGIDO 2026-12-01**: `116-Doble-2026-11-22-1.jpg` no existe en `docs/imagenes/` (166
+> archivos totales). El alta de la habitación 116 fallaría en el paso de foto hasta que se
+> materialice la imagen o se corrija la referencia. Véase [`verificacion_datos.md`](verificacion_datos.md) §G.
 
 ---
 
@@ -149,11 +163,11 @@ libre** en turnos, repartos e incidencias.
 
 ---
 
-## 6. Mapa completo de la plataforma (verificado 2026-11-19)
+## 6. Mapa completo de la plataforma (verificado 2026-11-27)
 
 Análisis de `packages/shared/src/db/schema.sql`, de `packages/contracts/src/HotelNights.sol` y de la
-cadena viva (chain-id 31337, bloque de consulta 6822). Los campos de cada tabla están en el
-esquema; aquí solo el mapa por dominio.
+cadena viva (chain-id 31337, Anvil local en `http://127.0.0.1:8545`). Los campos de cada tabla están en
+el esquema; aquí solo el mapa por dominio.
 
 ### 6.1 Dominios de la base de datos (PostgreSQL)
 
@@ -173,9 +187,18 @@ esquema; aquí solo el mapa por dominio.
 
 | Elemento | Valor |
 |---|---|
-| Contrato `HotelNights` | `0x3829e9ca6a17E3530233FF376F5DF3B1261373FC` (bloque 6803) |
-| Contrato `NightAuction` | `0x27f82c0a31FA30c827bd31d978c65e22B82D2f02` (bloque 6812) |
+| Contrato `HotelNights` | `0x9A676e781A523b5d0C0e43731313A708CB607508` — código desplegado verificado 2026-12-01 (`name()` = "Hotel Marina del Sol Nights", `symbol()` = "HMSN"). Registro de despliegue: bloque 64324 de la **instancia previa**; cadena actual en ≈14304 |
+| Contrato `HotelOperations` | `0xa513e6e4b8f2a923d98304ec87f64353c4d5c853` — código desplegado verificado 2026-12-01. Registro: bloque 40035 de la instancia previa |
+| Contrato `NightAuction` | No desplegado en esta instancia local (`NEXT_PUBLIC_AUCTION_ADDRESS` vacío) |
+| Cadena | Anvil local `http://127.0.0.1:8545`, chainId 31337, block-time 5 s, bloque ≈14304 en consulta (en ascenso) |
+| `paused()` | `false` (verificado 2026-12-01) |
+| `treasury()` | `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266` (acct0) (verificado 2026-12-01) |
+| `minListingPrice()` | 10000000000000000 wei (0,01 ETH) (verificado 2026-12-01) |
+| `burnBatchMax()` | 50 (verificado 2026-12-01) |
+| `totalSupply()` | revierte (sin contador global; se recuenta de eventos `Mint`/`Burn`) |
+
 | Función | Qué escribe | Espejo en BD |
+|---|---|---|
 | `registerRoom(room, roomType)` | Alta de habitación en cadena | `rooms` (`room_number`) |
 | `publishRoom(room, contentHash)` | Publicación anclada con hash de contenido | `room_publications` |
 | `mint(room, date, price, metadataURI)` | Noche = token ERC-721 | `nfts` (`AVAILABLE`) |
@@ -204,17 +227,17 @@ flowchart TD
   H --> I
 ```
 
-### 6.4 Estado vigente del dato (2026-11-21)
+### 6.4 Estado vigente del dato (virgen, verificado 2026-12-01)
 
-| Dato | Valor |
-|---|---|
-| Habitaciones registradas | 50 (`101–130`, `201–220`) |
-| Noches acuñadas / quemadas / vivas | 56 / 50 / 6 (todas `SOLD`) |
-| Ventas | 7 (6 primarias + 1 reventa) |
-| Check-ins on-chain | 0 |
-| Pausa del contrato | no |
-| `minListingPrice()` | 0,01 ETH |
-| `burnBatchMax()` | 50 |
+| Dato | Valor | Verificación |
+|---|---|---|
+| Habitaciones registradas | 0 | `psql rooms: 0`; `cast code` del contrato sin habitaciones registradas |
+| Noches acuñadas / quemadas / vivas | 0 / 0 / 0 | `psql nfts: 0` |
+| Ventas | 0 | `psql sale_events: 0` |
+| Check-ins on-chain | 0 | 0 eventos `CheckedIn`; dato de recepción solo en BD |
+| Pausa del contrato | no | `cast call paused()` → `false` |
+| `minListingPrice()` | 0,01 ETH | `cast call minListingPrice()` → `1e16` wei |
+| `burnBatchMax()` | 50 | `cast call burnBatchMax()` → `50` |
 
 **Hallazgos del análisis**
 

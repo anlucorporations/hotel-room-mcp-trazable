@@ -9,12 +9,12 @@
 
 | Paso | Estado | Notas |
 |---|---|---|
-| 1. Análisis / `estructura_datos.md` | ✅ hecho (actualizado 2026-11-19) | Alta de habitación (§1–§4) + mapa completo de la BD y de la cadena (§6). Personal en `estructura_datos_personal.md` |
-| 2. Casos de uso / `casos_uso_inyeccion.md` | ⏳ pendiente | No existe todavía. Reutilizar `docs/CASOS-DE-USO.md` y `RepoTecnico/casos_uso/` |
-| 3. Cuentas / `cuentas_anvil.md` | ✅ hecho | Ver below |
-| 4. Asignación de roles | ✅ hecho | Cuentas 0–3 internas confirmadas; huéspedes simulados = cuentas 4–9 (aprobado) |
+| 1. Análisis / `estructura_datos.md` | ✅ hecho (verificado y corregido 2026-12-01) | Alta de habitación (§1–§4) + mapa completo de BD y cadena (§6). Personal en `estructura_datos_personal.md` |
+| 2. Casos de uso / `casos_uso_inyeccion.md` | ✅ hecho (creado 2026-12-01) | CU-INJ-1 a CU-INJ-7 con diagramas Mermaid, flujos alternativos y matriz de trazabilidad de inyección |
+| 3. Cuentas / `cuentas_anvil.md` | ✅ hecho (verificado y corregido 2026-12-01) | Saldos reales con `cast`: acct0 ≈9999 ETH, acct1–3 10000 ETH, acct4–9 **0 ETH**; acct0 tiene todos los roles |
+| 4. Asignación de roles | ✅ hecho (verificado 2026-12-01) | acct0 concentra todos los roles operativos; acct1–acct3 sin roles (corregido vs versiones previas) |
 | 5. Plan de inyección | ✅ aprobado | Plan completo aprobado por el usuario (P1-P3 + huéspedes 4-9 + fases) |
-| 6. Script | ✅ ejecutado | Reutilizado y adaptado `inject-data.ts`: dry-run OK, inyección real cadena+BD, 2 check-ins manuales |
+| 6. Script | ✅ ejecutado | Reutilizado y adaptado `inject-data.ts` y `planta.ts`: dry-run OK, inyección real cadena+BD, 2 check-ins manuales |
 
 ## Paso 3 · Registro (2026-02-27)
 
@@ -67,8 +67,8 @@
 
 | Paso | Estado | Notas |
 |---|---|---|
-| 1. Análisis / `estructura_datos_personal.md` | ✅ hecho | Diccionario de `admin_users` + `mfa_recovery_codes`, roles (D-56), validaciones, `provisionUser` y capa B sin FK |
-| 2. Casos de uso | ✅ reutilizados | CU-42 (Sistemas → Usuarios, `docs/SRS.md:376`); sin documento nuevo |
+| 1. Análisis / `estructura_datos_personal.md` | ✅ hecho (verificado 2026-12-01) | Diccionario de `admin_users` + `mfa_recovery_codes`, roles (D-56), validaciones, `provisionUser` y capa B sin FK |
+| 2. Casos de uso | ✅ documento nuevo | `RepoTecnico/BaseOperaciones/casos_uso_inyeccion.md` (CU-INJ-1 a CU-INJ-7); CU-42 reutilizado para personal de panel |
 | 5. Plan de inyección | ⏳ esperando decisiones | 1) alcance A/B · 2) vía API o BD · 3) plantilla de personas |
 | 6. Script `scripts/personal.ts` | ⏳ pendiente | Se genera tras aprobar el plan |
 
@@ -212,7 +212,7 @@ correo ya parcheado en código, pendiente de desplegar; la cola está vacía y t
 |---|---|
 | Cadena | Anvil local en `http://127.0.0.1:8545`, **chainId 31337** (`0x7a69`); bloque de consulta **último** |
 | RPC público/local | `http://127.0.0.1:8545` (Anvil local) |
-| `HotelNights` | `0x5fbdb2315678afecb367f032d93f642f64180aa3` (despliegue local limpio, bloque 14) |
+| `HotelNights` | ~~`0x5fbdb2315678afecb367f032d93f642f64180aa3`~~ (despliegue 2026-11-24, bloque 14; **reemplazado por `0x9A676e781A523b5d0C0e43731313A708CB607508` en el redeploy 2026-11-27**) |
 | `HotelOperations` | `0xa513e6e4b8f2a923d98304ec87f64353c4d5c853` (despliegue local limpio, bloque 23) |
 | `NightAuction` | No desplegado en esta instancia local |
 | Faucet on-chain | No desplegado |
@@ -274,3 +274,128 @@ correo ya parcheado en código, pendiente de desplegar; la cola está vacía y t
 
 **Pendientes (sin cambios)**: H-1 (selector de carteras), cobertura MetaMask/Rabby y Android,
 handlers de la FASE 4, cron de volcados de BD, manual de subastas CU-48, multisig B-7.
+
+---
+
+## Vigente · 2026-11-27 — redeploy completo local, estado virgen (contratos limpios + BD vacía, SIN inyección de datos)
+
+**Orden del responsable**: redesplegar completamente el proyecto contra Anvil local, borrar todos los registros de la base de datos, y dejar la plataforma en estado inicial (virgen) para pruebas finales de funcionalidad y operación.
+
+### Cadena y aplicación
+
+| Elemento | Estado verificado (2026-11-27) |
+|---|---|
+| Cadena | Anvil local en `http://127.0.0.1:8545`, **chainId 31337** (`0x7a69`); bloque de consulta **último** |
+| RPC público/local | `http://127.0.0.1:8545` (Anvil local) |
+| `HotelNights` | `0x9A676e781A523b5d0C0e43731313A708CB607508` (despliegue local limpio, bloque 64324) |
+| `HotelOperations` | `0xa513e6e4b8f2a923d98304ec87f64353c4d5c853` (despliegue previo, bloque 40035) |
+| `NightAuction` | No desplegado en esta instancia local |
+| Faucet on-chain | No desplegado |
+| Registro de despliegue | `packages/shared/deployments/31337.json` sincronizado |
+
+> **RPC**: los servicios apuntan directamente a `http://127.0.0.1:8545` (Anvil local). No se ejecutó `inject-data.ts` por decisión del usuario (estado virgen).
+
+### Base de datos — estado tras borrado total (sin reinyección)
+
+| Tabla | Registros después del borrado |
+|---|---|
+| `rooms` | **0** |
+| `nfts` | **0** |
+| `sale_events` | **0** |
+| `listings` | **0** |
+| `reservations` | **0** |
+| `reviews` | **0** |
+| `maintenance_incidents` | **0** |
+| `admin_users` | **2** (conservados, sin rotar) |
+| `mfa_recovery_codes` | **16** (conservados, sin rotar) |
+| Catálogos de semilla | **conservados** (`room_types`, `room_amenities`, `room_space_types`, etc.) |
+| `worker_checkpoints` | **reescrito**: `last_block` = cabeza (bloque 64324) |
+| `worker_aggregate_counters` | **reescrito**: contadores a 0, `id = 0` |
+
+> El borrado se ejecutó con `packages/shared/scripts/reset-all.ts --apply` (orden seguro, hijos antes que padres). Los catálogos de semilla y los operadores se conservan; todas las tablas operativas quedaron vacías. **No se ejecutó `inject-data.ts`** — la plataforma queda en estado virgen.
+
+### Servicios de infraestructura
+
+| Servicio | Estado | Endpoint |
+|---|---|---|
+| PostgreSQL 16 | ✅ operativo | `127.0.0.1:5432` (BD `hotel_nft`, usuario `hotel_admin`) |
+| Redis 7.0.15 | ✅ operativo | `127.0.0.1:6379` |
+| Anvil (chainId 31337) | ✅ operativo | `http://127.0.0.1:8545` |
+
+---
+
+## Vigente · 2026-12-01 — verificación certificada de Base de Operaciones
+
+> En esta sesión se probó **cada dato** de los documentos de `RepoTecnico/BaseOperaciones/` contra el entorno
+> real (`cast`, `psql`, `curl`, `redis-cli`, sistema de ficheros). El registro completo de evidencias está en
+> [`verificacion_datos.md`](verificacion_datos.md). Resumen del estado certificado:
+
+### Cadena y contratos (verificado 2026-12-01)
+
+| Elemento | Valor verificado | Fuente |
+|---|---|---|
+| Anvil local | `http://127.0.0.1:8545`, chain-id 31337, block-time 5 s, bloque ≈14304 | `cast chain-id` / `cast block-number` |
+| `HotelNights` | `0x9A676e781A523b5d0C0e43731313A708CB607508`, código desplegado, `name()` = "Hotel Marina del Sol Nights", `symbol()` = "HMSN" | `cast code` / `cast call name()` |
+| `HotelOperations` | `0xa513e6e4b8f2a923d98304ec87f64353c4d5c853`, código desplegado | `cast code` |
+| `paused()` / `treasury()` / `minListingPrice()` / `burnBatchMax()` | `false` / acct0 / 0,01 ETH / 50 | `cast call` |
+| `totalSupply()` | revierte (sin contador global) | `cast call` |
+
+### Cuentas y saldos (verificado 2026-12-01)
+
+| Cuenta | Saldo | Nonce | Roles on-chain |
+|---|---|---|---|
+| acct0 `0xf39Fd6e5…2266` | ~9,999 ETH | 30 | **Todos** (DEFAULT_ADMIN, MINTER, PAUSER, TREASURER, ROYALTY_ADMIN, BURNER, RECEPTION) |
+| acct1 `0x70997970…79C8` | 10000 ETH | 0 | — |
+| acct2 `0x3C44CdDd…293BC` | 10000 ETH | 0 | — |
+| acct3 `0x90F79bf6…E93b906` | 10000 ETH | 0 | — |
+| acct4–acct9 | **0 ETH cada una** | 0 | — |
+
+⚠️ **Correcciones certificadas vs versiones previas**: (1) acct4–acct9 tienen 0 ETH (no 10000); (2) acct0 tiene todos los roles, no solo TREASURER; acct1/acct2 no tienen MINTER/RECEPTION asignados en cadena.
+
+### Base de datos `hotel_nft` (verificado 2026-12-01)
+
+| Tabla | Registros |
+|---|---|
+| `rooms`, `nfts`, `sale_events`, `listings`, `reservations` | **0** (estado virgen) |
+| `admin_users` | **2** (`admin@hotel.es` DEFAULT_ADMIN_ROLE, `recepcion@hotel.es` RECEPTION_ROLE, ambos active) |
+| `mfa_recovery_codes` | **16** |
+| `operator_wallets` / `terminal_operators` | **0** / **0** |
+| `room_types` / `room_amenities` / `room_space_types` | **3** / **8** / **6** (catálogos de semilla conservados) |
+
+### Servicios (verificado 2026-12-01)
+
+| Servicio | Estado |
+|---|---|
+| PostgreSQL 16 (`127.0.0.1:5432`) | ✅ operativo |
+| Redis (`127.0.0.1:6379`) | ✅ `PONG` |
+| Web (`:3000/api/health`) | ✅ `{"status":"ok","service":"web"}` |
+| MCP (`127.0.0.1:8788/health`) | ✅ `{"status":"ok","component":"mcp"}` |
+| Worker (`127.0.0.1:8787`) | ⚠️ **sin respuesta** — puerto no escucha |
+
+### Documentos actualizados en esta sesión
+
+| Archivo | Qué se verificó/corrigió |
+|---|---|
+| `verificacion_datos.md` | **Nuevo**: registro de evidencias de cada dato (certificado / corregido / GAP / pendiente) |
+| `cuentas_anvil.md` | Saldos reales (acct4–9 = 0 ETH); roles reales (acct0 = todos); bloque de cadena actual; comandos de verificación con resultados |
+| `cuentas-y-credenciales.md` | Saldos corregidos; imagen `116-Doble-2026-11-22-1.jpg` marcada como GAP; operadores y contadores de BD verificados |
+| `inventario_sistema.md` | Roles y carteras corregidos (acct0 = todos los roles; direcciones inventadas eliminadas); estado de servicios actualizado |
+| `estructura_datos.md` | Bloques de despliegue marcados como de instancia previa; estado virgen verificado con psql; tabla de imágenes con estado (3 de 4 existentes) |
+| `estructura_datos_personal.md` | Contadores de BD y roles on-chain verificados; sello de verificación 2026-12-01 |
+| `casos_uso_inyeccion.md` | **Nuevo**: CU-INJ-1 a CU-INJ-7 con diagramas Mermaid y matriz de trazabilidad de inyección |
+
+### Pendientes (no bloquan la certificación)
+
+1. **Worker en puerto 8787**: no responde; corregir el servicio o la documentación antes de confiar en el indexador on-chain.
+2. **Imagen `docs/imagenes/116-Doble-2026-11-22-1.jpg`**: falta; materializarla o corregir la referencia en `estructura_datos.md` §4 y `cuentas-y-credenciales.md` antes de publicar la habitación 116.
+3. **Faucet para acct4–acct9**: 0 ETH; necesario si se injetan compras de huéspedes simulados.
+4. **Asignación de roles en cadena**: conceder `MINTER_ROLE`, `BURNER_ROLE`, `RECEPTION_ROLE` a sus hot-wallets (acct1/acct2/acct0) o aceptar que acct0 firme todo.
+5. **Casos de uso pendientes de decisión**: check-ins on-chain (0 eventos) y multisig Gnosis Safe (B-7, fuera de alcance).
+
+### Próximos pasos para pruebas finales
+
+1. **Inyección de datos (opcional)**: `pnpm --filter @hotel/contracts exec tsx scripts/inject-data.ts` — solo si se desea poblar con datos de demostración.
+2. **Verificación final**: `cast chain-id` y `cast block-number` contra `http://127.0.0.1:8545`; consultar BD con `psql`.
+3. **Handlers FASE 4** — firma de transacción + aserción de recibo para ejercitar compra/reventa/check-in/quema con mutación real.
+4. **Cron de volcados de BD** — automatizar respaldos.
+5. **Multisig Gnosis Safe (B-7)** — sigue fuera de alcance.

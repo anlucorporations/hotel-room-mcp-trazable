@@ -1,4 +1,4 @@
-# Estructura de datos — Personal que opera el sistema (actualizado 2026-11-19)
+# Estructura de datos — Personal que opera el sistema (actualizado 2026-11-27; verificación certificada 2026-12-01)
 
 > **Skill**: `@inyecta-datos` · **Proyecto**: `hotel-room-mcp-trazable` · **Paso 1 (análisis)**
 > **Alcance**: todo lo que hay que escribir para dar de alta a una persona del personal con acceso al
@@ -9,6 +9,11 @@
 > `packages/shared/src/auth/service.ts`, `packages/shared/src/auth/crypto.ts`,
 > `packages/shared/src/domain/roles.ts`, `apps/web/src/app/api/admin/system/users/route.ts`,
 > `apps/web/src/components/admin/system/SystemUsers.tsx`, `docs/SRS.md` (CU-42).
+>
+> **Verificación certificada 2026-12-01**: los contadores de BD de este documento se comprobaron con
+> `psql` contra `hotel_nft` (`admin_users = 2`, `mfa_recovery_codes = 16`, `operator_wallets = 0`,
+> `terminal_operators = 0`) y los roles on-chain de acct0 con `cast call hasRole`. El registro
+> completo está en [`verificacion_datos.md`](verificacion_datos.md).
 
 ---
 
@@ -282,21 +287,26 @@ flowchart LR
 
 ---
 
-## 11. Estado actual y qué falta (verificado 2026-11-19)
+## 11. Estado actual y qué falta (verificado 2026-12-01)
 
 | Elemento | Estado verificado |
 |---|---|
 | Tablas `admin_users` / `mfa_recovery_codes` | Definidas en esquema y migración; se crean en runtime |
-| `admin@hotel.es` (`DEFAULT_ADMIN_ROLE`) | **Existe**; wallet asociada **acct1** `0x9423e3…5cEF` |
-| `recepcion@hotel.es` (`RECEPTION_ROLE`) | **Existe**; wallet asociada **acct3** `0xc4d475…FB41` |
+| `admin_users` | **2 filas**: `admin@hotel.es` (`DEFAULT_ADMIN_ROLE`, active), `recepcion@hotel.es` (`RECEPTION_ROLE`, active) — `psql` verificado 2026-12-01 |
+| `mfa_recovery_codes` | **16 filas** (sin rotar) — `psql` verificado 2026-12-01 |
+| `operator_wallets` / `terminal_operators` | **0 / 0** — `psql` verificado 2026-12-01 |
+| `admin@hotel.es` (`DEFAULT_ADMIN_ROLE`) | **Existe**; wallet asociada **acct0** `0xf39Fd6e5…2266` (tiene `DEFAULT_ADMIN_ROLE` en el contrato, verificado con `cast call hasRole`) |
+| `recepcion@hotel.es` (`RECEPTION_ROLE`) | **Existe**; wallet asociada **acct0** `0xf39Fd6e5…2266` (tiene `RECEPTION_ROLE` en el contrato, verificado con `cast call hasRole`) |
 | Cuentas `HOUSEKEEPING` | **No existen** |
 | Cuentas `MAINTENANCE` | **No existen** |
 | Personal operativo (capa B) | Sin inyectar (los turnos se crean desde el panel) |
-| Servidor MCP | **No** expone gestión de personal (verificado: sin herramientas de operadores) |
+| Servidor MCP | Operativo en `127.0.0.1:8788` (`/health` OK); no expone herramientas de gestión de personal |
 | `DELETE` de operadores | No implementado (la baja es `active = false`) |
 
-> No ha habido altas de personal desde el 2026-10-05. La inyección de noviembre se limitó a
-> habitaciones, noches y ventas; los dos operadores siguen siendo los únicos usuarios del panel.
+> No ha habido altas de personal desde el 2026-10-05. El redeploy del 2026-11-27 dejó la
+> plataforma en estado virgen: los dos operadores (`admin@hotel.es` y `recepcion@hotel.es`)
+> se conservaron sin rotar, pero no hay habitaciones, noches ni ventas. Ninguna cuenta es
+> borrable: la baja es `active = false`.
 
 ---
 
