@@ -1,9 +1,9 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { unlink } from "node:fs/promises";
 import { RoomsRepository } from "@hotel/shared";
 import { requireRole } from "@/lib/guard";
-import { resolveRoomImagePath } from "@/lib/room-images";
+import { deleteMedia } from "@/lib/media-storage";
 
 export const dynamic = "force-dynamic";
 
@@ -44,7 +44,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams): Prom
       images: images.map((image) => ({ ...image, url: `/api/rooms/images/${image.fileName}` })),
     });
   } catch (error: unknown) {
-    console.error("[API /api/admin/rooms/[id]/images/[imageId]] PATCH:", error);
+    logError("[API /api/admin/rooms/[id]/images/[imageId]] PATCH:", error);
     return NextResponse.json(
       { error: "INTERNAL_SERVER_ERROR", message: "No se pudo marcar la portada." },
       { status: 500 },
@@ -69,15 +69,12 @@ export async function DELETE(request: NextRequest, { params }: RouteParams): Pro
 
     await roomsRepo.deleteImage(imageId);
 
-    // El fichero se borra en mejor esfuerzo: si ya no está, la fila ya no existe y no es un error.
-    const absolute = resolveRoomImagePath(image.fileName);
-    if (absolute) {
-      await unlink(absolute).catch(() => undefined);
-    }
+    // El objeto se borra en mejor esfuerzo: si ya no está, la fila ya no existe y no es un error.
+    await deleteMedia(image.fileName);
 
     return NextResponse.json({ status: "DELETED", imageId });
   } catch (error: unknown) {
-    console.error("[API /api/admin/rooms/[id]/images/[imageId]] DELETE:", error);
+    logError("[API /api/admin/rooms/[id]/images/[imageId]] DELETE:", error);
     return NextResponse.json(
       { error: "INTERNAL_SERVER_ERROR", message: "No se pudo eliminar la imagen." },
       { status: 500 },

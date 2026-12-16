@@ -1,12 +1,12 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { mkdir, writeFile } from "node:fs/promises";
 import { RoomsRepository, RoomRepositoryError } from "@hotel/shared";
 import { requireRole } from "@/lib/guard";
+import { saveMedia } from "@/lib/media-storage";
 import {
   buildRoomImageFileName,
   isJpegWithinLimit,
-  roomImagesDir,
   ROOM_IMAGE_MAX_BYTES,
 } from "@/lib/room-images";
 
@@ -35,7 +35,7 @@ export async function GET(request: NextRequest, { params }: RouteParams): Promis
       images: images.map((image) => ({ ...image, url: `/api/rooms/images/${image.fileName}` })),
     });
   } catch (error: unknown) {
-    console.error("[API /api/admin/rooms/[id]/images] GET:", error);
+    logError("[API /api/admin/rooms/[id]/images] GET:", error);
     return NextResponse.json(
       { error: "INTERNAL_SERVER_ERROR", message: "No se pudo leer la galería." },
       { status: 500 },
@@ -46,8 +46,9 @@ export async function GET(request: NextRequest, { params }: RouteParams): Promis
 /**
  * POST /api/admin/rooms/[id]/images — sube una foto (multipart/form-data).
  *
- * Valida **solo JPG** y **≤ 2 MB** (D-20), la guarda en `docs/imagenes` con el nombre canónico
- * (D-5/D-12) y registra la fila. Máximo **5 fotos** por habitación; la primera es la portada.
+ * Valida **solo JPG** y **≤ 2 MB** (D-20), la guarda en el almacén de medios (GCS en la plataforma;
+ * disco local solo en desarrollo) con el nombre canónico (D-5/D-12) y registra la fila. Máximo
+ * **5 fotos** por habitación; la primera es la portada.
  * El texto alternativo es opcional y accesible (alt text por idioma).
  */
 export async function POST(request: NextRequest, { params }: RouteParams): Promise<NextResponse> {
@@ -92,9 +93,7 @@ export async function POST(request: NextRequest, { params }: RouteParams): Promi
     const position = Math.min(existing.reduce((max, image) => Math.max(max, image.position), 0) + 1, MAX_IMAGES);
     const fileName = buildRoomImageFileName(room.roomNumber, room.roomType, new Date(), position);
 
-    const dir = roomImagesDir();
-    await mkdir(dir, { recursive: true });
-    await writeFile(`${dir}/${fileName}`, bytes);
+    await saveMedia(fileName, bytes);
 
     const image = await roomsRepo.addImage({
       roomId: id,
@@ -117,7 +116,7 @@ export async function POST(request: NextRequest, { params }: RouteParams): Promi
     if (error instanceof RoomRepositoryError) {
       return NextResponse.json({ error: error.code, message: error.message }, { status: 409 });
     }
-    console.error("[API /api/admin/rooms/[id]/images] POST:", error);
+    logError("[API /api/admin/rooms/[id]/images] POST:", error);
     return NextResponse.json(
       { error: "INTERNAL_SERVER_ERROR", message: "No se pudo subir la imagen." },
       { status: 500 },

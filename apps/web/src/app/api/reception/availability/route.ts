@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { MaintenanceRepository, ReservationError, ReservationsRepository } from "@hotel/shared";
@@ -45,7 +46,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     if (error instanceof ReservationError) {
       return NextResponse.json({ error: error.code, message: error.message }, { status: 400 });
     }
-    console.error("[API /api/reception/availability] GET:", error);
+    logError("[API /api/reception/availability] GET:", error);
     return NextResponse.json(
       { error: "INTERNAL_SERVER_ERROR", message: "No se pudo calcular la disponibilidad." },
       { status: 500 },

@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { createWalletClient, http, type Hex } from "viem";
@@ -114,7 +115,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     }, tokenIds);
     return NextResponse.json(result, { status: STATUS[result.reason] });
   } catch (error: unknown) {
-    console.error("[API /api/admin/expired/burn] POST:", error);
+    logError("[API /api/admin/expired/burn] POST:", error);
     return NextResponse.json(
       {
         error: "BURN_FAILED",

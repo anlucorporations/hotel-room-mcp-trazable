@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { ActivitiesRepository, ActivityError } from "@hotel/shared";
@@ -20,7 +21,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     const activeOnly = request.nextUrl.searchParams.get("active") === "1";
     return NextResponse.json({ activities: await repo.listActivities({ activeOnly }) });
   } catch (error: unknown) {
-    console.error("[API /api/admin/actividades/activities] GET:", error);
+    logError("[API /api/admin/actividades/activities] GET:", error);
     return NextResponse.json({ error: "INTERNAL_SERVER_ERROR", message: "No se pudo listar el catálogo." }, { status: 500 });
   }
 }
@@ -70,7 +71,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     if (error instanceof ActivityError) {
       return NextResponse.json({ error: error.code, message: error.message }, { status: 409 });
     }
-    console.error("[API /api/admin/actividades/activities] POST:", error);
+    logError("[API /api/admin/actividades/activities] POST:", error);
     return NextResponse.json({ error: "INTERNAL_SERVER_ERROR", message: "No se pudo crear la actividad." }, { status: 500 });
   }
 }

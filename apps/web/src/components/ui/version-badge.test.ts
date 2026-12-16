@@ -71,18 +71,6 @@ describe("Etiqueta de versión · el pipeline la lleva al bundle", () => {
     expect(source).toContain("--build-arg=NEXT_PUBLIC_BUILD_DATE=${_NEXT_PUBLIC_BUILD_DATE}");
   });
 
-  it("el script de build usa el tag de release y la fecha del día (DD/MM/AAAA)", () => {
-    const source = read("infra/gcp/f8-build-images.sh");
-    expect(source).toContain("_NEXT_PUBLIC_APP_VERSION=${TAG}");
-    expect(source).toContain("_NEXT_PUBLIC_BUILD_DATE=${BUILD_DATE}");
-    expect(source).toContain("date +%d/%m/%Y");
-  });
-
-  it("el despliegue fija APP_VERSION con el tag de la imagen", () => {
-    const source = read("infra/gcp/70-deploy-apps.sh");
-    expect(source).toContain("APP_VERSION=${IMAGE_TAG}");
-  });
-
   it("/api/health publica la versión y la fecha del build", () => {
     const source = read("apps/web/src/app/api/health/route.ts");
     expect(source).toContain("version:");

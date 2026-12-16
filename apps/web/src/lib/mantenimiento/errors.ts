@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import "server-only";
 
 import { NextResponse } from "next/server";
@@ -23,7 +24,7 @@ export function signatureErrorResponse(error: unknown, context: string): NextRes
               : 409;
     return NextResponse.json({ error: error.code, message: error.message }, { status });
   }
-  console.error(`${context}:`, error);
+  logError(`${context}:`, error);
   return NextResponse.json(
     { error: "INTERNAL_SERVER_ERROR", message: "No se pudo preparar la firma." },
     { status: 500 },
@@ -47,7 +48,7 @@ export function blockErrorResponse(error: unknown, context: string): NextRespons
     const status = error.code === "ROOM_NOT_FOUND" || error.code === "INCIDENT_NOT_FOUND" ? 404 : 409;
     return NextResponse.json({ error: error.code, message: error.message }, { status });
   }
-  console.error(`${context}:`, error);
+  logError(`${context}:`, error);
   return NextResponse.json(
     { error: "INTERNAL_SERVER_ERROR", message: "No se pudo aplicar el bloqueo." },
     { status: 500 },

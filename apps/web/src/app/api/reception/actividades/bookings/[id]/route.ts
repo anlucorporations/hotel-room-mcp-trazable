@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { ActivitiesRepository, ActivityError } from "@hotel/shared";
@@ -30,7 +31,7 @@ export async function DELETE(request: NextRequest, { params }: RouteParams): Pro
       const status = error.code === "BOOKING_NOT_FOUND" ? 404 : 409;
       return NextResponse.json({ error: error.code, message: error.message }, { status });
     }
-    console.error("[API /api/reception/actividades/bookings/[id]] DELETE:", error);
+    logError("[API /api/reception/actividades/bookings/[id]] DELETE:", error);
     return NextResponse.json({ error: "INTERNAL_SERVER_ERROR", message: "No se pudo cancelar la inscripción." }, { status: 500 });
   }
 }

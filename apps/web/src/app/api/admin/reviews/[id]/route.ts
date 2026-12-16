@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { ReviewsRepository } from "@hotel/shared";
@@ -49,7 +50,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams): Prom
     }
     return NextResponse.json({ review });
   } catch (error: unknown) {
-    console.error("[API /api/admin/reviews/[id]] PATCH:", error);
+    logError("[API /api/admin/reviews/[id]] PATCH:", error);
     return NextResponse.json({ error: "INTERNAL_SERVER_ERROR", message: "No se pudo moderar la reseña." }, { status: 500 });
   }
 }

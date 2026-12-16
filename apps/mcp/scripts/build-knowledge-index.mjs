@@ -17,8 +17,8 @@
  *    los manuales técnicos dentro de `apps/mcp/`, el índice arrastraba una **semilla TOTP de ejemplo**
  *    de la documentación técnica y hacía fallar el guardián. Tiene razón: una credencial de ejemplo
  *    dentro del árbol de una aplicación es exactamente lo que D-04 evita.
- * 2. El MCP se despliega con `--allow-unauthenticated` (ver `infra/gcp/70-deploy-apps.sh`). La
- *    audiencia es un parámetro que envía el LLAMANTE, así que `audience: "interno"` permitiría a
+ * 2. En la plataforma Anlu ES el MCP se expone solo en la red interna (ingreso interno y sin
+ *    acceso anónimo). La audiencia es un parámetro que envía el LLAMANTE, así que `audience: "interno"` permitiría a
  *    cualquiera extraer runbooks, procedimientos de incidentes y ejemplos de credenciales. La escalera
  *    de audiencias protege al asistente del huésped, **no** al endpoint.
  *

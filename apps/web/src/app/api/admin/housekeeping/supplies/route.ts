@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { HousekeepingError, HousekeepingRepository, SupplyAlertsRepository, type SupplyMovementReason } from "@hotel/shared";
@@ -26,7 +27,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     const [items, lowStock] = await Promise.all([repo.listSupplyItems(), repo.listLowStock()]);
     return NextResponse.json({ items, lowStock });
   } catch (error: unknown) {
-    console.error("[API /api/admin/housekeeping/supplies] GET:", error);
+    logError("[API /api/admin/housekeeping/supplies] GET:", error);
     return NextResponse.json({ error: "INTERNAL_SERVER_ERROR", message: "No se pudo leer la lencería." }, { status: 500 });
   }
 }
@@ -74,7 +75,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     if (error instanceof HousekeepingError) {
       return NextResponse.json({ error: error.code, message: error.message }, { status: 400 });
     }
-    console.error("[API /api/admin/housekeeping/supplies] POST:", error);
+    logError("[API /api/admin/housekeeping/supplies] POST:", error);
     return NextResponse.json({ error: "INTERNAL_SERVER_ERROR", message: "No se pudo actualizar la lencería." }, { status: 500 });
   }
 }
@@ -101,7 +102,7 @@ export async function PATCH(request: NextRequest): Promise<NextResponse> {
     const sync = await alertsRepo.syncForItem(body.itemId);
     return NextResponse.json({ item, alertAction: sync.action });
   } catch (error: unknown) {
-    console.error("[API /api/admin/housekeeping/supplies] PATCH:", error);
+    logError("[API /api/admin/housekeeping/supplies] PATCH:", error);
     return NextResponse.json({ error: "INTERNAL_SERVER_ERROR", message: "No se pudo actualizar el umbral." }, { status: 500 });
   }
 }

@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest} from "next/server";
 import { NextResponse } from "next/server";
 import { NFTsRepository } from "@hotel/shared";
@@ -64,7 +65,7 @@ export async function GET(
 
     return NextResponse.json(metadata, { status: 200 });
   } catch (error) {
-    console.error(`[API /api/nfts/:tokenId/metadata] Error:`, error);
+    logError(`[API /api/nfts/:tokenId/metadata] Error:`, error);
     return NextResponse.json(
       {
         error: "INTERNAL_SERVER_ERROR",

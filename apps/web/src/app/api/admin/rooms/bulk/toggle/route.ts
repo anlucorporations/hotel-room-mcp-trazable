@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { RoomsRepository, type RoomPublicationStatus } from "@hotel/shared";
@@ -80,7 +81,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       await roomsRepo.setPublicationStatus(id, target, auth.session.username, reason);
       results.push({ roomId: id, roomNumber: room.roomNumber, ok: true, toStatus: target });
     } catch (error: unknown) {
-      console.error(`[API /api/admin/rooms/bulk/toggle] habitación ${id}:`, error);
+      logError(`[API /api/admin/rooms/bulk/toggle] habitación ${id}:`, error);
       results.push({
         roomId: id,
         roomNumber: null,

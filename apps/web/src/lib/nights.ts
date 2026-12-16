@@ -1,3 +1,4 @@
+import { logWarn } from "@/lib/logging";
 import {
   parseAbiItem,
   type AbiEvent,
@@ -267,7 +268,7 @@ export async function loadSellableRoomNumbers(): Promise<Set<number> | null> {
     ]);
     return sellableRoomNumbers(rooms, new Set(blocked));
   } catch (error) {
-    console.warn("[nights] no se pudo leer el maestro de habitaciones:", error);
+    logWarn("[nights] no se pudo leer el maestro de habitaciones:", error);
     return null;
   }
 }
@@ -360,7 +361,7 @@ export async function attachRoomCovers(nights: readonly NightView[]): Promise<Ni
     const covers = await roomsRepo.listCoverImagesByRoomNumbers(nights.map((night) => night.room));
     return withCoverUrls(nights, covers);
   } catch (error) {
-    console.warn("[nights] no se pudieron resolver las fotos de las habitaciones:", error);
+    logWarn("[nights] no se pudieron resolver las fotos de las habitaciones:", error);
     return withCoverUrls(nights, new Map());
   }
 }
@@ -407,7 +408,7 @@ export async function fetchCatalog(): Promise<CatalogResult> {
       const administered = restrictToSellableRooms(fromDb, sellableNumbers);
       const hiddenUnlistedCount = Math.max(0, fromDb.length - administered.length);
       if (hiddenUnlistedCount > 0) {
-        console.warn(
+        logWarn(
           `[fetchCatalog] ${hiddenUnlistedCount} noche(s) del índice no pertenecen a una habitación ` +
             `publicada del maestro: no se ofertan`,
         );
@@ -422,7 +423,7 @@ export async function fetchCatalog(): Promise<CatalogResult> {
       if (ghosts.length > 0) {
         // No es silencio: el desfase entre índice y eventos tiene que verse para poder accionar
         // (reconciliar/redesplegar el worker), que es justo lo que faltó la primera vez.
-        console.warn(
+        logWarn(
           `[fetchCatalog] índice desfasado: ${ghosts.length} noche(s) vendida(s) aún AVAILABLE · ` +
             `tokens ${ghosts.map((ghost) => ghost.tokenId).join(", ")}`,
         );
@@ -447,7 +448,7 @@ export async function fetchCatalog(): Promise<CatalogResult> {
     }
   } catch (dbErr) {
     // Si la BD no está disponible, degradación elegante al RPC on-chain
-    console.warn("[fetchCatalog] Fallback a escaneo RPC:", dbErr);
+    logWarn("[fetchCatalog] Fallback a escaneo RPC:", dbErr);
   }
 
   // 2. Fallback on-chain por RPC

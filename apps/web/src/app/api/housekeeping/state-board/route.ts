@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { requireRole } from "@/lib/guard";
@@ -23,7 +24,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   try {
     return NextResponse.json(await fetchRoomStateBoard(date));
   } catch (error: unknown) {
-    console.error("[API /api/housekeeping/state-board] GET:", error);
+    logError("[API /api/housekeeping/state-board] GET:", error);
     return NextResponse.json(
       { error: "INTERNAL_SERVER_ERROR", message: "No se pudo leer el tablero de habitaciones." },
       { status: 500 },

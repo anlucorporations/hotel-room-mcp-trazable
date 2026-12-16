@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { ReceptionRepository } from "@hotel/shared";
@@ -45,7 +46,7 @@ export async function POST(
       { status: 400 },
     );
   } catch (error: unknown) {
-    console.error("[API /api/reception/rooms/release] Error:", error);
+    logError("[API /api/reception/rooms/release] Error:", error);
     return NextResponse.json(
       {
         error: "INTERNAL_SERVER_ERROR",

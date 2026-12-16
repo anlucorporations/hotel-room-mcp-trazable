@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { MaintenanceError, MaintenanceRepository, validationRemainingMs } from "@hotel/shared";
@@ -37,7 +38,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       generatedAt: new Date().toISOString(),
     });
   } catch (error: unknown) {
-    console.error("[API /api/mantenimiento/validaciones] GET:", error);
+    logError("[API /api/mantenimiento/validaciones] GET:", error);
     return NextResponse.json(
       { error: "INTERNAL_SERVER_ERROR", message: "No se pudo leer la cola de validación." },
       { status: 500 },
@@ -65,7 +66,7 @@ export async function PATCH(request: NextRequest): Promise<NextResponse> {
       const status = error.code === "VALIDATION_NOT_PENDING" ? 409 : 400;
       return NextResponse.json({ error: error.code, message: error.message }, { status });
     }
-    console.error("[API /api/mantenimiento/validaciones] PATCH:", error);
+    logError("[API /api/mantenimiento/validaciones] PATCH:", error);
     return NextResponse.json(
       { error: "INTERNAL_SERVER_ERROR", message: "No se pudo validar la tarea." },
       { status: 500 },

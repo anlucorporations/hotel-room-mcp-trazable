@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest} from "next/server";
 import { NextResponse } from "next/server";
 import { NFTsRepository, ExchangeRateService, toRoomTypeDb } from "@hotel/shared";
@@ -48,7 +49,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       exchangeRateSource: rateInfo.source,
     });
   } catch (error) {
-    console.error("[API /api/nfts] Error al obtener catálogo:", error);
+    logError("[API /api/nfts] Error al obtener catálogo:", error);
     return NextResponse.json(
       {
         error: "INTERNAL_SERVER_ERROR",

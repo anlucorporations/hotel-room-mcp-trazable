@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest} from "next/server";
 import { NextResponse } from "next/server";
 import crypto from "node:crypto";
@@ -220,7 +221,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       { status: unanchoredTokenIds.length > 0 ? 202 : 200 },
     );
   } catch (error: unknown) {
-    console.error("[API /api/admin/mint] Error:", error);
+    logError("[API /api/admin/mint] Error:", error);
     return NextResponse.json(
       {
         error: "MINT_FAILED",

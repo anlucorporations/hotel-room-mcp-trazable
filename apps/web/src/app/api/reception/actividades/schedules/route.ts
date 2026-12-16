@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { ActivitiesRepository } from "@hotel/shared";
@@ -29,7 +30,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     const schedules = await repo.listSchedules({ from, to, activeOnly: true });
     return NextResponse.json({ date: day, schedules });
   } catch (error: unknown) {
-    console.error("[API /api/reception/actividades/schedules] GET:", error);
+    logError("[API /api/reception/actividades/schedules] GET:", error);
     return NextResponse.json({ error: "INTERNAL_SERVER_ERROR", message: "No se pudieron listar los horarios." }, { status: 500 });
   }
 }

@@ -16,7 +16,8 @@ import { findListProblems } from "./list-structure.mjs";
  * sección de Ayuda sigue reflejando los ficheros `.md` reales.
  *
  * Qué comprueba (sin Playwright ni red: solo lectura de ficheros):
- *   1. Los 43 manuales fuente existen (3 generales + 5 de suites vNext + 34 casos de uso + 1 de despliegue).
+ *   1. Los 42 manuales fuente existen (3 generales + 5 de suites vNext + 34 casos de uso). El manual
+ *      de despliegue/entorno se retiró y se rehará para la plataforma Anlu ES.
  *   2. `MANUALS` cubre todos los slugs, en orden, con `slug`/`title`/`lead`/`pdf`/`group`/`block`.
  *   3. TODOS los títulos `##` del markdown aparecen en `MANUALS`, en orden y con el mismo número
  *      de secciones `##` y `###`.
@@ -172,10 +173,10 @@ const manuals = SOURCES.map((source) => ({
 }));
 
 describe("guardián de manuales generados (Ayuda)", () => {
-  it("los manuales fuente (3 generales + 5 suites + 34 casos de uso + 1 despliegue) existen en docs/", () => {
+  it("los manuales fuente (3 generales + 5 suites + 34 casos de uso) existen en docs/", () => {
     const missing = manuals.filter((manual) => !existsSync(manual.path)).map((manual) => manual.file);
     expect(missing, `faltan manuales literales en docs/: ${missing.join(", ")}`).toEqual([]);
-    expect(manuals.length, "se esperaban 43 manuales fuente").toBe(43);
+    expect(manuals.length, "se esperaban 42 manuales fuente").toBe(42);
   });
 
   it("MANUALS cubre todos los slugs con sus campos obligatorios", () => {
@@ -188,14 +189,12 @@ describe("guardián de manuales generados (Ayuda)", () => {
       expect(doc.sections.length, `${doc.slug}: sin secciones`).toBeGreaterThan(0);
     }
 
-    // Agrupación: 3 generales + 5 suites vNext + 34 casos de uso + 1 despliegue; solo los CU declaran bloque.
+    // Agrupación: 3 generales + 5 suites vNext + 34 casos de uso; solo los CU declaran bloque.
     const source = new Map(SOURCES.map((item) => [item.slug, item]));
     expect(MANUALS.filter((doc) => doc.group === "general").length).toBe(3);
     expect(MANUALS.filter((doc) => doc.group === "suites-vnext").length).toBe(5);
     expect(MANUALS.filter((doc) => doc.group === "casos-de-uso").length).toBe(34);
-    expect(MANUALS.filter((doc) => doc.group === "despliegue").map((doc) => doc.slug)).toEqual([
-      "09-entorno-txbarlovento",
-    ]);
+    expect(MANUALS.filter((doc) => doc.group === "despliegue").map((doc) => doc.slug)).toEqual([]);
     for (const doc of MANUALS) {
       expect(doc.group, `${doc.slug}: grupo inesperado`).toBe(source.get(doc.slug)?.group);
       if (doc.group === "casos-de-uso") {

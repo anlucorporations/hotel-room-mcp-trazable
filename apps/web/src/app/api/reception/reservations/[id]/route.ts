@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { ReservationError, ReservationsRepository } from "@hotel/shared";
@@ -28,7 +29,7 @@ export async function GET(request: NextRequest, { params }: RouteParams): Promis
     ]);
     return NextResponse.json({ ...found, folio, contact });
   } catch (error: unknown) {
-    console.error("[API /api/reception/reservations/[id]] GET:", error);
+    logError("[API /api/reception/reservations/[id]] GET:", error);
     return NextResponse.json(
       { error: "INTERNAL_SERVER_ERROR", message: "No se pudo leer la reserva." },
       { status: 500 },
@@ -72,7 +73,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams): Prom
     if (error instanceof ReservationError) {
       return NextResponse.json({ error: error.code, message: error.message }, { status: error.code === "UNAVAILABLE" ? 409 : 400 });
     }
-    console.error("[API /api/reception/reservations/[id]] PATCH:", error);
+    logError("[API /api/reception/reservations/[id]] PATCH:", error);
     return NextResponse.json(
       { error: "INTERNAL_SERVER_ERROR", message: "No se pudo modificar la reserva." },
       { status: 500 },
@@ -98,7 +99,7 @@ export async function DELETE(request: NextRequest, { params }: RouteParams): Pro
     }
     return NextResponse.json({ reservation });
   } catch (error: unknown) {
-    console.error("[API /api/reception/reservations/[id]] DELETE:", error);
+    logError("[API /api/reception/reservations/[id]] DELETE:", error);
     return NextResponse.json(
       { error: "INTERNAL_SERVER_ERROR", message: "No se pudo cancelar la reserva." },
       { status: 500 },

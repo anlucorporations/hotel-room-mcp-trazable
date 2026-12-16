@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest} from "next/server";
 import { NextResponse } from "next/server";
 import { UsersRepository } from "@hotel/shared";
@@ -45,7 +46,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       recoveryRemaining,
     });
   } catch (error: unknown) {
-    console.error("[API /api/auth/session] Error:", error);
+    logError("[API /api/auth/session] Error:", error);
     return NextResponse.json(
       { authenticated: false, username: null, role: null, roles: [] },
       { status: 401 },

@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { AuthService, UsersRepository } from "@hotel/shared";
@@ -61,7 +62,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
     return NextResponse.json({ status: "PASSWORD_UPDATED" });
   } catch (error: unknown) {
-    console.error("[API /api/auth/password] Error:", error);
+    logError("[API /api/auth/password] Error:", error);
     return NextResponse.json(
       { error: "INTERNAL_SERVER_ERROR", message: "No se pudo cambiar la contraseña." },
       { status: 500 },

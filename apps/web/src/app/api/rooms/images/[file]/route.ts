@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { readFile } from "node:fs/promises";
+import { readMedia } from "@/lib/media-storage";
 import { resolveRoomImagePath } from "@/lib/room-images";
 
 export const dynamic = "force-dynamic";
@@ -10,7 +10,7 @@ interface RouteParams {
 }
 
 /**
- * GET /api/rooms/images/[file] — sirve una foto de habitación desde `docs/imagenes` (D-5).
+ * GET /api/rooms/images/[file] — sirve una foto de habitación (local o GCS según configuración).
  *
  * `docs/` no lo sirve Next por defecto (sirve `public/`), así que la carpeta se expone con este
  * handler. El nombre se valida contra el patrón canónico y la ruta resuelta **no puede salir** de la
@@ -27,17 +27,16 @@ export async function GET(_request: NextRequest, { params }: RouteParams): Promi
     );
   }
 
-  try {
-    const bytes = await readFile(absolute);
-    return new Response(bytes, {
-      status: 200,
-      headers: {
-        "Content-Type": "image/jpeg",
-        "Content-Length": String(bytes.byteLength),
-        "Cache-Control": "public, max-age=31536000, immutable",
-      },
-    });
-  } catch {
+  const bytes = await readMedia(file);
+  if (!bytes) {
     return NextResponse.json({ error: "IMAGE_NOT_FOUND", message: "La imagen no existe." }, { status: 404 });
   }
+  return new Response(bytes, {
+    status: 200,
+    headers: {
+      "Content-Type": "image/jpeg",
+      "Content-Length": String(bytes.byteLength),
+      "Cache-Control": "public, max-age=31536000, immutable",
+    },
+  });
 }

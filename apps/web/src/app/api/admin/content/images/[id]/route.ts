@@ -1,7 +1,9 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { ContentRepository, CONTENT_SECTIONS, type ContentSection } from "@hotel/shared";
 import { requireRole } from "@/lib/guard";
+import { deleteMedia } from "@/lib/media-storage";
 
 export const dynamic = "force-dynamic";
 
@@ -21,13 +23,16 @@ export async function DELETE(request: NextRequest, { params }: RouteParams): Pro
   if (!auth.ok) return auth.response;
   const { id } = await params;
   try {
+    const existing = (await repo.listImages()) ?? [];
+    const target = existing.find((image) => image.id === id);
     const removed = await repo.deleteImage(id);
     if (!removed) {
       return NextResponse.json({ error: "NOT_FOUND", message: "La imagen no existe." }, { status: 404 });
     }
+    if (target) await deleteMedia(target.fileName);
     return NextResponse.json({ removed });
   } catch (error: unknown) {
-    console.error("[API /api/admin/content/images/[id]] DELETE:", error);
+    logError("[API /api/admin/content/images/[id]] DELETE:", error);
     return NextResponse.json({ error: "INTERNAL_SERVER_ERROR", message: "No se pudo borrar la imagen." }, { status: 500 });
   }
 }
@@ -53,7 +58,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams): Prom
     }
     return NextResponse.json({ image });
   } catch (error: unknown) {
-    console.error("[API /api/admin/content/images/[id]] PATCH:", error);
+    logError("[API /api/admin/content/images/[id]] PATCH:", error);
     return NextResponse.json({ error: "INTERNAL_SERVER_ERROR", message: "No se pudo cambiar la portada." }, { status: 500 });
   }
 }

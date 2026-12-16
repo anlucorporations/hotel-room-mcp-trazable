@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { MaintenanceRepository, type MaintenanceStatus } from "@hotel/shared";
@@ -21,7 +22,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     const incidents = await repo.listIncidents({ status: (status as MaintenanceStatus | null) ?? undefined });
     return NextResponse.json({ incidents });
   } catch (error: unknown) {
-    console.error("[API /api/admin/mantenimiento/incidents] GET:", error);
+    logError("[API /api/admin/mantenimiento/incidents] GET:", error);
     return NextResponse.json({ error: "INTERNAL_SERVER_ERROR", message: "No se pudieron listar las incidencias." }, { status: 500 });
   }
 }

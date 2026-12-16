@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { AuthService, RoomMintJobsRepository, RoomsRepository, type RoomRecord } from "@hotel/shared";
@@ -77,7 +78,7 @@ export async function GET(request: NextRequest, { params }: RouteParams): Promis
       hasImage: prepared.hasImage,
     });
   } catch (error: unknown) {
-    console.error("[API /api/admin/rooms/[id]/publish] GET:", error);
+    logError("[API /api/admin/rooms/[id]/publish] GET:", error);
     return NextResponse.json(
       { error: "INTERNAL_SERVER_ERROR", message: "No se pudo preparar la publicación." },
       { status: 500 },
@@ -258,7 +259,7 @@ export async function POST(request: NextRequest, { params }: RouteParams): Promi
       { status: publication.onChainAnchored ? 200 : 202 },
     );
   } catch (error: unknown) {
-    console.error("[API /api/admin/rooms/[id]/publish] POST:", error);
+    logError("[API /api/admin/rooms/[id]/publish] POST:", error);
     return NextResponse.json(
       { error: "INTERNAL_SERVER_ERROR", message: "No se pudo publicar la habitación." },
       { status: 500 },

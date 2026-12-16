@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { RoomsRepository } from "@hotel/shared";
@@ -25,7 +26,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       .map((room) => ({ id: room.id, roomNumber: room.roomNumber, roomType: room.roomType }));
     return NextResponse.json({ rooms: reportable });
   } catch (error: unknown) {
-    console.error("[API /api/mantenimiento/rooms] GET:", error);
+    logError("[API /api/mantenimiento/rooms] GET:", error);
     return NextResponse.json({ error: "INTERNAL_SERVER_ERROR", message: "No se pudieron listar las habitaciones." }, { status: 500 });
   }
 }

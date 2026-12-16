@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { RoomMintJobsRepository, RoomsRepository, RoomRepositoryError } from "@hotel/shared";
@@ -72,7 +73,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       }),
     });
   } catch (error: unknown) {
-    console.error("[API /api/admin/rooms] GET:", error);
+    logError("[API /api/admin/rooms] GET:", error);
     return NextResponse.json(
       { error: "INTERNAL_SERVER_ERROR", message: "No se pudieron listar las habitaciones." },
       { status: 500 },
@@ -144,7 +145,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     if (error instanceof RoomRepositoryError && error.code === "ROOM_NUMBER_TAKEN") {
       return NextResponse.json({ error: error.code, message: error.message }, { status: 409 });
     }
-    console.error("[API /api/admin/rooms] POST:", error);
+    logError("[API /api/admin/rooms] POST:", error);
     return NextResponse.json(
       { error: "INTERNAL_SERVER_ERROR", message: "No se pudo crear la habitación." },
       { status: 500 },

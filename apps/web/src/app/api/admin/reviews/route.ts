@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { REVIEW_STATUSES, ReviewsRepository, type ReviewStatus } from "@hotel/shared";
@@ -22,7 +23,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   try {
     return NextResponse.json({ status, reviews: await reviewsRepo.listByStatus(status) });
   } catch (error: unknown) {
-    console.error("[API /api/admin/reviews] GET:", error);
+    logError("[API /api/admin/reviews] GET:", error);
     return NextResponse.json({ error: "INTERNAL_SERVER_ERROR", message: "No se pudieron listar las reseñas." }, { status: 500 });
   }
 }

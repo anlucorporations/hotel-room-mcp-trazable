@@ -24,7 +24,7 @@
 | [04 · Rendimiento y cobertura](04-mantenimiento/02-rendimiento-y-cobertura.md) | Ingeniería, dirección técnica | Cómo se mide, qué se ha medido de verdad y qué huecos están declarados |
 | [05 · Casos de uso](05-casos-de-uso/README.md) | Ingeniería, producto, auditoría | Los **34 casos de uso** uno a uno, en orden de iniciación, contra el código real (34 manuales en 9 bloques; el código rota `/admin/subastas` como **CU-48** sin manual propio — pendiente) |
 | [05 · Brief del equipo](05-casos-de-uso/00-BRIEF-equipo-manuales.md) | Quien escriba o revise un manual | Reglas de estilo, plantillas, paleta de infografías y catálogo canónico de los 34 CU |
-| [04 · Despliegue · Entorno txbarlovento](04-Despliegue/09-entorno-txbarlovento.md) | Responsable técnico, operación | Arquitectura y despliegue del entorno GCP `plataforma-txbarlovento` (release vigente `v4-txblv-8`, cadena Anvil 31337 vía proxy, PG18 en Docker en `vm-databases`, asistente opencode, correo live, inyección) |
+| 04 · Despliegue | — | **Retirado** el manual del entorno anterior; se publicará el de la plataforma Anlu ES |
 | [07 · Suites vNext](07-suites-vnext/README.md) | Personal del hotel, soporte e ingeniería | Mantenimiento y terminal, ama de llaves y suministros, daños y reclamaciones, gobernanza/firmas y recepción vNext (F4–F10) |
 | [09 · Pruebas](09-pruebas/README.md) | Ingeniería, QA Web3, auditoría | Índice de TODAS las suites (E2E on-chain, carga, DR, a11y y batería de cartera) y tema dedicado a la **batería de pruebas de cartera** (`RepoPrueba/`): diseño, corrida 1009/1009 y hallazgo H-1 |
 

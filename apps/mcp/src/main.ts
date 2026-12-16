@@ -2,7 +2,7 @@ import { fileURLToPath } from "node:url";
 import type { Address } from "viem";
 import { anvilChain } from "@hotel/shared";
 import { tryReadDeployment } from "@hotel/shared/deployments";
-import { loadMcpConfig } from "./config";
+import { loadMcpConfig, resolveMcpPort } from "./config";
 import { ViemChainReader } from "./chain/viem-chain-reader";
 import { mcpHealthProvider } from "./health";
 import { startMcpHttpServer } from "./http-server";
@@ -27,6 +27,7 @@ try {
 async function main(): Promise<void> {
   const logger = createLogger("mcp");
   const config = loadMcpConfig();
+  const port = resolveMcpPort(config);
 
   const deploymentBlock =
     config.DEPLOYMENT_BLOCK ?? tryReadDeployment(config.CHAIN_ID)?.deploymentBlock ?? 0;
@@ -64,9 +65,9 @@ async function main(): Promise<void> {
     );
   }
 
-  await startMcpHttpServer({
+  const server = await startMcpHttpServer({
     host: config.MCP_HOST,
-    port: config.MCP_PORT,
+    port,
     healthProvider: mcpHealthProvider(reader),
     deps: { reader, config: { contractAddress, chainId: config.CHAIN_ID } },
     onError: (error) => logger.error({ error }, "error atendiendo una petición MCP"),
@@ -74,8 +75,18 @@ async function main(): Promise<void> {
     allowedOrigins: config.MCP_ALLOWED_ORIGINS,
   });
 
+  // Cierre ordenado: Cloud Run envía SIGTERM y concede un periodo de gracia antes de terminar.
+  const shutdown = (signal: NodeJS.Signals): void => {
+    logger.info({ signal }, "cierre del MCP en curso");
+    server.close((error) => {
+      if (error) logger.error({ error }, "error cerrando el servidor MCP");
+    });
+  };
+  process.once("SIGINT", () => shutdown("SIGINT"));
+  process.once("SIGTERM", () => shutdown("SIGTERM"));
+
   logger.info(
-    { port: config.MCP_PORT, contract: config.CONTRACT_ADDRESS, chainId: config.CHAIN_ID, deploymentBlock },
+    { port, contract: config.CONTRACT_ADDRESS, chainId: config.CHAIN_ID, deploymentBlock },
     "mcp activo · /health + /mcp (6 herramientas: 4 read-only + buildPurchaseTx + prepareStayTx)",
   );
 }

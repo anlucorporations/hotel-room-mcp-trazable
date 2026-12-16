@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { ActivitiesRepository } from "@hotel/shared";
@@ -33,7 +34,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams): Prom
     }
     return NextResponse.json({ schedule });
   } catch (error: unknown) {
-    console.error("[API /api/admin/actividades/schedules/[id]] PATCH:", error);
+    logError("[API /api/admin/actividades/schedules/[id]] PATCH:", error);
     return NextResponse.json({ error: "INTERNAL_SERVER_ERROR", message: "No se pudo actualizar el horario." }, { status: 500 });
   }
 }

@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import {
@@ -36,7 +37,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     });
     return NextResponse.json({ incidents });
   } catch (error: unknown) {
-    console.error("[API /api/mantenimiento/incidents] GET:", error);
+    logError("[API /api/mantenimiento/incidents] GET:", error);
     return NextResponse.json({ error: "INTERNAL_SERVER_ERROR", message: "No se pudieron listar las incidencias." }, { status: 500 });
   }
 }
@@ -100,7 +101,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       const status = error.code === "ROOM_NOT_FOUND" ? 404 : 400;
       return NextResponse.json({ error: error.code, message: error.message }, { status });
     }
-    console.error("[API /api/mantenimiento/incidents] POST:", error);
+    logError("[API /api/mantenimiento/incidents] POST:", error);
     return NextResponse.json({ error: "INTERNAL_SERVER_ERROR", message: "No se pudo registrar la incidencia." }, { status: 500 });
   }
 }

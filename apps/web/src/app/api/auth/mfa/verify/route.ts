@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest} from "next/server";
 import { NextResponse } from "next/server";
 import { AuthService, type AuthRole } from "@hotel/shared";
@@ -111,7 +112,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     );
     return response;
   } catch (error: unknown) {
-    console.error("[API /api/auth/mfa/verify] Error:", error);
+    logError("[API /api/auth/mfa/verify] Error:", error);
     return NextResponse.json(
       {
         error: "INTERNAL_SERVER_ERROR",

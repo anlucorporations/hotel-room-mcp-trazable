@@ -29,7 +29,8 @@ export async function generateMetadata(): Promise<Metadata> {
     description,
     // Base para resolver las URLs absolutas que exigen Open Graph y Twitter. En producción se
     // define `NEXT_PUBLIC_SITE_URL`; en desarrollo se usa el local para no inventar un dominio.
-    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+    // Un `NEXT_PUBLIC_SITE_URL=""` (build sin argumento) no debe romper la generación de metadata.
+    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL?.trim() || "http://localhost:3000"),
     openGraph: {
       type: "website",
       siteName: title,

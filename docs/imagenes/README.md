@@ -153,9 +153,8 @@ Generadas para los 17 casos de `docs/Manuales/06-huesped/`. Cada manual lleva su
 
 > Estas siete piezas **no** se rasterizan a PNG: el guardián solo exige SVG para las ilustraciones
 > de manual. El navegador de Playwright **sí funciona** en este entorno (Chromium vía
-> `@playwright/test`), y de hecho así se rasterizan a 2× los diagramas PNG del entorno desplegado
-> (`doc-arquitectura-txblv.png`, `doc-flujo-despliegue-txblv.png`, `doc-operacion-txblv.png` y
-> `doc-arquitectura-general.png`): SVG fuente → `page.screenshot` con `deviceScaleFactor: 2`.
+> `@playwright/test`), y de hecho así se rasteriza a 2× el diagrama de arquitectura general
+> (`doc-arquitectura-general.png`): SVG fuente → `page.screenshot` con `deviceScaleFactor: 2`.
 
 ## Bloques Mermaid listos para pegar
 
@@ -265,18 +264,11 @@ Nuevas para la batería de cartera de [`RepoPrueba/`](../../RepoPrueba) (corrida
 | `doc-suite-gobernanza.svg` | 05 · Gobernanza y firmas | Permisos, firma y cola de anclajes |
 | `doc-suite-terminal-pin.svg` | 07 · Terminal con PIN | Entrada y trabajo en el terminal |
 
-## Infografías del entorno desplegado (txbarlovento)
-
-Regeneradas a la release vigente **v4-txblv-9** (2026-11-18): BD en **PostgreSQL 18 en Docker**
-(`vm-databases`, 10.140.0.2:5433), cadena **Anvil 31337** por el proxy y despliegue **canario con
-doble promoción de tráfico**. `doc-operacion-txblv.png` no cambió (su contenido sigue vigente).
+## Infografía de arquitectura
 
 | Fichero | Manual | Contenido |
 |---|---|---|
 | `doc-arquitectura-general.png` | 01 · Arquitectura | Las piezas del sistema: web, MCP, worker, monitor, Anvil 31337, PostgreSQL y Redis |
-| `doc-arquitectura-txblv.png` | 09 · Entorno txbarlovento | Arquitectura del entorno desplegado en GCP |
-| `doc-flujo-despliegue-txblv.png` | 09 · Entorno txbarlovento | Flujo de despliegue paso a paso (canario + doble promoción) |
-| `doc-operacion-txblv.png` | 09 · Entorno txbarlovento | Operación y vigilancia del entorno |
 
 ## Ilustraciones de los manuales de la wallet (08-wallet)
 

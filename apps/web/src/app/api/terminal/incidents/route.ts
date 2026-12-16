@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { MAINTENANCE_KINDS, MaintenanceError, MaintenanceRepository } from "@hotel/shared";
@@ -55,7 +56,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     if (error instanceof MaintenanceError) {
       return NextResponse.json({ error: error.code, message: error.message }, { status: 404 });
     }
-    console.error("[API /api/terminal/incidents] POST:", error);
+    logError("[API /api/terminal/incidents] POST:", error);
     return NextResponse.json(
       { error: "INTERNAL_SERVER_ERROR", message: "No se pudo reportar la incidencia." },
       { status: 500 },

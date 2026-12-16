@@ -99,7 +99,7 @@ describe("fetchCatalog: las dos capas del camino de BD (estructural)", () => {
   });
 
   it("el desfase se registra, no se silencia", () => {
-    expect(source).toMatch(/console\.warn\(\s*\[?`?\[fetchCatalog\] índice desfasado/);
+    expect(source).toMatch(/(?:console\.warn|logWarn)\(\s*\[?`?\[fetchCatalog\] índice desfasado/);
   });
 
   it("el lector real usa `soldOnce` sobre el contrato canónico", () => {

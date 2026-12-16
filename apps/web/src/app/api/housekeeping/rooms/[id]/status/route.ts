@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { HousekeepingError, HousekeepingRepository } from "@hotel/shared";
@@ -48,7 +49,7 @@ export async function POST(request: NextRequest, { params }: RouteParams): Promi
     if (error instanceof HousekeepingError) {
       return NextResponse.json({ error: error.code, message: error.message }, { status: 404 });
     }
-    console.error("[API /api/housekeeping/rooms/[id]/status] POST:", error);
+    logError("[API /api/housekeeping/rooms/[id]/status] POST:", error);
     return NextResponse.json({ error: "INTERNAL_SERVER_ERROR", message: "No se pudo cambiar el estado." }, { status: 500 });
   }
 }

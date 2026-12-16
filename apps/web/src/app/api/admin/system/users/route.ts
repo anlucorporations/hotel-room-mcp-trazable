@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import crypto from "node:crypto";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
@@ -45,7 +46,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     const users = await usersRepo.listAll();
     return NextResponse.json({ users: users.map(publicUser) });
   } catch (error: unknown) {
-    console.error("[API /api/admin/system/users] GET:", error);
+    logError("[API /api/admin/system/users] GET:", error);
     return NextResponse.json(
       { error: "INTERNAL_SERVER_ERROR", message: "No se pudieron listar los usuarios." },
       { status: 500 },
@@ -118,7 +119,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       { status: 201 },
     );
   } catch (error: unknown) {
-    console.error("[API /api/admin/system/users] POST:", error);
+    logError("[API /api/admin/system/users] POST:", error);
     return NextResponse.json(
       { error: "INTERNAL_SERVER_ERROR", message: "No se pudo aprovisionar el usuario." },
       { status: 500 },
@@ -172,7 +173,7 @@ export async function PATCH(request: NextRequest): Promise<NextResponse> {
 
     return NextResponse.json({ username, active });
   } catch (error: unknown) {
-    console.error("[API /api/admin/system/users] PATCH:", error);
+    logError("[API /api/admin/system/users] PATCH:", error);
     return NextResponse.json(
       { error: "INTERNAL_SERVER_ERROR", message: "No se pudo actualizar el usuario." },
       { status: 500 },

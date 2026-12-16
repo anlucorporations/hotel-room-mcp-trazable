@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { MaintenanceError, MaintenanceRepository } from "@hotel/shared";
@@ -59,7 +60,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams): Prom
       const status = error.code === "INCIDENT_NOT_FOUND" ? 404 : 409;
       return NextResponse.json({ error: error.code, message: error.message }, { status });
     }
-    console.error("[API /api/mantenimiento/incidents/[id]] PATCH:", error);
+    logError("[API /api/mantenimiento/incidents/[id]] PATCH:", error);
     return NextResponse.json({ error: "INTERNAL_SERVER_ERROR", message: "No se pudo actualizar la incidencia." }, { status: 500 });
   }
 }

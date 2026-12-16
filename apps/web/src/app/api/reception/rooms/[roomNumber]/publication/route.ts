@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { RoomsRepository } from "@hotel/shared";
@@ -57,7 +58,7 @@ export async function POST(
     }
     return NextResponse.json({ room: updated, publicationStatus: status });
   } catch (error: unknown) {
-    console.error("[API /api/reception/rooms/[roomNumber]/publication] POST:", error);
+    logError("[API /api/reception/rooms/[roomNumber]/publication] POST:", error);
     return NextResponse.json(
       { error: "INTERNAL_SERVER_ERROR", message: "No se pudo cambiar la publicación." },
       { status: 500 },

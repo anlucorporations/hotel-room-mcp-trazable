@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { HousekeepingRepository } from "@hotel/shared";
@@ -25,7 +26,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   try {
     return NextResponse.json({ date, rooms: await repo.listRoomsToClean(date) });
   } catch (error: unknown) {
-    console.error("[API /api/housekeeping/rooms] GET:", error);
+    logError("[API /api/housekeeping/rooms] GET:", error);
     return NextResponse.json({ error: "INTERNAL_SERVER_ERROR", message: "No se pudieron calcular las habitaciones a limpiar." }, { status: 500 });
   }
 }

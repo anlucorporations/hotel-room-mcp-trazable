@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import {
@@ -42,7 +43,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     });
     return NextResponse.json({ reservations });
   } catch (error: unknown) {
-    console.error("[API /api/reception/reservations] GET:", error);
+    logError("[API /api/reception/reservations] GET:", error);
     return NextResponse.json(
       { error: "INTERNAL_SERVER_ERROR", message: "No se pudieron listar las reservas." },
       { status: 500 },
@@ -138,7 +139,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       const status = error.code === "UNAVAILABLE" ? 409 : error.code === "ROOM_NOT_FOUND" ? 404 : 400;
       return NextResponse.json({ error: error.code, message: error.message }, { status });
     }
-    console.error("[API /api/reception/reservations] POST:", error);
+    logError("[API /api/reception/reservations] POST:", error);
     return NextResponse.json(
       { error: "INTERNAL_SERVER_ERROR", message: "No se pudo crear la reserva." },
       { status: 500 },

@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { AuthService, RoomMintJobsRepository, RoomsRepository, type RoomRecord } from "@hotel/shared";
@@ -247,7 +248,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         onChainAnchored: publication.onChainAnchored,
       });
     } catch (error: unknown) {
-      console.error(`[API /api/admin/rooms/bulk/publish] habitación ${id}:`, error);
+      logError(`[API /api/admin/rooms/bulk/publish] habitación ${id}:`, error);
       results.push({
         roomId: id,
         roomNumber: null,

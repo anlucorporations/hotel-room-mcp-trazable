@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { RoomsRepository } from "@hotel/shared";
@@ -26,7 +27,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     ]);
     return NextResponse.json({ roomTypes, amenities, spaceTypes });
   } catch (error: unknown) {
-    console.error("[API /api/admin/rooms/options] GET:", error);
+    logError("[API /api/admin/rooms/options] GET:", error);
     return NextResponse.json(
       { error: "INTERNAL_SERVER_ERROR", message: "No se pudieron leer los catálogos de habitación." },
       { status: 500 },

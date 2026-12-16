@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { HousekeepingError, HousekeepingRepository } from "@hotel/shared";
@@ -26,7 +27,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   try {
     return NextResponse.json({ date, shifts: await repo.listShifts(date) });
   } catch (error: unknown) {
-    console.error("[API /api/housekeeping/shifts] GET:", error);
+    logError("[API /api/housekeeping/shifts] GET:", error);
     return NextResponse.json({ error: "INTERNAL_SERVER_ERROR", message: "No se pudieron listar los turnos." }, { status: 500 });
   }
 }
@@ -56,7 +57,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     if (error instanceof HousekeepingError) {
       return NextResponse.json({ error: error.code, message: error.message }, { status: 409 });
     }
-    console.error("[API /api/housekeeping/shifts] POST:", error);
+    logError("[API /api/housekeeping/shifts] POST:", error);
     return NextResponse.json({ error: "INTERNAL_SERVER_ERROR", message: "No se pudo crear el turno." }, { status: 500 });
   }
 }

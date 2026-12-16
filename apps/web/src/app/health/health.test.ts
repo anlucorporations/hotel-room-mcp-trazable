@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { GET as getHealth } from "./route";
 import { GET as getLive } from "./live/route";
 import { GET as getReady } from "./ready/route";
 import * as shared from "@hotel/shared";
@@ -20,6 +21,13 @@ describe("Health Endpoints (US-04)", () => {
 
   it("GET /health/live debe responder 200 OK con status ALIVE", async () => {
     const res = await getLive();
+    expect(res.status).toBe(200);
+    const data = await res.json();
+    expect(data).toEqual({ status: "ALIVE" });
+  });
+
+  it("GET /health debe responder 200 OK con status ALIVE", async () => {
+    const res = await getHealth();
     expect(res.status).toBe(200);
     const data = await res.json();
     expect(data).toEqual({ status: "ALIVE" });

@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import {
@@ -141,7 +142,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       const status = error.code === "ROOM_NOT_FOUND" ? 404 : 409;
       return NextResponse.json({ error: error.code, message: error.message }, { status });
     }
-    console.error("[API /api/public/reservations] POST:", error);
+    logError("[API /api/public/reservations] POST:", error);
     return NextResponse.json(
       { error: "INTERNAL_SERVER_ERROR", message: "No se pudo retener la noche." },
       { status: 500 },

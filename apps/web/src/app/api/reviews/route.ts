@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { NFTsRepository, ReviewError, ReviewsRepository, RoomsRepository } from "@hotel/shared";
@@ -84,7 +85,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     if (error instanceof ReviewError) {
       return NextResponse.json({ error: error.code, message: error.message }, { status: 409 });
     }
-    console.error("[API /api/reviews] POST:", error);
+    logError("[API /api/reviews] POST:", error);
     return NextResponse.json({ error: "INTERNAL_SERVER_ERROR", message: "No se pudo registrar la reseña." }, { status: 500 });
   }
 }

@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { HousekeepingRepository } from "@hotel/shared";
@@ -81,7 +82,7 @@ export async function GET(request: NextRequest): Promise<Response | NextResponse
             write("ping", { at: new Date().toISOString() });
           }
         } catch (error: unknown) {
-          console.error("[API /api/housekeeping/stream] tick:", error);
+          logError("[API /api/housekeeping/stream] tick:", error);
           write("error", { message: "No se pudo leer el tablero." });
         }
       };

@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { AuditRepository, auditExportToCsv, buildSignedAuditExport } from "@hotel/shared";
@@ -53,7 +54,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     }
     return NextResponse.json({ ...document, format: "json" });
   } catch (error: unknown) {
-    console.error("[API /api/admin/system/export] GET:", error);
+    logError("[API /api/admin/system/export] GET:", error);
     return NextResponse.json(
       { error: "INTERNAL_SERVER_ERROR", message: "No se pudo exportar el expediente de auditoría." },
       { status: 500 },

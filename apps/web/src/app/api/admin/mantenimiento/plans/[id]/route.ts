@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { MaintenanceRepository } from "@hotel/shared";
@@ -34,7 +35,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams): Prom
     }
     return NextResponse.json({ plan });
   } catch (error: unknown) {
-    console.error("[API /api/admin/mantenimiento/plans/[id]] PATCH:", error);
+    logError("[API /api/admin/mantenimiento/plans/[id]] PATCH:", error);
     return NextResponse.json({ error: "INTERNAL_SERVER_ERROR", message: "No se pudo actualizar el plan." }, { status: 500 });
   }
 }

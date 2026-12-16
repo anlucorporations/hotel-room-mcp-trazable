@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import "server-only";
 import { NotificationQueueService, type SupplyItemRecord } from "@hotel/shared";
 
@@ -44,7 +45,7 @@ export async function notifyLowStock(
     });
     return { sent: true };
   } catch (error: unknown) {
-    console.error("[Housekeeping] no se pudo encolar el aviso de stock bajo:", error);
+    logError("[Housekeeping] no se pudo encolar el aviso de stock bajo:", error);
     return { sent: false, reason: "QUEUE_ERROR" };
   }
 }

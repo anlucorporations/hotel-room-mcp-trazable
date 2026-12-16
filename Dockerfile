@@ -5,9 +5,11 @@
 # Las variables NEXT_PUBLIC_* se inyectan en tiempo de build porque Next las
 # incrusta en el bundle del cliente.
 # ---------------------------------------------------------------------------
-FROM node:24-bookworm-slim
+FROM node:24-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8
 
+ENV COREPACK_HOME=/opt/corepack
 RUN corepack enable \
+ && corepack prepare pnpm@10.32.1 --activate \
  && apt-get update \
  && apt-get install -y --no-install-recommends ca-certificates openssl curl \
  && rm -rf /var/lib/apt/lists/*
@@ -28,8 +30,9 @@ COPY packages/shared/package.json packages/shared/
 # en lugar de resolver versiones nuevas en silencio.
 RUN pnpm install --frozen-lockfile
 
-# 2) Código fuente (lo excluido está en .gcloudignore / .dockerignore)
-COPY . .
+# 2) Código fuente (lo excluido está en .gcloudignore / .dockerignore). Los ficheros
+# quedan propiedad de `node` para que el runtime no root pueda servir y subir medios.
+COPY --chown=node:node . .
 
 # 3) Variables públicas de la web (inyectadas por Next en build)
 ARG APP
@@ -80,8 +83,20 @@ RUN export DATABASE_URL="postgresql://build:build@127.0.0.1:5432/build" \
     VAPID_SUBJECT="mailto:build@example.com" \
     CONTRACT_ADDRESS="0x0000000000000000000000000000000000000000" \
  && pnpm --filter @hotel/shared build \
- && pnpm --filter @hotel/${APP} build
+ && pnpm --filter @hotel/${APP} build \
+ && CI=true pnpm prune --prod \
+ && CI=true pnpm install --offline --prod --frozen-lockfile \
+ && rm -rf /root/.cache "$(pnpm store path)" \
+ && if [ -d /repo/apps/web/.next ]; then chown -R node:node /repo/apps/web/.next; fi
 
-ENV NODE_ENV=production
-ENV APP=${APP}
+ENV NODE_ENV=production \
+    PORT=8080 \
+    APP=${APP}
+
+# El contenedor no se ejecuta como root (requisito 3.10). El usuario node existe en la
+# imagen base y ya es propietario del código; solo la caché de Next necesita permiso de
+# escritura en runtime (se ajusta en el paso de compilación, sin duplicar todo el árbol).
+USER node
+EXPOSE 8080
+
 CMD ["sh", "-c", "pnpm --filter @hotel/${APP} start"]

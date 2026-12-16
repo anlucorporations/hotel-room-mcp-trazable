@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import {
@@ -85,7 +86,7 @@ export async function GET(request: NextRequest, { params }: RouteParams): Promis
       status,
     });
   } catch (error: unknown) {
-    console.error("[API /api/admin/rooms/[id]/mint-window] GET:", error);
+    logError("[API /api/admin/rooms/[id]/mint-window] GET:", error);
     return NextResponse.json(
       { error: "INTERNAL_SERVER_ERROR", message: "No se pudo calcular la ventana de acuñación." },
       { status: 500 },

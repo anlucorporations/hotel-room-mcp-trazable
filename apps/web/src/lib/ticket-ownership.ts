@@ -1,3 +1,4 @@
+import { logWarn } from "@/lib/logging";
 import "server-only";
 import { NextResponse, type NextRequest } from "next/server";
 import type { Address, Hex } from "viem";
@@ -131,7 +132,7 @@ async function requireOwnership(
   if (owner.toLowerCase() !== onChain.owner.toLowerCase()) {
     // No es un error de autorización (la cadena ya dijo que sí), pero es un dato de operación: el
     // índice va por detrás y conviene saberlo (el dashboard y el histórico leen del worker).
-    console.warn(
+    logWarn(
       JSON.stringify({
         event: "INDEX_OUT_OF_SYNC",
         tokenId,

@@ -44,7 +44,7 @@ Si alguna falla, ve al manual de operación y su guía de incidencias (tabla de 
 | [04 · Mantenimiento](04-mantenimiento/README.md) | Ingeniería | Dónde se cambia cada cosa y qué reglas no se pueden romper |
 | [04 · Seguridad](04-mantenimiento/01-seguridad.md) | Ingeniería y seguridad | Cómo entran los operadores, qué se protege y qué hacer ante una filtración |
 | [04 · Rendimiento y cobertura](04-mantenimiento/02-rendimiento-y-cobertura.md) | Dirección técnica | Qué se ha medido de verdad y qué queda sin medir |
-| [04 · Despliegue en GCP · Entorno txbarlovento](04-Despliegue/09-entorno-txbarlovento.md) | Responsable técnico | Cómo está montado el entorno real de Google Cloud (release `v4-txblv-9`) |
+| 04 · Despliegue en GCP | — | **Retirado** el manual del entorno anterior; se publicará el de la plataforma Anlu ES |
 | [09 · Pruebas](09-pruebas/README.md) | Todo el mundo, con detalle | Todas las pruebas del sistema, incluida la **batería de cartera** (nueva): qué se probó, qué pasó y qué significa cada resultado |
 
 También existen los manuales de [05 · Casos de uso](05-casos-de-uso/README.md),

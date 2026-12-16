@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { DamageChargeError, DamageChargesRepository } from "@hotel/shared";
@@ -27,7 +28,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     });
     return NextResponse.json({ notifications });
   } catch (error: unknown) {
-    console.error("[API /api/reception/damage-charges] GET:", error);
+    logError("[API /api/reception/damage-charges] GET:", error);
     return NextResponse.json(
       { error: "INTERNAL_SERVER_ERROR", message: "No se pudieron leer las reclamaciones." },
       { status: 500 },
@@ -63,7 +64,7 @@ export async function PATCH(request: NextRequest): Promise<NextResponse> {
       const status = error.code === "NOTIFICATION_NOT_FOUND" ? 404 : 409;
       return NextResponse.json({ error: error.code, message: error.message }, { status });
     }
-    console.error("[API /api/reception/damage-charges] PATCH:", error);
+    logError("[API /api/reception/damage-charges] PATCH:", error);
     return NextResponse.json({ error: "INTERNAL_SERVER_ERROR", message: "No se pudo resolver la reclamación." }, { status: 500 });
   }
 }

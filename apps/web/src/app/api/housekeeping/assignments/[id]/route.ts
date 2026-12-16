@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { HousekeepingError, HousekeepingRepository, type SupplyConsumption } from "@hotel/shared";
@@ -61,7 +62,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams): Prom
       const status = error.code === "ASSIGNMENT_NOT_FOUND" ? 404 : 409;
       return NextResponse.json({ error: error.code, message: error.message }, { status });
     }
-    console.error("[API /api/housekeeping/assignments/[id]] PATCH:", error);
+    logError("[API /api/housekeeping/assignments/[id]] PATCH:", error);
     return NextResponse.json({ error: "INTERNAL_SERVER_ERROR", message: "No se pudo actualizar la habitación." }, { status: 500 });
   }
 }

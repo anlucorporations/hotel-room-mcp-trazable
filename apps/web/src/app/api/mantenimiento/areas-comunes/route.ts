@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { MaintenanceError, MaintenanceRepository, type MaintenanceAreaRecord } from "@hotel/shared";
@@ -33,7 +34,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     );
     return NextResponse.json({ areas: withTasks, pendingLogs: logs });
   } catch (error: unknown) {
-    console.error("[API /api/mantenimiento/areas-comunes] GET:", error);
+    logError("[API /api/mantenimiento/areas-comunes] GET:", error);
     return NextResponse.json(
       { error: "INTERNAL_SERVER_ERROR", message: "No se pudieron leer las áreas comunes." },
       { status: 500 },
@@ -73,7 +74,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     if (error instanceof MaintenanceError) {
       return NextResponse.json({ error: error.code, message: error.message }, { status: 404 });
     }
-    console.error("[API /api/mantenimiento/areas-comunes] POST:", error);
+    logError("[API /api/mantenimiento/areas-comunes] POST:", error);
     return NextResponse.json({ error: "INTERNAL_SERVER_ERROR", message: "No se pudo registrar la ejecución." }, { status: 500 });
   }
 }
@@ -112,7 +113,7 @@ export async function PATCH(request: NextRequest): Promise<NextResponse> {
     if (error instanceof MaintenanceError) {
       return NextResponse.json({ error: error.code, message: error.message }, { status: 404 });
     }
-    console.error("[API /api/mantenimiento/areas-comunes] PATCH:", error);
+    logError("[API /api/mantenimiento/areas-comunes] PATCH:", error);
     return NextResponse.json({ error: "INTERNAL_SERVER_ERROR", message: "No se pudo verificar el registro." }, { status: 500 });
   }
 }

@@ -1,3 +1,4 @@
+import { logError, logWarn } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import {
@@ -31,7 +32,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     const notifications = await damageRepo.listNotifications({ tokenId });
     return NextResponse.json({ notifications });
   } catch (error: unknown) {
-    console.error("[API /api/housekeeping/damage-charges] GET:", error);
+    logError("[API /api/housekeeping/damage-charges] GET:", error);
     return NextResponse.json(
       { error: "INTERNAL_SERVER_ERROR", message: "No se pudieron listar los cargos." },
       { status: 500 },
@@ -110,7 +111,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         channel = "EMAIL";
       }
     } catch (error: unknown) {
-      console.warn("[damage-charges] no se pudo encolar el aviso al huésped:", error);
+      logWarn("[damage-charges] no se pudo encolar el aviso al huésped:", error);
     }
     const sent = await damageRepo.markSent(notification.id).catch(() => null);
 
@@ -128,7 +129,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     if (error instanceof DamageChargeError) {
       return NextResponse.json({ error: error.code, message: error.message }, { status: 409 });
     }
-    console.error("[API /api/housekeeping/damage-charges] POST:", error);
+    logError("[API /api/housekeeping/damage-charges] POST:", error);
     return NextResponse.json({ error: "INTERNAL_SERVER_ERROR", message: "No se pudo registrar el cargo." }, { status: 500 });
   }
 }

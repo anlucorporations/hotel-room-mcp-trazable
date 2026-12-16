@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { ALL_ROOMS, ReceptionRepository, buildRoomBoard } from "@hotel/shared";
@@ -67,7 +68,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       },
     });
   } catch (error: unknown) {
-    console.error("[API /api/reception/overview] Error:", error);
+    logError("[API /api/reception/overview] Error:", error);
     return NextResponse.json(
       {
         error: "INTERNAL_SERVER_ERROR",

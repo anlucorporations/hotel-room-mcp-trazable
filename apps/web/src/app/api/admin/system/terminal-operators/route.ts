@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import {
@@ -84,7 +85,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       const status = error.code === "USERNAME_TAKEN" ? 409 : 400;
       return NextResponse.json({ error: error.code, message: error.message }, { status });
     }
-    console.error("[API /api/admin/system/terminal-operators] POST:", error);
+    logError("[API /api/admin/system/terminal-operators] POST:", error);
     return NextResponse.json({ error: "INTERNAL_SERVER_ERROR", message: "No se pudo crear el operario." }, { status: 500 });
   }
 }
@@ -121,7 +122,7 @@ export async function PATCH(request: NextRequest): Promise<NextResponse> {
     if (error instanceof TerminalOperatorsError) {
       return NextResponse.json({ error: error.code, message: error.message }, { status: 404 });
     }
-    console.error("[API /api/admin/system/terminal-operators] PATCH:", error);
+    logError("[API /api/admin/system/terminal-operators] PATCH:", error);
     return NextResponse.json({ error: "INTERNAL_SERVER_ERROR", message: "No se pudo actualizar el operario." }, { status: 500 });
   }
 }

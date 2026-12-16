@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { ReservationsRepository } from "@hotel/shared";
@@ -41,7 +42,7 @@ export async function GET(_request: NextRequest, { params }: RouteParams): Promi
       nights: nights.map((night) => ({ nightDate: night.nightDate, assigned: night.tokenId !== null })),
     });
   } catch (error: unknown) {
-    console.error("[API /api/public/reservations/[id]] GET:", error);
+    logError("[API /api/public/reservations/[id]] GET:", error);
     return NextResponse.json({ error: "INTERNAL_SERVER_ERROR", message: "No se pudo leer la reserva." }, { status: 500 });
   }
 }

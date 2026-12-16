@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { MaintenanceRepository } from "@hotel/shared";
@@ -25,7 +26,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   try {
     return NextResponse.json(await repo.getBoard(date));
   } catch (error: unknown) {
-    console.error("[API /api/mantenimiento/board] GET:", error);
+    logError("[API /api/mantenimiento/board] GET:", error);
     return NextResponse.json({ error: "INTERNAL_SERVER_ERROR", message: "No se pudo leer el tablero." }, { status: 500 });
   }
 }

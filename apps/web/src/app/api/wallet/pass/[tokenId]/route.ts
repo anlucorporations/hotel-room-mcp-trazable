@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest} from "next/server";
 import { NextResponse } from "next/server";
 import { NFTsRepository, createTicketJWS } from "@hotel/shared";
@@ -187,7 +188,7 @@ export async function GET(
       downloadUrl: `/api/wallet/pass/${nft.tokenId}?type=apple&download=true`,
     });
   } catch (error) {
-    console.error("[API /api/wallet/pass/:tokenId] Error:", error);
+    logError("[API /api/wallet/pass/:tokenId] Error:", error);
     return NextResponse.json(
       {
         error: "INTERNAL_SERVER_ERROR",

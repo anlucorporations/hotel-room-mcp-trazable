@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import {
@@ -26,7 +27,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   try {
     return NextResponse.json({ plans: await repo.listPlans() });
   } catch (error: unknown) {
-    console.error("[API /api/admin/mantenimiento/plans] GET:", error);
+    logError("[API /api/admin/mantenimiento/plans] GET:", error);
     return NextResponse.json({ error: "INTERNAL_SERVER_ERROR", message: "No se pudieron listar los planes." }, { status: 500 });
   }
 }
@@ -82,7 +83,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     if (error instanceof MaintenanceError) {
       return NextResponse.json({ error: error.code, message: error.message }, { status: 409 });
     }
-    console.error("[API /api/admin/mantenimiento/plans] POST:", error);
+    logError("[API /api/admin/mantenimiento/plans] POST:", error);
     return NextResponse.json({ error: "INTERNAL_SERVER_ERROR", message: "No se pudo crear el plan." }, { status: 500 });
   }
 }

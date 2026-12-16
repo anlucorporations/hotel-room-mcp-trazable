@@ -1,3 +1,4 @@
+import { logError, logWarn } from "@/lib/logging";
 import { NextResponse } from "next/server";
 import { activeChain, contractAddress } from "@/config/chain";
 import { serverPublicClient } from "@/lib/server-client";
@@ -105,7 +106,7 @@ function positiveInt(raw: string | undefined): number | undefined {
 
 const unavailable = (reason: string): NextResponse => {
   // No se filtra el detalle al cliente; se registra en el servidor (08e → la UI ofrece manual).
-  console.error("[assistant] no disponible:", reason);
+  logError("[assistant] no disponible:", reason);
   return NextResponse.json({ error: "ASSISTANT_UNAVAILABLE" }, { status: 503 });
 };
 
@@ -139,7 +140,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   for (const key of [`ip:${clientIp(request)}`, ...(wallet ? [`wallet:${wallet}`] : [])]) {
     const decision = rateLimiter.check(key, chars);
     if (!decision.allowed) {
-      console.warn("[assistant] rate limit:", decision.reason, key);
+      logWarn("[assistant] rate limit:", decision.reason, key);
       return tooManyRequests(decision.retryAfterSeconds);
     }
   }
@@ -154,7 +155,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     });
     // En modo duro, si el mes ya está agotado no se llega a llamar al modelo.
     if (budgetSettings.mode === "hard" && monthlyBudget.spent() >= budgetSettings.budgetUsd) {
-      console.error("[assistant] presupuesto mensual agotado:", monthlyBudget.spent());
+      logError("[assistant] presupuesto mensual agotado:", monthlyBudget.spent());
       return NextResponse.json({ error: "ASSISTANT_BUDGET_EXCEEDED" }, { status: 503 });
     }
 
@@ -164,7 +165,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     // la conversación completa en cada petición). Se registran solo las categorías, nunca el dato.
     const sanitized = sanitizeConversation(messages);
     if (sanitized.redactions.length > 0) {
-      console.warn("[assistant] PII enmascarada:", sanitized.redactions.join(", "));
+      logWarn("[assistant] PII enmascarada:", sanitized.redactions.join(", "));
     }
     const startedAt = performance.now();
     const result = await runAssistant(
@@ -184,7 +185,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     // porque el lint del proyecto solo permite `warn`/`error`; es una línea informativa.
     const costUsd = estimateCostUsd(llm.model, result.usage, process.env);
     const decision = monthlyBudget.record(costUsd);
-    console.warn(
+    logWarn(
       metricsLogLine({
         provider: llm.provider,
         model: llm.model,
@@ -198,7 +199,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       }),
     );
     if (decision.exceeded) {
-      console.warn(
+      logWarn(
         `[assistant] presupuesto mensual superado: ${decision.spentUsd} de ${decision.budgetUsd} USD`,
       );
     }

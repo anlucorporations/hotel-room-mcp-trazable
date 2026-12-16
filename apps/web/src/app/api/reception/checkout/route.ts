@@ -1,3 +1,4 @@
+import { logWarn } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import {
@@ -99,7 +100,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     try {
       damageCharges = await damageRepo.settleAcceptedChargesForToken(body.tokenId, auth.session.username);
     } catch (error: unknown) {
-      console.warn("[API /api/reception/checkout] no se pudieron liquidar los cargos por daños:", error);
+      logWarn("[API /api/reception/checkout] no se pudieron liquidar los cargos por daños:", error);
     }
     return NextResponse.json({ ...result, damageCharges });
   } catch (error: unknown) {

@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { HousekeepingRepository } from "@hotel/shared";
@@ -25,7 +26,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     const rows = await repo.productivityReport(from, to);
     return NextResponse.json({ from, to, rows, generatedAt: new Date().toISOString() });
   } catch (error: unknown) {
-    console.error("[API /api/housekeeping/reports] GET:", error);
+    logError("[API /api/housekeeping/reports] GET:", error);
     return NextResponse.json({ error: "INTERNAL_SERVER_ERROR", message: "No se pudo generar el informe." }, { status: 500 });
   }
 }

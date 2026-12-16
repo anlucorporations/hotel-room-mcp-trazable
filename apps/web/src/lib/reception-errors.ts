@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import "server-only";
 import { NextResponse } from "next/server";
 import { ReceptionError, type ReceptionErrorCode } from "@hotel/shared";
@@ -19,14 +20,14 @@ const HTTP_BY_CODE: Record<ReceptionErrorCode, number> = {
 
 export function receptionErrorResponse(scope: string, error: unknown): NextResponse {
   if (error instanceof ReceptionError) {
-    console.error(`[API /api/reception/${scope}] ${error.code}:`, error.message);
+    logError(`[API /api/reception/${scope}] ${error.code}:`, error.message);
     return NextResponse.json(
       { error: error.code, message: error.message },
       { status: HTTP_BY_CODE[error.code] ?? 400 },
     );
   }
 
-  console.error(`[API /api/reception/${scope}] Error inesperado:`, error);
+  logError(`[API /api/reception/${scope}] Error inesperado:`, error);
   return NextResponse.json(
     {
       error: "INTERNAL_SERVER_ERROR",

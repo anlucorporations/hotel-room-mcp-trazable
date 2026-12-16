@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Address } from "viem";
 import { EnvironmentValidationError } from "@hotel/shared/env";
-import { loadMcpConfig } from "./config";
+import { loadMcpConfig, resolveMcpPort } from "./config";
 import { createMcpServer } from "./server";
 import type { ChainReader } from "./chain/chain-reader";
 
@@ -14,7 +14,14 @@ describe("mcp config", () => {
   it("aplica defaults y valida lo requerido", () => {
     const config = loadMcpConfig(valid);
     expect(config.MCP_PORT).toBe(8788);
+    expect(resolveMcpPort(config)).toBe(8788);
     expect(config.CHAIN_ID).toBe(31337);
+  });
+
+  it("prefiere PORT de la plataforma sobre MCP_PORT", () => {
+    const config = loadMcpConfig({ ...valid, PORT: "8080", MCP_PORT: "9999" });
+    expect(config.PORT).toBe(8080);
+    expect(resolveMcpPort(config)).toBe(8080);
   });
 
   it("falla fail-fast si falta la configuración requerida", () => {

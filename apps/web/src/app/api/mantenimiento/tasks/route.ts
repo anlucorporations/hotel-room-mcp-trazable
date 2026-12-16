@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { MaintenanceRepository, type PreventiveTaskStatus } from "@hotel/shared";
@@ -33,7 +34,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     });
     return NextResponse.json({ tasks, due: false, date: defaultBoardDate() });
   } catch (error: unknown) {
-    console.error("[API /api/mantenimiento/tasks] GET:", error);
+    logError("[API /api/mantenimiento/tasks] GET:", error);
     return NextResponse.json({ error: "INTERNAL_SERVER_ERROR", message: "No se pudieron listar las tareas." }, { status: 500 });
   }
 }

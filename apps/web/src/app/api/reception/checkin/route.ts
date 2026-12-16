@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest} from "next/server";
 import { NextResponse } from "next/server";
 import { createWalletClient, http, type Hex } from "viem";
@@ -128,14 +129,14 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
  */
 export function checkInErrorResponse(scope: string, error: unknown): NextResponse {
   if (error instanceof CheckInError) {
-    console.error(`[API /api/reception/${scope}] ${error.code}:`, error.message);
+    logError(`[API /api/reception/${scope}] ${error.code}:`, error.message);
     return NextResponse.json(
       { error: error.code, message: error.message },
       { status: HTTP_BY_CODE[error.code] ?? 400 },
     );
   }
 
-  console.error(`[API /api/reception/${scope}] Error inesperado:`, error);
+  logError(`[API /api/reception/${scope}] Error inesperado:`, error);
   return NextResponse.json(
     {
       error: "INTERNAL_SERVER_ERROR",

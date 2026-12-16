@@ -1,3 +1,4 @@
+import { logWarn } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { RoomsRepository } from "@hotel/shared";
@@ -49,7 +50,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       { headers: { "Cache-Control": "public, max-age=300, s-maxage=600" } },
     );
   } catch (error: unknown) {
-    console.warn("[API /api/public/rooms/covers] GET:", error);
+    logWarn("[API /api/public/rooms/covers] GET:", error);
     return NextResponse.json({ covers: {} });
   }
 }

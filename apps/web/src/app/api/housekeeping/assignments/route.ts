@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { HousekeepingError, HousekeepingRepository } from "@hotel/shared";
@@ -33,7 +34,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       : await repo.listAssignmentsByDate(date);
     return NextResponse.json({ assignments });
   } catch (error: unknown) {
-    console.error("[API /api/housekeeping/assignments] GET:", error);
+    logError("[API /api/housekeeping/assignments] GET:", error);
     return NextResponse.json({ error: "INTERNAL_SERVER_ERROR", message: "No se pudo leer el reparto." }, { status: 500 });
   }
 }
@@ -72,7 +73,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       const status = error.code === "SHIFT_NOT_FOUND" ? 404 : 400;
       return NextResponse.json({ error: error.code, message: error.message }, { status });
     }
-    console.error("[API /api/housekeeping/assignments] POST:", error);
+    logError("[API /api/housekeeping/assignments] POST:", error);
     return NextResponse.json({ error: "INTERNAL_SERVER_ERROR", message: "No se pudo repartir el servicio." }, { status: 500 });
   }
 }
@@ -91,7 +92,7 @@ export async function DELETE(request: NextRequest): Promise<NextResponse> {
     const removed = await repo.unassignRoom(shiftId, roomId);
     return NextResponse.json({ removed });
   } catch (error: unknown) {
-    console.error("[API /api/housekeeping/assignments] DELETE:", error);
+    logError("[API /api/housekeeping/assignments] DELETE:", error);
     return NextResponse.json({ error: "INTERNAL_SERVER_ERROR", message: "No se pudo retirar la habitación." }, { status: 500 });
   }
 }

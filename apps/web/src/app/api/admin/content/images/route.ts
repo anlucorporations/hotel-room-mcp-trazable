@@ -1,10 +1,11 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { mkdir, writeFile } from "node:fs/promises";
 import { ContentError, ContentRepository, CONTENT_SECTIONS, type ContentSection } from "@hotel/shared";
 import { requireRole } from "@/lib/guard";
 import { buildHotelImageFileName } from "@/lib/hotel-images";
-import { isJpegWithinLimit, roomImagesDir, ROOM_IMAGE_MAX_BYTES } from "@/lib/room-images";
+import { saveMedia } from "@/lib/media-storage";
+import { isJpegWithinLimit, ROOM_IMAGE_MAX_BYTES } from "@/lib/room-images";
 
 export const dynamic = "force-dynamic";
 
@@ -28,7 +29,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     const images = await repo.listImages(isSection(section) ? section : undefined);
     return NextResponse.json({ images });
   } catch (error: unknown) {
-    console.error("[API /api/admin/content/images] GET:", error);
+    logError("[API /api/admin/content/images] GET:", error);
     return NextResponse.json({ error: "INTERNAL_SERVER_ERROR", message: "No se pudo leer la galería." }, { status: 500 });
   }
 }
@@ -36,7 +37,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
 /**
  * POST /api/admin/content/images — sube una imagen de la home (multipart/form-data, D-73).
  *
- * Solo **JPG** y **≤ 2 MB**, guardada en `docs/imagenes` con el nombre canónico
+ * Solo **JPG** y **≤ 2 MB**, guardada en el almacén de medios con el nombre canónico
  * `hotel-<seccion>-<fecha>-<n>.jpg` (D-66) y registrada con su sección, posición y texto alternativo.
  */
 export async function POST(request: NextRequest): Promise<NextResponse> {
@@ -75,9 +76,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
     const position = Math.min(existing.reduce((max, image) => Math.max(max, image.position), 0) + 1, MAX_IMAGES);
     const fileName = buildHotelImageFileName(section, new Date(), position);
-    const dir = roomImagesDir();
-    await mkdir(dir, { recursive: true });
-    await writeFile(`${dir}/${fileName}`, bytes);
+    await saveMedia(fileName, bytes);
 
     const image = await repo.addImage({
       section,
@@ -96,7 +95,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     if (error instanceof ContentError) {
       return NextResponse.json({ error: error.code, message: error.message }, { status: 409 });
     }
-    console.error("[API /api/admin/content/images] POST:", error);
+    logError("[API /api/admin/content/images] POST:", error);
     return NextResponse.json({ error: "INTERNAL_SERVER_ERROR", message: "No se pudo guardar la imagen." }, { status: 500 });
   }
 }

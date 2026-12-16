@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { ReservationsRepository } from "@hotel/shared";
@@ -34,7 +35,7 @@ export async function POST(_request: NextRequest, { params }: RouteParams): Prom
     }
     return NextResponse.json({ plan });
   } catch (error: unknown) {
-    console.error("[API /api/public/reservations/[id]/settle] POST:", error);
+    logError("[API /api/public/reservations/[id]/settle] POST:", error);
     return NextResponse.json({ error: "INTERNAL_SERVER_ERROR", message: "No se pudo liquidar la reserva." }, { status: 500 });
   }
 }

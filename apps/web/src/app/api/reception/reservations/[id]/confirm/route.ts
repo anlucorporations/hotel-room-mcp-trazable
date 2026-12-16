@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { ReservationsRepository } from "@hotel/shared";
@@ -27,7 +28,7 @@ export async function POST(
     }
     return NextResponse.json({ reservation });
   } catch (error: unknown) {
-    console.error("[API /api/reception/reservations/[id]/confirm] POST:", error);
+    logError("[API /api/reception/reservations/[id]/confirm] POST:", error);
     return NextResponse.json(
       { error: "INTERNAL_SERVER_ERROR", message: "No se pudo confirmar la reserva." },
       { status: 500 },

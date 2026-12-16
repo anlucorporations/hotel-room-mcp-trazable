@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest} from "next/server";
 import { NextResponse } from "next/server";
 import QRCode from "qrcode";
@@ -80,7 +81,7 @@ export async function GET(
     } catch (qrError) {
       // El resguardo sigue siendo válido sin la imagen (recepción puede pegar el token), así que un
       // fallo al dibujar el QR NO invalida la emisión: se registra y se devuelve el token.
-      console.error("[API /api/qr/:tokenId] No se pudo generar la imagen del QR:", qrError);
+      logError("[API /api/qr/:tokenId] No se pudo generar la imagen del QR:", qrError);
     }
 
     return NextResponse.json({
@@ -93,7 +94,7 @@ export async function GET(
       expiresAt: new Date(expiresAtSec * 1000).toISOString(),
     });
   } catch (error) {
-    console.error("[API /api/qr/:tokenId] Error:", error);
+    logError("[API /api/qr/:tokenId] Error:", error);
     return NextResponse.json(
       {
         error: "INTERNAL_SERVER_ERROR",

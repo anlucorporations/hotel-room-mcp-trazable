@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { TerminalOperatorsError } from "@hotel/shared";
@@ -61,7 +62,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     if (error instanceof TerminalOperatorsError) {
       return NextResponse.json({ error: error.code, message: error.message }, { status: 400 });
     }
-    console.error("[API /api/terminal/auth] POST:", error);
+    logError("[API /api/terminal/auth] POST:", error);
     return NextResponse.json(
       { error: "INTERNAL_SERVER_ERROR", message: "No se pudo iniciar la sesión del terminal." },
       { status: 500 },

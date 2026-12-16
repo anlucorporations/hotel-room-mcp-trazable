@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { ContentRepository } from "@hotel/shared";
@@ -47,7 +48,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams): Prom
     }
     return NextResponse.json({ offer });
   } catch (error: unknown) {
-    console.error("[API /api/admin/content/offers/[id]] PATCH:", error);
+    logError("[API /api/admin/content/offers/[id]] PATCH:", error);
     return NextResponse.json({ error: "INTERNAL_SERVER_ERROR", message: "No se pudo actualizar el plan." }, { status: 500 });
   }
 }
@@ -64,7 +65,7 @@ export async function DELETE(request: NextRequest, { params }: RouteParams): Pro
     }
     return NextResponse.json({ removed });
   } catch (error: unknown) {
-    console.error("[API /api/admin/content/offers/[id]] DELETE:", error);
+    logError("[API /api/admin/content/offers/[id]] DELETE:", error);
     return NextResponse.json({ error: "INTERNAL_SERVER_ERROR", message: "No se pudo borrar el plan." }, { status: 500 });
   }
 }

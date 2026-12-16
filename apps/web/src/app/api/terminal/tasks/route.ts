@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { MaintenanceError, MaintenanceRepository, RoomsRepository } from "@hotel/shared";
@@ -77,7 +78,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     response.cookies.set(TERMINAL_TOKEN_COOKIE, session.refreshedToken, terminalCookieOptions());
     return response;
   } catch (error: unknown) {
-    console.error("[API /api/terminal/tasks] GET:", error);
+    logError("[API /api/terminal/tasks] GET:", error);
     return NextResponse.json(
       { error: "INTERNAL_SERVER_ERROR", message: "No se pudo leer el tablero del terminal." },
       { status: 500 },
@@ -186,7 +187,7 @@ export async function PATCH(request: NextRequest): Promise<NextResponse> {
             : 409;
       return NextResponse.json({ error: error.code, message: error.message }, { status });
     }
-    console.error("[API /api/terminal/tasks] PATCH:", error);
+    logError("[API /api/terminal/tasks] PATCH:", error);
     return NextResponse.json(
       { error: "INTERNAL_SERVER_ERROR", message: "No se pudo actualizar la tarea." },
       { status: 500 },

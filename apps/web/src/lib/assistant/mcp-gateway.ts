@@ -1,3 +1,4 @@
+import { logWarn } from "@/lib/logging";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
@@ -45,7 +46,7 @@ export class McpToolGateway implements ToolGateway {
     if (!isLoopback(url) && !this.sharedSecret) {
       // No se rompe el arranque (puede haber un reverse proxy de confianza por delante), pero se
       // deja constancia: cruzar red sin secreto es confianza implícita y no es apto para producción.
-      console.warn(
+      logWarn(
         "[mcp-gateway] MCP_BASE_URL no es loopback y no hay MCP_SHARED_SECRET: confianza implícita en la red.",
       );
     }

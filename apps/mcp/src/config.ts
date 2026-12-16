@@ -31,6 +31,8 @@ const mcpEnvSchema = z.object({
    */
   MCP_HOST: z.string().min(1).default("127.0.0.1"),
   MCP_PORT: env.port.default(8788),
+  /** Puerto inyectado por la plataforma (Cloud Run): prevalece sobre MCP_PORT. */
+  PORT: emptyAsUndefined(env.port),
   /** Hosts permitidos (Host header) para la protección DNS-rebinding; CSV. Vacío ⇒ sin filtro. */
   MCP_ALLOWED_HOSTS: csvList,
   /** Orígenes permitidos (Origin header) para la protección DNS-rebinding; CSV. Vacío ⇒ sin filtro. */
@@ -43,6 +45,11 @@ const mcpEnvSchema = z.object({
 });
 
 export type McpConfig = z.infer<typeof mcpEnvSchema>;
+
+/** Puerto efectivo: `PORT` de la plataforma si existe; si no, `MCP_PORT` local/heredado. */
+export function resolveMcpPort(config: Pick<McpConfig, "PORT" | "MCP_PORT">): number {
+  return config.PORT ?? config.MCP_PORT;
+}
 
 export function loadMcpConfig(source?: EnvSource): McpConfig {
   return loadEnv(mcpEnvSchema, source);

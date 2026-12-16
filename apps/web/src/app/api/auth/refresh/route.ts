@@ -1,3 +1,4 @@
+import { logWarn } from "@/lib/logging";
 import type { NextRequest} from "next/server";
 import { NextResponse } from "next/server";
 import { AuthService } from "@hotel/shared";
@@ -57,7 +58,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     );
     return response;
   } catch (error: unknown) {
-    console.warn(
+    logWarn(
       "[API /api/auth/refresh] Error al rotar token:",
       error instanceof Error ? error.message : error,
     );

@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest} from "next/server";
 import { NextResponse } from "next/server";
 import {
@@ -108,7 +109,7 @@ export async function POST(
       message: "Resguardo enviado satisfactoriamente",
     });
   } catch (error) {
-    console.error("[API /api/qr/:tokenId/send-email] Error:", error);
+    logError("[API /api/qr/:tokenId/send-email] Error:", error);
     return NextResponse.json(
       {
         error: "INTERNAL_SERVER_ERROR",

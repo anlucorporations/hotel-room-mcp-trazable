@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import {
@@ -66,7 +67,7 @@ export async function GET(request: NextRequest, { params }: RouteParams): Promis
       mintError: mintJob?.status === "FAILED" ? mintJob.lastError : null,
     });
   } catch (error: unknown) {
-    console.error("[API /api/admin/rooms/[id]] GET:", error);
+    logError("[API /api/admin/rooms/[id]] GET:", error);
     return NextResponse.json(
       { error: "INTERNAL_SERVER_ERROR", message: "No se pudo leer la habitación." },
       { status: 500 },
@@ -174,7 +175,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams): Prom
     if (error instanceof RoomRepositoryError) {
       return NextResponse.json({ error: error.code, message: error.message }, { status: 409 });
     }
-    console.error("[API /api/admin/rooms/[id]] PATCH:", error);
+    logError("[API /api/admin/rooms/[id]] PATCH:", error);
     return NextResponse.json(
       { error: "INTERNAL_SERVER_ERROR", message: "No se pudo actualizar la habitación." },
       { status: 500 },
@@ -195,7 +196,7 @@ export async function DELETE(request: NextRequest, { params }: RouteParams): Pro
     }
     return NextResponse.json({ room });
   } catch (error: unknown) {
-    console.error("[API /api/admin/rooms/[id]] DELETE:", error);
+    logError("[API /api/admin/rooms/[id]] DELETE:", error);
     return NextResponse.json(
       { error: "INTERNAL_SERVER_ERROR", message: "No se pudo archivar la habitación." },
       { status: 500 },

@@ -20,4 +20,7 @@ packages/contracts/broadcast
 # excluir `docs` dejaba TODAS las fotos en 404 en producción (defecto detectado el
 # 2026-10-05 al desplegar la v24 con las fotos de @planta).
 RepoTecnico
+RepoPrueba
+RepoComplemento
+ANLUesGCP
 *.log

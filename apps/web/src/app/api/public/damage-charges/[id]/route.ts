@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { DamageChargeError, DamageChargesRepository } from "@hotel/shared";
@@ -44,7 +45,7 @@ export async function GET(
       resolvedAccepted: view.status === "RESOLVED_ACCEPTED",
     });
   } catch (error: unknown) {
-    console.error("[API /api/public/damage-charges/[id]] GET:", error);
+    logError("[API /api/public/damage-charges/[id]] GET:", error);
     return NextResponse.json({ error: "INTERNAL_SERVER_ERROR", message: "No se pudo leer el aviso." }, { status: 500 });
   }
 }
@@ -78,7 +79,7 @@ export async function POST(
       const status = error.code === "NOTIFICATION_NOT_FOUND" ? 404 : 409;
       return NextResponse.json({ error: error.code, message: error.message }, { status });
     }
-    console.error("[API /api/public/damage-charges/[id]] POST:", error);
+    logError("[API /api/public/damage-charges/[id]] POST:", error);
     return NextResponse.json({ error: "INTERNAL_SERVER_ERROR", message: "No se pudo registrar la respuesta." }, { status: 500 });
   }
 }

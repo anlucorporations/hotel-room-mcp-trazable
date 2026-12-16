@@ -1,3 +1,4 @@
+import { logWarn } from "@/lib/logging";
 import { anvilChain, CHAIN_ID } from "@hotel/shared/domain";
 import { defineChain, type Address, type Chain } from "viem";
 
@@ -55,7 +56,7 @@ export const auctionDeploymentBlock: bigint = BigInt(
 );
 
 if (process.env.NODE_ENV !== "development" && deploymentBlock === 0n) {
-  console.warn(
+  logWarn(
     "[chain] NEXT_PUBLIC_DEPLOYMENT_BLOCK=0 fuera de desarrollo: el escaneo de getLogs " +
       "arrancará en el bloque 0 (válido solo para Anvil/CI). Configura el bloque real de " +
       "despliegue del contrato para reducir chunks y evitar saturar el RPC.",
