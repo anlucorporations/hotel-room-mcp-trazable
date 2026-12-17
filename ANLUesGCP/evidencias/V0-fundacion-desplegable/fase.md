@@ -56,7 +56,7 @@ back-office, sustitución del correo o del dominio, producción y desmantelamien
 | `PlatformGrant` para PostgreSQL/Redis y acceso al Anvil global | Pendiente de plataforma | Plan F2-T4 |
 | Direct VPC Egress, firewall/UFW y bucket `hotel-media` | Pendiente de plataforma | Plan F2-T5 |
 | Pipeline central y Deployment Ledger operativos | Repositorio localizado; **pendiente confirmar bootstrap y ledger** | `plataforma-cicd` en workspace; confirmación solicitada en `docs/SOLICITUD_ONBOARDING_HOTEL_V0.md` |
-| Pipeline de aplicación (build 4 imágenes + trigger central) | **Preparado y desactivado por defecto** | `ci/anlu-deploy.yml` incluido en `.gitlab-ci.yml`; requiere `ANLU_DEPLOY_ENABLED=true`, `CENTRAL_TRIGGER_TOKEN` y variables `NEXT_PUBLIC_*`; pendiente de P-08 y del token de Plataforma |
+| Pipeline de aplicación (build 4 imágenes + trigger central) | **Preparado y desactivado por defecto** | Jobs build/trigger en `.gitlab-ci.yml` (MR de app !1: https://gitlab.com/anlucorporations/hotel-room-mcp-trazable/-/merge_requests/1); requiere `ANLU_DEPLOY_ENABLED=true`, `CENTRAL_TRIGGER_TOKEN` y variables `NEXT_PUBLIC_*`; pendiente de P-08 y del token de Plataforma |
 | D-02 · Excepción de región UE | Solicitada | P-03 autoriza staging en `us-central1` solo con datos sintéticos |
 | D-01 · `vm-stateful-es` 24×7 | No autorizada | Staging solo en horario de la VM; producción bloqueada |
 | D-07/D-11 · Exposición y dominio | No autorizados | Sin LB, Cloud Armor, certificado ni dominio |

@@ -30,6 +30,8 @@
 #                backup/DR con artefacto.
 #   security   → Slither (se conserva del pipeline anterior como gate adicional
 #                de severidad HIGH; no forma parte de las 7 etapas de M8).
+#   build      → (opcional) 4 imágenes por commit; solo con ANLU_DEPLOY_ENABLED=true.
+#   deploy     → (opcional) dispara el pipeline central; no despliega directamente.
 #
 # QUÉ GATE CORRESPONDE A CADA DECISIÓN
 # ------------------------------------
