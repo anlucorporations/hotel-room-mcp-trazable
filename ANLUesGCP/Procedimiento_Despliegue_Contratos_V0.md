@@ -224,4 +224,20 @@ direcciones del entorno anterior.
 
 ---
 
+## 11. Verificación local realizada (2026-12-17)
+
+Preflight ejecutado sobre un Anvil **local temporal** (no el global de la plataforma), con cuentas
+de desarrollo públicas y sin tocar el registro versionado:
+
+- `Deploy.s.sol`, `DeployOperations.s.sol` y `DeployAuction.s.sol` terminaron con éxito.
+- `pnpm --filter @hotel/contracts sync` generó un registro con `address`, `operations` y
+  **`auction`** (dirección, bloque y `abiHash`).
+- El registro versionado de `packages/contracts/deployments/31337.json` se restauró y los
+  artefactos del Anvil temporal se eliminaron.
+
+Esto valida el orden de despliegue y la sincronización de los tres contratos; **no sustituye** el
+despliegue real en el Anvil global de staging ni la prueba de V0 en Plataforma.
+
+---
+
 **Fin del procedimiento.**
