@@ -42,6 +42,22 @@ describe("worker config", () => {
     expect(() => loadWorkerConfig(withoutSmtp)).toThrow(EnvironmentValidationError);
   });
 
+  it("falla fail-fast si SMTP_FROM falta o es inválido", () => {
+    const { SMTP_FROM: _omit, ...withoutFrom } = valid;
+    expect(() => loadWorkerConfig(withoutFrom)).toThrow(EnvironmentValidationError);
+    expect(() => loadWorkerConfig({ ...valid, SMTP_FROM: "no-es-email" })).toThrow(
+      EnvironmentValidationError,
+    );
+  });
+
+  it("falla fail-fast si ADMIN_EMAIL falta o es inválido", () => {
+    const { ADMIN_EMAIL: _omit, ...withoutAdmin } = valid;
+    expect(() => loadWorkerConfig(withoutAdmin)).toThrow(EnvironmentValidationError);
+    expect(() => loadWorkerConfig({ ...valid, ADMIN_EMAIL: "no-es-email" })).toThrow(
+      EnvironmentValidationError,
+    );
+  });
+
   it("arranca sin SMTP cuando EMAIL_ENABLED=false (D-10)", () => {
     const config = loadWorkerConfig({
       RPC_URL: valid.RPC_URL,

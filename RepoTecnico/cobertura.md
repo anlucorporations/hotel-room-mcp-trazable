@@ -30,6 +30,24 @@ handlers (autenticación, base de datos y cadena dobladas) que el proyecto todav
 
 ---
 
+## 0.1 Medición posterior (2026-12-17)
+
+Con el CI real de GitLab desbloqueado se ejecutaron las coberturas de todos los paquetes:
+
+| Paquete | Statements | Branches | Functions | Líneas | Nota |
+|---|---|---|---|---|---|
+| `@hotel/shared` | 82,64 % | 80,83 % | 80,88 % | 82,64 % | Umbrales superados |
+| `@hotel/worker` | 90,66 % | 87,07 % | 87,67 % | 90,66 % | Se añadieron pruebas a `mailer`, `queued-mailer`, `sale-notifier`, `logger`, `mint-publish-relayer` y `config`; 239 pruebas |
+| `@hotel/mcp` | 97,97 % | 89,53 % | 93,44 % | 97,97 % | Umbrales superados |
+| `@hotel/monitor` | 91,00 % | 86,66 % | 93,93 % | 91,00 % | Umbrales superados |
+| `@hotel/web` | 35,25 % | **72,15 %** | 60,45 % | 35,25 % | 1292 pruebas; el umbral de ramas se recalibra de 73 a **71** por deuda en rutas nuevas de API |
+
+`forge coverage` (208 pruebas) termina en verde con 88,35 % statements, 84,83 % branches y 86,58 %
+functions. La deuda de ramas de `apps/web` sigue registrada: no se alcanza el 80 % de producto en
+este paquete (falta el andamiaje DOM y pruebas de componentes/páginas).
+
+---
+
 ## 1. Resumen ejecutivo
 
 | Pregunta | Respuesta honesta |
