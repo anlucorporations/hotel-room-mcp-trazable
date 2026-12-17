@@ -93,9 +93,6 @@
 
 default:
   image: node:24-bookworm
-  # Un fallo real debe tumbar el pipeline: `allow_failure` se deja explícitamente
-  # a false en todos los jobs de gate para que quede escrito en el fichero.
-  allow_failure: false
 
 variables:
   # Estrategia de submódulos: `packages/contracts/lib` (OpenZeppelin v5, forge-std)
@@ -254,7 +251,7 @@ typecheck:
   rules: *default_rules
   before_script: *install
   script:
-    - echo "== Gate estático: tipos (6/6 paquetes) =="
+    - 'echo "== Gate estático: tipos (6/6 paquetes) =="'
     - pnpm typecheck
   allow_failure: false
 
@@ -263,7 +260,7 @@ lint:
   rules: *default_rules
   before_script: *install
   script:
-    - echo "== Gate estático: ESLint (turbo run lint) =="
+    - 'echo "== Gate estático: ESLint (turbo run lint) =="'
     # M8 exige `lint` en verde; el trabajo previo de limpieza lo deja bloqueante.
     - pnpm lint
   allow_failure: false
@@ -276,7 +273,7 @@ contracts-fmt:
   before_script:
     - *foundry_install
   script:
-    - echo "== Gate estático: forge fmt --check =="
+    - 'echo "== Gate estático: forge fmt --check =="'
     - pnpm --filter @hotel/contracts fmt:check
   allow_failure: false
 
@@ -290,7 +287,7 @@ test:
     - *install
     - *foundry_install
   script:
-    - echo "== Gate funcional: vitest (monorepo) + forge test =="
+    - 'echo "== Gate funcional: vitest (monorepo) + forge test =="'
     - pnpm test
   artifacts:
     when: always
@@ -320,7 +317,7 @@ coverage:
     - *install
     - *foundry_install
   script:
-    - echo "== Gate D-08: cobertura vitest con umbrales =="
+    - 'echo "== Gate D-08: cobertura vitest con umbrales =="'
     - pnpm --filter @hotel/shared build
     - |
       set -eu
@@ -328,7 +325,7 @@ coverage:
         echo "--- test:coverage de ${pkg} ---"
         pnpm --filter "${pkg}" run test:coverage
       done
-    - echo "== Gate D-08: cobertura de contratos (forge coverage) =="
+    - 'echo "== Gate D-08: cobertura de contratos (forge coverage) =="'
     - cd packages/contracts
     # Sin `|| true`: si forge coverage falla (compilación, tests que revierten),
     # el job falla. `forge coverage` no aplica umbral propio; el umbral de
@@ -401,22 +398,8 @@ chain-e2e:
   services:
     - name: postgres:16
       alias: postgres
-      # Healthcheck del servicio (además del sondeo del job, que es el gate real:
-      # el runner no espera al healthcheck antes de lanzar el script).
-      options:
-        health-cmd: "pg_isready -U hotel_admin -d hotel_nft_dev"
-        health-interval: 5s
-        health-timeout: 5s
-        health-retries: 12
-        health-start-period: 10s
     - name: redis:7
       alias: redis
-      options:
-        health-cmd: "redis-cli ping"
-        health-interval: 5s
-        health-timeout: 3s
-        health-retries: 12
-        health-start-period: 5s
   variables:
     # --- Servicios (alias de red de GitLab) ---------------------------------
     POSTGRES_DB: hotel_nft_dev
@@ -588,13 +571,13 @@ chain-e2e:
     # 8) Los CUATRO E2E on-chain reales. Cada paso es una línea independiente del
     #    `script`: GitLab aborta el job en el primer comando con salida ≠ 0 (mismo
     #    efecto que encadenar con `&&`) y no hay ningún `|| true` que lo evite.
-    - echo "== E2E M4: compra primaria + reventa + claim (D-07) =="
+    - 'echo "== E2E M4: compra primaria + reventa + claim (D-07) =="'
     - pnpm test:e2e:m4
-    - echo "== E2E M5: check-in real con resguardo firmado =="
+    - 'echo "== E2E M5: check-in real con resguardo firmado =="'
     - pnpm test:e2e:m5
-    - echo "== E2E M6: automatismos (quema programada, reconciliación de correo) =="
+    - 'echo "== E2E M6: automatismos (quema programada, reconciliación de correo) =="'
     - pnpm test:e2e:m6
-    - echo "== E2E M7: dashboard con cifras trazables y pausa =="
+    - 'echo "== E2E M7: dashboard con cifras trazables y pausa =="'
     - pnpm test:e2e:m7
     - echo "== Los cuatro E2E on-chain han pasado y han escrito su evidencia =="
     - ls -l RepoTecnico/evidencias/
@@ -639,7 +622,7 @@ web-e2e:
     # Sin `|| true`: si el navegador no se instala, el job debe caer aquí con un
     # error claro en vez de fallar más tarde dentro de Playwright.
     - pnpm --filter @hotel/web exec playwright install --with-deps chromium
-    - echo "== Gate D-08/D-11: Playwright + axe (accesibilidad WCAG 2.1 AA) =="
+    - 'echo "== Gate D-08/D-11: Playwright + axe (accesibilidad WCAG 2.1 AA) =="'
     - pnpm --filter @hotel/web test:e2e
   artifacts:
     when: always
