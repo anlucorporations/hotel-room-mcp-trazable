@@ -44,3 +44,10 @@ export class EmailAlerter implements Alerter {
     });
   }
 }
+
+/** Canal de alertas deshabilitado (D-10): no envía correo, pero deja operar al monitor. */
+export class DisabledAlerter implements Alerter {
+  async sendAlert(_subject: string, _body: string): Promise<void> {
+    // Sin SMTP configurado: la alerta queda solo en los logs del monitor.
+  }
+}

@@ -32,9 +32,11 @@ botón que los envuelve. Se copian a `apps/web/public/images/` con el mismo nomb
 
 ## Fotografías de habitación
 
-Material actual: **una portada por tipo**, servida en `GET /api/rooms/images/<fichero>`. El nombre es
-canónico (`<nº>-<Simple|Doble|Suite>-<AAAA-MM-DD>-<n>.jpg`) y lo vuelve a generar el sistema al subir
-desde `/admin/habitacion`.
+Material actual: **una portada por cada una de las 50 habitaciones**, servida en
+`GET /api/rooms/images/<fichero>`. El nombre es canónico
+(`<nº>-<Simple|Doble|Suite>-<AAAA-MM-DD>-<n>.jpg`) y lo vuelve a generar el sistema al subir desde
+`/admin/habitacion`. Las portadas de la planta anterior (40 habitaciones) se conservan como
+material histórico.
 
 ### Portadas de origen (históricas)
 
@@ -47,7 +49,71 @@ habitación de su tipo, así que **no se borran**:
 | `116-Doble-2026-09-28-1.jpg` | Doble (origen) |
 | `201-Suite-2026-09-28-1.jpg` | Suite (origen) |
 
-### Planta vigente (2026-10-05) — 40 habitaciones
+### Maestro vigente (2026-11-22) — 50 habitaciones
+
+Maestro actual (`packages/shared/src/domain/room-master.ts`): **101–115 Simple**, **116–130
+Doble**, **201–220 Suite**. Cada habitación tiene su portada con fecha 2026-11-22:
+
+**Simples (15)**
+
+- `101-Simple-2026-11-22-1.jpg`
+- `102-Simple-2026-11-22-1.jpg`
+- `103-Simple-2026-11-22-1.jpg`
+- `104-Simple-2026-11-22-1.jpg`
+- `105-Simple-2026-11-22-1.jpg`
+- `106-Simple-2026-11-22-1.jpg`
+- `107-Simple-2026-11-22-1.jpg`
+- `108-Simple-2026-11-22-1.jpg`
+- `109-Simple-2026-11-22-1.jpg`
+- `110-Simple-2026-11-22-1.jpg`
+- `111-Simple-2026-11-22-1.jpg`
+- `112-Simple-2026-11-22-1.jpg`
+- `113-Simple-2026-11-22-1.jpg`
+- `114-Simple-2026-11-22-1.jpg`
+- `115-Simple-2026-11-22-1.jpg`
+
+**Dobles (15)**
+
+- `116-Doble-2026-11-22-1.jpg`
+- `117-Doble-2026-11-22-1.jpg`
+- `118-Doble-2026-11-22-1.jpg`
+- `119-Doble-2026-11-22-1.jpg`
+- `120-Doble-2026-11-22-1.jpg`
+- `121-Doble-2026-11-22-1.jpg`
+- `122-Doble-2026-11-22-1.jpg`
+- `123-Doble-2026-11-22-1.jpg`
+- `124-Doble-2026-11-22-1.jpg`
+- `125-Doble-2026-11-22-1.jpg`
+- `126-Doble-2026-11-22-1.jpg`
+- `127-Doble-2026-11-22-1.jpg`
+- `128-Doble-2026-11-22-1.jpg`
+- `129-Doble-2026-11-22-1.jpg`
+- `130-Doble-2026-11-22-1.jpg`
+
+**Suites (20)**
+
+- `201-Suite-2026-11-22-1.jpg`
+- `202-Suite-2026-11-22-1.jpg`
+- `203-Suite-2026-11-22-1.jpg`
+- `204-Suite-2026-11-22-1.jpg`
+- `205-Suite-2026-11-22-1.jpg`
+- `206-Suite-2026-11-22-1.jpg`
+- `207-Suite-2026-11-22-1.jpg`
+- `208-Suite-2026-11-22-1.jpg`
+- `209-Suite-2026-11-22-1.jpg`
+- `210-Suite-2026-11-22-1.jpg`
+- `211-Suite-2026-11-22-1.jpg`
+- `212-Suite-2026-11-22-1.jpg`
+- `213-Suite-2026-11-22-1.jpg`
+- `214-Suite-2026-11-22-1.jpg`
+- `215-Suite-2026-11-22-1.jpg`
+- `216-Suite-2026-11-22-1.jpg`
+- `217-Suite-2026-11-22-1.jpg`
+- `218-Suite-2026-11-22-1.jpg`
+- `219-Suite-2026-11-22-1.jpg`
+- `220-Suite-2026-11-22-1.jpg`
+
+### Planta anterior (2026-10-05) — 40 habitaciones (histórica)
 
 Redistribución aprobada por el responsable: plantas **1, 2, 3 y 4**; en cada planta `x01`–`x03`
 **dobles**, `x04`–`x05` **suites** y `x06`–`x10` **simples**. Cada habitación tiene su portada:

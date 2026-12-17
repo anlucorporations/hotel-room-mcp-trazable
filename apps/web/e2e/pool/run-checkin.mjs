@@ -8,6 +8,7 @@ import {
   chain, RPC_URL, loadAccountKeys,
 } from "./flow-lib.mjs";
 import { privateKeyToAccount } from "viem/accounts";
+import { createWalletClient, http } from "viem";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, "../../../..");

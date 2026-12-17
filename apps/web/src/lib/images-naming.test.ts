@@ -92,15 +92,21 @@ const LEGACY_SOURCES = new Set([
 ]);
 
 /**
- * Tipo que corresponde a un número de habitación en la **planta vigente** (redistribución del
- * 2026-10-05, decisión del responsable): en cada planta, `x01`–`x03` doble · `x04`–`x05` suite ·
- * `x06`–`x10` simple, para las plantas 1, 2, 3 y 4.
+ * Portadas de la planta anterior de 40 habitaciones (2026-10-05). El maestro vigente es el de
+ * 50 habitaciones; estas se conservan como material histórico y referencias de fixtures, pero su
+ * tipo no se compara con el maestro actual.
+ */
+const LEGACY_40_ROOM_BATCH = /^\d{3}-(Simple|Doble|Suite)-2026-10-05-1\.jpg$/;
+
+/**
+ * Tipo que corresponde a un número de habitación en el **maestro vigente** de 50 habitaciones
+ * (`packages/shared/src/domain/room-master.ts`): 101–115 simple, 116–130 doble, 201–220 suite.
  */
 function expectedPlantType(roomNumber: number): "Simple" | "Doble" | "Suite" {
-  const position = roomNumber % 100;
-  if (position >= 1 && position <= 3) return "Doble";
-  if (position >= 4 && position <= 5) return "Suite";
-  return "Simple";
+  if (roomNumber >= 101 && roomNumber <= 115) return "Simple";
+  if (roomNumber >= 116 && roomNumber <= 130) return "Doble";
+  if (roomNumber >= 201 && roomNumber <= 220) return "Suite";
+  throw new Error(`Habitación ${roomNumber} fuera del maestro vigente`);
 }
 
 describe("Imágenes · nombres canónicos por uso y posición", () => {
@@ -138,7 +144,7 @@ describe("Imágenes · nombres canónicos por uso y posición", () => {
       expect(await isValidRoomImageName(file), file).toBe(true);
       // El tipo del nombre debe coincidir con el de la planta vigente: una foto etiquetada como
       // Suite en una habitación doble sería un nombre mentiroso (y la ficha enseñaría otra cosa).
-      if (LEGACY_SOURCES.has(file)) continue;
+      if (LEGACY_SOURCES.has(file) || LEGACY_40_ROOM_BATCH.test(file)) continue;
       const [room, type] = file.split("-");
       const expected = expectedPlantType(Number(room));
       expect(type, `${file} debe ser ${expected} según la planta vigente`).toBe(expected);

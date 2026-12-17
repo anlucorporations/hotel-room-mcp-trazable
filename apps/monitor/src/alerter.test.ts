@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type * as NodemailerModule from "nodemailer";
-import { EmailAlerter, type SmtpAlertConfig } from "./alerter";
+import { DisabledAlerter, EmailAlerter, type SmtpAlertConfig } from "./alerter";
 
 /**
  * Pruebas del canal de alerta real (SMTP). El núcleo se prueba con un fake de `Alerter`; aquí se
@@ -36,6 +36,12 @@ beforeEach(() => {
 });
 
 describe("EmailAlerter", () => {
+  it("el canal deshabilitado no construye transporte ni envía correo (D-10)", async () => {
+    const alerter = new DisabledAlerter();
+    await expect(alerter.sendAlert("asunto", "cuerpo")).resolves.toBeUndefined();
+    expect(h.createTransport).not.toHaveBeenCalled();
+  });
+
   it("construye el transporte con host, puerto y credenciales de la configuración", () => {
     new EmailAlerter(BASE);
 

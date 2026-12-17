@@ -18,9 +18,12 @@ import { emptyAsUndefined, env, loadEnv, z, type EnvSource } from "@hotel/shared
 function resolveWorkerPort(): z.ZodDefault<z.ZodNumber> {
   // Cloud Run inyecta PORT; si existe, úsalo. Si no, WORKER_PORT (default 8787).
   const portFromCloudRun = process.env.PORT ? Number(process.env.PORT) : undefined;
-  const defaultPort = Number.isInteger(portFromCloudRun) && portFromCloudRun > 0
-    ? portFromCloudRun
-    : 8787;
+  const defaultPort =
+    portFromCloudRun !== undefined &&
+    Number.isInteger(portFromCloudRun) &&
+    portFromCloudRun > 0
+      ? portFromCloudRun
+      : 8787;
   return z.coerce.number().int().positive().default(defaultPort);
 }
 
@@ -69,15 +72,23 @@ const workerEnvSchema = z.object({
   WORKER_PORT: resolveWorkerPort(),
 
   // ── Email (CU-10, docs/SRS.md §9, RF-09) ───────────────────────────────────────────────────
-  SMTP_HOST: env.nonEmpty,
+  /**
+   * Interruptor del correo saliente. `false` permite arrancar sin SMTP (D-10/P-05: sin canal
+   * de correo por ahora). Por defecto `true`, que mantiene la validación fail-fast de SMTP.
+   */
+  EMAIL_ENABLED: z
+    .enum(["true", "false"])
+    .default("true")
+    .transform((value) => value === "true"),
+  SMTP_HOST: z.string().default(""),
   SMTP_PORT: env.port.default(587),
   SMTP_USER: emptyAsUndefined(env.nonEmpty).default(""), // opcional: vacío permitido en dev/demo
   // Vacío permitido: en desarrollo o demo puede no haber proveedor de correo. El envío fallará
   // y quedará registrado para reconciliación, pero el worker arranca y el resto del sistema es
   // utilizable. En producción se define siempre.
   SMTP_PASS: z.string().default(""),
-  SMTP_FROM: env.emailWithDisplay,
-  ADMIN_EMAIL: env.email,
+  SMTP_FROM: z.string().default(""),
+  ADMIN_EMAIL: z.string().default(""),
 
   // ── Listener de eventos ────────────────────────────────────────────────────
   POLL_INTERVAL_MS: z.coerce.number().int().positive().default(4000),
@@ -223,6 +234,31 @@ const workerEnvSchema = z.object({
   MINT_TX_GAS_PRICE_WEI: z.coerce.number().int().nonnegative().default(1_000),
   /** Límite de gas fijo por transacción de publicación (register/publish/mint). Por defecto, 500 000. */
   MINT_TX_GAS_LIMIT: z.coerce.number().int().positive().default(900_000),
+}).superRefine((config, ctx) => {
+  if (!config.EMAIL_ENABLED) return;
+  if (config.SMTP_HOST.trim() === "") {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["SMTP_HOST"],
+      message: "es obligatorio cuando EMAIL_ENABLED=true",
+    });
+  }
+  const from = env.emailWithDisplay.safeParse(config.SMTP_FROM);
+  if (!from.success) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["SMTP_FROM"],
+      message: from.error.issues[0]?.message ?? "debe ser un email o 'Nombre <email>'",
+    });
+  }
+  const admin = env.email.safeParse(config.ADMIN_EMAIL);
+  if (!admin.success) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["ADMIN_EMAIL"],
+      message: admin.error.issues[0]?.message ?? "debe ser un email válido",
+    });
+  }
 });
 
 export type WorkerConfig = z.infer<typeof workerEnvSchema>;

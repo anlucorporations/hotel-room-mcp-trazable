@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { createServer } from "node:http";
-import { EmailAlerter } from "./alerter";
+import { DisabledAlerter, EmailAlerter } from "./alerter";
 import { startChainMonitor } from "./chain-monitor";
 import { loadMonitorConfig } from "./config";
 import { createLogger } from "./logger";
@@ -26,14 +26,19 @@ async function main(): Promise<void> {
   const config = loadMonitorConfig();
 
   const probe = new FetchHealthProbe();
-  const alerter = new EmailAlerter({
-    host: config.SMTP_HOST,
-    port: config.SMTP_PORT,
-    user: config.SMTP_USER,
-    pass: config.SMTP_PASS,
-    from: config.SMTP_FROM,
-    to: config.ALERT_EMAIL,
-  });
+  const alerter = config.EMAIL_ENABLED
+    ? new EmailAlerter({
+        host: config.SMTP_HOST,
+        port: config.SMTP_PORT,
+        user: config.SMTP_USER,
+        pass: config.SMTP_PASS,
+        from: config.SMTP_FROM,
+        to: config.ALERT_EMAIL,
+      })
+    : new DisabledAlerter();
+  if (!config.EMAIL_ENABLED) {
+    logger.info("correo saliente deshabilitado (EMAIL_ENABLED=false): alertas solo en logs");
+  }
 
   const core = new MonitorCore({ probe, alerter, config, logger });
 

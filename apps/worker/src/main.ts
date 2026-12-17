@@ -182,25 +182,30 @@ async function main(): Promise<void> {
   });
 
   // Consumidor de la cola única de correo (D-03).
-  const emailConsumer = startEmailConsumer({
-    queue: notificationQueue,
-    sender: new SmtpEmailSender(
-      createSmtpTransporter({
-        host: config.SMTP_HOST,
-        port: config.SMTP_PORT,
-        user: config.SMTP_USER,
-        pass: config.SMTP_PASS,
-        from: config.SMTP_FROM,
-        to: config.ADMIN_EMAIL,
-      }),
-      config.SMTP_FROM,
-    ),
-    logger,
-    onDelivered: () => health.clearEmailDegraded(),
-    onFailed: () => health.markEmailDegraded(),
-    devopsEmail: config.DEVOPS_ALERT_EMAIL,
-    minIntervalMs: config.EMAIL_MIN_INTERVAL_MS,
-  });
+  const emailConsumer = config.EMAIL_ENABLED
+    ? startEmailConsumer({
+        queue: notificationQueue,
+        sender: new SmtpEmailSender(
+          createSmtpTransporter({
+            host: config.SMTP_HOST,
+            port: config.SMTP_PORT,
+            user: config.SMTP_USER,
+            pass: config.SMTP_PASS,
+            from: config.SMTP_FROM,
+            to: config.ADMIN_EMAIL,
+          }),
+          config.SMTP_FROM,
+        ),
+        logger,
+        onDelivered: () => health.clearEmailDegraded(),
+        onFailed: () => health.markEmailDegraded(),
+        devopsEmail: config.DEVOPS_ALERT_EMAIL,
+        minIntervalMs: config.EMAIL_MIN_INTERVAL_MS,
+      })
+    : { stop: async (): Promise<void> => {} };
+  if (!config.EMAIL_ENABLED) {
+    logger.info("correo saliente deshabilitado (EMAIL_ENABLED=false): no se inicia el consumidor SMTP");
+  }
 
   // Cierre limpio (MINOR 12): SIGINT/SIGTERM sólo abortan el bucle; los stores se cierran DESPUÉS
   // de que `runWorker` termine el ciclo en curso (abajo), nunca a la vez (evita tocar un pool ya
@@ -216,12 +221,16 @@ async function main(): Promise<void> {
 
   // Reconciliación de la cola única (D-03): recupera lo que quedó `PENDING` (Redis caído, proceso
   // interrumpido a medias) y lo vuelve a encolar. Una pasada al arrancar y luego cada intervalo.
-  await reconcileOnce(notificationQueue, logger, 5).catch(() => 0);
-  const reconcileTimer = setInterval(() => {
-    if (controller.signal.aborted) return;
-    void reconcileOnce(notificationQueue, logger, 5).catch(() => 0);
-  }, config.EMAIL_RECONCILE_INTERVAL_MS);
-  reconcileTimer.unref?.();
+  if (config.EMAIL_ENABLED) {
+    await reconcileOnce(notificationQueue, logger, 5).catch(() => 0);
+  }
+  const reconcileTimer = config.EMAIL_ENABLED
+    ? setInterval(() => {
+        if (controller.signal.aborted) return;
+        void reconcileOnce(notificationQueue, logger, 5).catch(() => 0);
+      }, config.EMAIL_RECONCILE_INTERVAL_MS)
+    : null;
+  reconcileTimer?.unref?.();
 
   logger.info(
     {
@@ -397,7 +406,7 @@ async function main(): Promise<void> {
     slaScheduler.stop();
     mintWindowScheduler.stop();
     listenerRuntime.stop();
-    clearInterval(reconcileTimer);
+    if (reconcileTimer) clearInterval(reconcileTimer);
     await emailConsumer.stop();
     server.close();
     await store.close();

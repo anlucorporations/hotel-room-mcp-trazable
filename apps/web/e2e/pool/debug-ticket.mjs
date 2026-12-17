@@ -1,10 +1,8 @@
 import { chromium } from "@playwright/test";
 import { installNavegadorWallet } from "./navegador-wallet.mjs";
-import { ACCOUNTS } from "./pool-spec.mjs";
 const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext({ viewport: { width: 1440, height: 960 }, locale: "es-ES" });
 // La clave sale del fichero de cuentas del operador (cuenta 5 del pool; ver flow-lib.loadAccountKeys).
-const { default: {  } = {} } = {};
 const { loadAccountKeys } = await import("./flow-lib.mjs");
 const account = loadAccountKeys().find((a) => a.index === (Number(process.env.POOL_ACCOUNT) || 5));
 if (!account?.privateKey) throw new Error("sin privateKey: revisa ANVIL_ACCOUNTS_FILE");

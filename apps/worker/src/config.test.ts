@@ -42,6 +42,25 @@ describe("worker config", () => {
     expect(() => loadWorkerConfig(withoutSmtp)).toThrow(EnvironmentValidationError);
   });
 
+  it("arranca sin SMTP cuando EMAIL_ENABLED=false (D-10)", () => {
+    const config = loadWorkerConfig({
+      RPC_URL: valid.RPC_URL,
+      CONTRACT_ADDRESS: valid.CONTRACT_ADDRESS,
+      EMAIL_ENABLED: "false",
+    });
+
+    expect(config.EMAIL_ENABLED).toBe(false);
+    expect(config.SMTP_HOST).toBe("");
+    expect(config.SMTP_FROM).toBe("");
+    expect(config.ADMIN_EMAIL).toBe("");
+  });
+
+  it("rechaza un EMAIL_ENABLED que no sea true/false", () => {
+    expect(() => loadWorkerConfig({ ...valid, EMAIL_ENABLED: "si" })).toThrow(
+      EnvironmentValidationError,
+    );
+  });
+
   /**
    * Regresión real: la plantilla `.env.example` deja vacías las variables opcionales
    * (`BURN_INTERVAL_MS=`, `BURNER_WALLET_PRIVATE_KEY=`, `DEVOPS_ALERT_EMAIL=`), y con

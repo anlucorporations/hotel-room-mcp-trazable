@@ -1,9 +1,9 @@
 /**
- * **@planta** — esquema de habitaciones del Hotel Marina del Sol (2026-10-05).
+ * **@planta** — esquema de habitaciones del Hotel Marina del Sol (maestro de 50 habitaciones).
  *
  * Script **exclusivo de este proyecto**: crea la planta de habitaciones aprobada por el responsable
- * (plantas 1, 2, 3 y 4 · 3 dobles + 2 suites + 5 simples por planta) y registra en off-chain la
- * dirección de la foto de cada habitación para que la use el frontend.
+ * (101–115 simples, 116–130 dobles, 201–220 suites) y registra en off-chain la dirección de la foto
+ * de cada habitación para que la use el frontend.
  *
  * Uso (modo seco por defecto; nada se crea hasta `--apply`):
  *   pnpm --filter @hotel/shared exec tsx ../../scripts/planta.ts                 # plan
@@ -47,11 +47,14 @@ const IMAGES_DIR = path.join(REPO_ROOT, "docs", "imagenes");
 const LOG_DIR = path.join(REPO_ROOT, ".deploy-logs");
 const LOG_FILE = path.join(LOG_DIR, `planta-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "")}.log`);
 
-const BASE_URL = (process.env.PLANTA_BASE_URL ?? "https://hotel-mcp-web-d6jlzeq5yq-ew.a.run.app").replace(/\/$/, "");
+const BASE_URL = (process.env.PLANTA_BASE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 const APPLY = process.argv.includes("--apply");
 const ASSUME_YES = process.argv.includes("--yes");
 const IMAGES_ONLY = process.argv.includes("--images-only");
 const PUBLISH = process.argv.includes("--publish");
+if (APPLY && !process.env.PLANTA_BASE_URL) {
+  throw new Error("PLANTA_BASE_URL es obligatorio con --apply (no se usa una URL de entorno anterior por defecto)");
+}
 
 type RoomType = "SIMPLE" | "DOBLE" | "SUITE";
 
@@ -170,14 +173,12 @@ const TEMPLATES: Readonly<Record<RoomType, RoomTemplate>> = {
 
 // ── Plan de habitaciones ─────────────────────────────────────────────────────────────────────────
 
-/** Reparto dentro de cada planta: x01–x03 dobles · x04–x05 suites · x06–x10 simples. */
-const FLOOR_LAYOUT: readonly RoomType[] = [
-  "DOBLE", "DOBLE", "DOBLE", "SUITE", "SUITE",
-  "SIMPLE", "SIMPLE", "SIMPLE", "SIMPLE", "SIMPLE",
+/** Reparto del maestro vigente: 101–115 simple, 116–130 doble, 201–220 suite. */
+const ROOM_RANGES: readonly { from: number; to: number; type: RoomType }[] = [
+  { from: 101, to: 115, type: "SIMPLE" },
+  { from: 116, to: 130, type: "DOBLE" },
+  { from: 201, to: 220, type: "SUITE" },
 ];
-
-/** Plantas aprobadas por el responsable. */
-const FLOORS: readonly number[] = [1, 2, 3, 4];
 
 interface RoomSpec {
   readonly roomNumber: number;
@@ -201,20 +202,19 @@ function canonicalImageName(roomNumber: number, label: string, day: string, inde
   return `${roomNumber}-${label}-${day}-${index}.jpg`;
 }
 
-/** Las 40 habitaciones del plan. */
+/** Las 50 habitaciones del plan. */
 function buildPlan(day: string): RoomSpec[] {
   const plan: RoomSpec[] = [];
-  for (const floor of FLOORS) {
-    FLOOR_LAYOUT.forEach((type, index) => {
-      const template = TEMPLATES[type];
-      const roomNumber = floor * 100 + index + 1;
+  for (const range of ROOM_RANGES) {
+    const template = TEMPLATES[range.type];
+    for (let roomNumber = range.from; roomNumber <= range.to; roomNumber += 1) {
       plan.push({
         roomNumber,
-        floor,
+        floor: roomNumber >= 200 ? 1 : 0,
         template,
         imageFileName: canonicalImageName(roomNumber, template.label, day, 1),
       });
-    });
+    }
   }
   return plan;
 }
@@ -308,9 +308,9 @@ function sleep(ms: number): Promise<void> {
 }
 
 /**
- * `fetch` con reintento exponencial ante **429** (límite del borde/WAF) y 5xx. El alta de 40
- * habitaciones en ráfaga dispara el límite: sin esto el script se corta a mitad (observado el
- * 2026-10-05 con HTTP 429 «Edge WAF Rate Limit»).
+ * `fetch` con reintento exponencial ante **429** (límite del borde/WAF) y 5xx. El alta de las 50
+ * habitaciones en ráfaga puede disparar el límite: sin esto el script se corta a mitad (observado
+ * con HTTP 429 «Edge WAF Rate Limit»).
  */
 async function requestWithRetry(url: string, init: RequestInit, label: string, attempts = 7): Promise<Response> {
   let delay = 2000;
@@ -384,9 +384,9 @@ function roomPayload(spec: RoomSpec): Record<string, unknown> {
 /**
  * Habitaciones que ya existen, indexadas por número y con su `id` (una sola petición).
  *
- * Es clave para el ritmo: si se intentara crear cada una de las 40 y 37 devolvieran 409, esos 37
- * rechazos consumen la cuota del límite del borde y la petición siguiente recibe 429 (observado el
- * 2026-10-05). Consultando primero, solo se envían las altas que faltan de verdad. El `id` es lo que
+ * Es clave para el ritmo: si se intentara crear cada una de las 50 y muchas devolvieran 409, esos
+ * rechazos consumen la cuota del límite del borde y la petición siguiente recibe 429. Consultando
+ * primero, solo se envían las altas que faltan de verdad. El `id` es lo que
  * necesita la subida de fotos a habitaciones ya creadas (`--images-only --apply`); `hasImage` evita,
  * además, una petición de galería por habitación (que disparaba el 429 del borde), y `roomType` sirve
  * para elegir la imagen de origen correcta aunque el inventario no siga el reparto del plan.
@@ -692,7 +692,7 @@ async function main(): Promise<void> {
     await uploadPhoto(BASE_URL, session, roomId, room);
     photos += 1;
     log(`  ✓ ${room.roomNumber} (${room.template.type}) con su foto`);
-    await sleep(600); // ritmo pausado: evita el límite del borde con 40 altas seguidas
+    await sleep(600); // ritmo pausado: evita el límite del borde con 50 altas seguidas
   }
 
   log(`resumen: ${created} creadas · ${skipped} omitidas · ${photos} fotos`);

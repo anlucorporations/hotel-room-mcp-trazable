@@ -64,6 +64,24 @@ describe("monitor config", () => {
     expect(() => loadMonitorConfig(withoutSmtp)).toThrow(EnvironmentValidationError);
   });
 
+  it("arranca sin SMTP cuando EMAIL_ENABLED=false (D-10)", () => {
+    const config = loadMonitorConfig({
+      MONITOR_TARGETS: valid.MONITOR_TARGETS,
+      EMAIL_ENABLED: "false",
+    });
+
+    expect(config.EMAIL_ENABLED).toBe(false);
+    expect(config.SMTP_HOST).toBe("");
+    expect(config.SMTP_FROM).toBe("");
+    expect(config.ALERT_EMAIL).toBe("");
+  });
+
+  it("rechaza un EMAIL_ENABLED que no sea true/false", () => {
+    expect(() => loadMonitorConfig({ ...valid, EMAIL_ENABLED: "si" })).toThrow(
+      EnvironmentValidationError,
+    );
+  });
+
   it("falla fail-fast si ALERT_EMAIL no es un email", () => {
     expect(() => loadMonitorConfig({ ...valid, ALERT_EMAIL: "no-email" })).toThrow(
       EnvironmentValidationError,

@@ -62,12 +62,20 @@ const monitorEnvSchema = z.object({
   FAILURE_THRESHOLD: z.coerce.number().int().positive().default(HEALTH_FAILURE_THRESHOLD),
 
   // ── Email de alerta (CU-16, docs/SRS.md §9, RF-09) ───────────────────────────────────────────
-  SMTP_HOST: env.nonEmpty,
+  /**
+   * Interruptor del correo saliente. `false` permite arrancar sin SMTP y sustituye el envío de
+   * alertas por un canal deshabilitado (D-10/P-05). Por defecto `true`, con validación fail-fast.
+   */
+  EMAIL_ENABLED: z
+    .enum(["true", "false"])
+    .default("true")
+    .transform((value) => value === "true"),
+  SMTP_HOST: z.string().default(""),
   SMTP_PORT: env.port.default(587),
   SMTP_USER: emptyAsUndefined(env.nonEmpty).default(""), // opcional: vacío permitido en dev/demo
   SMTP_PASS: z.string().default(""),
-  SMTP_FROM: env.emailWithDisplay,
-  ALERT_EMAIL: env.email,
+  SMTP_FROM: z.string().default(""),
+  ALERT_EMAIL: z.string().default(""),
 
   // ── Cadena y gas (D-12) ──────────────────────────────────────────────────────
   /** RPC a vigilar (por defecto, el de la aplicación). Vacío (`VAR=`) = no definido. */
@@ -109,11 +117,41 @@ const monitorEnvSchema = z.object({
 
   // ── Puerto de escucha (Cloud Run inyecta PORT=8080) ────────
   MONITOR_PORT: resolveMonitorPort(),
+}).superRefine((config, ctx) => {
+  if (!config.EMAIL_ENABLED) return;
+  if (config.SMTP_HOST.trim() === "") {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["SMTP_HOST"],
+      message: "es obligatorio cuando EMAIL_ENABLED=true",
+    });
+  }
+  const from = env.emailWithDisplay.safeParse(config.SMTP_FROM);
+  if (!from.success) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["SMTP_FROM"],
+      message: from.error.issues[0]?.message ?? "debe ser un email o 'Nombre <email>'",
+    });
+  }
+  const alert = env.email.safeParse(config.ALERT_EMAIL);
+  if (!alert.success) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["ALERT_EMAIL"],
+      message: alert.error.issues[0]?.message ?? "debe ser un email válido",
+    });
+  }
 });
 
 function resolveMonitorPort(): z.ZodDefault<z.ZodNumber> {
   const portFromCloudRun = process.env.PORT ? Number(process.env.PORT) : undefined;
-  const defaultPort = Number.isInteger(portFromCloudRun) && portFromCloudRun > 0 ? portFromCloudRun : 8788;
+  const defaultPort =
+    portFromCloudRun !== undefined &&
+    Number.isInteger(portFromCloudRun) &&
+    portFromCloudRun > 0
+      ? portFromCloudRun
+      : 8788;
   return z.coerce.number().int().positive().default(defaultPort);
 }
 

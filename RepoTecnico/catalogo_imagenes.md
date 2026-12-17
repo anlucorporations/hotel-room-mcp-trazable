@@ -112,7 +112,8 @@ Mapa exacto (sustituir `<fecha>` por la fecha de subida):
 | 216 · 217 · 218 · 219 · 220 | Suite | `216-Suite-<fecha>-1.jpg` … `220-Suite-<fecha>-1.jpg` |
 
 **Total si se cubre el hotel entero**: 50 portadas + hasta 200 de galería = **250 ficheros** como
-máximo. Con las tres fotos actuales se cubre la portada de 101, 116 y 201 (una por tipo).
+máximo. Con las 50 portadas actuales (2026-11-22) se cubre la portada de las 50 habitaciones; las
+galerías (posiciones 2–5) están pendientes.
 
 ---
 
@@ -161,7 +162,7 @@ manuales con `pnpm --filter @hotel/web run manuals`.
 
 | Falta | Estado | Nombre que debe tener |
 |---|---|---|
-| **Fotos de las 50 habitaciones** | Solo hay 3 (101/116/201) | Según el §3 (`<nº>-<Tipo>-<fecha>-<n>.jpg`) |
+| **Fotos de las 50 habitaciones** | 50 portadas (2026-11-22); galerías pendientes | Según el §3 (`<nº>-<Tipo>-<fecha>-<n>.jpg`) |
 | **`.jpeg` de interfaces** | **No existen en el repositorio**: las ilustraciones de interfaz son los 9 `doc-*.svg` | Si se sustituyen por capturas reales: `doc-<pantalla>-<elemento>.png` (o `.svg`), nunca `.jpg` |
 | **Galería del hotel** (`hotel_images`) | Vacía en el repo; se sube desde `/admin/contenido` | `hotel-<seccion>-<fecha>-<n>.jpg` (§4) |
 | **`docs/image rooms/`** | Carpeta **vacía** y sin uso en el código | Se puede borrar o usar como buzón de entrada; las fotos finales van a `docs/imagenes/` |
