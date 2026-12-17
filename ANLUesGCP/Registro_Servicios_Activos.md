@@ -6,7 +6,7 @@
 | **Fecha de corte** | 2026-12-17 |
 | **Proyecto** | `hotel-room-mcp-trazable` — Hotel Marina del Sol |
 | **Destino** | GCP `plataforma-anlu-es` · `us-central1` |
-| **Fuentes** | Repositorio (commit `53e1b8d` + cambios locales) · `ANLUesGCP/Decisiones_Plataforma_AnluES.md` · `ANLUesGCP/Plan_Adaptacion_Plataforma_AnluES_v1.0.md` · paquete de plataforma `PlatANLUesDIC26` (corte 2026-12-16) |
+| **Fuentes** | Repositorio (commit `83c22aa` + cambios locales) · `ANLUesGCP/Decisiones_Plataforma_AnluES.md` · `ANLUesGCP/Plan_Adaptacion_Plataforma_AnluES_v1.0.md` · paquete de plataforma `PlatANLUesDIC26` (corte 2026-12-16) |
 | **Estado** | **Ningún servicio del hotel desplegado todavía**. V0 está en borrador y pendiente de C0 |
 | **Clasificación** | Interna. No contiene secretos. |
 
@@ -79,6 +79,7 @@ Deployment Ledger, revisión y digest, labels, SA, versiones de secretos y rollb
 |---|---|---|
 | 2026-12-17 | Alta del registro; 0/4 servicios del hotel desplegados; dependencias de plataforma documentadas según corte 2026-12-16 | `ANLUesGCP/Registro_Servicios_Activos.md` |
 | 2026-12-17 | Solicitud de onboarding V0 publicada en `plataforma-cicd` (MR !1); sigue 0/4 servicios desplegados | https://gitlab.com/anlucorporations/plataforma-cicd/-/merge_requests/1 |
+| 2026-12-17 | MR de Plataforma !1 con pipeline en verde (sin merge); CI de la aplicación corregida en `chain-e2e`, `web-e2e`, `certifications` y `slither`; sigue **0/4 servicios** desplegados | MR !1 de aplicación y de plataforma |
 
 **Regla de actualización:** cualquier despliegue, rollback o cambio de SA/ingress/secreto se
 anota aquí en la misma ventana de la fase, con commit, digest, revisión, fila del ledger y
