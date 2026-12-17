@@ -615,6 +615,25 @@ chain-e2e:
 web-e2e:
   stage: web-e2e
   rules: *default_rules
+  variables:
+    # Placeholders de build: `next build` evalúa módulos de servidor y falla en
+    # cerrado si faltan secretos. No son NEXT_PUBLIC_* ni se persisten en la imagen.
+    DATABASE_URL: "postgresql://build:build@127.0.0.1:5432/build"
+    REDIS_URL: "redis://127.0.0.1:6379"
+    SESSION_SECRET: "build-only"
+    JWT_SECRET: "build-only"
+    TICKET_SIGNING_SECRET: "build-only"
+    CHECKIN_SECRET_KEY: "0000000000000000000000000000000000000000000000000000000000000000"
+    AES_SECRET_KEY: "0000000000000000000000000000000000000000000000000000000000000000"
+    VAPID_PUBLIC_KEY: "build-only"
+    VAPID_PRIVATE_KEY: "build-only"
+    VAPID_SUBJECT: "mailto:build@example.com"
+    CONTRACT_ADDRESS: "0x0000000000000000000000000000000000000000"
+    NEXT_PUBLIC_RPC_URL: "http://127.0.0.1:1"
+    NEXT_PUBLIC_CHAIN_ID: "31337"
+    NEXT_PUBLIC_CONTRACT_ADDRESS: "0x0000000000000000000000000000000000000000"
+    NEXT_PUBLIC_DEPLOYMENT_BLOCK: "0"
+    NEXT_PUBLIC_SITE_URL: "http://127.0.0.1:3100"
   before_script:
     - *install
   script:
@@ -658,13 +677,67 @@ web-e2e:
 certifications:
   stage: certifications
   rules: *default_rules
+  services:
+    - name: postgres:16
+      alias: postgres
+    - name: redis:7
+      alias: redis
+  variables:
+    POSTGRES_DB: hotel_nft_dev
+    POSTGRES_USER: hotel_admin
+    POSTGRES_PASSWORD: hotel_secret_2026
+    POSTGRES_HOST_AUTH_METHOD: trust
+    DATABASE_URL: "postgresql://hotel_admin:hotel_secret_2026@postgres:5432/hotel_nft_dev"
+    REDIS_URL: "redis://redis:6379/0"
+    WORKER_PORT: "8787"
+    WORKER_HOST: "127.0.0.1"
+    EMAIL_ENABLED: "false"
+    RPC_URL: "http://127.0.0.1:8545"
+    CHAIN_ID: "31337"
+    # Dirección sintácticamente válida: el worker sondea un Anvil local sin contrato desplegado.
+    CONTRACT_ADDRESS: "0x5FbDB2315678afecb367f032d93F642f64180aa3"
+    LOAD_WORKER_URL: "http://127.0.0.1:8787"
   before_script:
     - *install
+    - *foundry_install
   script:
     - set -o pipefail
     - mkdir -p RepoTecnico/certificaciones
+    - |
+      set -eu
+      apt-get update -qq
+      apt-get install -y -qq --no-install-recommends curl ca-certificates
+      install -d /usr/share/postgresql-common/pgdg
+      curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc \
+        -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc
+      echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt bookworm-pgdg main" \
+        > /etc/apt/sources.list.d/pgdg.list
+      apt-get update -qq
+      apt-get install -y -qq --no-install-recommends postgresql-client-16
+      pg_dump --version
+      until (echo > /dev/tcp/postgres/5432) 2>/dev/null; do sleep 1; done
+      until (echo > /dev/tcp/redis/6379) 2>/dev/null; do sleep 1; done
+      echo "PostgreSQL y Redis listos"
+    - |
+      set -eu
+      anvil --chain-id "${CHAIN_ID}" --host 127.0.0.1 --port 8545 > anvil.log 2>&1 &
+      echo $! > anvil.pid
+      pnpm --filter @hotel/shared build
+      pnpm --filter @hotel/worker build
+      node apps/worker/dist/main.js > worker.log 2>&1 &
+      echo $! > worker.pid
+      for i in $(seq 1 90); do
+        if curl -s -o /dev/null "http://127.0.0.1:8787/health"; then break; fi
+        if ! kill -0 "$(cat worker.pid)" 2>/dev/null; then
+          echo "el worker terminó antes de estar listo" >&2
+          cat worker.log
+          exit 1
+        fi
+        sleep 1
+      done
+      curl -s -o /dev/null "http://127.0.0.1:8787/health"
+      echo "worker listo"
     - echo "== Certificación de carga real (D-08 · RNF-05) =="
-    - pnpm --filter @hotel/shared build
     # `tee` guarda el informe completo como artefacto; `set -o pipefail` propaga el
     # código de salida del runner (sin él lo daría `tee`, que siempre es 0).
     - LOAD_CONCURRENCY="${LOAD_CONCURRENCY:-50}" LOAD_DURATION_S="${LOAD_DURATION_S:-20}" pnpm test:load 2>&1 | tee RepoTecnico/certificaciones/load-test.txt
@@ -680,6 +753,11 @@ certifications:
         echo "perfil de carga: ${LOAD_CONCURRENCY:-50} usuarios concurrentes"
       } > RepoTecnico/certificaciones/resumen.txt
       ls -l RepoTecnico/certificaciones/
+  after_script:
+    - |
+      for f in worker.pid anvil.pid; do
+        if [ -f "$f" ]; then kill "$(cat "$f")" 2>/dev/null || true; fi
+      done
   artifacts:
     when: always
     expire_in: 30 days
@@ -687,6 +765,8 @@ certifications:
     paths:
       - RepoTecnico/certificaciones/
       - RepoTecnico/evidencias/
+      - worker.log
+      - anvil.log
     exclude:
       - "**/node_modules/**"
   allow_failure: false
