@@ -112,7 +112,7 @@ export function SiteHeader() {
   // y filete inferior, fija en la home. El velo oscuro de la versión anterior se retiró: la
   // legibilidad del wordmark y del menú viene del propio fondo claro translúcido.
   const toneClass =
-    "border-line bg-shell/85 text-ink backdrop-blur-xl supports-[backdrop-filter]:bg-shell/70";
+    "border-line bg-shell/90 text-ink backdrop-blur-xl supports-[backdrop-filter]:bg-shell/90";
   const brandTone = "text-ink";
   const subTone = "text-ink-soft";
   const navTone = "text-ink-soft hover:text-ink";

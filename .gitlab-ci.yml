@@ -571,6 +571,10 @@ chain-e2e:
     #    siembra no puede hacerle fallar por colisión de noches.
     - echo "== Siembra del catálogo de demo (seed) =="
     - pnpm --filter @hotel/contracts seed
+    # 7b) Esquema PostgreSQL: M5-M7 usan repositorios (nfts, sale_events, etc.) sobre la base
+    #     del job. El worker no arranca aquí, así que hay que aplicar las migraciones explícitamente.
+    - echo "== Migraciones PostgreSQL =="
+    - pnpm --filter @hotel/shared exec tsx scripts/run-migrations.ts
     # 8) Los CUATRO E2E on-chain reales. Cada paso es una línea independiente del
     #    `script`: GitLab aborta el job en el primer comando con salida ≠ 0 (mismo
     #    efecto que encadenar con `&&`) y no hay ningún `|| true` que lo evite.
