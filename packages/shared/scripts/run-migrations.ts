@@ -1,4 +1,4 @@
-import { runMigrations, getDbPool, closeDbPool } from "../src/index";
+import { runMigrations, closeDbPool } from "../src/index";
 
 async function main() {
   await runMigrations();

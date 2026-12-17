@@ -273,6 +273,7 @@ contracts-fmt:
   stage: static
   rules: *default_rules
   before_script:
+    - *install
     - *foundry_install
   script:
     - 'echo "== Gate estático: forge fmt --check =="'
