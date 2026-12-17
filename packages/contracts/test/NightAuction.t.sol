@@ -52,7 +52,10 @@ contract NightAuctionTest is Test {
         vm.deal(bidderB, 100 ether);
     }
 
-    function _open(uint256 reserve, uint64 inHours, uint64 durationHours) internal returns (uint64) {
+    function _open(uint256 reserve, uint64 inHours, uint64 durationHours)
+        internal
+        returns (uint64)
+    {
         uint64 start = uint64(block.timestamp) + inHours * 1 hours;
         uint64 end = start + durationHours * 1 hours;
         vm.prank(hotelAdmin);
@@ -78,7 +81,9 @@ contract NightAuctionTest is Test {
     function test_CreateAuctionRevertsForNonAdmin() public {
         vm.prank(stranger);
         vm.expectRevert();
-        auction.createAuction(SUITE_ID, 0.1 ether, uint64(block.timestamp), uint64(block.timestamp + 1 days));
+        auction.createAuction(
+            SUITE_ID, 0.1 ether, uint64(block.timestamp), uint64(block.timestamp + 1 days)
+        );
     }
 
     function test_CreateAuctionRevertsForNightAlreadySold() public {
@@ -118,14 +123,14 @@ contract NightAuctionTest is Test {
         auction.createAuction(SUITE_ID, 0, nowTs - 1, nowTs + 1 days);
 
         vm.expectRevert(
-            abi.encodeWithSelector(INightAuction.InvalidDuration.selector, nowTs, nowTs + 30 minutes)
+            abi.encodeWithSelector(
+                INightAuction.InvalidDuration.selector, nowTs, nowTs + 30 minutes
+            )
         );
         auction.createAuction(SUITE_ID, 0, nowTs, nowTs + 30 minutes);
 
         vm.expectRevert(
-            abi.encodeWithSelector(
-                INightAuction.InvalidDuration.selector, nowTs, nowTs + 15 days
-            )
+            abi.encodeWithSelector(INightAuction.InvalidDuration.selector, nowTs, nowTs + 15 days)
         );
         auction.createAuction(SUITE_ID, 0, nowTs, nowTs + 15 days);
         vm.stopPrank();
@@ -134,7 +139,9 @@ contract NightAuctionTest is Test {
     function test_CreateAuctionRevertsIfAlreadyOpen() public {
         _open(0.1 ether, 0, 24);
         vm.prank(hotelAdmin);
-        vm.expectRevert(abi.encodeWithSelector(INightAuction.AuctionAlreadyExists.selector, SUITE_ID));
+        vm.expectRevert(
+            abi.encodeWithSelector(INightAuction.AuctionAlreadyExists.selector, SUITE_ID)
+        );
         auction.createAuction(
             SUITE_ID, 0.1 ether, uint64(block.timestamp), uint64(block.timestamp + 24 hours)
         );
@@ -144,7 +151,9 @@ contract NightAuctionTest is Test {
     function test_BidBelowReserveReverts() public {
         _open(0.1 ether, 0, 24);
         vm.prank(bidderA);
-        vm.expectRevert(abi.encodeWithSelector(INightAuction.BidTooLow.selector, 0.1 ether, 0.09 ether));
+        vm.expectRevert(
+            abi.encodeWithSelector(INightAuction.BidTooLow.selector, 0.1 ether, 0.09 ether)
+        );
         auction.bid{value: 0.09 ether}(SUITE_ID);
     }
 
@@ -172,7 +181,9 @@ contract NightAuctionTest is Test {
         auction.createAuction(SUITE_ID, 0.1 ether, start, start + 24 hours);
 
         vm.prank(bidderA);
-        vm.expectRevert(abi.encodeWithSelector(INightAuction.AuctionNotStarted.selector, SUITE_ID, start));
+        vm.expectRevert(
+            abi.encodeWithSelector(INightAuction.AuctionNotStarted.selector, SUITE_ID, start)
+        );
         auction.bid{value: 0.1 ether}(SUITE_ID);
     }
 
@@ -384,7 +395,9 @@ contract NightAuctionTest is Test {
 
         vm.prank(hotelAdmin);
         vm.expectRevert();
-        auction.createAuction(SIMPLE_ID, 0.1 ether, uint64(block.timestamp), uint64(block.timestamp + 1 days));
+        auction.createAuction(
+            SIMPLE_ID, 0.1 ether, uint64(block.timestamp), uint64(block.timestamp + 1 days)
+        );
 
         vm.prank(stranger);
         vm.expectRevert();
@@ -452,7 +465,9 @@ contract NightAuctionTest is Test {
         vm.warp(end + 1);
 
         vm.expectEmit(true, true, true, true, address(nft));
-        emit IHotelNights.Sale(SUITE_ID, treasury, bidderA, 0.4 ether, IHotelNights.SaleType.PRIMARY);
+        emit IHotelNights.Sale(
+            SUITE_ID, treasury, bidderA, 0.4 ether, IHotelNights.SaleType.PRIMARY
+        );
         auction.settle(SUITE_ID);
     }
 }

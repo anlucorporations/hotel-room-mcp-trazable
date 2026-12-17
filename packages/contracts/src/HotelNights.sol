@@ -367,10 +367,11 @@ contract HotelNights is
     }
 
     /// @inheritdoc IHotelNights
-    function setRoyaltyBps(
-        string calldata roomType,
-        uint96 bps
-    ) external override onlyRole(ROYALTY_ADMIN_ROLE) {
+    function setRoyaltyBps(string calldata roomType, uint96 bps)
+        external
+        override
+        onlyRole(ROYALTY_ADMIN_ROLE)
+    {
         _checkRoomType(roomType);
         // Tope duro del pliego (RF-08): 0–2000 bps (0 %–20 %). El 0 se permite a propósito
         // (desactivar el royalty es una decisión legítima del hotel y queda auditable por evento).
@@ -587,7 +588,10 @@ contract HotelNights is
     /// @dev D-10: el tipo persistido debe ser uno de los tres del maestro.
     function _checkRoomType(string calldata roomType) private pure {
         bytes32 typeHash = keccak256(bytes(roomType));
-        if (typeHash != keccak256("simple") && typeHash != keccak256("doble") && typeHash != SUITE_TYPE_HASH) {
+        if (
+            typeHash != keccak256("simple") && typeHash != keccak256("doble")
+                && typeHash != SUITE_TYPE_HASH
+        ) {
             revert InvalidRoomType(roomType);
         }
     }

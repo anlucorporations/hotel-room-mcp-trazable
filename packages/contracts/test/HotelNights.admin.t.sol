@@ -72,9 +72,8 @@ contract HotelNightsAdminTest is Test {
         assertEq(abi.decode(bpsData, (uint96)), 500, "default simple 5 %");
 
         // Sin el rol, el setter revierte por control de acceso (no por no existir).
-        (bool setterOk, bytes memory revertData) = address(nft).call(
-            abi.encodeWithSignature("setRoyaltyBps(string,uint96)", "simple", uint96(1000))
-        );
+        (bool setterOk, bytes memory revertData) = address(nft)
+            .call(abi.encodeWithSignature("setRoyaltyBps(string,uint96)", "simple", uint96(1000)));
         assertFalse(setterOk, "sin ROYALTY_ADMIN no se puede escribir");
         assertEq(
             bytes4(revertData),

@@ -185,7 +185,11 @@ contract NightAuctionInvariantsTest is StdInvariant, Test {
 
     /// @dev 1 · Solvencia.
     function invariant_Solvency() public view {
-        assertGe(address(auction).balance, auction.totalPending(), "el contrato no puede deber mas de lo que tiene");
+        assertGe(
+            address(auction).balance,
+            auction.totalPending(),
+            "el contrato no puede deber mas de lo que tiene"
+        );
     }
 
     /// @dev 2 · Contabilidad: pendiente agregado == suma de pendientes individuales.
@@ -208,7 +212,9 @@ contract NightAuctionInvariantsTest is StdInvariant, Test {
 
             if (state == INightAuction.AuctionState.SETTLED) {
                 assertTrue(nft.soldOnce(tokenId), "liquidada => vendida");
-                assertTrue(nft.ownerOf(tokenId) != treasury, "liquidada => la noche ya no es del hotel");
+                assertTrue(
+                    nft.ownerOf(tokenId) != treasury, "liquidada => la noche ya no es del hotel"
+                );
             } else if (state == INightAuction.AuctionState.OPEN) {
                 assertEq(nft.ownerOf(tokenId), treasury, "abierta => sin escrow");
                 assertFalse(nft.soldOnce(tokenId), "abierta => sin venta primaria");

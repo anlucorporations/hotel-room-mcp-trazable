@@ -113,7 +113,9 @@ contract Deploy is Script {
         if (cfg.burner != address(0)) nft.grantRole(nft.BURNER_ROLE(), cfg.burner);
         if (cfg.treasurer != address(0)) nft.grantRole(nft.TREASURER_ROLE(), cfg.treasurer);
         // RF-08 (C1): rol de configuración del royalty (por defecto, el admin).
-        if (cfg.royaltyAdmin != address(0)) nft.grantRole(nft.ROYALTY_ADMIN_ROLE(), cfg.royaltyAdmin);
+        if (cfg.royaltyAdmin != address(0)) {
+            nft.grantRole(nft.ROYALTY_ADMIN_ROLE(), cfg.royaltyAdmin);
+        }
 
         // 3. Suelo anti-evasión de royalty (D-06), solo si difiere del valor del contrato
         if (cfg.minListingPrice != nft.minListingPrice()) {

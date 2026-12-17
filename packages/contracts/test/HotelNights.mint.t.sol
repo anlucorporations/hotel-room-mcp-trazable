@@ -61,7 +61,9 @@ contract HotelNightsMintTest is Test {
     function test_MintRoomNotRegistered() public {
         // D-10: la autoridad es el registro dinámico; la 999 no está registrada.
         vm.prank(minter);
-        vm.expectRevert(abi.encodeWithSelector(IHotelNights.RoomNotRegistered.selector, uint256(999)));
+        vm.expectRevert(
+            abi.encodeWithSelector(IHotelNights.RoomNotRegistered.selector, uint256(999))
+        );
         nft.mint(999, DATE, PRICE, URI);
     }
 

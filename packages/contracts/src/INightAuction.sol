@@ -71,12 +71,8 @@ interface INightAuction {
     error EthTransferFailed();
 
     /// @notice Abre la subasta de una noche del inventario del hotel.
-    function createAuction(
-        uint256 tokenId,
-        uint256 reservePrice,
-        uint64 startTime,
-        uint64 endTime
-    ) external;
+    function createAuction(uint256 tokenId, uint256 reservePrice, uint64 startTime, uint64 endTime)
+        external;
 
     /// @notice Puja por la noche. Exige al menos `nextMinBid(tokenId)`.
     function bid(uint256 tokenId) external payable;

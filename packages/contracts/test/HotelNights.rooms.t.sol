@@ -46,7 +46,9 @@ contract HotelNightsRoomsTest is Test {
 
     function test_RegisterRoomDuplicateReverts() public {
         nft.registerRoom(101, "simple");
-        vm.expectRevert(abi.encodeWithSelector(IHotelNights.RoomAlreadyRegistered.selector, uint256(101)));
+        vm.expectRevert(
+            abi.encodeWithSelector(IHotelNights.RoomAlreadyRegistered.selector, uint256(101))
+        );
         nft.registerRoom(101, "doble");
     }
 
@@ -64,7 +66,9 @@ contract HotelNightsRoomsTest is Test {
         bytes32 adminRole = nft.DEFAULT_ADMIN_ROLE();
         vm.prank(stranger);
         vm.expectRevert(
-            abi.encodeWithSelector(IAccessControl.AccessControlUnauthorizedAccount.selector, stranger, adminRole)
+            abi.encodeWithSelector(
+                IAccessControl.AccessControlUnauthorizedAccount.selector, stranger, adminRole
+            )
         );
         nft.registerRoom(101, "simple");
     }
@@ -81,7 +85,9 @@ contract HotelNightsRoomsTest is Test {
     }
 
     function test_UpdateRoomTypeUnregisteredReverts() public {
-        vm.expectRevert(abi.encodeWithSelector(IHotelNights.RoomNotRegistered.selector, uint256(101)));
+        vm.expectRevert(
+            abi.encodeWithSelector(IHotelNights.RoomNotRegistered.selector, uint256(101))
+        );
         nft.updateRoomType(101, "suite");
     }
 
@@ -102,7 +108,9 @@ contract HotelNightsRoomsTest is Test {
     }
 
     function test_PublishRoomUnregisteredReverts() public {
-        vm.expectRevert(abi.encodeWithSelector(IHotelNights.RoomNotRegistered.selector, uint256(101)));
+        vm.expectRevert(
+            abi.encodeWithSelector(IHotelNights.RoomNotRegistered.selector, uint256(101))
+        );
         nft.publishRoom(101, CONTENT_HASH);
     }
 
@@ -111,7 +119,9 @@ contract HotelNightsRoomsTest is Test {
         bytes32 adminRole = nft.DEFAULT_ADMIN_ROLE();
         vm.prank(stranger);
         vm.expectRevert(
-            abi.encodeWithSelector(IAccessControl.AccessControlUnauthorizedAccount.selector, stranger, adminRole)
+            abi.encodeWithSelector(
+                IAccessControl.AccessControlUnauthorizedAccount.selector, stranger, adminRole
+            )
         );
         nft.publishRoom(101, CONTENT_HASH);
     }

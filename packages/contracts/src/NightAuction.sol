@@ -66,12 +66,12 @@ contract NightAuction is INightAuction, AccessControl, Pausable, ReentrancyGuard
 
     // ── Operaciones del hotel ─────────────────────────────────────────────────
     /// @inheritdoc INightAuction
-    function createAuction(
-        uint256 tokenId,
-        uint256 reservePrice,
-        uint64 startTime,
-        uint64 endTime
-    ) external override onlyRole(AUCTION_ADMIN_ROLE) whenNotPaused {
+    function createAuction(uint256 tokenId, uint256 reservePrice, uint64 startTime, uint64 endTime)
+        external
+        override
+        onlyRole(AUCTION_ADMIN_ROLE)
+        whenNotPaused
+    {
         Auction storage previous = _auctions[tokenId];
         if (previous.tokenId != 0 && !previous.settled && !previous.cancelled) {
             revert AuctionAlreadyExists(tokenId);
