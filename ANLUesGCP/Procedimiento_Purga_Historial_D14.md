@@ -14,6 +14,19 @@
 > La rotación se registra solo por nombre de secreto y fecha. La purga del historial es una
 > operación destructiva sobre los remotos: requiere ventana coordinada, respaldo y aviso previo.
 
+## 0. Preparación del entorno
+
+Comprobado el 2026-12-17 (sin ejecutar la purga):
+
+- `git-filter-repo` instalado en un entorno aislado y disponible como
+  `~/.local/bin/git-filter-repo` (`a40bce548d2c`).
+- `gitleaks` 8.28.0 descargado de la release oficial, con checksum SHA-256 verificado, y
+  disponible como `~/.local/bin/gitleaks`.
+- Antes de la ventana: `export PATH="$HOME/.local/bin:$PATH"` y confirmar que ambos
+  comandos resuelven.
+
+La instalación no ejecuta ninguna operación sobre los remotos ni modifica el repositorio.
+
 ---
 
 ## 1. Objetivo
