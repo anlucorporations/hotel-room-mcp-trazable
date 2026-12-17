@@ -51,8 +51,9 @@ describe("plan de conectores de billetera", () => {
  */
 describe("elección de la cartera (MetaMask por RDNS)", () => {
   const injected = { id: "injected", name: "Injected" };
-  const coinbase = { id: "coinbaseWallet", name: "Coinbase Wallet" };
-  const metaMask = { id: METAMASK_RDNS, name: "MetaMask", rdns: METAMASK_RDNS };
+  const coinbase = { id: "coinbaseWalletSDK", name: "Coinbase Wallet" };
+  // El conector real de wagmi para EIP-6963 expone id = RDNS, pero no la propiedad `rdns`.
+  const metaMask = { id: METAMASK_RDNS, name: "MetaMask" };
   const rabby = { id: "io.rabby", name: "Rabby", rdns: "io.rabby" };
 
   it("reconoce a MetaMask por id RDNS, por rdns o por nombre", () => {
@@ -69,13 +70,13 @@ describe("elección de la cartera (MetaMask por RDNS)", () => {
 
   it("sin MetaMask cae al `injected` de respaldo y, si no, al primero", () => {
     expect(pickPreferredConnector([coinbase, injected])?.id).toBe("injected");
-    expect(pickPreferredConnector([coinbase, rabby])?.id).toBe("coinbaseWallet");
+    expect(pickPreferredConnector([coinbase, rabby])?.id).toBe("coinbaseWalletSDK");
     expect(pickPreferredConnector([])).toBeUndefined();
   });
 
   it("oculta el `injected` genérico cuando el descubrimiento ya encontró carteras", () => {
     const list = visibleWalletConnectors([injected, coinbase, metaMask]);
-    expect(list.map((c) => c.id)).toEqual(["coinbaseWallet", METAMASK_RDNS]);
+    expect(list.map((c) => c.id)).toEqual(["coinbaseWalletSDK", METAMASK_RDNS]);
   });
 
   it("mantiene solo el `injected` como respaldo si no se descubrió ninguna cartera", () => {

@@ -199,9 +199,9 @@ export function SiteHeader() {
           {/* Versión desplegada (2026-11-20): visible en escritorio y móvil para saber qué build
               está sirviendo la suite. En móvil va antes de los controles para no robarlos ancho. */}
           <VersionBadge />
-          {/* En móvil la cabecera se queda en logo + menú: el asistente y la wallet viven dentro
-              del panel para no robar ancho ni romper el wordmark a 320–390 px. */}
-          <div className="hidden tablet:block"><AssistantHeaderTrigger /></div>
+          {/* En móvil el avatar del asistente (RF-61.2) va en la cabecera; la wallet sigue
+              dentro del panel para no robar ancho ni romper el wordmark a 320–390 px. */}
+          <div className="tablet:hidden"><AssistantHeaderTrigger /></div>
           <div className="hidden tablet:block"><WalletMenu session={session} /></div>
           <MobileNav pathname={pathname} session={session} />
         </div>

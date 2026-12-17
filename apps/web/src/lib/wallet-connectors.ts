@@ -129,21 +129,23 @@ export function pickPreferredConnector<T extends WalletConnectorLike>(
 /**
  * Conectores que se ofrecen en el selector.
  *
- * Cuando el descubrimiento EIP-6963 ha encontrado carteras reales (con `rdns`), el `injected()`
- * declarado es un **duplicado** de la que ocupa `window.ethereum` y solo confunde: se oculta.
+ * Cuando el descubrimiento EIP-6963 ha encontrado carteras reales, el `injected()` declarado es
+ * un **duplicado** de la que ocupa `window.ethereum` y solo confunde: se oculta.
  * Si no se descubrió ninguna cartera externa por EIP-6963, se mantiene `injected` como único
  * respaldo (la cartera headless del proyecto se inyecta directamente en `window.ethereum` sin
  * anunciarse por EIP-6963, así que debe seguir siendo visible).
  *
- * Solo se considera "descubierta" una cartera si tiene `rdns` (viene de EIP-6963). Los conectores
- * declarados del proyecto (`injected`, `coinbaseWallet`, `walletConnect`) no cuentan como
+ * Una cartera descubierta por EIP-6963 se identifica por su **id**, que es el RDNS anunciado
+ * (`io.metamask`, `io.rabby`…). El conector que crea wagmi para ella no expone `rdns` en runtime,
+ * así que mirar esa propiedad dejaba el selector con el único `injected` genérico. Los conectores
+ * declarados del proyecto (`injected`, `coinbaseWalletSDK`, `walletConnect`) no cuentan como
  * descubiertos.
  */
 export function visibleWalletConnectors<T extends WalletConnectorLike>(
   connectors: readonly T[],
 ): readonly T[] {
   const hasDiscovered = connectors.some(
-    (connector) => connector.rdns && !DECLARED_IDS.includes(connector.id),
+    (connector) => !DECLARED_IDS.includes(connector.id),
   );
   if (!hasDiscovered) {
     // Sin carteras EIP-6963 descubiertas: solo `injected` (cartera headless del proyecto)
