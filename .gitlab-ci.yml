@@ -782,16 +782,13 @@ certifications:
 # .github/workflows/ci.yml). No es una de las siete etapas de M8; se mantiene
 # porque es un gate útil y ya existía.
 #
-# ÚNICA relajación del fichero, y es deliberada: la imagen
-# `ghcr.io/trailofbits/eth-security-toolbox` NO es reproducible por naturaleza
-# (no publica tags por versión de Slither; `:latest` cambia). Mitigación: si la
-# imagen pinea slither, fijar la digest con `image: ghcr.io/…@sha256:…`. Para
-# quitar cualquier ambigüedad, la alternativa es instalarlo por pip con versión
-# fija (`pip install slither-analyzer==0.10.4`) en un job con Node.
+# Imagen fijada a un nightly concreto y a su digest. El tag `:latest` no existe
+# en este repositorio y `:nightly` es móvil; `nightly-20260928` + digest hace el
+# análisis reproducible (Slither 0.11.6, forge 1.8.3, solc 0.8.37).
 slither:
   stage: security
   rules: *default_rules
-  image: ghcr.io/trailofbits/eth-security-toolbox:latest
+  image: ghcr.io/trailofbits/eth-security-toolbox:nightly-20260928@sha256:148fb7254eb7667aa9ad6d527ee764e25e5c8901acda872af17a027f455a2002
   before_script: []
   script:
     - cd packages/contracts
