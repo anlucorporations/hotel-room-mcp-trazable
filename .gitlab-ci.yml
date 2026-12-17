@@ -91,6 +91,9 @@
 #     ANVIL (no son secretos); ningún secreto real entra en este fichero.
 # =============================================================================
 
+include:
+  - local: ci/anlu-deploy.yml
+
 default:
   image: node:24-bookworm
   # Un fallo real debe tumbar el pipeline: `allow_failure` se deja explícitamente
@@ -203,6 +206,8 @@ stages:
   - web-e2e
   - certifications
   - security
+  - build
+  - deploy
 
 # ── ETAPA 1 · setup ───────────────────────────────────────────────────────────
 # Única instalación de dependencias del pipeline. El artefacto `node_modules/` se
