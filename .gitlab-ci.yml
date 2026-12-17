@@ -789,7 +789,11 @@ slither:
   stage: security
   rules: *default_rules
   image: ghcr.io/trailofbits/eth-security-toolbox:nightly-20260928@sha256:148fb7254eb7667aa9ad6d527ee764e25e5c8901acda872af17a027f455a2002
-  before_script: []
+  # La cache de GitLab restaura `packages/contracts/out`, `cache` y `broadcast` como root;
+  # la imagen corre como `ethsec` (UID 1000). Solo se corrige la propiedad de ese paquete
+  # (no se ejecutan las herramientas como root, porque perderían el entorno Python de ethsec).
+  before_script:
+    - sudo chown -R ethsec:ethsec packages/contracts
   script:
     - cd packages/contracts
     - forge build
