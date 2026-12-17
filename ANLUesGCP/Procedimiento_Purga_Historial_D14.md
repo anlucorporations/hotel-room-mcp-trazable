@@ -161,16 +161,25 @@ git clone <REMOTE_URL> /ruta/verificacion/clon && cd /ruta/verificacion/clon
 git log --all -- "RepoTecnico/DESPLIEGUE_INICIAL.con-credenciales.md"
 git rev-list --all --objects | grep -F "DESPLIEGUE_INICIAL.con-credenciales.md" || true
 
-# 3. Escaneo de secretos en todo el historial
-gitleaks detect --source . --log-opts="--all" -v
+# 3. Escaneo de secretos en todo el historial (usa .gitleaksignore)
+gitleaks git --source . --log-opts="--all" -v
 
-# 4. Escaneo del árbol activo
-gitleaks detect --source . -v
+# 4. Escaneo del árbol activo (modo directorio, no el historial)
+gitleaks dir . -v
 ```
 
-**Criterios de éxito:** clon nuevo sin la ruta en el historial; `gitleaks` histórico y actual sin
-hallazgos; rotación de las credenciales expuestas acreditada; remotos actualizados con los
-mismos SHAs; documentación de evidencia sin secretos.
+**Ensayo del 2026-12-17:** la allowlist `.gitleaksignore` contiene los 49 fingerprints exactos
+de los hallazgos históricos de fixtures (claves públicas de Anvil, placeholders y scripts de
+E2E), revisados sin valores de secretos. Sobre un clon purgado, el escaneo histórico con
+`.gitleaksignore` da `no leaks found`. El escaneo del árbol activo en modo `dir` sigue
+detectando 23 coincidencias en fixtures de prueba (`.gitlab-ci.yml`, `setup-env.ts`, pool E2E,
+scripts y `RepoComplemento`); deben justificarse o allowlistarse por Seguridad antes de
+declarar limpio el árbol activo. Ninguna es una credencial de producción conocida.
+
+**Criterios de éxito:** clon nuevo sin la ruta en el historial; `gitleaks` histórico sin
+hallazgos con la allowlist exacta revisada; árbol activo sin credenciales reales (los fixtures
+listados, justificados o allowlistados por Seguridad); rotación de las credenciales expuestas
+acreditada; remotos actualizados con los mismos SHAs; documentación de evidencia sin secretos.
 
 **Evidencia:** salidas de los comandos anteriores y enlaces a los remotos, sin valores de
 credenciales. Guardar en `ANLUesGCP/evidencias/D-14-purga-historial/`.
