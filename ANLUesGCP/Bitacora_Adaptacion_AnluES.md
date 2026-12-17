@@ -16,7 +16,7 @@
 
 | Fase | Estado | Nota |
 |---|---|---|
-| F0 · Preparación y acuerdos | PENDIENTE | Faltan aprobaciones D-01…D-14 (ver §3) |
+| F0 · Preparación y acuerdos | EN CURSO | Decisiones D-01…D-14 resueltas el 2026-12-16 (ver §3 y `Decisiones_Plataforma_AnluES.md`); faltan responsables RACI, tickets a plataforma y confirmación de la excepción UE |
 | F1 · Saneamiento del repositorio y seguridad | EN CURSO | Iniciado: archivo de credenciales fuera del índice y `.env.example` saneado; faltan rotación, purga de historial, limpieza documental y eliminación del código de despliegue anterior |
 | F2 · Plataforma base | NO INICIADA | Requiere F0 y aprobaciones de plataforma |
 | F3 · Adaptación de la aplicación | EN CURSO | Iniciados `/health` web, `PORT` del MCP y cierre ordenado del MCP; faltan RPC proxy, medios GCS, logging, endurecimiento de imagen, etc. |
@@ -48,27 +48,44 @@
 | B-014 | 2026-12-16 | F1-T2/F1-T3 | Retirado el manual de entorno del proyecto anterior (literal y técnico), sus PDFs y las tres infografías `*-txblv.png`; actualizados READMEs de manuales y el test de sincronía; regenerada la ayuda de la web (42 manuales, sin referencias a la plataforma anterior) | `docs/Manuales/04-Despliegue/09-entorno-txbarlovento.md`, `RepoTecnico/Manuales/04-Despliegue/09-entorno-txbarlovento.md`, PDFs de entorno, `docs/imagenes/doc-*-txblv.png`, `apps/web/src/lib/help/manuals.generated.ts`, `docs/Manuales/README.md`, `RepoTecnico/Manuales/README.md`, `docs/imagenes/README.md`, `apps/web/src/lib/help/manuals-sync.test.ts` | `manuals-sync.test.ts`: 8/8 OK; `grep` sin referencias antiguas en la ayuda generada |
 | B-015 | 2026-12-16 | F3-T4 | Almacén de medios con Cloud Storage: `saveMedia`/`readMedia`/`deleteMedia` usan GCS (`HOTEL_MEDIA_BUCKET`, prefijo `images/`, ADC) en la plataforma y disco local solo en desarrollo; rutas de subida, servicio y borrado de imágenes de habitación y contenido adaptadas; dependencia `@google-cloud/storage`; variable documentada en `.env.example` | `apps/web/src/lib/media-storage.ts`, `apps/web/src/lib/media-storage.test.ts`, rutas de imágenes y contenido, `apps/web/package.json`, `pnpm-lock.yaml`, `.env.example` | `media-storage.test.ts` 5/5; suite de rutas/imágenes 40/40; `typecheck` web OK |
 | B-016 | 2026-12-16 | F3-T5 | Logger JSON de la web (`timestamp`, `level`, `service`, `message`, redacción básica de secretos) y migración de los 151 `console.*` de servidor en 103 archivos a `logError/logWarn/logInfo/logDebug`; guardián que prohíbe `console.*` fuera de `lib/logging.ts`; tests del logger. La correlación `requestId` queda pendiente | `apps/web/src/lib/logging.ts`, `apps/web/src/lib/logging.test.ts`, `apps/web/src/lib/logging-guardian.test.ts`, 103 archivos de `apps/web/src` | `logging` 3/3 y guardián 1/1; suite web: 1290 tests OK, solo los 2 fallos previos de `images-naming`; `typecheck` OK; lint de los nuevos archivos OK |
+| B-017 | 2026-12-16 | Proceso de despliegue vertical | Elaborado el proceso de despliegue por fases verticales V0–V8: compuertas C0–C7, matriz mínima de pruebas, severidad, aprobación de integración con dos aprobadores independientes, invalidación de aprobaciones, paquete de evidencia, automatización objetivo y secuencia propuesta. Incluye plantilla operativa de fase y actualización del índice del paquete | `ANLUesGCP/Proceso_Despliegue_Vertical_AnluES_v1.0.md`, `ANLUesGCP/plantillas/Plantilla_Fase_Vertical.md`, `ANLUesGCP/README.md` | Documento con 15 secciones y plantilla operativa; comprobación de que no contiene secretos; sin ejecución de fases |
+| B-018 | 2026-12-16 | F0 · Decisiones D-01…D-14 | Resueltas una a una las decisiones de plataforma y registradas con sus consecuencias y acciones siguientes. La producción queda no aprobada por D-01, D-02, D-07/D-11 y D-10; se actualiza el estado de F0 a EN CURSO | `ANLUesGCP/Decisiones_Plataforma_AnluES.md`, `ANLUesGCP/Bitacora_Adaptacion_AnluES.md`, `ANLUesGCP/README.md` | 14/14 decisiones registradas (D-04 ya estaba aprobada); documento sin secretos; consecuencias y acciones de seguimiento documentadas |
+| B-019 | 2026-12-17 | F0 · Decisiones derivadas P-01…P-07 | Aprobados el proceso y la secuencia V0–V8; asignación mínima de responsables; autorizado staging en `us-central1` con datos sintéticos; asistente por gateway OpenCode con 5 USD/mes en modo `hard`; sin correo/alertas por email; purga del historial fijada para 2026-12-18; V0 estricto como primer incremento | `ANLUesGCP/Decisiones_Plataforma_AnluES.md`, `ANLUesGCP/Proceso_Despliegue_Vertical_AnluES_v1.0.md`, `ANLUesGCP/Bitacora_Adaptacion_AnluES.md` | P-01…P-07 registradas; proceso marcado como aprobado; sin ejecución de fases todavía |
+| B-020 | 2026-12-17 | F1/F4 · Preparación de V0 | Creado el registro operativo de servicios activos (0/4 servicios del hotel desplegados; dependencias de plataforma y pendientes) y abierto el brief de V0 en estado BORRADOR con criterios, matriz de pruebas y checklist C0–C7. Preparado el procedimiento de purga D-14 para la ventana del 2026-12-18 (sin ejecutar). Verificado que el repositorio aún contiene el archivo sensible en el historial y que los tests previos de `images-naming` siguen fallando (2/7) | `ANLUesGCP/Registro_Servicios_Activos.md`, `ANLUesGCP/evidencias/V0-fundacion-desplegable/fase.md`, `ANLUesGCP/Procedimiento_Purga_Historial_D14.md`, `ANLUesGCP/README.md` | Documentos sin secretos; V0 no iniciada; D-14 no ejecutada |
+| B-021 | 2026-12-17 | V0 · Solicitud a Plataforma | Localizado `plataforma-cicd` en el workspace y preparada la rama `feat/hotel-onboarding-v0` (commit `48c50ec`): borradores de catálogo de los 4 servicios, autorización de sus SA de runtime en la política, borrador de `PlatformGrant` y solicitud de onboarding con SAs, secretos, red, pipeline/ledger y preguntas abiertas (P-08, P-09, P-10). Los 4 manifiestos validan con `deploy_guard.py` y los tests del validador pasan 11/11 | `../plataforma-cicd` (rama `feat/hotel-onboarding-v0`), `ANLUesGCP/evidencias/V0-fundacion-desplegable/fase.md`, `ANLUesGCP/Decisiones_Plataforma_AnluES.md` | Sin despliegue; solicitud en borrador; bloqueos P-08/P-09/P-10 documentados |
+| B-022 | 2026-12-17 | V0 · P-10 y alcance | Resuelto P-10: V0 se amplía para desplegar `HotelNights`, `HotelOperations` y `NightAuction` en el Anvil global de staging y registrar direcciones/bloques, para que worker/mcp arranquen con `CONTRACT_ADDRESS` válido. Actualizados el proceso (V0/V1), el brief de V0 y la solicitud a Plataforma; commit de la rama `feat/hotel-onboarding-v0` corregido a `48c50ec` | `ANLUesGCP/Proceso_Despliegue_Vertical_AnluES_v1.0.md`, `ANLUesGCP/Decisiones_Plataforma_AnluES.md`, `ANLUesGCP/evidencias/V0-fundacion-desplegable/fase.md`, `../plataforma-cicd` | Documentos coherentes con la decisión; sin ejecución de despliegues |
+| B-023 | 2026-12-17 | V0 · P-09 arranque sin correo | Implementado `EMAIL_ENABLED=false` en worker y monitor (por defecto `true`, fail-fast con SMTP): `SMTP_HOST`, `SMTP_FROM` y destinatario pasan a opcionales solo en modo deshabilitado; el worker no inicia consumidor ni reconciliación SMTP; el monitor usa `DisabledAlerter` y deja las alertas en logs. Corregidos dos errores de tipos previos en `resolveWorkerPort`/`resolveMonitorPort`. Catálogo central y solicitud actualizados (`EMAIL_ENABLED=false`); rama `feat/hotel-onboarding-v0` en commit `48c50ec` | `apps/worker/src/config.ts`, `apps/worker/src/main.ts`, `apps/worker/src/config.test.ts`, `apps/monitor/src/config.ts`, `apps/monitor/src/main.ts`, `apps/monitor/src/alerter.ts`, `apps/monitor/src/config.test.ts`, `apps/monitor/src/alerter.test.ts`, `.env.example`, `../plataforma-cicd/catalog/hotel-worker.yaml`, `../plataforma-cicd/catalog/hotel-monitor.yaml`, `ANLUesGCP/Decisiones_Plataforma_AnluES.md` | Worker 211/211 tests; monitor 45/45 tests; typecheck worker/monitor OK; 4 manifiestos validan con `deploy_guard.py` |
+| B-024 | 2026-12-17 | V0 · Línea base de pruebas | Resueltos los dos fallos previos de `images-naming`: el guardián y el README se alinean con el maestro vigente de 50 habitaciones (101–115 Simple, 116–130 Doble, 201–220 Suite), se documentan las 50 portadas nuevas y las de la planta anterior quedan como históricas. Corregidos los 4 errores de lint de `e2e/pool`. Verificado: `images-naming` 7/7; suite web 1292 passed / 1 skipped; lint web 0 errores (26 warnings); worker 211/211; monitor 45/45; typecheck worker/monitor OK | `apps/web/src/lib/images-naming.test.ts`, `docs/imagenes/README.md`, `RepoTecnico/catalogo_imagenes.md`, `apps/web/e2e/pool/debug-ticket.mjs`, `apps/web/e2e/pool/run-checkin.mjs`, `ANLUesGCP/evidencias/V0-fundacion-desplegable/fase.md` | Fallos previos cerrados; queda `DEF-V0-03` (`scripts/planta.ts` obsoleto) para limpieza posterior |
+| B-025 | 2026-12-17 | V0 · Limpieza de `scripts/planta.ts` | Actualizado el script al maestro vigente de 50 habitaciones (101–115 Simple, 116–130 Doble, 201–220 Suite) con plantas 0/1; eliminada la URL del entorno anterior (por defecto local y `PLANTA_BASE_URL` obligatoria con `--apply`). Modo seco verificado: 50 habitaciones, 15 simples, 15 dobles y 20 suites | `scripts/planta.ts`, `ANLUesGCP/evidencias/V0-fundacion-desplegable/fase.md` | `tsx scripts/planta.ts` en modo seco: 50 habitaciones; sin ejecución de altas ni publicaciones |
+| B-026 | 2026-12-17 | V0 · Solicitud publicada | Publicada la rama `feat/hotel-onboarding-v0` en `plataforma-cicd` y abierto el MR !1 hacia `main`; incluye catálogo, política, PlatformGrant y solicitud. No se ha fusionado ni desplegado | `../plataforma-cicd` (rama publicada), `ANLUesGCP/evidencias/V0-fundacion-desplegable/fase.md`, `ANLUesGCP/Registro_Servicios_Activos.md` | MR: https://gitlab.com/anlucorporations/plataforma-cicd/-/merge_requests/1; 0/4 servicios del hotel desplegados |
+| B-027 | 2026-12-17 | V0 · Verificación estática global | Verificación añadida a la línea base: `pnpm typecheck` 6/6 tareas OK; suite MCP 87/87 OK; web 1292/1 skip; worker 211/211; monitor 45/45. La solicitud de onboarding está en MR !1 de `plataforma-cicd` | `ANLUesGCP/Bitacora_Adaptacion_AnluES.md`, `../plataforma-cicd` | Sin fallos en los paquetes verificados; pendientes P-08, D-14 y provisión de plataforma |
+| B-028 | 2026-12-17 | V0/F4 · Pipeline de aplicación | Añadido `ci/anlu-deploy.yml`, incluido en `.gitlab-ci.yml`, con 4 jobs de build (web/worker/mcp/monitor) por digest de commit y 4 jobs de disparo del pipeline central; desactivado por defecto con `ANLU_DEPLOY_ENABLED=true`. Soporta `ANLU_SERVICE_SUFFIX` para el modelo de staging que defina Plataforma (P-08). No despliega: solo construye, publica y dispara | `.gitlab-ci.yml`, `ci/anlu-deploy.yml` | YAML parseado y scripts validados con `bash -n`; sin ejecución de CI ni despliegues |
 
 ---
 
-## 3. Decisiones pendientes (bloquean fases)
+## 3. Decisiones de plataforma
 
 | Decisión | Estado |
 |---|---|
-| D-01 · `vm-stateful-es` 24×7 | PENDIENTE |
-| D-02 · Región/datos personales (`us-central1`) | PENDIENTE |
-| D-03 · Ruta híbrida Cloud Run + `PlatformGrant` | PENDIENTE |
+| D-01 · `vm-stateful-es` 24×7 | **RESUELTA: NO AUTORIZAR 24×7** |
+| D-02 · Región/datos personales (`us-central1`) | **RESUELTA: SOLICITAR EXCEPCIÓN UE** (pendiente de plataforma/Legal) |
+| D-03 · Ruta híbrida Cloud Run + `PlatformGrant` | **RESUELTA: HÍBRIDA** |
 | D-04 · Anvil global (`evm-anvil`) | **APROBADA** (indicada por el responsable) |
-| D-05 · Redis en contenedor | PENDIENTE |
-| D-06 · Bucket GCS de medios | PENDIENTE |
-| D-07 · Exposición con LB + Cloud Armor | PENDIENTE |
-| D-08 · Backups/RPO | PENDIENTE |
-| D-09 · Vertex AI/ADC | PENDIENTE |
-| D-10 · SMTP | PENDIENTE |
-| D-11 · Dominio y staging | PENDIENTE |
-| D-12 · Administración de contratos (multisig/EOA) | PENDIENTE |
-| D-13 · Versionado semver | PENDIENTE |
-| D-14 · Limpieza total y reescritura de historial | PENDIENTE |
+| D-05 · Redis en contenedor | **RESUELTA: CONTENEDOR `hotel-redis` EN LA VM DE ESTADO** |
+| D-06 · Bucket GCS de medios | **RESUELTA: BUCKET GCS `hotel-media` CON IAM MÍNIMO** |
+| D-07 · Exposición con LB + Cloud Armor | **RESUELTA: NO EXPONER PÚBLICAMENTE POR AHORA** (criterio de coste) |
+| D-08 · Backups/RPO | **RESUELTA: DUMPS + SNAPSHOTS VERIFICADOS (RPO ~24 H)** |
+| D-09 · Vertex AI/ADC | **RESUELTA: PROVEEDOR EXTERNO CON API KEY EN SECRET MANAGER** |
+| D-10 · SMTP | **RESUELTA: DESHABILITAR CORREO SALIENTE POR AHORA** |
+| D-11 · Dominio y staging | **RESUELTA: SIN DOMINIO PROPIO; STAGING POR URL INTERNA/IAP** |
+| D-12 · Administración de contratos (multisig/EOA) | **RESUELTA: EOA EN SECRET MANAGER CON ACCESO RESTRINGIDO Y ROTACIÓN** |
+| D-13 · Versionado semver | **RESUELTA: SEMVER CON TAGS `vX.Y.Z` Y `version_source: git_tag`** |
+| D-14 · Limpieza total y reescritura de historial | **RESUELTA: LIMPIEZA TOTAL, PURGAR HISTORIAL Y SANEAR EL ÁRBOL ACTIVO** |
+
+Consecuencia principal: la producción queda **no aprobada** en el estado actual por D-01 (sin
+24×7), D-02 (región UE pendiente), D-07/D-11 (sin exposición pública) y D-10 (sin correo
+saliente). El detalle y las acciones siguientes están en
+[`Decisiones_Plataforma_AnluES.md`](./Decisiones_Plataforma_AnluES.md).
 
 ---
 
@@ -147,12 +164,13 @@ Tras retirar el manual antiguo y regenerar la ayuda, el guardián pasa **9/9**.
 
 ### F0/F2
 
-- Obtener las decisiones D-01…D-14 restantes y tramitar catálogo, SAs, secretos, `PlatformGrant`,
-  VPC egress, LB/Cloud Armor, bucket de medios y 24×7 con la plataforma.
+- Decisiones D-01…D-14 y derivadas P-01…P-07 resueltas. Tramitar catálogo, SAs, secretos,
+  `PlatformGrant`, VPC egress y bucket de medios con la plataforma, dentro del alcance aprobado:
+  sin 24×7 (D-01), sin exposición pública/LB/Cloud Armor (D-07) y sin dominio (D-11).
 
 ---
 
-**Última actualización:** 2026-12-16 (ronda 1 del objetivo).
+**Última actualización:** 2026-12-17 (ronda 2 del objetivo).
 
 ---
 
@@ -169,11 +187,12 @@ cada cambio real y su verificación. Hitos alcanzados:
 - repositorio: eliminados los scripts `infra/gcp`, el Anvil de desarrollo, el manual de entorno
   anterior y sus PDFs/imágenes; ayuda de la web regenerada sin referencias antiguas.
 
-**Trabajo restante** (pendiente de decisiones o de la plataforma, documentado en el plan):
-F0 (decisiones D-01…D-14), resto de F1 (rotación/purga del historial de credenciales, limpieza
-de la documentación interna restante), F2 (catálogo, SAs, secretos, `PlatformGrant`, red),
-F4 (pipeline CI/CD y ledger), F5 (estado/contratos/staging), F6 (certificación), F7 (producción)
-y F8 (desmantelamiento).
+**Trabajo restante** (pendiente de la plataforma y de ejecución, documentado en el plan):
+F0 (tickets/MR a la plataforma), resto de F1 (rotación y purga del historial fijadas para el
+2026-12-18, limpieza documental), F2 (catálogo, SAs, secretos, `PlatformGrant`, red), F4
+(pipeline CI/CD y ledger), F5 (estado/contratos/staging), F6 (certificación), F7 (producción,
+bloqueada por D-01, D-02, D-07/D-11) y F8 (desmantelamiento).
 
-La ejecución continúa cuando el responsable confirme las decisiones pendientes y la plataforma
-habilite catálogo, identidades y red.
+La ejecución de V0 se abre al completar la purga del historial y cuando la plataforma habilite
+catálogo, identidades y red; V0 se ejecuta en staging con datos sintéticos y dentro del horario
+de la VM de estado.
