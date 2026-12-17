@@ -91,9 +91,6 @@
 #     ANVIL (no son secretos); ningún secreto real entra en este fichero.
 # =============================================================================
 
-include:
-  - local: ci/anlu-deploy.yml
-
 default:
   image: node:24-bookworm
   # Un fallo real debe tumbar el pipeline: `allow_failure` se deja explícitamente
@@ -120,6 +117,17 @@ variables:
   FF_NETWORK_PER_BUILD: "true"
   # Entorno de la plataforma: los configs de Vitest/Playwright lo leen.
   CI: "true"
+  # Plataforma Anlu ES (V0): build y trigger del pipeline central.
+  ANLU_GCP_PROJECT_ID: "plataforma-anlu-es"
+  ANLU_GCP_REGION: "us-central1"
+  ANLU_ARTIFACT_REGISTRY: "us-central1-docker.pkg.dev/plataforma-anlu-es/microservices-repo"
+  ANLU_GCP_BUILDER_SERVICE_ACCOUNT: "sa-gitlab-builder@plataforma-anlu-es.iam.gserviceaccount.com"
+  ANLU_GCP_WIF_PROVIDER_GITLAB_COM: "projects/231532956579/locations/global/workloadIdentityPools/gitlab-pool/providers/gitlab-com"
+  ANLU_GCP_WIF_PROVIDER_CODECRYPTO: "projects/231532956579/locations/global/workloadIdentityPools/gitlab-pool/providers/gitlab-codecrypto"
+  ANLU_CENTRAL_PROJECT_PATH_ENCODED: "anlucorporations%2Fplataforma-cicd"
+  ANLU_CENTRAL_REF: "main"
+  DOCKERFILE: "Dockerfile"
+  DOCKER_CONTEXT: "."
 
 # ── Caché ─────────────────────────────────────────────────────────────────────
 # Se cachean node_modules/.pnpm-store (fallback del artefacto de `setup`) y los
@@ -734,3 +742,159 @@ slither:
 # (turbo, pnpm, viem para los E2E) y mantener una sola imagen base evita dos
 # toolchains y dos cachés. La imagen sí es la vía recomendada si se prefiere
 # arrancar Anvil como servicio en lugar de en segundo plano.
+
+# =============================================================================
+# Build y trigger hacia la plataforma Anlu ES (V0)
+# =============================================================================
+# Construye las 4 imágenes del monorepo y dispara el pipeline central de
+# `plataforma-cicd` para cada servicio. NO despliega: el pipeline central es el
+# único que despliega y escribe el Deployment Ledger.
+#
+# Desactivado por defecto. Variables necesarias en GitLab:
+#   ANLU_DEPLOY_ENABLED=true, CENTRAL_TRIGGER_TOKEN (protegida y enmascarada),
+#   NEXT_PUBLIC_* para el build de la web y, si Plataforma lo pide,
+#   ANLU_SERVICE_SUFFIX=-staging.
+# =============================================================================
+
+.anlu-build-base:
+  stage: build
+  image: google/cloud-sdk:slim
+  services:
+    - name: docker:27-dind
+      alias: docker
+  variables:
+    DOCKER_TLS_CERTDIR: ""
+    DOCKER_HOST: "tcp://docker:2375"
+    GIT_DEPTH: "0"
+  id_tokens:
+    GCP_ID_TOKEN:
+      aud: "https://gitlab.com"
+  before_script:
+    - apt-get update -qq
+    - apt-get install -y -qq --no-install-recommends docker.io git
+    - |
+      if ! command -v docker >/dev/null 2>&1; then
+        apt-get install -y -qq --no-install-recommends docker-cli
+      fi
+    - |
+      if [ -z "${GCP_WIF_PROVIDER:-}" ]; then
+        if [ "$CI_SERVER_HOST" = "gitlab.com" ]; then
+          GCP_WIF_PROVIDER="$ANLU_GCP_WIF_PROVIDER_GITLAB_COM"
+        else
+          GCP_WIF_PROVIDER="$ANLU_GCP_WIF_PROVIDER_CODECRYPTO"
+        fi
+      fi
+    - printf '%s' "$GCP_ID_TOKEN" > /tmp/oidc_token
+    - gcloud iam workload-identity-pools create-cred-config "$GCP_WIF_PROVIDER" --service-account="$ANLU_GCP_BUILDER_SERVICE_ACCOUNT" --credential-source-file=/tmp/oidc_token --output-file=/tmp/gcp_cred.json
+    - gcloud auth login --cred-file=/tmp/gcp_cred.json --quiet
+    - gcloud config set project "$ANLU_GCP_PROJECT_ID" --quiet
+    - gcloud auth configure-docker "${ANLU_GCP_REGION}-docker.pkg.dev" --quiet
+  script:
+    - SERVICE="hotel-${APP}${ANLU_SERVICE_SUFFIX:-}"
+    - IMAGE_REF="${ANLU_ARTIFACT_REGISTRY}/${SERVICE}:git-${CI_COMMIT_SHA}"
+    - VERSION="${APP_VERSION:-$(git describe --tags --always --dirty 2>/dev/null || echo "0.0.0+${CI_COMMIT_SHORT_SHA}")}"
+    - |
+      docker build --platform linux/amd64 -f "${DOCKERFILE}" \
+        --build-arg APP="${APP}" \
+        --build-arg NEXT_PUBLIC_RPC_URL="${NEXT_PUBLIC_RPC_URL:-}" \
+        --build-arg NEXT_PUBLIC_CHAIN_ID="${NEXT_PUBLIC_CHAIN_ID:-}" \
+        --build-arg NEXT_PUBLIC_CONTRACT_ADDRESS="${NEXT_PUBLIC_CONTRACT_ADDRESS:-}" \
+        --build-arg NEXT_PUBLIC_DEPLOYMENT_BLOCK="${NEXT_PUBLIC_DEPLOYMENT_BLOCK:-0}" \
+        --build-arg NEXT_PUBLIC_FAUCET_ADDRESS="${NEXT_PUBLIC_FAUCET_ADDRESS:-}" \
+        --build-arg NEXT_PUBLIC_NETWORK="${NEXT_PUBLIC_NETWORK:-}" \
+        --build-arg NEXT_PUBLIC_AUCTION_ADDRESS="${NEXT_PUBLIC_AUCTION_ADDRESS:-}" \
+        --build-arg NEXT_PUBLIC_AUCTION_DEPLOYMENT_BLOCK="${NEXT_PUBLIC_AUCTION_DEPLOYMENT_BLOCK:-0}" \
+        --build-arg NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID="${NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID:-}" \
+        --build-arg NEXT_PUBLIC_SITE_URL="${NEXT_PUBLIC_SITE_URL:-}" \
+        --build-arg NEXT_PUBLIC_APP_VERSION="${VERSION}" \
+        --build-arg NEXT_PUBLIC_BUILD_DATE="${CI_COMMIT_TIMESTAMP:-}" \
+        -t "$IMAGE_REF" "${DOCKER_CONTEXT}"
+    - docker push "$IMAGE_REF"
+    - |
+      echo "Imagen publicada: ${IMAGE_REF}"
+  rules:
+    - if: '$ANLU_DEPLOY_ENABLED == "true" && ($CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH || $CI_COMMIT_TAG)'
+
+.anlu-trigger-base:
+  stage: deploy
+  image: alpine:3.20
+  before_script:
+    - apk add --no-cache git curl
+  variables:
+    GIT_DEPTH: "0"
+  script:
+    - SERVICE="hotel-${APP}${ANLU_SERVICE_SUFFIX:-}"
+    - COMMIT_COUNT=$(git rev-list --count HEAD)
+    - VERSION="${APP_VERSION:-$(git describe --tags --always --dirty 2>/dev/null || echo "0.0.0+${CI_COMMIT_SHORT_SHA}")}"
+    - TAG="$(git describe --tags --exact-match 2>/dev/null || true)"
+    - IMAGE_REF="${ANLU_ARTIFACT_REGISTRY}/${SERVICE}:git-${CI_COMMIT_SHA}"
+    - |
+      test -n "${CENTRAL_TRIGGER_TOKEN:-}" || { echo "ERROR: CENTRAL_TRIGGER_TOKEN no está definido" >&2; exit 1; }
+    - |
+      curl -sS --fail -X POST "${CI_API_V4_URL}/projects/${ANLU_CENTRAL_PROJECT_PATH_ENCODED}/trigger/pipeline" \
+        -F "token=${CENTRAL_TRIGGER_TOKEN}" \
+        -F "ref=${ANLU_CENTRAL_REF}" \
+        -F "variables[SERVICE]=${SERVICE}" \
+        -F "variables[APP_COMMIT_SHA]=${CI_COMMIT_SHA}" \
+        -F "variables[APP_COMMIT_COUNT]=${COMMIT_COUNT}" \
+        -F "variables[APP_VERSION]=${VERSION}" \
+        -F "variables[APP_GIT_TAG]=${TAG}" \
+        -F "variables[APP_BRANCH]=${CI_COMMIT_REF_NAME}" \
+        -F "variables[APP_PIPELINE_ID]=${CI_PIPELINE_ID}" \
+        -F "variables[APP_PIPELINE_IID]=${CI_PIPELINE_IID}" \
+        -F "variables[APP_JOB_ID]=${CI_JOB_ID}" \
+        -F "variables[APP_TRIGGERED_BY]=${GITLAB_USER_LOGIN}" \
+        -F "variables[APP_GITLAB_PROJECT]=${CI_PROJECT_PATH}" \
+        -F "variables[APP_IMAGE_REF]=${IMAGE_REF}"
+    - |
+      echo "Pipeline central disparado para ${SERVICE} con ${IMAGE_REF}"
+  rules:
+    - if: '$ANLU_DEPLOY_ENABLED == "true" && ($CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH || $CI_COMMIT_TAG)'
+
+build:images:web:
+  extends: .anlu-build-base
+  variables:
+    APP: web
+
+build:images:worker:
+  extends: .anlu-build-base
+  variables:
+    APP: worker
+
+build:images:mcp:
+  extends: .anlu-build-base
+  variables:
+    APP: mcp
+
+build:images:monitor:
+  extends: .anlu-build-base
+  variables:
+    APP: monitor
+
+trigger:central:web:
+  extends: .anlu-trigger-base
+  needs:
+    - build:images:web
+  variables:
+    APP: web
+
+trigger:central:worker:
+  extends: .anlu-trigger-base
+  needs:
+    - build:images:worker
+  variables:
+    APP: worker
+
+trigger:central:mcp:
+  extends: .anlu-trigger-base
+  needs:
+    - build:images:mcp
+  variables:
+    APP: mcp
+
+trigger:central:monitor:
+  extends: .anlu-trigger-base
+  needs:
+    - build:images:monitor
+  variables:
+    APP: monitor
