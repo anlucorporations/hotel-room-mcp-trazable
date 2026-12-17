@@ -51,7 +51,7 @@ back-office, sustitución del correo o del dominio, producción y desmantelamien
 | Dependencia / decisión | Estado | Evidencia o responsable |
 |---|---|---|
 | D-14 / P-06 · Purga del historial y rotación de credenciales | **Fijada para 2026-12-18** | `Decisiones_Plataforma_AnluES.md`; bloquea el arranque |
-| Catálogo central, 4 SA de runtime, SA de build y WIF | Borradores en revisión; pendiente de aprobación y provisión | MR !1 de `plataforma-cicd`: https://gitlab.com/anlucorporations/plataforma-cicd/-/merge_requests/1 (rama `feat/hotel-onboarding-v0`, commit `dce0889`; validado con el commit de app `21db67c`) |
+| Catálogo central, 4 SA de runtime, SA de build y WIF | Borradores en revisión; pendiente de aprobación y provisión | MR !1 de `plataforma-cicd`: https://gitlab.com/anlucorporations/plataforma-cicd/-/merge_requests/1 (rama `feat/hotel-onboarding-v0`, commit `dce0889`, pipeline `3215092772` en verde; validado con el commit de app `21db67c`) |
 | Secretos `hotel-*` en Secret Manager | Pendiente de plataforma | Nombres y versiones en el plan §8 |
 | `PlatformGrant` para PostgreSQL/Redis y acceso al Anvil global | Pendiente de plataforma | Plan F2-T4 |
 | Direct VPC Egress, firewall/UFW y bucket `hotel-media` | Pendiente de plataforma | Plan F2-T5 |
