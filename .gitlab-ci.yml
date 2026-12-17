@@ -519,6 +519,7 @@ chain-e2e:
       CHECKIN_SECRET_KEY=${CHECKIN_SECRET_KEY}
       NEXT_PUBLIC_CHAIN_ID=${CHAIN_ID}
       NEXT_PUBLIC_RPC_URL=${RPC_URL}
+      CONTRACT_ADDRESS=
       LOG_LEVEL=info
       NODE_ENV=test
       ENVEOF
@@ -526,7 +527,6 @@ chain-e2e:
       # Normaliza a LF: el shell del runner puede haber generado CRLF y las
       # comprobaciones posteriores son ancladas (^...$).
       tr -d '\r' < .env > .env.lf && mv .env.lf .env
-      echo "CONTRACT_ADDRESS=" >> .env
       echo "✓ .env de CI generado ($(wc -l < .env) líneas)"
     # 4) Artefactos de @hotel/shared: los E2E y `sync` importan
     #    `@hotel/shared/domain` y `@hotel/shared/abi` (dist/, no src/).
