@@ -13,6 +13,7 @@ despliegue de la infraestructura global Anlu ES.
 | `plantillas/Plantilla_Fase_Vertical.md` | Plantilla para abrir y cerrar una fase vertical (brief, criterios, matriz de pruebas, checklist de compuertas y acta de aprobación) |
 | `Registro_Servicios_Activos.md` | Registro operativo de servicios del hotel y dependencias de plataforma: estado, SA, health, exposición y pendientes |
 | `Procedimiento_Purga_Historial_D14.md` | Procedimiento para la ventana del 2026-12-18: rotación de credenciales, purga del historial, verificación con `gitleaks` y rollback |
+| `Procedimiento_Despliegue_Contratos_V0.md` | Procedimiento para desplegar `HotelNights`, `HotelOperations` y `NightAuction` en el Anvil global de staging, bootstrap de roles y sincronización del registro |
 | `evidencias/V0-fundacion-desplegable/fase.md` | Brief, criterios y checklist C0–C7 de V0 (en BORRADOR; C0 no superada) |
 | `Bitacora_Adaptacion_AnluES.md` | Registro de cambios realizados durante la ejecución del plan |
 

@@ -62,7 +62,7 @@ back-office, sustitución del correo o del dominio, producción y desmantelamien
 | D-07/D-11 · Exposición y dominio | No autorizados | Sin LB, Cloud Armor, certificado ni dominio |
 | D-09/P-04 · Asistente | Gateway OpenCode, 5 USD/mes, modo `hard` | No bloquea V0 |
 | D-10/P-05/P-09 · Correo | Deshabilitado | **Resuelto**: `EMAIL_ENABLED=false` permite arrancar worker/monitor sin SMTP (tests 211/211 y 45/45). El catálogo central fija `EMAIL_ENABLED=false` |
-| Contratos de staging para `CONTRACT_ADDRESS` | **P-10: se amplía V0 para desplegarlos** | Anvil global de staging + registro; direcciones y bloques se fijan en el catálogo antes de C2 |
+| Contratos de staging para `CONTRACT_ADDRESS` | **P-10: se amplía V0 para desplegarlos** | Anvil global de staging + registro; procedimiento en `ANLUesGCP/Procedimiento_Despliegue_Contratos_V0.md`; direcciones y bloques se fijan en el catálogo antes de C2 |
 
 ### 1.4 Riesgos y rollback
 
