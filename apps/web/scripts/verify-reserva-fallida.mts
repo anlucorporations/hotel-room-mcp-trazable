@@ -16,7 +16,7 @@
  *   C) Reintento sobre una noche ya vendida: revierte y tampoco aparece.
  *
  * Uso:
- *   anvil --port 8545 --chain-id 81234        # terminal aparte
+ *   anvil --port 8545 --chain-id 31337        # terminal aparte
  *   pnpm --filter @hotel/web exec tsx scripts/verify-reserva-fallida.mts
  *
  * Escribe la evidencia en `RepoTecnico/evidencias/<AAAA-MM-DD>/verificacion-reserva-fallida.json`
@@ -52,7 +52,7 @@ const artifact = JSON.parse(
 
 const RPC = process.env.RPC_URL ?? "http://127.0.0.1:8545";
 const chain = defineChain({
-  id: Number(process.env.CHAIN_ID ?? 81234),
+  id: Number(process.env.CHAIN_ID ?? 31337),
   name: "anvil",
   nativeCurrency: { name: "ETH", symbol: "ETH", decimals: 18 },
   rpcUrls: { default: { http: [RPC] } },

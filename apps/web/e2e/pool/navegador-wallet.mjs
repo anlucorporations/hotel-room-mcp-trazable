@@ -10,7 +10,7 @@ import { privateKeyToAccount } from "viem/accounts";
  * la página solo ve un proveedor EIP-1193 estándar, igual que vería MetaMask. Todas las lecturas
  * se reenvían al RPC real del Anvil del proyecto.
  */
-export const RPC_URL = process.env.RPC_URL ?? "https://vm-blockchain.tailb951ba.ts.net";
+export const RPC_URL = process.env.RPC_URL ?? "http://127.0.0.1:8545";
 
 export const CHAIN = defineChain({
   id: 31337,

@@ -8,7 +8,7 @@ import os from "node:os";
 import path from "node:path";
 
 export const WEB_URL = process.env.WEB_URL ?? "https://hotel-mcp-web-szrmcf2hja-ew.a.run.app";
-export const RPC_URL = process.env.RPC_URL ?? "https://vm-blockchain.tailb951ba.ts.net";
+export const RPC_URL = process.env.RPC_URL ?? "http://127.0.0.1:8545";
 export const HOTEL_ADDRESS = "0xC28A41F67436047D26bEa3C167eEd56A9cA80866";
 export const AUCTION_ADDRESS = "0x74Cfa4576797Ca3430F6bF236BcBb251DF4a9b1e";
 export const CURRENCY = "ETH";
