@@ -21,6 +21,18 @@ export const operationsDeploymentSchema = z.object({
 
 export type OperationsDeployment = z.infer<typeof operationsDeploymentSchema>;
 
+/**
+ * Despliegue del contrato de subastas `NightAuction` (ciclo C2). Opcional y retrocompatible:
+ * un registro sin subastas sigue siendo válido.
+ */
+export const auctionDeploymentSchema = z.object({
+  address: addressSchema,
+  deploymentBlock: z.number().int().nonnegative(),
+  abiHash: abiHashSchema,
+});
+
+export type AuctionDeployment = z.infer<typeof auctionDeploymentSchema>;
+
 export const deploymentSchema = z.object({
   chainId: z.number().int().positive(),
   address: addressSchema,
@@ -32,6 +44,8 @@ export const deploymentSchema = z.object({
   faucet: addressSchema.optional(),
   // Contrato de operaciones firmadas (F2): opcional y retrocompatible con los registros previos.
   operations: operationsDeploymentSchema.optional(),
+  // Contrato de subastas (C2): opcional y retrocompatible.
+  auction: auctionDeploymentSchema.optional(),
 });
 
 export type Deployment = z.infer<typeof deploymentSchema>;

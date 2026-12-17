@@ -3,9 +3,10 @@
  * (ADR-09): toma `{address, deploymentBlock}` que escribieron los scripts de Foundry y les
  * añade el `abiHash` calculado desde el artefacto compilado.
  *
- * Cubre los DOS contratos del runtime:
+ * Cubre los TRES contratos del runtime:
  *   · `HotelNights` (canónico, D-02) → campos de primer nivel del registro.
  *   · `HotelOperations` (vNext · F2)  → bloque `operations`, opcional y retrocompatible.
+ *   · `NightAuction` (ciclo C2)       → bloque `auction`, opcional y retrocompatible.
  *
  * Ejecutar tras `forge script ... --broadcast` (ver `scripts/smoke-deploy.sh` y
  * `scripts/smoke-operations.sh`).
@@ -13,11 +14,16 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { keccak256, stringToBytes } from "viem";
-import { deploymentSchema, type OperationsDeployment } from "@hotel/shared";
+import {
+  deploymentSchema,
+  type AuctionDeployment,
+  type OperationsDeployment,
+} from "@hotel/shared";
 
 const contractsDir = process.cwd();
 const latestPath = resolve(contractsDir, "deployments/latest.json");
 const latestOperationsPath = resolve(contractsDir, "deployments/latest-operations.json");
+const latestAuctionPath = resolve(contractsDir, "deployments/latest-auction.json");
 const sharedDeploymentsDir = resolve(contractsDir, "..", "shared", "deployments");
 
 interface LatestDeployment {
@@ -98,6 +104,24 @@ function resolveOperations(chainId: number): OperationsDeployment | undefined {
   };
 }
 
+/** Bloque `auction` (C2), o `undefined` si esa cadena aún no tiene `NightAuction`. */
+function resolveAuction(chainId: number): AuctionDeployment | undefined {
+  if (!existsSync(latestAuctionPath)) return undefined;
+  const latest = JSON.parse(readFileSync(latestAuctionPath, "utf8")) as LatestDeployment;
+  if (latest.chainId !== chainId) {
+    console.warn(
+      `⚠ deployments/latest-auction.json es de la cadena ${latest.chainId}; se ignora (registro de ${chainId}).`,
+    );
+    return undefined;
+  }
+  const onChain = resolveFromBroadcast("DeployAuction.s.sol", "NightAuction", chainId);
+  return {
+    address: onChain?.address ?? latest.address,
+    deploymentBlock: onChain?.deploymentBlock ?? latest.deploymentBlock,
+    abiHash: abiHashOf("NightAuction"),
+  };
+}
+
 const latest = JSON.parse(readFileSync(latestPath, "utf8")) as LatestDeployment;
 const onChain = resolveFromBroadcast("Deploy.s.sol", "HotelNights", latest.chainId);
 
@@ -112,6 +136,8 @@ const deployment = deploymentSchema.parse({
   faucet: latest.faucet,
   // El contrato de operaciones (F2) solo aparece si se desplegó en esta cadena.
   operations: resolveOperations(latest.chainId),
+  // La subasta (C2) solo aparece si se desplegó en esta cadena.
+  auction: resolveAuction(latest.chainId),
 });
 
 mkdirSync(sharedDeploymentsDir, { recursive: true });
@@ -129,4 +155,10 @@ if (deployment.operations) {
   console.log(`  operations.abiHash=${deployment.operations.abiHash}`);
 } else {
   console.log("  operations=(sin desplegar en esta cadena)");
+}
+if (deployment.auction) {
+  console.log(`  auction=${deployment.auction.address} block=${deployment.auction.deploymentBlock}`);
+  console.log(`  auction.abiHash=${deployment.auction.abiHash}`);
+} else {
+  console.log("  auction=(sin desplegar en esta cadena)");
 }
