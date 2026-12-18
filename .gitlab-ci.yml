@@ -641,6 +641,12 @@ web-e2e:
     NEXT_PUBLIC_CONTRACT_ADDRESS: "0x5FbDB2315678afecb367f032d93F642f64180aa3"
     NEXT_PUBLIC_DEPLOYMENT_BLOCK: "0"
     NEXT_PUBLIC_SITE_URL: "http://127.0.0.1:3100"
+    # Aislar la suite de las variables de despliegue del proyecto (subastas, faucet, wallet).
+    NEXT_PUBLIC_AUCTION_ADDRESS: ""
+    NEXT_PUBLIC_AUCTION_DEPLOYMENT_BLOCK: ""
+    NEXT_PUBLIC_FAUCET_ADDRESS: ""
+    NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID: ""
+    NEXT_PUBLIC_NETWORK: ""
   before_script:
     - *install
   script:
@@ -826,7 +832,7 @@ slither:
 #
 # Desactivado por defecto. Variables necesarias en GitLab:
 #   ANLU_DEPLOY_ENABLED=true, CENTRAL_TRIGGER_TOKEN (protegida y enmascarada),
-#   NEXT_PUBLIC_* para el build de la web y, si Plataforma lo pide,
+#   ANLU_NEXT_PUBLIC_* para el build de la web y, si Plataforma lo pide,
 #   ANLU_SERVICE_SUFFIX=-staging.
 # =============================================================================
 
@@ -870,16 +876,16 @@ slither:
     - |
       docker build --platform linux/amd64 -f "${DOCKERFILE}" \
         --build-arg APP="${APP}" \
-        --build-arg NEXT_PUBLIC_RPC_URL="${NEXT_PUBLIC_RPC_URL:-}" \
-        --build-arg NEXT_PUBLIC_CHAIN_ID="${NEXT_PUBLIC_CHAIN_ID:-}" \
-        --build-arg NEXT_PUBLIC_CONTRACT_ADDRESS="${NEXT_PUBLIC_CONTRACT_ADDRESS:-}" \
-        --build-arg NEXT_PUBLIC_DEPLOYMENT_BLOCK="${NEXT_PUBLIC_DEPLOYMENT_BLOCK:-0}" \
-        --build-arg NEXT_PUBLIC_FAUCET_ADDRESS="${NEXT_PUBLIC_FAUCET_ADDRESS:-}" \
-        --build-arg NEXT_PUBLIC_NETWORK="${NEXT_PUBLIC_NETWORK:-}" \
-        --build-arg NEXT_PUBLIC_AUCTION_ADDRESS="${NEXT_PUBLIC_AUCTION_ADDRESS:-}" \
-        --build-arg NEXT_PUBLIC_AUCTION_DEPLOYMENT_BLOCK="${NEXT_PUBLIC_AUCTION_DEPLOYMENT_BLOCK:-0}" \
-        --build-arg NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID="${NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID:-}" \
-        --build-arg NEXT_PUBLIC_SITE_URL="${NEXT_PUBLIC_SITE_URL:-}" \
+        --build-arg NEXT_PUBLIC_RPC_URL="${ANLU_NEXT_PUBLIC_RPC_URL:-}" \
+        --build-arg NEXT_PUBLIC_CHAIN_ID="${ANLU_NEXT_PUBLIC_CHAIN_ID:-}" \
+        --build-arg NEXT_PUBLIC_CONTRACT_ADDRESS="${ANLU_NEXT_PUBLIC_CONTRACT_ADDRESS:-}" \
+        --build-arg NEXT_PUBLIC_DEPLOYMENT_BLOCK="${ANLU_NEXT_PUBLIC_DEPLOYMENT_BLOCK:-0}" \
+        --build-arg NEXT_PUBLIC_FAUCET_ADDRESS="${ANLU_NEXT_PUBLIC_FAUCET_ADDRESS:-}" \
+        --build-arg NEXT_PUBLIC_NETWORK="${ANLU_NEXT_PUBLIC_NETWORK:-}" \
+        --build-arg NEXT_PUBLIC_AUCTION_ADDRESS="${ANLU_NEXT_PUBLIC_AUCTION_ADDRESS:-}" \
+        --build-arg NEXT_PUBLIC_AUCTION_DEPLOYMENT_BLOCK="${ANLU_NEXT_PUBLIC_AUCTION_DEPLOYMENT_BLOCK:-0}" \
+        --build-arg NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID="${ANLU_NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID:-}" \
+        --build-arg NEXT_PUBLIC_SITE_URL="${ANLU_NEXT_PUBLIC_SITE_URL:-}" \
         --build-arg NEXT_PUBLIC_APP_VERSION="${VERSION}" \
         --build-arg NEXT_PUBLIC_BUILD_DATE="${CI_COMMIT_TIMESTAMP:-}" \
         -t "$IMAGE_REF" "${DOCKER_CONTEXT}"
