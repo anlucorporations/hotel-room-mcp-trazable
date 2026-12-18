@@ -72,8 +72,10 @@ tags conservan su cabecera anterior.
    autorización limitó la reescritura a `Hotel-DSH-GCP-v4`; para purgar `main` hace falta una
    nueva autorización y coordinar la reescritura de la rama principal. `github/main` y
    `codecrypto/main` no lo contienen.
+   **Decisión del 2026-12-18:** el responsable indica **dejarla como está por ahora**; no se
+   reescribe `main` y el bloqueo de D-14 se mantiene hasta nueva decisión.
 2. **Rotación de credenciales**: el responsable indicó que se ejecuta en paralelo durante la
-   ventana. No se ha recibido confirmación de cierre; el onboarding sigue bloqueado hasta
+   ventana. Confirmado el 2026-12-18 que **sigue en curso**; el onboarding sigue bloqueado hasta
    registrarla por sistema/fecha (sin valores).
 3. **Aviso de re-clonado** a colaboradores y plataforma: los clones con la cabecera antigua
    conservan el historial viejo.
