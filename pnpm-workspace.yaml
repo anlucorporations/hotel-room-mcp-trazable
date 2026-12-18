@@ -9,3 +9,6 @@ onlyBuiltDependencies:
 
 overrides:
   viem: "2.52.0"
+  # Parches de seguridad (D-14/F6): críticas de proxy-addr y cross-spawn en runtime.
+  proxy-addr: "2.0.8"
+  cross-spawn: "7.1.2"

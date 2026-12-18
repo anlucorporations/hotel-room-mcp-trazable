@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { BookingBar } from "@/components/booking/BookingBar";
 import { CatalogClient } from "@/components/CatalogClient";
@@ -83,9 +82,12 @@ export default async function CatalogPage({
           className="mx-auto mt-6 flex w-full max-w-7xl flex-wrap items-center gap-x-3 gap-y-1 rounded-brand-lg border border-azure/40 bg-info-bg px-5 py-3 text-small text-ink"
         >
           <span>{t("assistantNotice", { filters: filtersSummary })}</span>
-          <Link href="/catalogo" className="font-semibold text-azure underline">
+          {/* Enlace nativo (no `next/link`): el catálogo es force-dynamic y, al pulsar «quitar
+              filtros», una transición de cliente sobre la misma ruta podía perderse y dejar los
+              filtros en la URL. La navegación completa garantiza el estado limpio. */}
+          <a href="/catalogo" className="font-semibold text-azure underline">
             {t("clearFilters")}
-          </Link>
+          </a>
         </p>
       )}
       {nights === null ? (

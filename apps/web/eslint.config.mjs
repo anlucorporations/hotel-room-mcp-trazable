@@ -3,6 +3,8 @@ import nextPlugin from "@next/eslint-plugin-next";
 import reactHooks from "eslint-plugin-react-hooks";
 
 export default [
+  // Generado por `next build`/`next dev`; no se edita y su referencia triple-slash no es lintable.
+  { ignores: ["next-env.d.ts"] },
   ...base,
   {
     files: ["**/*.{ts,tsx}"],
