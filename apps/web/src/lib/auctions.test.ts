@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { fetchAuctions, latestPerToken } from "./auctions";
+import { describe, expect, it, vi } from "vitest";
+import { latestPerToken } from "./auctions";
 
 /**
  * Lectura de subastas (C2 · RF-13, B6: solo on-chain).
@@ -32,10 +32,15 @@ describe("subastas · creación vigente por noche", () => {
 
 describe("subastas · entorno sin subasta desplegada", () => {
   it("no consulta el RPC y lo declara (no se inventa una dirección)", async () => {
-    // En pruebas no hay `NEXT_PUBLIC_AUCTION_ADDRESS`: la vista debe decirlo sin degradar.
+    // La configuración se lee al importar el módulo: forzamos entorno sin subasta y recargamos.
+    vi.stubEnv("NEXT_PUBLIC_AUCTION_ADDRESS", "");
+    vi.resetModules();
+    const { fetchAuctions } = await import("./auctions");
+    // Sin `NEXT_PUBLIC_AUCTION_ADDRESS`: la vista debe decirlo sin degradar.
     const result = await fetchAuctions();
     expect(result.configured).toBe(false);
     expect(result.degraded).toBe(false);
     expect(result.items).toEqual([]);
+    vi.unstubAllEnvs();
   });
 });
