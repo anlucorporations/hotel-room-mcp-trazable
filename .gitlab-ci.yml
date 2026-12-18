@@ -200,6 +200,8 @@ cache:
 .rules: &default_rules
   - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
   - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  # Los tags de release deben pasar los mismos gates que main antes de construir/desplegar.
+  - if: '$CI_COMMIT_TAG'
   - if: '$CI_PIPELINE_SOURCE == "web"'
   - if: '$CI_PIPELINE_SOURCE == "schedule"'
     when: never
