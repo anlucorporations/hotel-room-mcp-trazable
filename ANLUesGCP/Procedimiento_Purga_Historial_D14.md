@@ -112,8 +112,8 @@ terminar la ventana.
 ### 4.3 Reescribir el historial
 
 ```bash
-# Desde un clon de trabajo de la reescritura
-git clone <REMOTE_URL> /ruta/segura/rewrite
+# Desde un clon de trabajo de la reescritura (mirror para incluir todas las ramas y tags)
+git clone --mirror <REMOTE_URL> /ruta/segura/rewrite
 cd /ruta/segura/rewrite
 
 # Eliminar la ruta de todo el historial, todas las ramas y todos los tags
@@ -154,19 +154,27 @@ Verificar que no quedan ramas de trabajo antiguas que reintroduzcan el archivo.
 ## 5. Verificación
 
 ```bash
-# 1. Clon nuevo desde cada remoto corregido
-git clone <REMOTE_URL> /ruta/verificacion/clon && cd /ruta/verificacion/clon
+# 1. Clon nuevo de cada remoto corregido, con TODAS las ramas y tags
+git clone --mirror <REMOTE_URL> /ruta/verificacion/clon.git
+cd /ruta/verificacion/clon.git
+git fetch --all --prune --tags
 
 # 2. El archivo no debe existir en ningún commit, rama ni tag
 git log --all -- "RepoTecnico/DESPLIEGUE_INICIAL.con-credenciales.md"
 git rev-list --all --objects | grep -F "DESPLIEGUE_INICIAL.con-credenciales.md" || true
 
 # 3. Escaneo de secretos en todo el historial (usa .gitleaksignore)
-gitleaks git --source . --log-opts="--all" -v
+gitleaks git . --log-opts="--all"
 
 # 4. Escaneo del árbol activo (modo directorio, no el historial)
-gitleaks dir . -v
+gitleaks dir .
 ```
+
+> **Importante:** un `git clone` normal solo trae la rama por defecto. Para verificar la purga
+> hay que revisar **todas** las ramas remotas y tags (`--mirror` + `git fetch --all`); de lo
+> contrario quedan ramas antiguas con el fichero o con fixtures sin revisar. En el ensayo del
+> 2026-12-18 esto fue la diferencia: la rama obsoleta `Hotel-DSH` aportaba 10 hallazgos que el
+> clon superficial no veía (ver `evidencias/D-14-purga-historial/ensayo-2026-12-18.md`).
 
 **Ensayo del 2026-12-17:** la allowlist `.gitleaksignore` contiene los 49 fingerprints exactos
 de los hallazgos históricos de fixtures (claves públicas de Anvil, placeholders y scripts de

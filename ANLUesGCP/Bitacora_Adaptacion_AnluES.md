@@ -95,6 +95,7 @@
 | B-061 | 2026-12-17 | F4 · Coverage y chain-e2e en verde en CI | Pipeline `3215506337` (commit `83c22aa`): `coverage` y `chain-e2e` en verde; `web-e2e` en ejecución. `chain-e2e` pasó M4–M7 con la migración PostgreSQL añadida. Pendientes `certifications` y `slither`. Sigue 0/4 servicios desplegados | Proyecto GitLab, `ANLUesGCP/Bitacora_Adaptacion_AnluES.md` | 6 jobs en verde; web-e2e en curso; sin despliegue |
 | B-062 | 2026-12-17 | F4 · Slither: permisos de cache en CI | El pipeline `3215506337` dejó todo en verde salvo `slither`, que falló con `Permission denied` al escribir `packages/contracts/out`: la cache de GitLab restaura `out/cache/broadcast` como root y la imagen corre como `ethsec` (UID 1000). Añadido `sudo chown -R ethsec:ethsec packages/contracts` en `before_script`; `sudo` es sin contraseña y se ejecutan `forge`/`slither` como `ethsec` para conservar su entorno Python. Verificado `chown` + herramientas en la imagen | `.gitlab-ci.yml`, `ANLUesGCP/Bitacora_Adaptacion_AnluES.md` | Pipeline previo: 9/10 en verde; slither corregido; pendiente push y nuevo pipeline |
 | B-063 | 2026-12-17 | V0 · Build y arranque local de las 4 imágenes | Construidas localmente las imágenes `linux/amd64` con el `Dockerfile` real: web (2,81 GB), worker/mcp/monitor (1,76 GB cada una). Arranque desde contenedor: web `/health` 200 (`ALIVE`), worker `/health` 200 con Postgres/Redis temporales y `EMAIL_ENABLED=false`, MCP `/health` 503 esperado al apuntar a un RPC inexistente (degradado honesto), monitor `/health` 200. Contenedores y volúmenes temporales eliminados | `Dockerfile`, `apps/web`, `apps/worker`, `apps/mcp`, `apps/monitor`, `ANLUesGCP/Bitacora_Adaptacion_AnluES.md` | 4/4 imágenes construidas; web/worker/monitor sanos; MCP arranca y degrada sin RPC; sin push de imágenes |
+| B-064 | 2026-12-18 | D-14 · Ensayo con todas las referencias | Repetido el ensayo de purga sobre un **mirror** (434 commits, 11 ramas, 4 tags) y no sobre un clon superficial. El archivo sensible desaparece del historial reescrito, pero `gitleaks git . --log-opts="--all"` con la allowlist actual detecta **10 fixtures** en el commit `389d577b5b5` alcanzables solo por la rama obsoleta `Hotel-DSH` (claves públicas de Anvil, secretos `ci-only-*` y literales `test-only-*`). Corregida la sintaxis de `gitleaks` y añadido `--mirror`/`git fetch --all` al procedimiento. No se amplió `.gitleaksignore` ni se tocaron remotos | `ANLUesGCP/evidencias/D-14-purga-historial/ensayo-2026-12-18.md`, `ANLUesGCP/Procedimiento_Purga_Historial_D14.md`, `ANLUesGCP/Bitacora_Adaptacion_AnluES.md` | Purga simulada OK; 10 fixtures pendientes de decisión (eliminar rama obsoleta o allowlist con revisión de Seguridad); sin `push --force` |
 
 ---
 
@@ -178,9 +179,9 @@ Tras retirar el manual antiguo y regenerar la ayuda, el guardián pasa **9/9**.
 ### F1 (continuar)
 
 1. **P0 seguridad**: rotar las credenciales expuestas (BD, operadores, TOTP, códigos de rescate,
-   claves de relayer/despliegue), purgar el archivo del historial de Git, verificar con
-   `gitleaks` histórico y coordinar la reescritura de remotos (requiere decisión D-14 y ventana
-   con la plataforma).
+   claves de relayer/despliegue). Para la purga, el ensayo del 2026-12-18 está hecho (B-064) y
+   faltan las decisiones de la ventana: eliminar la rama obsoleta `Hotel-DSH` o allowlistar sus
+   10 fixtures, confirmar los remotos a reescribir, avisar y respaldar antes del `push --force`.
 2. ~~Eliminar `infra/gcp/**` y Anvil node/proxy~~ (hecho en B-013). Queda eliminar/rehacer la
    documentación de despliegues anteriores y los manuales generados que aún citan los scripts
    retirados (p. ej. `manuals.generated.ts`, `docs/Manuales/**` y `RepoTecnico/Manuales/**`), y
@@ -191,11 +192,9 @@ Tras retirar el manual antiguo y regenerar la ayuda, el guardián pasa **9/9**.
 
 ### F3 (continuar)
 
-1. Proxy RPC same-origin `/api/rpc`.
-2. Medios en GCS y eliminación de escrituras locales.
-3. Logs JSON + correlación en la web.
-4. `Dockerfile` no root, base fijada por digest, `PORT=8080`, optimización de imagen.
-5. Configuración fail-closed y eliminación de código Besu/Polygon/faucet de producción.
+Proxy RPC same-origin, medios en GCS, logs JSON, `Dockerfile` no root por digest, `PORT=8080`,
+configuración fail-closed y retirada de código de la red anterior están hechos y verificados
+(B-008, B-010, B-012, B-015, B-016 y preflight local B-043). Queda la correlación `requestId`.
 
 ### F0/F2
 
@@ -205,7 +204,7 @@ Tras retirar el manual antiguo y regenerar la ayuda, el guardián pasa **9/9**.
 
 ---
 
-**Última actualización:** 2026-12-17 (ronda 2 del objetivo).
+**Última actualización:** 2026-12-18 (ensayo D-14 con todas las referencias).
 
 ---
 
