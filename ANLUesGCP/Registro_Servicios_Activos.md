@@ -36,7 +36,7 @@
 ## 2. Servicios del proyecto
 
 Los cuatro servicios se despliegan como conjunto por el pipeline central y con el mismo commit.
-Las SA indicadas son las **propuestas** en el plan; no existen hasta que la plataforma las cree.
+Las SA indicadas **ya existen** (creadas el 2026-12-18); ningún servicio está desplegado.
 
 | Servicio | Tipo | Puerto | Health | SA de runtime (propuesta) | Dependencias principales | Estado | Evidencia |
 |---|---|---|---|---|---|---|---|
@@ -66,8 +66,9 @@ Deployment Ledger, revisión y digest, labels, SA, versiones de secretos y rollb
 | Gateway RPC de la plataforma | Activo según corte | Acceso a definir; la API key solo en servidor (`hotel-rpc-api-key`) |
 | Artifact Registry `us-central1-docker.pkg.dev/plataforma-anlu-es/microservices-repo` | Existe; **sin imágenes del hotel** (verificado 2026-12-18) | Destino de las 4 imágenes por digest; prohibido `latest` |
 | Cloud Run | Activo; **sin servicios del hotel** (verificado 2026-12-18: 5 servicios, ninguno `hotel-*`) | Destino de `hotel-web`, `hotel-worker`, `hotel-mcp`, `hotel-monitor` |
-| Secret Manager | Activo; **sin secretos `hotel-*`** (verificado 2026-12-18) | Pendiente crear los secretos `hotel-*` con versiones fijadas |
-| GCS `hotel-media` | **No existe** (verificado 2026-12-18: 404) | D-06; SA con IAM mínimo; sin escritura local en runtime |
+| Service Accounts de runtime | Creadas el 2026-12-18: `sa-hotel-web`, `sa-hotel-worker`, `sa-hotel-mcp`, `sa-hotel-monitor`; el deployer puede actuar como ellas | La política del MR !1 ya las autoriza |
+| Secret Manager | Activo; **11 secretos `hotel-*` creados** con versión 1 e IAM por SA (ver `evidencias/aprovisionamiento-v0-2026-12-18.md`) | Faltan `hotel-database-url`, `hotel-redis-url`, `hotel-rpc-api-key` y `hotel-llm-gateway-api-key` |
+| GCS `hotel-media` | **Creado** el 2026-12-18 en `us-central1` con acceso uniforme; `sa-hotel-web` con `storage.objectAdmin` | D-06; sin escritura local en runtime |
 | Pipeline central `plataforma-cicd` | **Operativo y verificado**: pipeline `3215122818` en verde; WIF `gitlab-pool` y subred `subnet-workloads` presentes | Bloquea V0/C2 y C7 solo en cuanto al onboarding del hotel (MR !1 abierto, mergeable, sin revisión de Plataforma) |
 | Deployment Ledger | **Operativo y verificado**: tabla `anlu_platform.deployments` con 2 filas del proyecto `piloto` (`status=success`) | Sin filas `hotel-*`; sin fila no se aprueba C2/C6/C7 |
 | Cloud Monitoring / Logging | Activo en la plataforma | Pendiente instrumentar el proyecto; sin alertas por email (D-10) |
@@ -85,6 +86,7 @@ Deployment Ledger, revisión y digest, labels, SA, versiones de secretos y rollb
 | 2026-12-18 | Ensayo D-14 completo (con todas las ramas/tags): el archivo sensible sale del historial; quedan 10 fixtures en la rama obsoleta `Hotel-DSH` pendientes de decisión y la rotación de credenciales. Sin remotos modificados; sigue **0/4 servicios** desplegados | `ANLUesGCP/evidencias/D-14-purga-historial/ensayo-2026-12-18.md` |
 | 2026-12-18 | Purga D-14 ejecutada solo en la rama `Hotel-DSH-GCP-v4` de los 3 remotos (cabecera `dcf986b`); `origin/main` aún contiene el archivo en su historial; rotación en paralelo sin confirmar. Sigue **0/4 servicios** desplegados | `ANLUesGCP/evidencias/D-14-purga-historial/ejecucion-2026-12-18.md` |
 | 2026-12-18 | **Verificación GCP de solo lectura**: pipeline central y Deployment Ledger operativos (2 filas del piloto); WIF y subred presentes; **no existen** servicios Cloud Run, SAs, secretos, imágenes ni bucket `hotel-media` del hotel. Sigue **0/4 servicios** desplegados | `ANLUesGCP/evidencias/verificacion-plataforma-2026-12-18.md` |
+| 2026-12-18 | **Aprovisionamiento parcial**: creadas 4 SAs de runtime, 11 secretos `hotel-*` con IAM, bucket `hotel-media` y variables GitLab `ANLU_*`; añadidos manifiestos `*-staging` en el MR !1 de Plataforma. Sigue **0/4 servicios** desplegados y `ANLU_DEPLOY_ENABLED` sin activar | `ANLUesGCP/evidencias/aprovisionamiento-v0-2026-12-18.md` |
 
 **Regla de actualización:** cualquier despliegue, rollback o cambio de SA/ingress/secreto se
 anota aquí en la misma ventana de la fase, con commit, digest, revisión, fila del ledger y
