@@ -96,6 +96,7 @@
 | B-062 | 2026-12-17 | F4 · Slither: permisos de cache en CI | El pipeline `3215506337` dejó todo en verde salvo `slither`, que falló con `Permission denied` al escribir `packages/contracts/out`: la cache de GitLab restaura `out/cache/broadcast` como root y la imagen corre como `ethsec` (UID 1000). Añadido `sudo chown -R ethsec:ethsec packages/contracts` en `before_script`; `sudo` es sin contraseña y se ejecutan `forge`/`slither` como `ethsec` para conservar su entorno Python. Verificado `chown` + herramientas en la imagen | `.gitlab-ci.yml`, `ANLUesGCP/Bitacora_Adaptacion_AnluES.md` | Pipeline previo: 9/10 en verde; slither corregido; pendiente push y nuevo pipeline |
 | B-063 | 2026-12-17 | V0 · Build y arranque local de las 4 imágenes | Construidas localmente las imágenes `linux/amd64` con el `Dockerfile` real: web (2,81 GB), worker/mcp/monitor (1,76 GB cada una). Arranque desde contenedor: web `/health` 200 (`ALIVE`), worker `/health` 200 con Postgres/Redis temporales y `EMAIL_ENABLED=false`, MCP `/health` 503 esperado al apuntar a un RPC inexistente (degradado honesto), monitor `/health` 200. Contenedores y volúmenes temporales eliminados | `Dockerfile`, `apps/web`, `apps/worker`, `apps/mcp`, `apps/monitor`, `ANLUesGCP/Bitacora_Adaptacion_AnluES.md` | 4/4 imágenes construidas; web/worker/monitor sanos; MCP arranca y degrada sin RPC; sin push de imágenes |
 | B-064 | 2026-12-18 | D-14 · Ensayo con todas las referencias | Repetido el ensayo de purga sobre un **mirror** (434 commits, 11 ramas, 4 tags) y no sobre un clon superficial. El archivo sensible desaparece del historial reescrito, pero `gitleaks git . --log-opts="--all"` con la allowlist actual detecta **10 fixtures** en el commit `389d577b5b5` alcanzables solo por la rama obsoleta `Hotel-DSH` (claves públicas de Anvil, secretos `ci-only-*` y literales `test-only-*`). Corregida la sintaxis de `gitleaks` y añadido `--mirror`/`git fetch --all` al procedimiento. No se amplió `.gitleaksignore` ni se tocaron remotos | `ANLUesGCP/evidencias/D-14-purga-historial/ensayo-2026-12-18.md`, `ANLUesGCP/Procedimiento_Purga_Historial_D14.md`, `ANLUesGCP/Bitacora_Adaptacion_AnluES.md` | Purga simulada OK; 10 fixtures pendientes de decisión (eliminar rama obsoleta o allowlist con revisión de Seguridad); sin `push --force` |
+| B-065 | 2026-12-18 | D-14 · Purga ejecutada en la rama activa | Con autorización del responsable se reescribió **solo** la rama `Hotel-DSH-GCP-v4` y se empujó con `--force-with-lease` a `origin`, `github` y `codecrypto` (cabecera `dcf986b` en los tres; antes `58fed64`, `53e1b8d`, `53e1b8d`). Respaldo mirror+bundle de los 3 remotos antes de escribir. Verificación en clon nuevo de cada remoto: archivo con 0 apariciones, `gitleaks` sin hallazgos. El resto de refs no cambió. `origin/main` sigue con el archivo en su historial (fuera del alcance autorizado). Rotación de credenciales en paralelo, pendiente de confirmar | `ANLUesGCP/evidencias/D-14-purga-historial/ejecucion-2026-12-18.md`, `ANLUesGCP/Procedimiento_Purga_Historial_D14.md`, `ANLUesGCP/Bitacora_Adaptacion_AnluES.md` | 3/3 remotos con rama limpia; pendiente `origin/main`, rotación, aviso de re-clonado y retiro de respaldos |
 
 ---
 
@@ -178,10 +179,10 @@ Tras retirar el manual antiguo y regenerar la ayuda, el guardián pasa **9/9**.
 
 ### F1 (continuar)
 
-1. **P0 seguridad**: rotar las credenciales expuestas (BD, operadores, TOTP, códigos de rescate,
-   claves de relayer/despliegue). Para la purga, el ensayo del 2026-12-18 está hecho (B-064) y
-   faltan las decisiones de la ventana: eliminar la rama obsoleta `Hotel-DSH` o allowlistar sus
-   10 fixtures, confirmar los remotos a reescribir, avisar y respaldar antes del `push --force`.
+1. **P0 seguridad**: la purga de la rama `Hotel-DSH-GCP-v4` en los 3 remotos está hecha y
+   verificada (B-065). Faltan: purgar `origin/main` (requiere nueva autorización), confirmar la
+   rotación de credenciales que se ejecuta en paralelo, avisar del re-clonado y retirar los
+   respaldos con historial sensible.
 2. ~~Eliminar `infra/gcp/**` y Anvil node/proxy~~ (hecho en B-013). Queda eliminar/rehacer la
    documentación de despliegues anteriores y los manuales generados que aún citan los scripts
    retirados (p. ej. `manuals.generated.ts`, `docs/Manuales/**` y `RepoTecnico/Manuales/**`), y

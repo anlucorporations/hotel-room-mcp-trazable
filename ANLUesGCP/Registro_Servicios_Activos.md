@@ -81,6 +81,7 @@ Deployment Ledger, revisión y digest, labels, SA, versiones de secretos y rollb
 | 2026-12-17 | Solicitud de onboarding V0 publicada en `plataforma-cicd` (MR !1); sigue 0/4 servicios desplegados | https://gitlab.com/anlucorporations/plataforma-cicd/-/merge_requests/1 |
 | 2026-12-17 | MR de Plataforma !1 con pipeline en verde (sin merge); CI de la aplicación corregida en `chain-e2e`, `web-e2e`, `certifications` y `slither`; sigue **0/4 servicios** desplegados | MR !1 de aplicación y de plataforma |
 | 2026-12-18 | Ensayo D-14 completo (con todas las ramas/tags): el archivo sensible sale del historial; quedan 10 fixtures en la rama obsoleta `Hotel-DSH` pendientes de decisión y la rotación de credenciales. Sin remotos modificados; sigue **0/4 servicios** desplegados | `ANLUesGCP/evidencias/D-14-purga-historial/ensayo-2026-12-18.md` |
+| 2026-12-18 | Purga D-14 ejecutada solo en la rama `Hotel-DSH-GCP-v4` de los 3 remotos (cabecera `dcf986b`); `origin/main` aún contiene el archivo en su historial; rotación en paralelo sin confirmar. Sigue **0/4 servicios** desplegados | `ANLUesGCP/evidencias/D-14-purga-historial/ejecucion-2026-12-18.md` |
 
 **Regla de actualización:** cualquier despliegue, rollback o cambio de SA/ingress/secreto se
 anota aquí en la misma ventana de la fase, con commit, digest, revisión, fila del ledger y

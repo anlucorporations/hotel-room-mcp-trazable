@@ -221,7 +221,12 @@ credenciales. Guardar en `ANLUesGCP/evidencias/D-14-purga-historial/`.
 
 | Fecha/hora UTC | Paso | Resultado | Evidencia | Responsable |
 |---|---|---|---|---|
-| — | — | Pendiente | — | — |
+| 2026-12-18 15:41 | Respaldo mirror + bundle de `origin`, `github` y `codecrypto` | OK; fuera del repositorio, permisos 700 | `~/backups/d14-2026-12-18/` | Responsable del proyecto |
+| 2026-12-18 15:42 | Reescritura aislada de la rama `Hotel-DSH-GCP-v4` | OK; 431 → 430 commits; ruta con 0 apariciones; árbol sin cambios | `/tmp/d14-rewrite` (eliminado); `ejecucion-2026-12-18.md` | Responsable del proyecto |
+| 2026-12-18 15:48–15:53 | `push --force-with-lease` de la rama en los 3 remotos | OK; cabecera `dcf986b` en los 3; solo cambió esa rama | `ejecucion-2026-12-18.md` §3 | Responsable del proyecto |
+| 2026-12-18 15:55 | Verificación en clon nuevo de cada remoto | 0 apariciones, `gitleaks`: no leaks found (los 3) | `ejecucion-2026-12-18.md` §4 | Responsable del proyecto |
+| 2026-12-18 | Purga de `origin/main` | **Pendiente**: fuera del alcance autorizado; `main` de `origin` aún contiene `01ff7b9` | `ejecucion-2026-12-18.md` §5 | Requiere nueva autorización |
+| 2026-12-18 | Rotación de credenciales y aviso de re-clonado | **En paralelo**, sin confirmación de cierre | — | Responsables de cada sistema |
 
 ---
 
