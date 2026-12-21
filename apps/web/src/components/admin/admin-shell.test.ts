@@ -180,30 +180,40 @@ describe("Back-office · contrato del shell (regresión del acordeón)", () => {
 });
 
 /**
- * Reparto de las dos barras decidido por el responsable el 2026-09-29 (**D-80** y **D-81**):
- * la navbar se queda con un solo destino (Ayuda) y todo lo demás pasa al panel Administración.
+ * Reparto de las dos barras (D-80 y D-81, revisado 2026-12-21): la navbar mantiene Ayuda como
+ * destino de navegación y además aloja el menú de usuario completo
+ * (`data-testid="admin-session-block"`: sesión, wallet y chips de rol). El sidebar conserva
+ * únicamente las secciones del acordeón.
  * Se comprueba sobre el segmento `function Topbar(` … `function ContentHeader(` para que la regla
  * no se diluya cuando el fichero crezca.
  */
 describe("Back-office · reparto de las barras (D-80 y D-81)", () => {
   const topbarSource = source.slice(source.indexOf("function Topbar("), source.indexOf("function ContentHeader("));
+  const sidebarSource = source.slice(source.indexOf("function Sidebar("), source.indexOf("function Topbar("));
 
   it("la barra superior enlaza SOLO a Ayuda", () => {
     const hrefs = [...topbarSource.matchAll(/href="([^"]+)"/g)].map((match) => match[1]);
-    expect(hrefs).toEqual(["/admin/dashboard", "/ayuda"]);
+    expect(hrefs).toEqual([
+      "/admin/dashboard",
+      "/ayuda",
+    ]);
     expect(topbarSource).toContain('data-testid="admin-help-link"');
   });
 
   it("la marca de /admin/dashboard es el enlace móvil; Ayuda es el destino de navegación", () => {
-    // Regla derivada, no enumerada: ningún otro `/admin/...` puede colarse en la navbar.
+    // Regla derivada, no enumerada: los únicos /admin/... fuera de la marca son los enlaces
+    // del menú de usuario (seguridad, usuarios y roles).
     const adminLinks = [...topbarSource.matchAll(/href="(\/admin[^"]*)"/g)].map((match) => match[1]);
     expect(adminLinks).toEqual(["/admin/dashboard"]);
   });
 
-  it("la barra superior ya NO alberga billetera ni chips de roles", () => {
-    expect(topbarSource).not.toContain("WalletMenu");
-    expect(topbarSource).not.toContain("RoleChips");
-    expect(topbarSource).not.toContain("admin-roles");
+  it("la barra superior SÍ alberga el menú de usuario: bloque de sesión, wallet y chips de rol", () => {
+    // El bloque de sesión se renderiza en el navbar...
+    expect(source).toMatch(/\{hasSession \&\& <SessionBlock session=\{session\} \/>/);
+    // ...y su definición (WalletMenu + chips de rol) viaja con el shell.
+    expect(source).toContain("<WalletMenu session={session} />");
+    expect(source).toContain('data-testid="admin-roles"');
+    expect(source).toContain('data-testid="admin-session-block"');
   });
 
   it("conserva los controles estructurales: hamburguesa de móvil con estado accesible", () => {
@@ -212,11 +222,13 @@ describe("Back-office · reparto de las barras (D-80 y D-81)", () => {
     expect(topbarSource).toContain("aria-expanded={drawerOpen}");
   });
 
-  it("el bloque de sesión (usuario + billetera) vive dentro del panel Administración", () => {
-    expect(source).toContain('<WalletMenu session={session} variant="sidebar" />');
-    // Anclado al panel, no al navbar: se renderiza dentro del `<ul>` del acordeón.
-    expect(source).toMatch(/section\.key === "administracion" && <SessionBlock/);
-    expect(source).toContain('data-testid="admin-session-block"');
+  it("el bloque de sesión ya NO vive dentro del panel Administración del sidebar", () => {
+    expect(source).not.toMatch(/section\.key === "administracion" && <SessionBlock/);
+    // La declaración de `function SessionBlock` vive entre Sidebar y Topbar; lo que importa es que
+    // el sidebar ya no la USA (`<SessionBlock session=...`).
+    expect(sidebarSource).not.toContain("<SessionBlock session={session}");
+    // En el navbar no hace falta anclaje al viewport: el header no recorta con overflow-y-auto.
+    expect(source).not.toContain('variant="sidebar"');
   });
 
   it("ninguna sección anida ya un subgrupo: Sistemas se pinta como una sección más (2026-10-02)", () => {
@@ -226,8 +238,7 @@ describe("Back-office · reparto de las barras (D-80 y D-81)", () => {
     expect(source).toContain("ADMIN_NAV_SECTIONS.map(");
   });
 
-  it("el desplegable de billetera se ancla al viewport en la variante sidebar", () => {
-    // Sin esto, el `overflow-y-auto` del sidebar recortaría el menú contra su borde inferior.
+  it("el desplegable de billetera soporta ambas variantes (sidebar y cabecera pública)", () => {
     const wallet = readFileSync(fileURLToPath(new URL("../wallet/WalletMenu.tsx", import.meta.url)), "utf8");
     expect(wallet).toContain('variant?: "header" | "sidebar"');
     expect(wallet).toMatch(/position: "fixed"/);

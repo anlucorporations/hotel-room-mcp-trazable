@@ -235,9 +235,6 @@ function Sidebar({
                 {section.items.map((item) => (
                   <li key={item.href}>{renderItem(item)}</li>
                 ))}
-
-                {/* Bloque de sesión (D-81): usuario + billetera, dentro del panel Administración. */}
-                {section.key === "administracion" && <SessionBlock session={session} />}
               </ul>
             </div>
           );
@@ -256,22 +253,22 @@ function Sidebar({
  * Bloque de sesión del panel Administración (**D-81**): usuario + rol, roles de la sesión y el menú
  * unificado de billetera (conectar / cambiar red / desconectar, Mi seguridad, Salir — RF-40).
  *
- * Vive **dentro del panel**, no en la barra superior, que desde esta decisión queda para un único
- * destino: la sección Ayuda. El `WalletMenu` se usa con `variant="sidebar"` porque el desplegable
- * necesita anclarse al viewport: el sidebar es un contenedor con `overflow-y-auto` y recortaría un
- * descendiente en `absolute`.
+ * Vive ahora en la **barra superior** (navbar): el header no tiene `overflow-y-auto`, así que el
+ * `WalletMenu` usa su variante por defecto (`"header"`), con el desplegable anclado bajo la barra
+ * como en cualquier navbar al estilo AdminLTE. Sigue siendo el único bloque de sesión del
+ * back-office; el sidebar ya no lo alberga.
  */
 function SessionBlock({ session }: { session: AdminSession }) {
   const t = useTranslations("admin");
 
   return (
-    <li data-testid="admin-session-block" className="mt-3 flex flex-col gap-2 border-t border-pearl/30 pt-3">
+    <div data-testid="admin-session-block" className="mt-3 flex flex-col gap-2 border-t border-pearl/30 pt-3">
       <span className="flex items-center gap-2 px-3 text-micro font-semibold uppercase tracking-wider text-pearl">
         <UserIcon className="flex-none" />
         {t("nav.sessionTitle")}
       </span>
       <div className="px-3">
-        <WalletMenu session={session} variant="sidebar" />
+        <WalletMenu session={session} />
       </div>
       <ul data-testid="admin-roles" className="flex flex-wrap items-center gap-1.5 px-3">
         {session.roles.map((role) => (
@@ -283,27 +280,29 @@ function SessionBlock({ session }: { session: AdminSession }) {
           </li>
         ))}
       </ul>
-    </li>
+    </div>
   );
 }
 
 /**
- * Barra superior (**D-81**): su único destino de navegación es la sección **Ayuda**. Lo demás se fue
- * del navbar —los roles y la billetera viven ahora en el panel Administración del sidebar— y solo
- * quedan los controles estructurales: la hamburguesa que abre el cajón en móvil y, allí mismo, la
- * marca (en escritorio preside el sidebar). Es `sticky` para que el acceso a Ayuda no se pierda al
- * bajar por una tabla larga.
+ * Barra superior (**D-81**, actualizada 2026-12-21): a la izquierda van los controles
+ * estructurales (hamburguesa del cajón móvil y marca) y a la derecha el menú de usuario —bloque
+ * de sesión con wallet y chips de rol— junto a Ayuda y la etiqueta de versión. Es `sticky` para
+ * que ni el menú de usuario ni Ayuda se pierdan al bajar por una tabla larga.
  */
 function Topbar({
   drawerOpen,
   onToggleDrawer,
   toggleRef,
+  session,
 }: {
   drawerOpen: boolean;
   onToggleDrawer: () => void;
   toggleRef: RefObject<HTMLButtonElement>;
+  session: AdminSession;
 }) {
   const t = useTranslations("admin");
+  const hasSession = Boolean(session.sessionUsername);
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-mist/90 backdrop-blur">
@@ -332,6 +331,7 @@ function Topbar({
         </Link>
 
         <div className="ml-auto flex items-center gap-2 tablet:gap-3">
+          {hasSession && <SessionBlock session={session} />}
           {/* Versión desplegada (2026-11-20): el back-office es donde se opera, así que la
               etiqueta va siempre visible, a la izquierda del enlace de Ayuda. */}
           <VersionBadge tone="dark" />
@@ -545,6 +545,7 @@ export function AdminLayout({ children, gate = false }: { children: ReactNode; g
           drawerOpen={drawerOpen}
           onToggleDrawer={() => setDrawerOpen((open) => !open)}
           toggleRef={toggleRef}
+          session={session}
         />
         {hasSession && <ContentHeader />}
         <div className="mx-auto w-full max-w-6xl flex-1 px-5 py-8">
