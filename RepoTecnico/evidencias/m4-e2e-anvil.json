@@ -1,7 +1,7 @@
 {
   "hito": "M4",
   "premisa": "compra primaria y reventa operativas con el calldata verificado y firmado (D-07)",
-  "fecha": "2026-11-27T02:48:48.617Z",
+  "fecha": "2026-12-21T00:37:35.801Z",
   "red": {
     "chainId": 31337,
     "rpc": "http://127.0.0.1:8545",
@@ -12,24 +12,24 @@
     "room": "102",
     "mintPriceWei": "100000000000000000",
     "resalePriceWei": "200000000000000000",
-    "dateYYYYMMDD": "20270730"
+    "dateYYYYMMDD": "20270120"
   },
   "transacciones": {
-    "mint": "0xd7fced423b13c0f70f689b7729357ca92ef0d2cbdcf4c7ecbfc435bc87eabbb4",
-    "buyPrimary": "0x00103c4d15acbd265b4b0ab376fa620a21c259fee05d724b637b408ed542e7a5",
-    "list": "0xbe4f8c0e9930e971da33d13441e6d6d719eec2af343807817fdf6f4ad5938ca7",
-    "unlist": "0x8924116b222902eb982c3e8fa9d9bdeaf71f4fd0f1db8c214b530ee23a14a868",
-    "relist": "0x5f78f540e746a25a7eabd356dd6a87481d9f1b23329f343fd38b68b1c2bbcf79",
-    "buyResale": "0xdb79df561f9d94d314099c51a2dbdcae49783c7292a1c49b5822f0e77ee3def9",
-    "claim": "0x50cab82f476cc4653357fcf1b5979ee8d79a3b740acfc7226418b35149497f12",
-    "markCheckedIn": "0x18777e547ee690d996834917e0bab1a78c1e4168ebe4dcaeeb7eaaaf98aea6e3"
+    "mint": "0x297940eb4c3bcf7d6629647647d0a6f813352f86038f5b9895d1a69958b39af5",
+    "buyPrimary": "0x7832b12ef0ba02934c5f7185edf1295754cc98e67f88bc9316d3983f6141c173",
+    "list": "0x5bab8ed6b8c517a8fb4a8c5f4ca147a9e25700a7562280f6b92abb4bd481d962",
+    "unlist": "0x123520710a3fd0bfa02e83e9e014e639c80dc5858d6781514b29b88cdb701920",
+    "relist": "0xa0e054d2af72f1f3ea77730d7e04960c95fc973fe7f091984600f277828fe1f3",
+    "buyResale": "0xbbf43fb6ff901aa3f70bbab6974845f743402c1ce59a61b9fbaeb2a46520a70b",
+    "claim": "0x7043a496491fdc7320626497794f1fa7a30884f6173f7205b09490ba8b4d9785",
+    "markCheckedIn": "0x1c1e7cfd303190ca95b82e10144926f7ff81a85817b4e98c46e06c264afa48b2"
   },
   "comprobaciones": [
     "La cadena responde y es la esperada (31337)",
     "El contrato canónico HotelNights tiene código desplegado",
     "El admin definitivo tiene DEFAULT_ADMIN_ROLE",
     "El EOA desplegador ya no es administrador (handover de gobernanza)",
-    "Mint emitido para el tokenId 10220270730",
+    "Mint emitido para el tokenId 10220270120",
     "La noche minteada es de tipo simple (royalty 5 %)",
     "priceOf = 0.1 ETH",
     "buyPrimary: el calldata verificado llama a buy",
@@ -56,7 +56,7 @@
     "Saldo pendiente de la vendedora = 0.19 ETH (precio − royalty)",
     "La tesorería acumula el royalty como saldo pendiente",
     "El listado queda cerrado tras la reventa (no revendible dos veces)",
-    "La retirada paga el saldo pendiente exacto (0.3325 ETH) descontando el gas",
+    "La retirada paga el saldo pendiente exacto (0.19 ETH) descontando el gas",
     "El saldo pendiente de la vendedora queda a cero",
     "buy revierte con NightNotAvailable",
     "buyResale revierte con NotListed",
@@ -66,7 +66,7 @@
     "list revierte con NightNotResellable"
   ],
   "resultado": "COMPLETO",
-  "tokenId": "10220270730",
+  "tokenId": "10220270120",
   "royaltyWei": "10000000000000000",
-  "vendedorPendienteWei": "332500000000000000"
+  "vendedorPendienteWei": "190000000000000000"
 }

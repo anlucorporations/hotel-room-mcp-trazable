@@ -5,7 +5,7 @@
 > **Estado**: vigente. Es el documento **normativo** de las decisiones técnicas del sistema.
 > **Origen**: las decisiones se tomaron en la entrevista posterior a la auditoría V5
 > (`RepoTecnico/DECISIONES-AUDITORIA-V5.md`, D-01…D-20) y en el trabajo de cierre de los hitos M0–M8
-> (`RepoTecnico/estado_proyecto.md` §9).
+> (`Viejo/RepoTecnico/estado_proyecto.md` §9).
 
 ## Por qué existe este registro
 

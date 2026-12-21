@@ -22,7 +22,7 @@ despliegue y gobierno del proyecto no cumple el mecanismo global**, y existen **
 críticos de seguridad/entrega** que deben resolverse antes de solicitar la aprobación:
 
 1. **Credenciales en claro versionadas y empujadas a `origin/main`**:
-   `RepoTecnico/DESPLIEGUE_INICIAL.con-credenciales.md` está trackeado en Git (a pesar de estar en
+   `Viejo/RepoTecnico/DESPLIEGUE_INICIAL.con-credenciales.md` está trackeado en Git (a pesar de estar en
    `.gitignore`) y contiene contraseñas, semillas TOTP, códigos de rescate y credenciales de base
    de datos. Requisito 5.8 / prohibición 9.3.
 2. **El despliegue se hace con scripts manuales (`gcloud run deploy`, `gcloud builds submit`,
@@ -69,7 +69,7 @@ De los **78 requisitos marcados BLOQUEANTE**:
 **Recomendación:** no solicitar todavía la aprobación de onboarding. Ejecutar primero el plan P0
 de §8 (credenciales, pipeline central, IAM, exposición/red, estado local y artefacto inmutable),
 en paralelo con la preparación del catálogo y del `PlatformGrant` descritos en
-[`Propuesta_Despliegue_Infraestructura_Global_AnluES_v1.0.md`](../RepoTecnico/Propuesta_Despliegue_Infraestructura_Global_AnluES_v1.0.md).
+[`Propuesta_Despliegue_Infraestructura_Global_AnluES_v1.0.md`](../Viejo/RepoTecnico/Propuesta_Despliegue_Infraestructura_Global_AnluES_v1.0.md).
 
 ---
 
@@ -110,7 +110,7 @@ en paralelo con la preparación del catálogo y del `PlatformGrant` descritos en
 
 ### H-01 · Credenciales en el repositorio (grave) — requisitos 5.8, 9.3, 3.8
 
-`RepoTecnico/DESPLIEGUE_INICIAL.con-credenciales.md` está versionado (`git ls-files` lo lista) y
+`Viejo/RepoTecnico/DESPLIEGUE_INICIAL.con-credenciales.md` está versionado (`git ls-files` lo lista) y
 entró en el commit `01ff7b9`, que ya está en `origin/main`. Aunque `.gitignore:77` lo excluye,
 se añadió con `git add -f`. El documento contiene, en claro:
 
@@ -151,7 +151,7 @@ en el remoto.
 - No existe `.gitlab-ci.yml` integrado con la plantilla/componente de `plataforma-cicd`, ni
   variables de catálogo, ni `PlatformGrant`, ni evidencia de fila en el ledger.
 - El proyecto está en `origin/main` con commit `01ff7b9`, pero la imagen desplegada el
-  2026-12-01 usa el tag mutable `v4-global` (`RepoTecnico/DESPLIEGUE_INICIAL.md:3,22`).
+  2026-12-01 usa el tag mutable `v4-global` (`Viejo/RepoTecnico/DESPLIEGUE_INICIAL.md:3,22`).
 
 **Impacto:** incompatibilidad total con la ruta por defecto y con la trazabilidad obligatoria
 (ledger). Además, el pipeline de aplicación no tiene permisos de despliegue (correcto), pero
@@ -208,7 +208,7 @@ compartido (GCS, o el mecanismo de contenido que la plataforma apruebe) y servir
   `us-central1-docker.pkg.dev/plataforma-anlu-es/microservices-repo`.
 - Las imágenes se publican con tags de release mutables: `TAG="${GCP_IMAGE_TAG:-f8}"`
   (`infra/gcp/f8-build-images.sh:22`) y `v4-global`
-  (`RepoTecnico/DESPLIEGUE_INICIAL.md:3,22`), en el registry del proyecto antiguo.
+  (`Viejo/RepoTecnico/DESPLIEGUE_INICIAL.md:3,22`), en el registry del proyecto antiguo.
 - El registry destino no contiene las imágenes de este proyecto; no hay digest ni etiqueta
   `git-<sha>` ni evidencia de push desde CI.
 - Nota: el job de Slither usa `ghcr.io/trailofbits/eth-security-toolbox:latest`
@@ -269,7 +269,7 @@ Según el informe de infraestructura y la propuesta, falta decidir/provisionar:
 - habilitación de escaneo de vulnerabilidades (Fase 0) y aprobación de imágenes base;
 - `PlatformGrant`, catálogo, SAs, secretos y ledger.
 
-Detalle en [Propuesta_Despliegue_Infraestructura_Global_AnluES_v1.0.md](../RepoTecnico/Propuesta_Despliegue_Infraestructura_Global_AnluES_v1.0.md).
+Detalle en [Propuesta_Despliegue_Infraestructura_Global_AnluES_v1.0.md](../Viejo/RepoTecnico/Propuesta_Despliegue_Infraestructura_Global_AnluES_v1.0.md).
 
 ---
 
@@ -492,7 +492,7 @@ Detalle en [Propuesta_Despliegue_Infraestructura_Global_AnluES_v1.0.md](../RepoT
 
 El proyecto **no puede aprobarse para despliegue en la plataforma Anlu ES en su estado actual**.
 La arquitectura propuesta en
-[`Propuesta_Despliegue_Infraestructura_Global_AnluES_v1.0.md`](../RepoTecnico/Propuesta_Despliegue_Infraestructura_Global_AnluES_v1.0.md)
+[`Propuesta_Despliegue_Infraestructura_Global_AnluES_v1.0.md`](../Viejo/RepoTecnico/Propuesta_Despliegue_Infraestructura_Global_AnluES_v1.0.md)
 es compatible con la ruta por defecto (Cloud Run + pipeline central + catálogo + ledger) y con la
 ruta alternativa (`PlatformGrant` para PostgreSQL/Redis y acceso al Anvil global), pero exige ejecutar las
 adaptaciones de §6 de la propuesta y el plan P0 de este informe.
@@ -513,7 +513,7 @@ como incidente de seguridad y resolverse antes de cualquier otra tarea de despli
 `apps/monitor/src/config.ts`; `apps/web/src/app/api/admin/rooms/[id]/images/route.ts`;
 `apps/web/src/app/api/admin/content/images/route.ts`; `apps/web/src/lib/room-images.ts`;
 `packages/shared/src/logger.ts`; `docs/RUNBOOK.md`; `README.md`;
-`RepoTecnico/DESPLIEGUE_INICIAL.md`; `RepoTecnico/DESPLIEGUE_INICIAL.con-credenciales.md`
+`Viejo/RepoTecnico/DESPLIEGUE_INICIAL.md`; `Viejo/RepoTecnico/DESPLIEGUE_INICIAL.con-credenciales.md`
 (solo categorías, sin reproducir valores); `RepoTecnico/BaseOperaciones/*`;
 `Requisitos_para_Desplegar_Proyectos_v1.0.md`; informes y propuesta de infraestructura global.
 

@@ -19,7 +19,7 @@ import { INITIAL_SCHEMA_SQL, resetDatabase, runMigrations } from "./migrator";
  *      semilla de 10 áreas (4 críticas) y el trigger append-only.
  *   4. **Sincronía triple (P8)**: el bloque vNext es el MISMO texto en los tres artefactos
  *      (`db/migrator.ts`, `RepoTecnico/base_datos.sql` y el aprobado
- *      `RepoTecnico/propuesta_vNext/base_datos.sql`). Es el defecto H-08 de la auditoría vNext: dos
+ *      `Viejo/RepoTecnico/propuesta_vNext/base_datos.sql`). Es el defecto H-08 de la auditoría vNext: dos
  *      copias del mismo esquema que ya divergieron una vez.
  *
  * Lo que **no** cubre (y sigue pendiente del ciclo): aplicar el SQL contra un PostgreSQL real. En este
@@ -156,7 +156,7 @@ describe("sincronía triple de los artefactos de datos (P8)", () => {
   it("el bloque vNext es idéntico en el migrador, el script raíz y la propuesta aprobada", () => {
     const enMigrador = vnextBlock("packages/shared/src/db/migrator.ts");
     const enRaiz = vnextBlock("RepoTecnico/base_datos.sql");
-    const enPropuesta = vnextBlock("RepoTecnico/propuesta_vNext/base_datos.sql");
+    const enPropuesta = vnextBlock("Viejo/RepoTecnico/propuesta_vNext/base_datos.sql");
 
     expect(enMigrador.length).toBeGreaterThan(5_000);
     expect(enRaiz, "el script raíz y el migrador divergen en el bloque vNext").toBe(enMigrador);

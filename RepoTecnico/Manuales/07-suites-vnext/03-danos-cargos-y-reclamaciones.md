@@ -3,7 +3,7 @@
 > **Tema:** F7/F10 (daños, reclamación y liquidación en el check-out).
 > **Fuentes:** `apps/web/src/app/api/damage-charges/**`, `apps/web/src/app/mis-noches/cargos/**`,
 > `apps/web/src/app/api/reception/**`, `packages/shared/src/db/migrator.ts` (tablas de daños),
-> `RepoTecnico/estado_proyecto.md` §47/§50 y `docs/SRS.md`.
+> `Viejo/RepoTecnico/estado_proyecto.md` §47/§50 y `docs/SRS.md`.
 
 ## 1. Modelo
 

@@ -158,7 +158,7 @@ flowchart LR
 ```
 
 > Los criterios Gherkin/EARS de los 45 CU-V viven en
-> [`propuesta_vNext/casos_uso.md`](../propuesta_vNext/casos_uso.md); su estado de implementación y
+> [`propuesta_vNext/casos_uso.md`](../../Viejo/RepoTecnico/propuesta_vNext/casos_uso.md); su estado de implementación y
 > evidencia están consolidados en [`casos_uso_web.md`](../casos_uso_web.md) §5.3.
 
 ---

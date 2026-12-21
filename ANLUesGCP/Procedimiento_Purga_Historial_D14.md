@@ -32,7 +32,7 @@ La instalación no ejecuta ninguna operación sobre los remotos ni modifica el r
 ## 1. Objetivo
 
 Eliminar de todo el historial de Git el archivo de credenciales del entorno anterior
-(`RepoTecnico/DESPLIEGUE_INICIAL.con-credenciales.md`), retirar las referencias sensibles del
+(`Viejo/RepoTecnico/DESPLIEGUE_INICIAL.con-credenciales.md`), retirar las referencias sensibles del
 árbol activo, rotar e invalidar las credenciales expuestas y verificar el resultado con un
 escáner histórico, de modo que el repositorio pueda ser admitido por la plataforma Anlu ES.
 
@@ -117,10 +117,10 @@ git clone --mirror <REMOTE_URL> /ruta/segura/rewrite
 cd /ruta/segura/rewrite
 
 # Eliminar la ruta de todo el historial, todas las ramas y todos los tags
-git filter-repo --path "RepoTecnico/DESPLIEGUE_INICIAL.con-credenciales.md" --invert-paths --force
+git filter-repo --path "Viejo/RepoTecnico/DESPLIEGUE_INICIAL.con-credenciales.md" --invert-paths --force
 
 # Confirmar que el objeto ya no está en el historial reescrito
-git log --all -- "RepoTecnico/DESPLIEGUE_INICIAL.con-credenciales.md"
+git log --all -- "Viejo/RepoTecnico/DESPLIEGUE_INICIAL.con-credenciales.md"
 git rev-list --all --objects | grep -F "DESPLIEGUE_INICIAL.con-credenciales.md" || true
 ```
 
@@ -160,7 +160,7 @@ cd /ruta/verificacion/clon.git
 git fetch --all --prune --tags
 
 # 2. El archivo no debe existir en ningún commit, rama ni tag
-git log --all -- "RepoTecnico/DESPLIEGUE_INICIAL.con-credenciales.md"
+git log --all -- "Viejo/RepoTecnico/DESPLIEGUE_INICIAL.con-credenciales.md"
 git rev-list --all --objects | grep -F "DESPLIEGUE_INICIAL.con-credenciales.md" || true
 
 # 3. Escaneo de secretos en todo el historial (usa .gitleaksignore)
@@ -181,7 +181,7 @@ de los hallazgos históricos de fixtures (claves públicas de Anvil, placeholder
 E2E), revisados sin valores de secretos. Sobre un clon purgado, el escaneo histórico con
 `.gitleaksignore` da `no leaks found`. El escaneo del árbol activo en modo `dir` sigue
 detectando 23 coincidencias en fixtures de prueba (`.gitlab-ci.yml`, `setup-env.ts`, pool E2E,
-scripts y `RepoComplemento`); deben justificarse o allowlistarse por Seguridad antes de
+scripts y `Viejo/RepoComplemento`); deben justificarse o allowlistarse por Seguridad antes de
 declarar limpio el árbol activo. Ninguna es una credencial de producción conocida.
 
 **Criterios de éxito:** clon nuevo sin la ruta en el historial; `gitleaks` histórico sin

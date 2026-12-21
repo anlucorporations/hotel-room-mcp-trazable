@@ -36,7 +36,7 @@ const REPO_ROOT = join(here, "..", "..", "..", "..");
 const read = (path: string): string => readFileSync(join(REPO_ROOT, path), "utf8");
 
 const ROOT_SQL = "RepoTecnico/base_datos.sql";
-const DICTIONARY = "RepoTecnico/propuesta_vNext/diccionario_datos.md";
+const DICTIONARY = "Viejo/RepoTecnico/propuesta_vNext/diccionario_datos.md";
 
 /** Roles que el diccionario vNext propone (tabla «Roles extendidos en `admin_users`»). */
 function proposedRolesInDictionary(): string[] {

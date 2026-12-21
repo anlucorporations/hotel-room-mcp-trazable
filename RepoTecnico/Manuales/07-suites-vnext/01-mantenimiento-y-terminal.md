@@ -4,7 +4,7 @@
 > **A quién sirve:** ingeniería, soporte y quien opere la suite.
 > **Fuentes:** `apps/web/src/app/mantenimiento/**`, `apps/web/src/components/maintenance/**`,
 > `apps/web/src/app/api/mantenimiento/**`, `apps/web/src/lib/mantenimiento/**`,
-> `packages/shared/src/operations/**`, `RepoTecnico/estado_proyecto.md` §45/§48.
+> `packages/shared/src/operations/**`, `Viejo/RepoTecnico/estado_proyecto.md` §45/§48.
 
 ## 1. Roles y puertas de sesión
 
@@ -73,4 +73,4 @@ La sesión es un JWT corto en cookie HttpOnly **independiente** del back-office.
 - E2E de puerta de sesión: `apps/web/e2e/mantenimiento.spec.ts` (escritorio y móvil).
 - Evidencia de producción: `RepoTecnico/evidencias/f4-mantenimiento-firma-2026-10-19.json` y
   `f5-terminal-pin-2026-10-19.json`.
-- Criterio de firma y cola de anclajes: `RepoTecnico/estado_proyecto.md` §45, §48 y §50.
+- Criterio de firma y cola de anclajes: `Viejo/RepoTecnico/estado_proyecto.md` §45, §48 y §50.

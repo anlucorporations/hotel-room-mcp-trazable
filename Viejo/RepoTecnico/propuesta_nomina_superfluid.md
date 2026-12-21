@@ -14,7 +14,7 @@
 > **Advertencia de alcance**: este documento **no es un dictamen jurídico**. Las conclusiones legales y
 > fiscales son **criterios de trabajo** que deben ser validados y firmados por un abogado laboralista y un
 > asesor fiscal antes de pagar un solo euro por esta vía, en la misma línea que ya fija
-> [`docs/COMPLIANCE.md`](../docs/COMPLIANCE.md).
+> [`docs/COMPLIANCE.md`](../../docs/COMPLIANCE.md).
 
 ---
 
@@ -36,7 +36,7 @@ Tres convenciones que este documento respeta y que conviene fijar de entrada:
 
 - **Lo verificado se cita; lo estimado se marca como estimación; lo que no se sabe se declara desconocido.**
   La documentación de este proyecto ya se reescribió una vez precisamente porque describía intenciones
-  como si fueran entregas ([`docs/FIAT-ONRAMP.md`](../docs/FIAT-ONRAMP.md) §1). No se repite ese error.
+  como si fueran entregas ([`docs/FIAT-ONRAMP.md`](../../docs/FIAT-ONRAMP.md) §1). No se repite ese error.
 - **Los importes son euros** y, cuando son estimaciones, van con rango, no con una cifra falsamente exacta.
 - **La decisión que se pide no es «cripto sí o no»**, sino un alcance concreto y reversible (una prueba
   de concepto y un piloto acotado), con condiciones de aborto escritas de antemano (§8).
@@ -92,7 +92,7 @@ jurídico.
    detallan en §9.5 y son las que la dirección técnica recomendaría **antes** que cualquier proyecto de
    *streaming*.
 4. **Nada de esto debe arrancar** antes de cerrar el *gate* legal que el propio proyecto ya tiene abierto
-   ([`docs/COMPLIANCE.md`](../docs/COMPLIANCE.md) §7).
+   ([`docs/COMPLIANCE.md`](../../docs/COMPLIANCE.md) §7).
 
 ### 1.5 Lo que se pide a la junta
 
@@ -111,15 +111,15 @@ el pago de nómina, no existe en absoluto*.
 
 | Hecho verificado | Dónde se comprueba |
 |---|---|
-| Plataforma hotelera **desplegada y verificada** en Google Cloud: web (Next.js + React), worker con planificadores y colas (BullMQ), MCP, monitor | `apps/web`, `apps/worker`, `apps/mcp`, `apps/monitor`; [`despliegue_gcp.md`](./despliegue_gcp.md) §1–§2 (Cloud Run `europe-west1`, Cloud SQL `hotel-mcp-pg`, Redis, Anvil compartido `chainId 31337`). **Ojo**: es un entorno de despliegue sobre una cadena de simulación; la fase pública en red pública sigue pendiente ([`ADR-01`](../docs/adr/ADR-01-red-y-contrato-canonicos.md)) |
+| Plataforma hotelera **desplegada y verificada** en Google Cloud: web (Next.js + React), worker con planificadores y colas (BullMQ), MCP, monitor | `apps/web`, `apps/worker`, `apps/mcp`, `apps/monitor`; [`despliegue_gcp.md`](./despliegue_gcp.md) §1–§2 (Cloud Run `europe-west1`, Cloud SQL `hotel-mcp-pg`, Redis, Anvil compartido `chainId 31337`). **Ojo**: es un entorno de despliegue sobre una cadena de simulación; la fase pública en red pública sigue pendiente ([`ADR-01`](../../docs/adr/ADR-01-red-y-contrato-canonicos.md)) |
 | **60 tablas** en el runtime, con migración idempotente y aditiva | `packages/shared/src/db/migrator.ts` (61 `CREATE TABLE IF NOT EXISTS`) |
-| Personal ya modelado en dos capas: cuentas de acceso (`admin_users`, con MFA/TOTP y roles) y operarios de terminal (`terminal_operators`, con PIN) | `migrator.ts:113` y `migrator.ts:964`; [`estructura_datos_personal.md`](./BaseOperaciones/estructura_datos_personal.md) §1, §5 |
+| Personal ya modelado en dos capas: cuentas de acceso (`admin_users`, con MFA/TOTP y roles) y operarios de terminal (`terminal_operators`, con PIN) | `migrator.ts:113` y `migrator.ts:964`; [`estructura_datos_personal.md`](../../RepoTecnico/BaseOperaciones/estructura_datos_personal.md) §1, §5 |
 | Catálogo de roles de personal, con **distinción explícita entre quien tiene wallet y quien no** | `packages/shared/src/domain/roles.ts`: `WALLET_BACK_OFFICE_ROLE_NAMES = ["HEAD_MAINTENANCE","HEAD_KEEPER"]` y `TERMINAL_BACK_OFFICE_ROLE_NAMES = ["MAINTENANCE_TECH","HOUSEKEEPER"]` («**Sin wallet**: usa el terminal con PIN») |
 | Wallets de operadores con roles on-chain y registro de firmas | `migrator.ts:993` (`operator_wallets`), `migrator.ts:1018` (`on_chain_signatures`) |
 | Auditoría append-only de acciones de operadores (trigger que prohíbe UPDATE/DELETE) | `migrator.ts:1230` (`operator_audit_log` + `trg_operator_audit_append_only`) |
-| Tesorería on-chain con rol segregado y retirada por *pull* | `packages/contracts/src/HotelNights.sol:324` (`withdraw`, `onlyRole(TREASURER_ROLE)`); [`ADR-15`](../docs/adr/ADR-15-pull-over-push.md) |
-| Gobernanza con multisig 2-de-3 previsto (pendiente de nombramiento de firmantes) | [`docs/COMPLIANCE.md`](../docs/COMPLIANCE.md) §3; `GNOSIS_SAFE_ADDRESS` vacío en [`.env.example`](../.env.example:40) |
-| Barra de calidad alta y **bloqueante** en CI: lint, typecheck, 1.358 pruebas Vitest + 141 funciones de test de contrato, umbrales de cobertura por paquete, Slither sin HIGH/CRITICAL, E2E on-chain reales y E2E de navegador con axe | [`inventario_sistema.md`](./BaseOperaciones/inventario_sistema.md) §1; [`.gitlab-ci.yml`](../.gitlab-ci.yml) (etapas `coverage`, `chain-e2e`, `web-e2e`) |
+| Tesorería on-chain con rol segregado y retirada por *pull* | `packages/contracts/src/HotelNights.sol:324` (`withdraw`, `onlyRole(TREASURER_ROLE)`); [`ADR-15`](../../docs/adr/ADR-15-pull-over-push.md) |
+| Gobernanza con multisig 2-de-3 previsto (pendiente de nombramiento de firmantes) | [`docs/COMPLIANCE.md`](../../docs/COMPLIANCE.md) §3; `GNOSIS_SAFE_ADDRESS` vacío en [`.env.example`](../.env.example:40) |
+| Barra de calidad alta y **bloqueante** en CI: lint, typecheck, 1.358 pruebas Vitest + 141 funciones de test de contrato, umbrales de cobertura por paquete, Slither sin HIGH/CRITICAL, E2E on-chain reales y E2E de navegador con axe | [`inventario_sistema.md`](../../RepoTecnico/BaseOperaciones/inventario_sistema.md) §1; [`.gitlab-ci.yml`](../.gitlab-ci.yml) (etapas `coverage`, `chain-e2e`, `web-e2e`) |
 
 ### 2.2 Lo que **no** existe (y es el objeto de esta propuesta)
 
@@ -128,10 +128,10 @@ el pago de nómina, no existe en absoluto*.
 | **Ninguna tabla ni concepto de nómina**: no hay ficha laboral con salario, convenio, categoría, jornada, devengos, deducciones, retenciones ni finiquitos | Búsqueda de `nómina`, `payroll` y `salario` en el repositorio: **sin resultados**; las 60 tablas del `migrator` no contienen ninguna de personal laboral |
 | **Ningún caso de uso de nómina** entre los 46 documentados | `RepoTecnico/Manuales/05-casos-de-uso/` (CU-01…CU-46: acceso, habitación, ventas, postventa, operación, back-office y gobierno) |
 | **El sistema no sabe manejar tokens ERC-20** (ni USDC ni ningún otro): cobra y liquida en la moneda nativa de la cadena | Búsqueda de `IERC20`, `ERC20`, `transferFrom`, `balanceOf` en `packages/shared`: **0 resultados**; el contrato canónico mueve valor nativo |
-| **No hay red pública operativa**: hoy se trabaja sobre Anvil/Besu local (Anvil compartido, `chainId 31337` en GCP); Polygon es *fase posterior*, con su coste, su presupuesto de gas y su dictamen | [`ADR-01`](../docs/adr/ADR-01-red-y-contrato-canonicos.md), [`ADR-17`](../docs/adr/ADR-17-espejo-besu.md); [`docs/PRD.md`](../docs/PRD.md):68 |
-| **No hay dictamen jurídico ni fiscal firmado**, ni pasarela fiat contratada, ni conciliación automática de pagos con tarjeta | [`docs/COMPLIANCE.md`](../docs/COMPLIANCE.md) §7 (checklist pendiente); [`docs/FIAT-ONRAMP.md`](../docs/FIAT-ONRAMP.md) §3–§4 |
+| **No hay red pública operativa**: hoy se trabaja sobre Anvil/Besu local (Anvil compartido, `chainId 31337` en GCP); Polygon es *fase posterior*, con su coste, su presupuesto de gas y su dictamen | [`ADR-01`](../../docs/adr/ADR-01-red-y-contrato-canonicos.md), [`ADR-17`](../../docs/adr/ADR-17-espejo-besu.md); [`docs/PRD.md`](../../docs/PRD.md):68 |
+| **No hay dictamen jurídico ni fiscal firmado**, ni pasarela fiat contratada, ni conciliación automática de pagos con tarjeta | [`docs/COMPLIANCE.md`](../../docs/COMPLIANCE.md) §7 (checklist pendiente); [`docs/FIAT-ONRAMP.md`](../../docs/FIAT-ONRAMP.md) §3–§4 |
 | **La administración financiera del hotel quedó fuera de la entrega** (F7, «3.ª versión»); la contabilidad de la 3.ª versión es la que cobraría los cargos | [`estado_proyecto.md`](./estado_proyecto.md):4 y :1854 |
-| **La web nunca firma por el operador**: hay un único punto de firma verificado y el servidor no custodia claves ni firma compras | [`ADR-11`](../docs/adr/ADR-11-nunca-firmar-tx-no-verificada.md); [`docs/COMPLIANCE.md`](../docs/COMPLIANCE.md) §3 |
+| **La web nunca firma por el operador**: hay un único punto de firma verificado y el servidor no custodia claves ni firma compras | [`ADR-11`](../../docs/adr/ADR-11-nunca-firmar-tx-no-verificada.md); [`docs/COMPLIANCE.md`](../../docs/COMPLIANCE.md) §3 |
 
 ### 2.3 Consecuencia: cuatro piezas reutilizables y cinco huecos que hay que construir
 
@@ -384,7 +384,7 @@ Se añaden tres piezas al worker existente, sin tocar su arquitectura:
 ### 4.4 Capa 3 — Cadena y **el problema de la firma** (el punto más delicado)
 
 Hoy el proyecto tiene un principio explícito: **el servidor no firma** por el usuario, hay un único punto
-de firma verificado y falla en cerrado ([ADR-11](../docs/adr/ADR-11-nunca-firmar-tx-no-verificada.md)).
+de firma verificado y falla en cerrado ([ADR-11](../../docs/adr/ADR-11-nunca-firmar-tx-no-verificada.md)).
 El plan vNext admite un *relayer* **sin roles** que solo paga gas de meta-transacciones operativas
 (`plan_desarrollo.md` P6). Una nómina por *streaming* exige, sin embargo, que **alguien firme
 periódicamente** altas, bajas y reposiciones de flujo. Hay tres formas de resolverlo y la elección es una
@@ -408,7 +408,7 @@ adornos: *el gas es barato; entrar y salir del mundo cripto, no*.
 
 1. **Entrada (EUR → USDC)**: el hotel cobra a los huéspedes en la moneda nativa de la cadena y, en fase
    posterior, con tarjeta a través de una pasarela que **hoy no está contratada**
-   ([`docs/FIAT-ONRAMP.md`](../docs/FIAT-ONRAMP.md) §3–§4). Para pagar USDC hay que comprarlo (exchange
+   ([`docs/FIAT-ONRAMP.md`](../../docs/FIAT-ONRAMP.md) §3–§4). Para pagar USDC hay que comprarlo (exchange
    con KYC, horario de mercado y *spread*) o convertirlo desde la moneda nativa. Cada conversión tiene
    coste explícito y riesgo de precio.
 2. **Salida (USDC → EUR)**: si el empleado quiere euros en su cuenta, alguien tiene que convertirlos.
@@ -557,7 +557,7 @@ pero gestionable. La columna «mitigación» es la condición que este documento
 
 **Riesgos de secuencia** (no técnicos, de orden): el proyecto ya tiene su propio *gate* de fase pública
 pendiente (dictamen MiCA, política de custodia, presupuesto de gas medido —
-[`docs/COMPLIANCE.md`](../docs/COMPLIANCE.md) §7). **Construir nómina antes de cerrar ese dictamen sería
+[`docs/COMPLIANCE.md`](../../docs/COMPLIANCE.md) §7). **Construir nómina antes de cerrar ese dictamen sería
 construir sobre un gate abierto**, y esta propuesta no lo recomienda.
 
 ---
@@ -703,7 +703,7 @@ rentabilidad — y así debe presentarse a la junta.
 - El **lucro cesante** de las semanas en que el equipo atiende esto en lugar de la fase pública del
   negocio de noches.
 - Las **comisiones de la pasarela de tarjeta** si la financiación de la tesorería se hace con tarjeta
-  (1–4,5 % típico del sector), hoy no contratada ([`docs/FIAT-ONRAMP.md`](../docs/FIAT-ONRAMP.md) §3–§4).
+  (1–4,5 % típico del sector), hoy no contratada ([`docs/FIAT-ONRAMP.md`](../../docs/FIAT-ONRAMP.md) §3–§4).
 
 ---
 
@@ -747,7 +747,7 @@ propio y 5.600–9.100 € si se construye desde cero**.
 4. **Red de seguridad en euros siempre armada**: si el flujo se corta, se paga por transferencia ese
    periodo y se investiga después. Un impago **no** es una incidencia aceptable.
 5. **Cierre del *gate* público del proyecto**: si el dictamen MiCA de la plataforma de noches sigue
-   abierto ([`docs/COMPLIANCE.md`](../docs/COMPLIANCE.md) §7), la nómina no entra en producción.
+   abierto ([`docs/COMPLIANCE.md`](../../docs/COMPLIANCE.md) §7), la nómina no entra en producción.
 6. **Identidad de red unificada**: hoy conviven el `CHAIN_ID = 81234` que declaran
    `packages/shared/src/constants.ts:9` y `network.ts:18-19` y un registro antiguo
    `deployments/31337.json`. Antes de mezclar nada hay que fijar **una** identidad de cadena y desplegar
@@ -785,7 +785,7 @@ propio y 5.600–9.100 € si se construye desde cero**.
    alfabetización digital— donde el coste de adopción es alto (§4.7, §6).
 5. **Depende de un protocolo pequeño y joven** (TVL de un solo dígito de millones de dólares, un exploit
    grave en 2022, sin casos conocidos en hostelería ni pymes españolas) y de un circuito fiat que el
-   proyecto **aún no tiene** ([`docs/FIAT-ONRAMP.md`](../docs/FIAT-ONRAMP.md)). El activo propio (§2.4) no
+   proyecto **aún no tiene** ([`docs/FIAT-ONRAMP.md`](../../docs/FIAT-ONRAMP.md)). El activo propio (§2.4) no
    cambia esto: es un envoltorio **sin auditoría externa**, con **32 % de cobertura de ramas**, y su
    licencia **prohíbe** usarlo para pagos reales.
 
@@ -1262,12 +1262,12 @@ commit `8c558bf`, licencia **MIT**. Ficheros citados en el anexo H: `sc/src/Euro
 
 | Referencia del proyecto | Qué fija | Efecto de esta propuesta |
 |---|---|---|
-| [`ADR-01`](../docs/adr/ADR-01-red-y-contrato-canonicos.md) | Red canónica Anvil/Besu; Polygon es fase posterior con dictamen y presupuesto de gas | Un piloto real **exige** cerrar antes la fase Polygon |
-| [`ADR-11`](../docs/adr/ADR-11-nunca-firmar-tx-no-verificada.md) | Un único punto de firma verificado; el servidor no firma por el usuario | **Tensión directa**: exige `ADR-27` (firma delegada con límites) |
-| [`ADR-15`](../docs/adr/ADR-15-pull-over-push.md) | Cobros por retirada, no por envío automático | El portal del empleado es coherente con este patrón: el devengo se retira |
-| [`ADR-24`](../docs/adr/ADR-24-privacidad-y-minimizacion-pii.md) | Minimización de PII, pseudonimización, retención ejecutada | La nómina introduce PII **nueva y sensible** (NIF, IBAN, salario), prohibida on-chain |
-| [`docs/COMPLIANCE.md`](../docs/COMPLIANCE.md) §7 | *Checklist* de la fase pública, sin cumplir | La nómina hereda ese *gate*: no puede ir por delante |
-| [`docs/FIAT-ONRAMP.md`](../docs/FIAT-ONRAMP.md) §3–§4 | No hay pasarela contratada ni conciliación automática | Es el cuello de botella del circuito EUR↔USDC |
+| [`ADR-01`](../../docs/adr/ADR-01-red-y-contrato-canonicos.md) | Red canónica Anvil/Besu; Polygon es fase posterior con dictamen y presupuesto de gas | Un piloto real **exige** cerrar antes la fase Polygon |
+| [`ADR-11`](../../docs/adr/ADR-11-nunca-firmar-tx-no-verificada.md) | Un único punto de firma verificado; el servidor no firma por el usuario | **Tensión directa**: exige `ADR-27` (firma delegada con límites) |
+| [`ADR-15`](../../docs/adr/ADR-15-pull-over-push.md) | Cobros por retirada, no por envío automático | El portal del empleado es coherente con este patrón: el devengo se retira |
+| [`ADR-24`](../../docs/adr/ADR-24-privacidad-y-minimizacion-pii.md) | Minimización de PII, pseudonimización, retención ejecutada | La nómina introduce PII **nueva y sensible** (NIF, IBAN, salario), prohibida on-chain |
+| [`docs/COMPLIANCE.md`](../../docs/COMPLIANCE.md) §7 | *Checklist* de la fase pública, sin cumplir | La nómina hereda ese *gate*: no puede ir por delante |
+| [`docs/FIAT-ONRAMP.md`](../../docs/FIAT-ONRAMP.md) §3–§4 | No hay pasarela contratada ni conciliación automática | Es el cuello de botella del circuito EUR↔USDC |
 | `plan_desarrollo.md` P5/P6/P8 | Verdad en PostgreSQL; *relayer* sin roles; cuatro artefactos de datos juntos | La propuesta respeta P5 y P8; **P6 queda tensionado** por la firma de flujos |
 | `roles.ts` (D-56) | `HOUSEKEEPER` y `MAINTENANCE_TECH` **sin wallet**, con PIN | Es la restricción que más acota el alcance real (§4.7 y anexo B §3) |
 | `estado_proyecto.md`:4 | La administración financiera (F7) quedó fuera de la entrega | La nómina sería un módulo **nuevo**, no una extensión de algo existente |

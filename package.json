@@ -16,6 +16,7 @@
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
+    "verify": "pnpm lint && pnpm typecheck && pnpm test",
     "test:contracts": "pnpm --filter @hotel/contracts test",
     "test:load": "node --experimental-strip-types scripts/load-tests/run-load-test.ts",
     "test:load:k6": "k6 run scripts/load-tests/catalog-load.js",

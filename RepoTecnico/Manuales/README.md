@@ -24,7 +24,7 @@
 | [04 · Rendimiento y cobertura](04-mantenimiento/02-rendimiento-y-cobertura.md) | Ingeniería, dirección técnica | Cómo se mide, qué se ha medido de verdad y qué huecos están declarados |
 | [05 · Casos de uso](05-casos-de-uso/README.md) | Ingeniería, producto, auditoría | Los **34 casos de uso** uno a uno, en orden de iniciación, contra el código real (34 manuales en 9 bloques; el código rota `/admin/subastas` como **CU-48** sin manual propio — pendiente) |
 | [05 · Brief del equipo](05-casos-de-uso/00-BRIEF-equipo-manuales.md) | Quien escriba o revise un manual | Reglas de estilo, plantillas, paleta de infografías y catálogo canónico de los 34 CU |
-| 04 · Despliegue | — | **Retirado** el manual del entorno anterior; se publicará el de la plataforma Anlu ES |
+| 04 · Despliegue | Operación | Procedimiento vigente de Anlu ES en la [Propuesta de despliegue v2.0](../Propuesta_Despliegue_AnluES_v2.0.md); el manual del entorno anterior está retirado |
 | [07 · Suites vNext](07-suites-vnext/README.md) | Personal del hotel, soporte e ingeniería | Mantenimiento y terminal, ama de llaves y suministros, daños y reclamaciones, gobernanza/firmas y recepción vNext (F4–F10) |
 | [09 · Pruebas](09-pruebas/README.md) | Ingeniería, QA Web3, auditoría | Índice de TODAS las suites (E2E on-chain, carga, DR, a11y y batería de cartera) y tema dedicado a la **batería de pruebas de cartera** (`RepoPrueba/`): diseño, corrida 1009/1009 y hallazgo H-1 |
 
@@ -33,24 +33,27 @@
 La vista de conjunto de TODA la entrega (técnica, estructura, BD/contratos, cuentas operativas,
 inyección, CU, batería de cartera y mejoras) está en el informe final:
 [`docs/INFORME-ENTREGA.md`](../../docs/INFORME-ENTREGA.md). Los manuales lo enlazan como síntesis; el
-detalle vivo sigue siendo este árbol y [`../estado_proyecto.md`](../estado_proyecto.md).
+detalle vivo sigue siendo este árbol y la [Propuesta de despliegue v2.0](../Propuesta_Despliegue_AnluES_v2.0.md).
+El histórico del proyecto está archivado en [`Viejo/RepoTecnico/estado_proyecto.md`](../../Viejo/RepoTecnico/estado_proyecto.md).
 
 ## Requisitos previos (para cualquier manual)
 
 **Node ≥ 24** · **pnpm 10** (`pnpm@10.32.1`) · **PostgreSQL 18** · **Redis-compatible ≥ 5 (7.x)** ·
 **Foundry** (`forge`, `anvil`, `cast`) · red canónica **Anvil `chainId 31337`**: en operación, el
-**Anvil global** de la VM `vm-blockchain` (Tailscale `100.85.239.67:8545`, alcanzado por el proxy
-público `https://hotel-anvil-proxy-173076294289.europe-west1.run.app` desde el navegador y por el
-proxy interno `http://10.140.0.4:8546` desde los servidores); en desarrollo local, un Anvil propio
+**Anvil global** de la plataforma Anlu ES en `vm-stateful-es` (`10.20.0.11:8545` en la red interna,
+`https://rpc.tail528be9.ts.net/eth` para el navegador); en desarrollo local, un Anvil propio
 en `http://127.0.0.1:8545` con la **misma cadena 31337** (registro vigente
 [`packages/shared/deployments/31337.json`](../../packages/shared/deployments/31337.json)).
 La red Besu de Codecrypto (`81234`) está **retirada** del código y de la operación (solo historia).
 Comprueba con `node --version`, `pnpm --version`, `psql --version`, `forge --version`
 y `cast chain-id --rpc-url http://127.0.0.1:8545` (debe devolver `31337`).
 
-**Puertos**: web **3000**, worker **8787**, MCP **8788**, PostgreSQL **5432** (local; en producción,
-`vm-databases` **5433**), Redis **6379**.
-Detalle de entornos y variables: [`../entornos_globales.md`](../entornos_globales.md).
+**Puertos**: web **3000**, worker **8787**, MCP **8788**, PostgreSQL **5432**, Redis **6379** (en
+Anlu ES los puertos públicos los declara [`anlu.yaml`](../../anlu.yaml): `web` 4300, `worker` 4310,
+`mcp` 4320, `monitor` 4330, `api` 4340).
+Detalle de entornos y variables actuales: [`anlu.yaml`](../../anlu.yaml) y [`.env.example`](../../.env.example).
+El documento de entornos anterior está archivado en
+[`Viejo/RepoTecnico/entornos_globales.md`](../../Viejo/RepoTecnico/entornos_globales.md).
 
 ## Quiero hacer X → ve a este documento
 

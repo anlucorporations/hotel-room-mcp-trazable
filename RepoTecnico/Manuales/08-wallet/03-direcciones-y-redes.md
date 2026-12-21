@@ -147,9 +147,9 @@ de mnemonic siguiente).
 
 | Elemento | Dirección / valor | Fuente (histórica) |
 |---|---|---|
-| RPC Besu | `https://besu.alumnos.codecrypto.academy` | `RepoTecnico/entornos_globales.md:81` |
+| RPC Besu | `https://besu.alumnos.codecrypto.academy` | `Viejo/RepoTecnico/entornos_globales.md:81` |
 | `chainId` Besu | `81234` | historia (las constantes `BESU_*` ya no existen en `packages/shared/src/constants.ts`) |
-| HotelNights (C2, entonces vigente) | `0xF8b1d4d0A2Dd9Dd53200A4C6783a69c15E3a25F4` | `RepoTecnico/entornos_globales.md:81` |
+| HotelNights (C2, entonces vigente) | `0xF8b1d4d0A2Dd9Dd53200A4C6783a69c15E3a25F4` | `Viejo/RepoTecnico/entornos_globales.md:81` |
 | HotelNights (C1, anterior/rollback) | `0x676F5F71DAE1C83Dc31775E4c61212bC9e799d9C` | `docs/RUNBOOK.md:89` |
 
 ---
@@ -188,8 +188,8 @@ on-chain de 2026-11-18. Se conserva el detalle original como historia.
 
 ### D-3 · HotelNights de Besu: dos direcciones documentadas — **HISTÓRICA (red retirada)**
 
-- `docs/RUNBOOK.md:89` y `RepoTecnico/despliegue_gcp.md:3058` dan `0x676F5F71DAE1C83Dc31775E4c61212bC9e799d9C` (C1).
-- `RepoTecnico/entornos_globales.md:81` indica un redeploy **C2** posterior con `0xF8b1d4d0A2Dd9Dd53200A4C6783a69c15E3a25F4` (bloque `5655376`).
+- `docs/RUNBOOK.md:89` y `Viejo/RepoTecnico/despliegue_gcp.md:3058` dan `0x676F5F71DAE1C83Dc31775E4c61212bC9e799d9C` (C1).
+- `Viejo/RepoTecnico/entornos_globales.md:81` indica un redeploy **C2** posterior con `0xF8b1d4d0A2Dd9Dd53200A4C6783a69c15E3a25F4` (bloque `5655376`).
 - Ya no es relevante para la operación: la red Besu quedó **retirada** (`v4-txblv-6`). El contrato
   vigente del proyecto es el `0xC28A…0866` del Anvil global (`31337.json`).
 

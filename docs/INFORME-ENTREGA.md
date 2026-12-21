@@ -108,7 +108,7 @@ flowchart LR
   G --> H[canary al 0 % + verificación /health/ready]
   H --> I[update-traffic --to-latest · 1.ª pasada]
   I --> J[update-traffic --to-latest · 2.ª pasada · 100 %]
-  J --> K[registro en RepoTecnico/estado_proyecto.md]
+  J --> K[registro en Viejo/RepoTecnico/estado_proyecto.md]
   K --> L[push del registro]
 ```
 

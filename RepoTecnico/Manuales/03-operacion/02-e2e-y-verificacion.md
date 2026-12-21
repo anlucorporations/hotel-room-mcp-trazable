@@ -156,7 +156,7 @@ deja **0 ventas fuera de la serie** (`undatedSalesCount: 0`).
 
 **Aviso**: cada ejecución **regenera** el artefacto y **cambia los hashes** (elige la primera fecha
 libre y cada quema es una transacción nueva). La tabla de hashes que aparece en
-[`../../estado_proyecto.md`](../../estado_proyecto.md) corresponde a la ejecución documentada, no a la
+[`../../estado_proyecto.md`](../../../Viejo/RepoTecnico/estado_proyecto.md) corresponde a la ejecución documentada, no a la
 tuya.
 
 ## 7. F8 — barrido multi-habitación y ventana de acuñación

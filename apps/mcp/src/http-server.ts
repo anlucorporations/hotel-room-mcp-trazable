@@ -162,7 +162,9 @@ export function createMcpHttpServer(options: McpHttpServerOptions): Server {
       guard(handleHealth(options.healthProvider, res), res);
       return;
     }
-    if (req.method === "POST" && path === MCP_PATH) {
+    // `POST /` es el mismo endpoint cuando el servicio se publica bajo una ruta con prefijo
+    // (Anlu ES: `/mcp`): el Funnel elimina el prefijo de montaje antes de reenviar la petición.
+    if (req.method === "POST" && (path === MCP_PATH || path === "/")) {
       const ctx: McpRequestContext = {
         deps: options.deps,
         onError: options.onError,

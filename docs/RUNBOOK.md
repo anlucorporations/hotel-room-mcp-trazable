@@ -290,7 +290,7 @@ gateways solo sirven de su caché. La web NO depende de esto en runtime (sirve p
 | Back-office no carga paneles | Sin sesión SIWE válida | Login SIWE; el layout RSC gatea en servidor (no es bug) |
 | Asistente «no disponible» | RPC/MCP/LLM inalcanzables | Revisa MCP `/health`, `MCP_BASE_URL`, `ANTHROPIC_API_KEY` |
 | Cambio de red falla (4902) | La red no está añadida en la wallet | La web pide aprobar añadir la red; si falla, añadir manualmente (CU-17/RF-04) |
-| Catálogo ofrece noches que no existen en la cadena (o `rooms` no coincide con el registro on-chain) | Índice heredado de un redeploy/red anterior, o maestro sin sembrar | Ejecuta el job **`hotel-mcp-reconcile-rooms`** (modo seco; revisa `pendingSeedRooms`/`stale`/`roomIssues` y luego repite con `--apply`). Guía: `RepoTecnico/despliegue_gcp.md` §88 |
+| Catálogo ofrece noches que no existen en la cadena (o `rooms` no coincide con el registro on-chain) | Índice heredado de un redeploy/red anterior, o maestro sin sembrar | Ejecuta el job **`hotel-mcp-reconcile-rooms`** (modo seco; revisa `pendingSeedRooms`/`stale`/`roomIssues` y luego repite con `--apply`). Guía: `Viejo/RepoTecnico/despliegue_gcp.md` §88 |
 
 ### 5.1 Emergencia (CU-14)
 - `pause()` (rol `PAUSER_ROLE`) detiene las operaciones mutables; **las lecturas siguen** (catálogo/histórico/claim de pull payments). `unpause()` para reanudar.

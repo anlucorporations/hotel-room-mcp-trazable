@@ -8,7 +8,7 @@ import {
 } from "./domain";
 
 /**
- * Dominio EIP-712 (DT-AUD-03, `RepoTecnico/propuesta_vNext/documento_tecnico.md` §4.2). El
+ * Dominio EIP-712 (DT-AUD-03, `Viejo/RepoTecnico/propuesta_vNext/documento_tecnico.md` §4.2). El
  * `domainSeparator` entra en el digest: si cambia `name`, `version`, `chainId` o el contrato, TODAS
  * las firmas antiguas dejan de verificar. El vector se compara literal contra el documento.
  */

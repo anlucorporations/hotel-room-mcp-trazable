@@ -3,7 +3,7 @@
 > **Comando:** `@asistenteProyecto` · **Fecha:** 2026-10-13 · **Autor:** Asistente de Proyecto (director + ingeniero senior)
 > **Proyecto:** Hotel Marina del Sol — plataforma de noches tokenizadas
 > **Base:** `Hotel-DSH-GCP-v3` @ `d9681c5` · producción `web:v55` / `mcp:v55`
-> **Origen:** informe [`INFORME_CUMPLIMIENTO_REPO_ETH-EJERCICIOS.md`](./INFORME_CUMPLIMIENTO_REPO_ETH-EJERCICIOS.md) §8 (hallazgos 1–5)
+> **Origen:** informe [`INFORME_CUMPLIMIENTO_REPO_ETH-EJERCICIOS.md`](../Viejo/RepoTecnico/INFORME_CUMPLIMIENTO_REPO_ETH-EJERCICIOS.md) §8 (hallazgos 1–5)
 > **Estado:** **propuesta, pendiente de aprobación y de resolver 9 decisiones** (bloques A/B/C al final). No se ha escrito código.
 
 ---

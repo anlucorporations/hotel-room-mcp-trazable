@@ -96,6 +96,15 @@ describe("MCP HTTP server (transporte Streamable + /health)", () => {
     expect(res.status).toBe(400);
   });
 
+  it("POST / (alias sin prefijo de Anlu ES) con JSON inválido responde 400, no 404", async () => {
+    const res = await fetch(`http://127.0.0.1:${port}/`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: "{ esto no es json",
+    });
+    expect(res.status).toBe(400);
+  });
+
   // BLOCKER#2: un cuerpo que aborta/yerra no debe lanzar ni dejar una promesa rechazada sin
   // controlar (tumbaba/inestabilizaba el server). Debe registrarse vía `onError` y el server seguir vivo.
   it("POST /mcp con cuerpo abortado: no lanza, registra onError y el server sigue vivo", async () => {

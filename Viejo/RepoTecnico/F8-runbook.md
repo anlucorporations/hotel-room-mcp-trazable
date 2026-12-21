@@ -242,7 +242,7 @@ implementarla y probarla debe considerarse F8 cerrada.
     `bash scripts/dev/f8-mint-window-sweep.sh` sobre un Anvil desechable: 3 habitaciones, 15 noches
     acuñadas, segundo barrido con **0 transacciones**, duplicado que **revierte on-chain**,
     agotamiento a 5 noches libres y rearme a 12. Evidencia:
-    [`evidencias/f8-mint-window-sweep.json`](./evidencias/f8-mint-window-sweep.json).
+    [`evidencias/f8-mint-window-sweep.json`](../../RepoTecnico/evidencias/f8-mint-window-sweep.json).
   - **Gates**: `pnpm typecheck` **6/6**, `pnpm lint` **6/6**, `pnpm test` **7/7**, build de producción
     de la web en verde y `forge test` **14 suites / 139 pruebas**.
   - **Lo que queda de F8 es operativo y depende del cliente** (no del código): publicar las 50 fichas

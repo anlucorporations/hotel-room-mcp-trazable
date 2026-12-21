@@ -1,5 +1,9 @@
 # 03 · Despliegue y redespliegue del contrato
 
+> **Manual histórico (v1).** La red canónica vigente es el Anvil global de `vm-stateful-es` y el
+> despliegue se hace con `anlu-deploy`; ver
+> [`../../../RepoTecnico/Propuesta_Despliegue_AnluES_v2.0.md`](../../../RepoTecnico/Propuesta_Despliegue_AnluES_v2.0.md).
+
 > Versión literal del manual técnico
 > [`RepoTecnico/Manuales/03-operacion/01-despliegue-y-redespliegue.md`](../../../RepoTecnico/Manuales/03-operacion/01-despliegue-y-redespliegue.md).
 > **El contrato es inmutable**: si cambian las reglas, **no se actualiza**, se **redespliega** con

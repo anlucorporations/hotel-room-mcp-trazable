@@ -13,7 +13,7 @@ import { buildRoomSeed } from "../src/domain/room-registry";
 /**
  * **Reconciliación de habitaciones e índice** tras el redeploy C2 (2026-10-18).
  *
- * Problema real que resuelve (documentado en `RepoTecnico/despliegue_gcp.md` §86.7):
+ * Problema real que resuelve (documentado en `Viejo/RepoTecnico/despliegue_gcp.md` §86.7):
  *   - La base `rooms` estaba **vacía** (0 habitaciones administradas) mientras el panel pintaba las
  *     50 del maestro del código.
  *   - El índice `nfts` conservaba **98 noches heredadas de C1** (74 `AVAILABLE`), de las que 68

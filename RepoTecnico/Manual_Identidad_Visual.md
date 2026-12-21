@@ -17,7 +17,7 @@
 > `apps/web/src/app/admin-surface.css` (scope del back-office) ·
 > `apps/web/src/app/fonts.css` + `apps/web/public/fonts/` (tipografías autohospedadas) ·
 > `docs/DISENO-UX.md` (guía de producto) · `docs/ACCESIBILIDAD-WCAG.md` (certificación) ·
-> [`analisis_visual.md`](./analisis_visual.md) (Fase 1).
+> [`analisis_visual.md`](../Viejo/RepoTecnico/analisis_visual.md) (Fase 1).
 >
 > **Cómo se verifica**: `node scripts/design/contrast-audit.mjs` (pares WCAG 2.1 con veredicto y
 > corrección) · `pnpm --filter @hotel/web exec vitest run src/lib` (guardianes de paleta, contraste,

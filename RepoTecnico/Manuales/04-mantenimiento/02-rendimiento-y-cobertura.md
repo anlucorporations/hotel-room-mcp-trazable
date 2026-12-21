@@ -138,7 +138,7 @@ Sin exclusiones: global **50,25 %** de statements (9.513/18.932).
 
 > **Discrepancia entre documentos, declarada**: [`../../cobertura.md`](../../cobertura.md) §3.1 da
 > `shared` en **79,21 %** y funciones **75,00 %**, mientras el PRD (RNF-17) y
-> [`../../estado_proyecto.md`](../../estado_proyecto.md) (cierre de M8) citan **79,61 %** y **75,29 %**.
+> [`../../estado_proyecto.md`](../../../Viejo/RepoTecnico/estado_proyecto.md) (cierre de M8) citan **79,61 %** y **75,29 %**.
 > Son dos ventanas de medición distintas sobre un árbol en edición. **Reproduce el comando antes de
 > citar el decimal**; la diferencia no cambia la conclusión: `shared` no alcanza el 80 % en funciones.
 
@@ -193,7 +193,7 @@ Qué significa y qué **no** significa:
 4. Si no cumple el SLA, **publícalo con sus números** y la causa; no bajes el perfil ni cambies el
    umbral del trinquete para que salga verde.
 5. Actualiza [`../../cobertura.md`](../../cobertura.md) (o el informe de rendimiento) y registra el
-   avance en [`../../estado_proyecto.md`](../../estado_proyecto.md) §9.
+   avance en [`../../estado_proyecto.md`](../../../Viejo/RepoTecnico/estado_proyecto.md) §9.
 
 ---
 

@@ -7,7 +7,7 @@
 > **Decisiones de calibración** (bloque de 3 preguntas): **rediseño completo desde cero** ·
 > dirección **más luminosa y aérea** · alcance **solo `apps/web`**.
 > **Salida de esta fase**: este informe. La especificación normativa vive en
-> [`Manual_Identidad_Visual.md`](./Manual_Identidad_Visual.md) v2.0.0.
+> [`Manual_Identidad_Visual.md`](../../RepoTecnico/Manual_Identidad_Visual.md) v2.0.0.
 
 ---
 
@@ -143,4 +143,4 @@ el **ámbar** son detalle premium (perla solo sobre oscuro, ámbar nunca como te
 
 **Siguiente fase**: generación de tokens en el formato del stack real (Tailwind v3 + espejo TS +
 `:root`), migración de los 1.800 puntos de uso y guardianes — ejecutado y verificado; el detalle
-normativo está en [`Manual_Identidad_Visual.md`](./Manual_Identidad_Visual.md).
+normativo está en [`Manual_Identidad_Visual.md`](../../RepoTecnico/Manual_Identidad_Visual.md).

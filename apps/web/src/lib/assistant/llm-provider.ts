@@ -1,5 +1,6 @@
 import { AnthropicLlmClient } from "./anthropic-client";
 import { OpenCodeLlmClient } from "./opencode-client";
+import { OpenAiCompatibleLlmClient } from "./openai-compatible-client";
 import type { LlmClient } from "./llm";
 
 /**
@@ -23,7 +24,7 @@ import type { LlmClient } from "./llm";
  * `google-auth-library` ni el Vercel AI SDK, de modo que el arranque en frío de Cloud Run no paga
  * código que no usa.
  */
-export type AssistantProvider = "vertex" | "anthropic" | "opencode";
+export type AssistantProvider = "vertex" | "anthropic" | "opencode" | "freellmapi";
 
 export const DEFAULT_VERTEX_MODEL = "gemini-2.5-flash-lite";
 export const DEFAULT_VERTEX_LOCATION = "europe-west1";
@@ -32,6 +33,8 @@ export const DEFAULT_ANTHROPIC_MODEL = "claude-sonnet-4-6";
 export const DEFAULT_OPENCODE_PROVIDER = "opencode-go";
 export const DEFAULT_OPENCODE_MODEL = "claude-haiku-5-5";
 export const DEFAULT_OPENCODE_USER = "opencode";
+/** Modelo por defecto de freellmapi: el router elige el mejor modelo free disponible. */
+export const DEFAULT_FREELM_MODEL = "auto";
 
 /** Variables de entorno del conmutador; se inyectan para poder probarlo sin tocar `process.env`. */
 export interface LlmProviderEnv {
@@ -49,6 +52,11 @@ export interface LlmProviderEnv {
   readonly LLM_MODEL_PROVIDER?: string;
   readonly LLM_MODEL_ID?: string;
   readonly OPENCODE_TIMEOUT_MS?: string;
+  /** Gateway freellmapi (API compatible con OpenAI): URL base `/v1`, clave y modelo. */
+  readonly FREELM_API_URL?: string;
+  readonly FREELM_API_KEY?: string;
+  readonly FREELM_MODEL?: string;
+  readonly FREELM_TIMEOUT_MS?: string;
   readonly VERTEX_MODEL?: string;
   readonly VERTEX_LOCATION?: string;
   readonly VERTEX_MAX_OUTPUT_TOKENS?: string;
@@ -75,6 +83,7 @@ export async function createLlmClient(env: LlmProviderEnv): Promise<LlmClientRes
 
   if (provider === "anthropic") return anthropicClient(env);
   if (provider === "opencode") return opencodeClient(env);
+  if (provider === "freellmapi") return freellmapiClient(env);
   if (provider === "vertex") return vertexClient(env);
 
   return { ok: false, reason: `ASSISTANT_PROVIDER no soportado: ${provider}` };
@@ -122,6 +131,36 @@ function opencodeClient(env: LlmProviderEnv): LlmClientResult {
       modelId: model,
       timeoutMs,
     }),
+    model,
+  };
+}
+
+/**
+ * Compone el cliente del gateway **freellmapi** (API compatible con OpenAI y *tool calling* nativo).
+ * Falla EN CERRADO si falta la URL o la clave. Acepta también `LLM_GATEWAY_URL` / `LLM_GATEWAY_API_KEY`
+ * como alternativa, pero **el modelo es siempre `auto`** (el router de freellmapi elige el mejor modelo
+ * free) salvo que se fije explícitamente `FREELM_MODEL`. No se hereda `LLM_MODEL_ID`, que es del
+ * gateway OpenCode y arrastraría un modelo concreto a freellmapi.
+ */
+function freellmapiClient(env: LlmProviderEnv): LlmClientResult {
+  const url = env.FREELM_API_URL?.trim() || env.LLM_GATEWAY_URL?.trim();
+  if (!url) return { ok: false, reason: "falta FREELM_API_URL (URL base del gateway freellmapi)" };
+
+  const apiKey = env.FREELM_API_KEY?.trim() || env.LLM_GATEWAY_API_KEY?.trim();
+  if (!apiKey) return { ok: false, reason: "falta FREELM_API_KEY (clave unificada del gateway)" };
+
+  // `auto` = modo router de freellmapi: no fijamos un modelo concreto (decisión del dueño).
+  const model = env.FREELM_MODEL?.trim() || DEFAULT_FREELM_MODEL;
+  const timeoutRaw = Number.parseInt(
+    env.FREELM_TIMEOUT_MS ?? env.OPENCODE_TIMEOUT_MS ?? "",
+    10,
+  );
+  const timeoutMs = Number.isFinite(timeoutRaw) && timeoutRaw > 0 ? timeoutRaw : undefined;
+
+  return {
+    ok: true,
+    provider: "freellmapi",
+    client: new OpenAiCompatibleLlmClient({ url, apiKey, model, timeoutMs }),
     model,
   };
 }

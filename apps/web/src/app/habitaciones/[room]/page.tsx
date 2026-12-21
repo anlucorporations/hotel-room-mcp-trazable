@@ -5,6 +5,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { PublicShell } from "@/components/layout/PublicShell";
 import { TestimonialCard } from "@/components/home/TestimonialCard";
 import { contentImageUrl } from "@/lib/hotel-images";
+import { withPublicPath } from "@/lib/public-path";
 import { pick } from "@/lib/home-view";
 import { buildCatalogHref, EMPTY_CATALOG_SEARCH } from "@/lib/catalog-search";
 import { getPublicReviews, getPublicRoomDetail } from "@/lib/public-content";
@@ -13,9 +14,9 @@ export const dynamic = "force-dynamic";
 
 /** Fallbacks de galería (solo si la BD no devuelve fotos de la habitación). */
 const FALLBACK_GALLERY = [
-  "/images/hero-fallback.jpg",
-  "/images/room-fallback-1.jpg",
-  "/images/room-fallback-2.jpg",
+  withPublicPath("/images/hero-fallback.jpg"),
+  withPublicPath("/images/room-fallback-1.jpg"),
+  withPublicPath("/images/room-fallback-2.jpg"),
 ] as const;
 
 function imageSrc(fileName: string): string {

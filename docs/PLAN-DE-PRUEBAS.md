@@ -4,8 +4,8 @@
 > (v2) y [`DISENO-TECNICO.md`](./DISENO-TECNICO.md) (v2). Cumple RNF-16.
 > **Versión 2** — incorpora las correcciones de la auditoría
 > ([`REVISION-PLAN-PRUEBAS.md`](./REVISION-PLAN-PRUEBAS.md)): TC faltantes materializados,
-> oráculos reforzados (no-duplicación, decodificación de tx, cuantificación), estado Besu
-> **operativo**, umbrales RNF-22 fijados, invariants y nivel de integración añadidos.
+> oráculos reforzados (no-duplicación, decodificación de tx, cuantificación), entorno Anvil
+> local (chainId 31337), umbrales RNF-22 fijados, invariants y nivel de integración añadidos.
 > **Fecha:** 2026-06-04
 
 ---
@@ -14,22 +14,22 @@
 
 Verificar que el MVP cumple los RF/RNF a través de los criterios de aceptación de los
 casos de uso. **Regla:** ningún criterio sin caso de prueba con **oráculo falsable**;
-ningún `TC` sin criterio de origen. La **red Besu está operativa** (gate del spike cerrado,
-ver `SPIKE-BESU.md`): los `TC-ACC-*` son **ejecutables en Besu staging**; su única
-precondición es **wallet de pruebas financiada + flujo MetaMask validado (TC-ACC-002)**.
-Riesgo a vigilar: uptime de la red (estuvo ~9,5 días caída) → RNF-17.
+ningún `TC` sin criterio de origen. La red de prueba es **Anvil local** (`127.0.0.1:8545`,
+chainId 31337): los `TC-E2E-*`, `TC-CT-*`, `TC-SH-*`, `TC-INT-*`, `TC-WK-*` y `TC-MCP-*`
+son **ejecutables contra Anvil local**. Riesgo a vigilar: disponibilidad de Anvil y
+saldo de las cuentas de prueba.
 
 ## 2. Niveles y herramientas (pirámide)
 
 | Nivel | Herramienta | Prefijo | Entorno |
 |-------|-------------|---------|---------|
-| Contrato: unit / fuzz / invariant | **Foundry** (`forge test`) | `TC-CT` | Anvil/EVM |
+| Contrato: unit / fuzz / invariant | **Foundry** (`forge test`) | `TC-CT` | Anvil 31337 |
 | Lógica compartida (calendario, tokenId off-chain) | **Vitest + fast-check** (property-based) | `TC-SH` | Node |
 | Integración server-side (SIWE, route handlers) | **Vitest + supertest** | `TC-INT` | Node |
 | Worker | **Vitest** + Anvil | `TC-WK` | Node + Anvil |
 | MCP / asistente | **Vitest** (+ harness LLM replay) | `TC-MCP` | Node |
 | E2E (lógica) | **Playwright + MCP wallet** | `TC-E2E` | Web + Anvil |
-| Aceptación on-chain | **MetaMask real** sobre Besu | `TC-ACC` | Besu staging |
+| Aceptación on-chain | **MetaMask real** sobre Anvil local | `TC-ACC` | Anvil staging local |
 | No funcional | Lighthouse / axe-core / slither | `TC-NF` | Web / análisis |
 
 **Objetivos de cobertura:** lógica crítica del contrato **100 % de ramas**; worker/MCP
@@ -45,14 +45,15 @@ Riesgo a vigilar: uptime de la red (estuvo ~9,5 días caída) → RNF-17.
   `buy-button-<tokenId>`. Los `TC-E2E-020/021/022/030` localizan la card del fixture
   (`night-card-10220260615`) y operan su `buy-button` dentro de ese scope.
 - **Control de tiempo:** Anvil con `evm_setNextBlockTimestamp` + minado manual para
-  expiración/medianoche (CU-05e, CU-13) y para estados de tx (CU-17). El **Anvil de CI
-  arranca con `--chain-id 81234`** para que los oráculos de chainId coincidan con Besu.
+  expiración/medianoche (CU-05e, CU-13) y para estados de tx (CU-17). El **Anvil local
+  arranca con `--chain-id 31337`** para que los oráculos de chainId coincidan con el entorno
+  de despliegue local.
 
 ---
 
 ## 4. Matriz de casos de prueba (por caso de uso)
 
-> Estado: `Anvil` ejecutable ya · `Besu` en staging (red operativa) · `nightly` no-gate.
+> Estado: `Anvil` ejecutable (local) · `nightly` no-gate.
 
 ### CU-01 — Auth/roles (RF-06, RNF-13)
 | TC | Escenario / EARS | Nivel | Oráculo | Estado |
@@ -99,7 +100,7 @@ Riesgo a vigilar: uptime de la red (estuvo ~9,5 días caída) → RNF-17.
 | TC-E2E-020 | Compra E2E + firma | E2E (MCP wallet) | `ownerOf`=buyer + `data-testid=receipt` con tokenId | Anvil |
 | TC-E2E-021 | Saldo insuficiente | E2E | botón deshabilitado / fallo controlado con mensaje | Anvil |
 | TC-E2E-022 | Rechazo de firma (parametrizado CU-02/05/06) | E2E | sin cambio on-chain (`ownerOf`/`listings`/`soldOnce`), UI vuelve al estado previo | Anvil |
-| TC-ACC-001 | Firma/envío MetaMask real | aceptación | `status 0x1`, `ownerOf`=buyer, `Sale(PRIMARY)`, TREASURY +precio; gas: Anvil 0 / Besu `MIN_GAS_PRICE_WEI` | Besu |
+| TC-ACC-001 | Firma/envío MetaMask real | aceptación | `status 0x1`, `ownerOf`=buyer, `Sale(PRIMARY)`, TREASURY +precio; gas: Anvil 0 / Anvil local `MIN_GAS_PRICE_WEI` | Anvil local |
 
 ### CU-06 — Listar/cancelar reventa (RF-07, RNF-10)
 | TC | Escenario | Nivel | Oráculo | Estado |
@@ -222,7 +223,7 @@ Riesgo a vigilar: uptime de la red (estuvo ~9,5 días caída) → RNF-17.
 ### CU-17 — Onboarding web3 (RF-04, RNF-18/19)
 | TC | Escenario | Nivel | Oráculo | Estado |
 |----|-----------|-------|---------|--------|
-| TC-E2E-060 | Conectar + añadir red | E2E | chainId esperado del entorno (81234) activo, compra habilitada | Anvil |
+| TC-E2E-060 | Conectar + añadir red | E2E | chainId esperado del entorno (31337) activo, compra habilitada | Anvil |
 | TC-E2E-061 | Sin `window.ethereum` | E2E | `data-testid=no-wallet` + guía | Anvil |
 | TC-E2E-062 | Red incorrecta | E2E | `data-testid=wrong-network`, sin tx | Anvil |
 | TC-E2E-063 | Estados de tx | E2E (control de minado) | pendiente→confirmada; revertida con mensaje claro | Anvil |
@@ -230,9 +231,9 @@ Riesgo a vigilar: uptime de la red (estuvo ~9,5 días caída) → RNF-17.
 | TC-E2E-073 | **WalletConnect con `projectId`** | E2E | el selector ofrece WalletConnect y el modal pinta el **QR**; los metadatos anuncian `NEXT_PUBLIC_SITE_URL` | Anvil |
 | TC-E2E-074 | **Catálogo y determinismo de los mensajes de firma** | unit | toda interacción que firma la wallet está catalogada; el texto de publicación y los EIP-712 v2 se reconstruyen byte a byte (ADR-30) | Anvil |
 | TC-E2E-075 | **Wallet inyectada con sesión real (A5)** | E2E (Playwright, escritorio y móvil) | cartera EIP-6963 → menú de sesión → TOTP → `personal_sign` cuya firma **se recupera** sobre el mensaje de publicación (huella + hora + dominio) y POST con `signature`/`signerAddress`/`txHash`; `apps/web/e2e/wallet-publicacion.spec.ts` | Anvil (RPC interceptado) |
-| TC-ACC-004 | **Revisión de la firma en la wallet real** | aceptación | MetaMask desktop y móvil muestran el motivo legible, la habitación y la noche del resguardo/reseña (ADR-30) | Besu |
-| TC-ACC-002 | Add-network + firma reales | aceptación | MetaMask añade red 81234 y firma primaria/secundaria | Besu |
-| TC-ACC-003 | **Conexión móvil por WalletConnect** | aceptación | un móvil empareja por QR, añade la red 81234 y firma una compra de prueba en Besu | Besu |
+| TC-ACC-004 | **Revisión de la firma en la wallet real** | aceptación | MetaMask desktop y móvil muestran el motivo legible, la habitación y la noche del resguardo/reseña (ADR-30) | Anvil local |
+| TC-ACC-002 | Add-network + firma reales | aceptación | MetaMask añade red 31337 y firma primaria/secundaria | Anvil local |
+| TC-ACC-003 | **Conexión móvil por WalletConnect** | aceptación | un móvil empareja por QR, añade la red 31337 y firma una compra de prueba en Anvil local | Anvil local |
 
 ### CU-PR-01 — Faucet (dev/test, RF-21)
 | TC | Escenario | Nivel | Oráculo | Estado |
@@ -286,7 +287,7 @@ Riesgo a vigilar: uptime de la red (estuvo ~9,5 días caída) → RNF-17.
 | RNF-01 responsive | TC-NF-040 | Anvil |
 | RNF-02 rendimiento | TC-NF-001/002 | Anvil |
 | RNF-11 métricas | TC-NF-011 (RPC/vista + breakpoint) | Anvil |
-| RNF-03 gas | TC-ACC-001 (gas efectivo con `MIN_GAS_PRICE_WEI`, `baseFee=0`) | Besu |
+| RNF-03 gas | TC-ACC-001 (gas efectivo con `MIN_GAS_PRICE_WEI`, `baseFee=0`) | Anvil local |
 | RNF-05 sin PII | TC-E2E-040, TC-CT-020 | Anvil |
 | RNF-10 royalty forzado | TC-CT-043/046, invariant TC-CT-046 | Anvil |
 | RNF-12 resiliencia | TC-E2E-012/013/042/051, TC-WK-004/006 | Anvil |
@@ -294,10 +295,10 @@ Riesgo a vigilar: uptime de la red (estuvo ~9,5 días caída) → RNF-17.
 | RNF-14 seguridad contrato | TC-CT-024/044/048/083 (reentrancy+no-dup), TC-NF-050 (slither) | Anvil |
 | RNF-15 pausa/withdraw | TC-CT-070..083 | Anvil |
 | RNF-17 observabilidad | TC-WK-030/031, TC-NF-020 (+ `/health` faucet) | Anvil |
-| RNF-18 compat móvil | TC-E2E-061, TC-ACC-002 | Anvil/Besu |
+| RNF-18 compat móvil | TC-E2E-061, TC-ACC-002 | Anvil local |
 | RNF-19 onboarding/estados tx | TC-E2E-060/063 | Anvil |
 | RNF-20 accesibilidad | TC-NF-030 (axe-core 0 critical/serious, contraste 4.5:1/3:1) | Anvil |
-| RNF-22 X/Y/Z | TC-ACC-010/011/012 (umbrales §5.1) | Besu |
+| RNF-22 X/Y/Z | TC-ACC-010/011/012 (umbrales §5.1) | Anvil local |
 | RNF-06/07/21 | Fase 2 / revisión documental | fuera MVP |
 
 ### 5.1 Umbrales RNF-22 (fijados con datos del spike)
@@ -322,14 +323,14 @@ Riesgo a vigilar: uptime de la red (estuvo ~9,5 días caída) → RNF-17.
 - **RNF sin verificación:** 0 (todas las filas de §5 referencian TC **existentes en §4/§5.2**).
 - **Tests huérfanos:** 0. **Invariants añadidos:** unicidad (TC-CT-017), soldOnce (TC-CT-018),
   guard (TC-CT-046), contabilidad pull (TC-CT-049).
-- **Coherencia Besu:** `TC-ACC-*` ejecutables en staging (red operativa); umbrales en §5.1.
+- **Coherencia Anvil:** `TC-ACC-*` ejecutables en Anvil local (red operativa); umbrales en §5.1.
 
 ## 7. Criterios de entrada/salida
 
-- **Entrada:** contrato compila (`evmVersion=cancun`), Anvil (`--chain-id 81234`), fixtures.
+- **Entrada:** contrato compila (`evmVersion=cancun`), Anvil (`--chain-id 31337`), fixtures.
 - **Salida (release MVP):** 100 % de `TC` *Anvil* en verde; ramas críticas del contrato 100 %;
   invariants (TC-CT-017/018/046/049) sin contraejemplo; `slither` sin *high*; axe-core sin
-  *critical/serious*. **Gate de aceptación final:** `TC-ACC-001/002/010/011/012` en Besu staging
+  *critical/serious*. **Gate de aceptación final:** `TC-ACC-001/002/010/011/012` en Anvil staging local
   (precondición: wallet financiada + MetaMask validado).
 
 ## 8. CI
@@ -338,4 +339,4 @@ Riesgo a vigilar: uptime de la red (estuvo ~9,5 días caída) → RNF-17.
   Playwright (Anvil), axe-core, slither, build. **Incluye** `/health` (TC-WK-030) y los
   deterministas del asistente (TC-MCP-005a/006). **Excluye** TC-NF-010 y `TC-ACC-*`.
 - **Nightly:** TC-NF-010 (OOD, modelo pineado) + rendimiento (TC-NF-001/002).
-- **Staging Besu:** `TC-ACC-*` (aceptación on-chain) — red operativa.
+- **Staging Anvil local:** `TC-ACC-*` (aceptación on-chain) — red operativa.

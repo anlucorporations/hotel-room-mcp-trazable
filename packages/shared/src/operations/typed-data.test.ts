@@ -12,7 +12,7 @@ import {
 import type { OperationalActionMessage } from "./types";
 
 /**
- * Vector de regresión EIP-712 (DT-AUD-03, `RepoTecnico/propuesta_vNext/documento_tecnico.md` §4.2.1).
+ * Vector de regresión EIP-712 (DT-AUD-03, `Viejo/RepoTecnico/propuesta_vNext/documento_tecnico.md` §4.2.1).
  *
  * Es el test que impide que el encoding se desvíe **en silencio**: si cambia `entityId`/`payloadHash`,
  * el orden de los campos o el dominio, el digest cambia y la firma deja de verificar on-chain. Los

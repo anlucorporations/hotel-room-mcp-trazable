@@ -1,0 +1,25 @@
+# Bitácora de despliegue / redespliegue — hotel-room-mcp-trazable
+
+> Registro de cada `anlu-deploy up` del proyecto. Cada fila incluye la
+> **versión del proyecto**. Referencias: [`estado_inyeccion.md`](estado_inyeccion.md),
+> [`verificacion_datos.md`](verificacion_datos.md).
+
+## Formato de la bitácora
+
+| # | Fecha (UTC) | Operación | Versión del proyecto | Commit / Tag | Resumen del cambio | Resultado / health | Evidencia |
+|---|---|---|---|---|---|---|---|
+| 1 | 2026-12-18 | Despliegue inicial | `v0.1.3` | `939a380` / tag `v0.1.3` | Migración a Anlu ES staging: `anlu-deploy up`, servicios web/worker/mcp/monitor/api sobre `vm-stateful-es` | ok; 5/5 health; estado `2026-12-18T23:49:44Z` | [`verificacion_datos.md`](verificacion_datos.md) |
+| 2 | 2026-12-20 | Redespliegue | `v0.1.3` | `939a380` / tag `v0.1.3` | Ajuste de `anlu.yaml`: integración del asistente con LLM Gateway FreeLLMAPI (`FREELM_API_URL`) | ok; estado `2026-12-20T17:17:49Z` | `/srv/dev/anlu/state/hotel.json` |
+| 3 | 2026-12-20 | Redespliegue | `v0.1.3` | `939a380` / tag `v0.1.3` | Redespliegue completo: contratos redeployados en Anvil (`HotelNights` `0x12F4…`, `HotelOperations` `0x8631…`, `NightAuction` `0x5bA8…`), `anlu.yaml` y `packages/shared/deployments/31337.json` sincronizados, 5/5 health `ok` | ok; 5/5 health; estado `2026-12-20T19:26:56Z` | [`verificacion_datos.md`](verificacion_datos.md), [`cuentas_anvil.md`](cuentas_anvil.md) |
+
+## Cómo registrar la versión del proyecto
+
+Por orden:
+
+1. `metadata.version` del `anlu.yaml`;
+2. `git describe --tags --always --dirty` (o `git rev-parse --short HEAD`) del
+   commit desplegado;
+3. la versión de la aplicación (`package.json` / `pyproject.toml`) si es la
+   referencia del proyecto.
+
+No se borran filas anteriores.

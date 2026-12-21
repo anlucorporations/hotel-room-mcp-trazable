@@ -10,8 +10,8 @@
 
 | Criterio | Resultado |
 |---|---|
-| Manuales técnicos | 5 nuevos en [`RepoTecnico/Manuales/07-suites-vnext/`](./Manuales/07-suites-vnext/README.md) (mantenimiento y terminal, ama de llaves y suministros, daños y reclamaciones, gobernanza y firmas, recepción vNext y publicación) + índice actualizado |
-| Manuales literales | 7 nuevos en [`docs/Manuales/07-suites-vnext/`](../docs/Manuales/07-suites-vnext/README.md) con «Empezar en 5 minutos», pasos numerados, mermaid, infografía y «si algo falla» |
+| Manuales técnicos | 5 nuevos en [`RepoTecnico/Manuales/07-suites-vnext/`](../../RepoTecnico/Manuales/07-suites-vnext/README.md) (mantenimiento y terminal, ama de llaves y suministros, daños y reclamaciones, gobernanza y firmas, recepción vNext y publicación) + índice actualizado |
+| Manuales literales | 7 nuevos en [`docs/Manuales/07-suites-vnext/`](../../docs/Manuales/07-suites-vnext/README.md) con «Empezar en 5 minutos», pasos numerados, mermaid, infografía y «si algo falla» |
 | Imágenes | 5 infografías en `docs/imagenes/manuales/` (suite de mantenimiento, ama de llaves, ciclo de daños, gobernanza/firmas y terminal con PIN) + 2 portadas nuevas para CU-38/CU-39 |
 | PDF y HTML imprimible | **44 PDF + 44 HTML** en [`docs/pdf/`](../docs/pdf/README.md); copias públicas en `apps/web/public/manual/` |
 | Sección de Ayuda | nueva agrupación **«Manuales de las suites (personal)»** en `/ayuda` (ES/EN/RU); navegación, infografías y descarga de PDF por manual |

@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { PublicShell } from "@/components/layout/PublicShell";
 import { MANUALS } from "@/lib/help/manuals.generated";
 import { groupTopics } from "@/lib/help/group-topics";
+import { prefixInlineHtml, withPublicPath } from "@/lib/public-path";
 import styles from "../manual.module.css";
 
 /**
@@ -43,7 +44,7 @@ export default async function ManualPage({ params }: { params: { slug: string } 
             <h1 className="font-display text-h2 font-semibold tracking-tight">{manual.title}</h1>
           </div>
           <a
-            href={manual.pdf}
+            href={withPublicPath(manual.pdf)}
             download
             aria-label={t("downloadPdfAria")}
             className="inline-flex flex-none items-center justify-center gap-2 rounded-brand border border-line bg-shell px-4 py-2 text-small font-semibold text-ink shadow-sm transition hover:bg-mist-2 focus:outline-none focus:ring-2 focus:ring-azure"
@@ -98,15 +99,15 @@ export default async function ManualPage({ params }: { params: { slug: string } 
           </nav>
 
           <article className={`${styles.manual} min-w-0 max-w-prose flex-1`}>
-            <div dangerouslySetInnerHTML={{ __html: manual.lead }} />
+            <div dangerouslySetInnerHTML={{ __html: prefixInlineHtml(manual.lead) }} />
             {topics.map((topic) => (
               <section key={topic.id} aria-labelledby={topic.id} className="mt-8 first:mt-0">
                 <h2 id={topic.id}>{topic.title}</h2>
-                <div dangerouslySetInnerHTML={{ __html: topic.html }} />
+                <div dangerouslySetInnerHTML={{ __html: prefixInlineHtml(topic.html) }} />
                 {topic.children.map((child) => (
                   <section key={child.id} aria-labelledby={child.id}>
                     <h3 id={child.id}>{child.title}</h3>
-                    <div dangerouslySetInnerHTML={{ __html: child.html }} />
+                    <div dangerouslySetInnerHTML={{ __html: prefixInlineHtml(child.html) }} />
                   </section>
                 ))}
               </section>

@@ -75,3 +75,5 @@ docs/pdf/
 RepoTecnico/BaseOperaciones/cuentas-y-credenciales.md
 # Copia local del acta de despliegue CON credenciales en claro: nunca se versiona (2026-11-20).
 RepoTecnico/DESPLIEGUE_INICIAL.con-credenciales.md
+# Misma acta, ya archivada en Viejo/ (2026-12-19): sigue sin versionarse.
+Viejo/RepoTecnico/DESPLIEGUE_INICIAL.con-credenciales.md

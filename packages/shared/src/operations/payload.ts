@@ -5,7 +5,7 @@ import type { OperationalActionType } from "./types";
 
 /**
  * Derivación canónica de `payloadHash` (DT-AUD-03,
- * `RepoTecnico/propuesta_vNext/documento_tecnico.md` §4.2.1):
+ * `Viejo/RepoTecnico/propuesta_vNext/documento_tecnico.md` §4.2.1):
  *
  * ```text
  * canonicalPayloadJson = canonicalJson(payload)          // claves ordenadas, sin espacios, UTF-8

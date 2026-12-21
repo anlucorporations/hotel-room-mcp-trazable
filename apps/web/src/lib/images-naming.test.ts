@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -78,7 +78,11 @@ async function isValidRoomImageName(name: string): Promise<boolean> {
   return roomImages.isValidRoomImageName(name);
 }
 
-const files = readdirSync(IMAGES_DIR).sort();
+/* Solo se comprueban los ficheros: `capturas/` es un subdirectorio (pantallazos de la app), no una
+   imagen de la carpeta, y no entra en ninguna familia de nombres de fichero. */
+const files = readdirSync(IMAGES_DIR)
+  .filter((file) => statSync(join(IMAGES_DIR, file)).isFile())
+  .sort();
 
 /**
  * Portadas **históricas** que `@planta` reutiliza como origen (una por tipo) y que conservan la

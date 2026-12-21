@@ -1,5 +1,10 @@
 # ANLUesGCP
 
+> **Carpeta histórica del camino v1** (GitLab → pipeline central → Cloud Run/Artifact Registry),
+> retirado el 2026-12-18. El proyecto ya está migrado a `vm-stateful-es` con `anlu.yaml` y
+> `docker-compose.yml`; la propuesta vigente es
+> [`../RepoTecnico/Propuesta_Despliegue_AnluES_v2.0.md`](../RepoTecnico/Propuesta_Despliegue_AnluES_v2.0.md).
+
 Carpeta de evaluación del proyecto `hotel-room-mcp-trazable` frente a los requisitos de
 despliegue de la infraestructura global Anlu ES.
 
@@ -17,6 +22,6 @@ despliegue de la infraestructura global Anlu ES.
 | `evidencias/V0-fundacion-desplegable/fase.md` | Brief, criterios y checklist C0–C7 de V0 (en BORRADOR; C0 no superada) |
 | `Bitacora_Adaptacion_AnluES.md` | Registro de cambios realizados durante la ejecución del plan |
 
-Contexto relacionado: `../RepoTecnico/Propuesta_Despliegue_Infraestructura_Global_AnluES_v1.0.md`.
+Contexto relacionado: `../Viejo/RepoTecnico/Propuesta_Despliegue_Infraestructura_Global_AnluES_v1.0.md`.
 
 Fecha de la evaluación: 2026-12-16 · Commit evaluado: `01ff7b9`.

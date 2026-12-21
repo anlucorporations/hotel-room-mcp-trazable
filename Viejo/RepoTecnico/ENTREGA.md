@@ -1,5 +1,10 @@
 # Paquete de entrega y traspaso — Hotel Marina del Sol
 
+> **Documento histórico (v1).** El camino Cloud Run/GitLab descrito aquí está retirado. El
+> despliegue vigente es el de Anlu ES: ver
+> [`Propuesta_Despliegue_AnluES_v2.0.md`](../../RepoTecnico/Propuesta_Despliegue_AnluES_v2.0.md) y el
+> [`README`](../README.md).
+
 > **Proyecto:** `hotel-room-mcp-trazable` — plataforma de noches de hotel tokenizadas (web + contratos + worker + MCP).
 > **Cliente:** Hotel Marina del Sol · **Entrega:** **2026-10-20** · **Estado:** **PROYECTO CERRADO** (fases 1–5).
 > **Release:** web `v82` en producción · **Rama:** `Hotel-DSH-GCP-v3` · **Etiqueta:** `entrega-final-2026-10-20`.
@@ -44,28 +49,28 @@ Una plataforma operativa para vender, revender, usar y operar **noches de hotel 
 | Artefacto | Dónde |
 |---|---|
 | Requisitos, SRS, PRD, ADR | `docs/REQUISITOS.md`, `docs/SRS.md`, `docs/PRD.md`, `docs/adr/` |
-| Diccionario de datos / ER / SQL | [`diccionario_datos.md`](./diccionario_datos.md), [`diagrama_er.md`](./diagrama_er.md), [`base_datos.sql`](./base_datos.sql) — sincronizados por guardián |
-| Casos de uso y auditoría | [`casos_uso_web.md`](./casos_uso_web.md), [`casos_uso_apk.md`](./casos_uso_apk.md), diagramas en [`casos_uso/`](./casos_uso/), [`INFORME_AUDITORIA_CASOS_USO_V1.md`](./INFORME_AUDITORIA_CASOS_USO_V1.md) |
+| Diccionario de datos / ER / SQL | [`diccionario_datos.md`](../../RepoTecnico/diccionario_datos.md), [`diagrama_er.md`](../../RepoTecnico/diagrama_er.md), [`base_datos.sql`](../../RepoTecnico/base_datos.sql) — sincronizados por guardián |
+| Casos de uso y auditoría | [`casos_uso_web.md`](../../RepoTecnico/casos_uso_web.md), [`casos_uso_apk.md`](../../RepoTecnico/casos_uso_apk.md), diagramas en [`casos_uso/`](../../RepoTecnico/casos_uso), [`INFORME_AUDITORIA_CASOS_USO_V1.md`](../../RepoTecnico/INFORME_AUDITORIA_CASOS_USO_V1.md) |
 | Aceptación por fase | [`aceptacion_fase3.md`](./aceptacion_fase3.md), [`aceptacion_fase4.md`](./aceptacion_fase4.md), [`aceptacion_fase5.md`](./aceptacion_fase5.md) |
 | Pruebas | [`informe_pruebas_fase4.md`](./informe_pruebas_fase4.md) y `docs/PLAN-DE-PRUEBAS.md` |
 | Operación | [`docs/RUNBOOK.md`](./docs/RUNBOOK.md), [`despliegue_gcp.md`](./despliegue_gcp.md), [`entornos_globales.md`](./entornos_globales.md) |
-| Manuales técnicos | [`Manuales/`](./Manuales/) (incluye las suites vNext en `07-suites-vnext/`) |
-| Manuales literales | [`docs/Manuales/`](../docs/Manuales/) y manuales del huésped/cliente/comprador/recepción |
+| Manuales técnicos | [`Manuales/`](../../RepoTecnico/Manuales) (incluye las suites vNext en `07-suites-vnext/`) |
+| Manuales literales | [`docs/Manuales/`](../../docs/Manuales) y manuales del huésped/cliente/comprador/recepción |
 | PDF descargables | `docs/pdf/` y copias públicas en `apps/web/public/manual/` (también desde `/ayuda`) |
 | Estado y cierre | [`estado_proyecto.md`](./estado_proyecto.md) §59 (cierre) y §60 (post-entrega) |
-| Evidencias | [`evidencias/`](./evidencias/) (un JSON por ciclo, gates A5/A8/A9/A10/A11, cierres F4–F10) |
-| Legal/privacidad (APK futura) | [`legal/play-billing-apk-v1.md`](./legal/play-billing-apk-v1.md), [`legal/DPIA-apk-huesped-v1.md`](./legal/DPIA-apk-huesped-v1.md) |
+| Evidencias | [`evidencias/`](../../RepoTecnico/evidencias) (un JSON por ciclo, gates A5/A8/A9/A10/A11, cierres F4–F10) |
+| Legal/privacidad (APK futura) | [`legal/play-billing-apk-v1.md`](../../RepoTecnico/legal/play-billing-apk-v1.md), [`legal/DPIA-apk-huesped-v1.md`](../../RepoTecnico/legal/DPIA-apk-huesped-v1.md) |
 
 ## 4. Cómo operar (arranque rápido)
 
 1. **Salud**: `GET /health/live` y `GET /health/ready` de web, worker y MCP (workers y base deben estar
    `UP`).
-2. **Despliegue y rollback**: [`docs/RUNBOOK.md`](../docs/RUNBOOK.md) §9.5 (rollback medido: 10,4 s /
+2. **Despliegue y rollback**: [`docs/RUNBOOK.md`](../../docs/RUNBOOK.md) §9.5 (rollback medido: 10,4 s /
    11,9 s) y §"Despliegue" para el procedimiento canónico.
 3. **Backups/DR**: PITR 7 días (RPO 1 h) + dump/restore (RTO medido 2,76 s); drill a instancia aislada
    pendiente de IAM (guía en [`F9-a9-drill-restauracion-iam.md`](./F9-a9-drill-restauracion-iam.md)).
 4. **Anclajes**: cola visible en Sistemas → Operaciones; reintentos con backoff automáticos.
-5. **Incidentes**: [`Manuales/03-operacion/03-incidentes.md`](./Manuales/03-operacion/03-incidentes.md).
+5. **Incidentes**: [`Manuales/03-operacion/03-incidentes.md`](../../RepoTecnico/Manuales/03-operacion/03-incidentes.md).
 6. **Soporte al usuario**: `/ayuda` en la web (manuales navegables + PDF); manuales de suites para el
    personal.
 
@@ -86,11 +91,11 @@ Una plataforma operativa para vender, revender, usar y operar **noches de hotel 
 | # | Pendiente | Responsable | Guía |
 |---|---|---|---|
 | 1 | **A9** — drill de restauración a instancia aislada (falta permiso IAM `cloudsql.backups.restore`) | Infraestructura/GCP | [`F9-a9-drill-restauracion-iam.md`](./F9-a9-drill-restauracion-iam.md) |
-| 2 | **H-02** — dictamen legal de Play/MiCA/consumo antes de publicar una APK | Asesoría legal | [`legal/play-billing-apk-v1.md`](./legal/play-billing-apk-v1.md) |
-| 3 | **H-03** — aprobación de la DPIA (wallet como dato personal) | DPO/asesoría | [`legal/DPIA-apk-huesped-v1.md`](./legal/DPIA-apk-huesped-v1.md) |
+| 2 | **H-02** — dictamen legal de Play/MiCA/consumo antes de publicar una APK | Asesoría legal | [`legal/play-billing-apk-v1.md`](../../RepoTecnico/legal/play-billing-apk-v1.md) |
+| 3 | **H-03** — aprobación de la DPIA (wallet como dato personal) | DPO/asesoría | [`legal/DPIA-apk-huesped-v1.md`](../../RepoTecnico/legal/DPIA-apk-huesped-v1.md) |
 | 4 | Confirmar/corregir la **propuesta de datos del hotel** del manual del huésped (RF-56) | Cliente | `docs/manual-huesped.md` · `solicitud-contenidos-cliente.md` |
 | 5 | CI canónico (GitLab falla sin jobs; GitHub no tiene el commit): decidir y reparar | Responsable técnico | [`ci-post-entrega-2026-10-20.md`](./ci-post-entrega-2026-10-20.md) |
-| 6 | APK Android del huésped (especificada y planificada, no construida) | Producto/desarrollo | [`casos_uso_apk.md`](./casos_uso_apk.md) · [`plan_desarrollo_apk.md`](./plan_desarrollo_apk.md) · [`ADR-31`](../docs/adr/ADR-31-app-android-huesped.md) |
+| 6 | APK Android del huésped (especificada y planificada, no construida) | Producto/desarrollo | [`casos_uso_apk.md`](../../RepoTecnico/casos_uso_apk.md) · [`plan_desarrollo_apk.md`](../../RepoTecnico/plan_desarrollo_apk.md) · [`ADR-31`](../../docs/adr/ADR-31-app-android-huesped.md) |
 | 7 | **Correo en producción real**: el worker ya no está degradado con el **sandbox de Mailtrap** (captura de correos); para entregar a buzones externos hay que verificar el dominio del hotel en Mailtrap y pasar a `GCP_SMTP_MODE=live` | Cliente/operación | [`despliegue_gcp.md`](./despliegue_gcp.md) §106 |
 
 ## 7. Checklist de aceptación y firma

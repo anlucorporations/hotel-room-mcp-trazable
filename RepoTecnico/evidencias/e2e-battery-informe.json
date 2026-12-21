@@ -1,0 +1,62 @@
+{
+  "generadoEn": "2026-12-21T00:45:59.617Z",
+  "entorno": "Anvil local (127.0.0.1:8545, chainId 31337)",
+  "contratoHotelNights": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+  "contratoHotelOperations": "0xa513e6e4b8f2a923d98304ec87f64353c4d5c853",
+  "precondiciones": "CUMPLIDAS",
+  "pruebas": [
+    {
+      "id": "E2E-M4",
+      "nombre": "Compra primaria + reventa con royalty",
+      "estado": "OK",
+      "duracionMs": 238448,
+      "evidencia": "/home/anlucorporationses/workspace/hotel-room-mcp-trazable/RepoTecnico/evidencias/m4-e2e-anvil.json",
+      "descripcion": "Compra primaria y reventa con calldata verificado byte a byte, firma real y retiro del vendedor con claim()."
+    },
+    {
+      "id": "E2E-F2",
+      "nombre": "Operaciones firmadas EIP-712 (relayer ≠ firmante)",
+      "estado": "OK",
+      "duracionMs": 10374,
+      "descripcion": "El Jefe de Mantenimiento firma ROOM_BLOCK (EIP-712), una hot wallet sin roles envía la tx, el contrato recupera al firmante y consume el nonce."
+    },
+    {
+      "id": "E2E-M5",
+      "nombre": "Check-in con resguardo JWS y ancla on-chain",
+      "estado": "OK",
+      "duracionMs": 26449,
+      "evidencia": "/home/anlucorporationses/workspace/hotel-room-mcp-trazable/RepoTecnico/evidencias/m5-e2e-anvil.json",
+      "descripcion": "Mintea y compra una noche, crea resguardo JWS, firma autorización EIP-712, consume nonce en Redis, ancla markCheckedIn en cadena, rechaza replay y doble consumo."
+    },
+    {
+      "id": "E2E-M6",
+      "nombre": "Quemador, eventos y notificaciones",
+      "estado": "OK",
+      "duracionMs": 15544,
+      "evidencia": "/home/anlucorporationses/workspace/hotel-room-mcp-trazable/RepoTecnico/evidencias/m6-e2e-anvil.json",
+      "descripcion": "Ejecuta el quemador de noches expiradas, verifica eventos on-chain, notificaciones y colas del worker."
+    },
+    {
+      "id": "E2E-M7",
+      "nombre": "Dashboard y métricas agregadas",
+      "estado": "OK",
+      "duracionMs": 63014,
+      "evidencia": "/home/anlucorporationses/workspace/hotel-room-mcp-trazable/RepoTecnico/evidencias/m7-dashboard-anvil.json",
+      "descripcion": "Calcula métricas del dashboard desde eventos on-chain: volumen primario, royalties, ratio de ocupación."
+    },
+    {
+      "id": "E2E-F8",
+      "nombre": "Barrido de ventanas de acuñación",
+      "estado": "OK",
+      "duracionMs": 151175,
+      "evidencia": "RepoTecnico/evidencias/f8-mint-window-sweep.json",
+      "descripcion": "Reproduce el barrido global multi-habitación de ventanas de acuñación (F8) contra la cadena de verdad."
+    }
+  ],
+  "resumen": {
+    "total": 6,
+    "ok": 6,
+    "fallo": 0,
+    "saltado": 0
+  }
+}

@@ -8,7 +8,7 @@
     "hotelNights": "0xF8b1d4d0A2Dd9Dd53200A4C6783a69c15E3a25F4",
     "deploymentBlock": 5655378,
     "nightAuction": "0x934A389CaBFB84cdB3f0260B2a4FD575b8B345A3",
-    "documento": "RepoTecnico/despliegue_gcp.md §86.7 (limitaciones conocidas)"
+    "documento": "Viejo/RepoTecnico/despliegue_gcp.md §86.7 (limitaciones conocidas)"
   },
   "estadoAntes": {
     "catalogoPublico": "68 noches ofertadas (habitación 101, SIMPLE, 0,05 ETH) heredadas de C1",

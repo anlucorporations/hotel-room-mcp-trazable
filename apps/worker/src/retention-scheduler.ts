@@ -57,7 +57,16 @@ export function startRetentionScheduler(deps: RetentionSchedulerDeps): Retention
 
   const runOnce = async (): Promise<PurgeResult | null> => {
     // Un minuto de TTL es holgado: la limpieza son tres DELETE con índice, no un barrido.
-    const token = await lock.acquire(RETENTION_LOCK_KEY, 60);
+    let token: string | null = null;
+    try {
+      token = await lock.acquire(RETENTION_LOCK_KEY, 60);
+    } catch (error: unknown) {
+      // Redis no disponible: sin cerrojo distribuido no se puede garantizar exclusión entre
+      // réplicas; se omite esta pasada y se reintenta en la siguiente (degradado, no se tira el
+      // worker). Con una sola instancia del worker no hay competencia real.
+      logger.warn({ error }, "no se pudo adquirir el cerrojo de retención (Redis caído): se omite la pasada");
+      return null;
+    }
     if (token === null) {
       logger.debug("retención: otra instancia está purgando; se omite esta pasada");
       return null;

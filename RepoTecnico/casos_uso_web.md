@@ -11,7 +11,7 @@
 > **Relación con la documentación previa (no duplica, consolida):**
 > - `docs/CASOS-DE-USO.md` — formato y detalle de **CU-01…CU-17** (MVP contrato/compra).
 > - `docs/SRS.md` §9 — catálogo canónico **CU-30…CU-50** y **CU-PR-01/02**.
-> - `RepoTecnico/propuesta_vNext/casos_uso.md` — **CU-V-01…CU-V-45** (mantenimiento, ama de llaves,
+> - `Viejo/RepoTecnico/propuesta_vNext/casos_uso.md` — **CU-V-01…CU-V-45** (mantenimiento, ama de llaves,
 >   terminal, recepción vNext, gobernanza y soporte).
 > - Este documento: **(a)** define los **CU-W** que no tenían caso de uso formal en la web (home y
 >   secciones, contenido, actividades, reseñas, portal de daños, plataforma/operación); **(b)** fija el
@@ -19,8 +19,8 @@
 >   RF/RNF → CU.
 >
 > **Fuentes:** `RepoTecnico/requerimientos.md`, `docs/REQUISITOS.md`, `docs/SRS.md` §9,
-> `RepoTecnico/propuesta_vNext/requerimientos.md` (RF-M/K/S, RNF-M), `docs/MATRIZ-TRAZABILIDAD.md`,
-> `RepoTecnico/estado_proyecto.md` §44–§53 y `RepoTecnico/aceptacion_fase3.md`.
+> `Viejo/RepoTecnico/propuesta_vNext/requerimientos.md` (RF-M/K/S, RNF-M), `docs/MATRIZ-TRAZABILIDAD.md`,
+> `Viejo/RepoTecnico/estado_proyecto.md` §44–§53 y `Viejo/RepoTecnico/aceptacion_fase3.md`.
 
 ---
 
@@ -1124,7 +1124,7 @@ huérfanos respecto de los RF/RNF catalogados (ver §6).
 8. **Seguridad**: sin PII on-chain, secretos fail-fast, cookies HttpOnly, JWT con blocklist; guardián de
    secretos y de fronteras cliente/servidor en verde.
 9. **Gates de calidad**: `pnpm test`, `pnpm typecheck`, `pnpm lint`, `forge test`, E2E y guardianes en
-   verde (informe `RepoTecnico/informe_pruebas_fase4.md`).
+   verde (informe `Viejo/RepoTecnico/informe_pruebas_fase4.md`).
 10. **Operación**: `/health/live` y `/health/ready` responden; MCP estrictamente read-only.
 11. **Privacidad y superficie de API**: DPIA por la linkabilidad de la dirección de wallet (RGPD Cons. 26)
     y verificación de mitigaciones CSRF/rate-limit en las rutas mutantes con cookies (estado: **necesita

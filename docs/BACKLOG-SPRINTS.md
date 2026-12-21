@@ -5,7 +5,7 @@
 > **Versión**: 2.0.0 (reescritura completa; sustituye a la v1.2.0)
 > **Fecha**: 2026-09-23 · **Hito**: M9 · **Decisión de origen**: D-15
 > **Alineación**: [`docs/PRD.md`](PRD.md) v2.0.0 · [`docs/SRS.md`](SRS.md) v2.0.0 · [`docs/adr/`](adr/README.md)
-> **Estado del proyecto**: [`RepoTecnico/estado_proyecto.md`](../RepoTecnico/estado_proyecto.md)
+> **Estado del proyecto**: [`Viejo/RepoTecnico/estado_proyecto.md`](../Viejo/RepoTecnico/estado_proyecto.md)
 
 ## 0. Cómo se lee este backlog
 
@@ -259,7 +259,7 @@ fase pública, no del MVP: no se declara certificado.
 ### Trabajo cerrado tras la entrevista de M9
 
 Estas tres deudas estaban en la lista y **ya no lo están**: el responsable decidió cómo resolverlas y se
-implementaron con su prueba (ver [`../RepoTecnico/estado_proyecto.md`](../RepoTecnico/estado_proyecto.md)
+implementaron con su prueba (ver [`../Viejo/RepoTecnico/estado_proyecto.md`](../Viejo/RepoTecnico/estado_proyecto.md)
 §9, «Cierre de las decisiones del responsable»).
 
 | Deuda | Cómo se cerró |

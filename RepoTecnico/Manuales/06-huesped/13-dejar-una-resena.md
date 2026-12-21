@@ -6,9 +6,9 @@
 
 El sistema deja reseñar **solo una noche ya consumida**. La API comprueba que la ficha de la noche esté en estado `CHECKED_OUT` antes de aceptar nada (`apps/web/src/app/api/reviews/route.ts:57`). Los estados posibles de una ficha son `AVAILABLE`, `CONFIRMING`, `SOLD`, `BURNED`, `CHECKED_IN` y `CHECKED_OUT` (`packages/shared/src/db/repositories/nfts.repository.ts:12`), y es el flujo de recepción el que marca `CHECKED_OUT` al cerrar la estancia (`packages/shared/src/db/repositories/reception.repository.ts:323`).
 
-Solo puede reseñar el **titular de la noche**. La autoría se demuestra con una **firma EIP-712** de la cartera propietaria (decisión D-59, `RepoTecnico/proceso_propuesto_bloque3.md:45`). La nota viaja **dentro del mensaje firmado**: si la nota enviada no coincide con la firmada, el servidor la rechaza (`apps/web/src/lib/ticket-ownership.ts:187`, `:191`, `:212`). El mensaje se llama `SubmitReview` y su forma está en `packages/shared/src/domain/ticket-auth.ts:43`.
+Solo puede reseñar el **titular de la noche**. La autoría se demuestra con una **firma EIP-712** de la cartera propietaria (decisión D-59, `Viejo/RepoTecnico/proceso_propuesto_bloque3.md:45`). La nota viaja **dentro del mensaje firmado**: si la nota enviada no coincide con la firmada, el servidor la rechaza (`apps/web/src/lib/ticket-ownership.ts:187`, `:191`, `:212`). El mensaje se llama `SubmitReview` y su forma está en `packages/shared/src/domain/ticket-auth.ts:43`.
 
-La reseña **no se publica al enviarla**. Nace con estado `PENDING` (`packages/shared/src/db/repositories/reviews.repository.ts:123`) y espera a que el administrador la apruebe o la rechace con un motivo (decisión D-58, `RepoTecnico/proceso_propuesto_bloque3.md:39`). La moderación es **previa**: la página pública solo lee reseñas `APPROVED` (`packages/shared/src/db/repositories/reviews.repository.ts:75`). El estado y el motivo viven en la tabla `reviews` (`RepoTecnico/base_datos.sql:539`, `:546`, `:551`).
+La reseña **no se publica al enviarla**. Nace con estado `PENDING` (`packages/shared/src/db/repositories/reviews.repository.ts:123`) y espera a que el administrador la apruebe o la rechace con un motivo (decisión D-58, `Viejo/RepoTecnico/proceso_propuesto_bloque3.md:39`). La moderación es **previa**: la página pública solo lee reseñas `APPROVED` (`packages/shared/src/db/repositories/reviews.repository.ts:75`). El estado y el motivo viven en la tabla `reviews` (`RepoTecnico/base_datos.sql:539`, `:546`, `:551`).
 
 La reseña es **anónima**. Se publica la nota, el comentario y el **tipo** de habitación, nunca el número exacto ni datos del huésped (`packages/shared/src/db/repositories/reviews.repository.ts:9`; `RepoTecnico/base_datos.sql:537`). Hay **una reseña por noche**: el `token_id` es único en la tabla (`RepoTecnico/base_datos.sql:541`).
 
@@ -78,11 +78,11 @@ La lista pública con la nota media está en `/resenas` (`apps/web/src/app/resen
 
 ## Referencias
 
-- Decisión **D-59** · Solo el titular on-chain de una noche consumida puede reseñar, con firma EIP-712 (`RepoTecnico/proceso_propuesto_bloque3.md:45`).
-- Decisión **D-58** · Moderación previa: toda reseña nace `PENDING` y el administrador la aprueba o rechaza con motivo (`RepoTecnico/proceso_propuesto_bloque3.md:39`).
+- Decisión **D-59** · Solo el titular on-chain de una noche consumida puede reseñar, con firma EIP-712 (`Viejo/RepoTecnico/proceso_propuesto_bloque3.md:45`).
+- Decisión **D-58** · Moderación previa: toda reseña nace `PENDING` y el administrador la aprueba o rechaza con motivo (`Viejo/RepoTecnico/proceso_propuesto_bloque3.md:39`).
 - Decisión **D-27 / D-28** · Reseñas anónimas y verificadas; se publica el tipo de habitación, nunca el número exacto (`RepoTecnico/base_datos.sql:536`; `RepoTecnico/diccionario_datos.md:488`).
 - **ADR-05** · Check-in anclado on-chain y resguardo de un solo uso: es el patrón de firma que la reseña reutiliza (`docs/adr/ADR-05-check-in-on-chain.md:1`).
 - **ADR-24** · Minimización de PII y textos legales coherentes (`docs/adr/ADR-24-privacidad-y-minimizacion-pii.md:1`).
 - **SRS** §7, listado de rutas de la suite pública, que incluye `/resenas` (`docs/SRS.md:309`).
-- Resumen de la moderación de reseñas tal como se entregó (F6, D-58/D-59) (`RepoTecnico/estado_proyecto.md:1695`).
+- Resumen de la moderación de reseñas tal como se entregó (F6, D-58/D-59) (`Viejo/RepoTecnico/estado_proyecto.md:1695`).
 - No existe un `CU-XX` canónico para la reseña en el catálogo de 32 casos de uso: va descrita por las decisiones D-27, D-28, D-58 y D-59.

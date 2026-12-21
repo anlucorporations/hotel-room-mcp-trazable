@@ -1,7 +1,7 @@
 # Registro de decisiones — Auditoría V5
 
 > **Fecha**: 2026-09-21
-> **Origen**: entrevista secuencial (16 decisiones) sobre los hallazgos de `RepoTecnico/INFORME_OPTIMIZACION_V5.md`
+> **Origen**: entrevista secuencial (16 decisiones) sobre los hallazgos de `Viejo/RepoTecnico/INFORME_OPTIMIZACION_V5.md`
 > **Estado**: decisiones tomadas por el responsable del proyecto; pendientes de ejecución marcados abajo
 > **Uso**: este documento es el borrador del registro de ADR acordado en la decisión D-14 y la entrada de las correcciones de PRD, SRS, PLAN y BACKLOG.
 
@@ -188,4 +188,4 @@ Tres decisiones tomadas al cerrar M2, ya implementadas y verificadas con 146 pru
 
 ---
 
-*Documento de decisiones derivado de `RepoTecnico/INFORME_OPTIMIZACION_V5.md` · pendiente de volcar al registro de ADR (`D-15`).*
+*Documento de decisiones derivado de `Viejo/RepoTecnico/INFORME_OPTIMIZACION_V5.md` · pendiente de volcar al registro de ADR (`D-15`).*

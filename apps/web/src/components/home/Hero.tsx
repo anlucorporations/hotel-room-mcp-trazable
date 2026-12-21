@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { contentImageUrl } from "@/lib/hotel-images";
+import { withPublicPath } from "@/lib/public-path";
 import { pick, type HomeImage } from "@/lib/home-view";
 
 /**
@@ -20,7 +21,8 @@ export async function Hero({ image, locale }: { image: HomeImage | null; locale:
   const alt = image === null ? "" : pick(locale, image.altEs, image.altEn, image.altRu);
   // Fallback de marca: si la BD aún no tiene portada (primer arranque, entorno degradado), el hero
   // usa una fotografía del hotel servida desde el propio origen en vez de quedarse en navy plano.
-  const src = image === null ? "/images/hero-fallback.jpg" : contentImageUrl(image.fileName);
+  const src =
+    image === null ? withPublicPath("/images/hero-fallback.jpg") : contentImageUrl(image.fileName);
 
   return (
     <section aria-labelledby="home-hero" className="relative isolate overflow-hidden bg-navy">

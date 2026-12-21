@@ -1,5 +1,6 @@
 import path from "node:path";
 import { roomImagesDir, formatUploadDate } from "./room-images";
+import { withPublicPath } from "./public-path";
 
 /**
  * Imágenes de **contenido** de la suite pública (F6 · D-66, D-73).
@@ -26,7 +27,7 @@ export function resolveContentImagePath(fileName: string): string | null {
 
 /** URL pública con la que la web sirve una imagen de contenido. */
 export function contentImageUrl(fileName: string): string {
-  return `/api/content/images/${encodeURIComponent(fileName)}`;
+  return withPublicPath(`/api/content/images/${encodeURIComponent(fileName)}`);
 }
 
 /** Secciones de la galería admitidas en el nombre del fichero (D-66: `hotel-<seccion>-<fecha>-<n>`). */

@@ -68,7 +68,7 @@ export const AUCTION_ROLES: Readonly<Record<AuctionRoleName, Hex>> = Object.free
  * arrastrar el barril raíz (que reexporta módulos de servidor). Es la **fuente única**: el enum zod de
  * `env`, la validación del alta de operadores y el acceso a las suites se derivan de esta lista.
  *
- * Vocabulario (vNext · F1 · T1.5, alineado con `RepoTecnico/propuesta_vNext/diccionario_datos.md` §2 y
+ * Vocabulario (vNext · F1 · T1.5, alineado con `Viejo/RepoTecnico/propuesta_vNext/diccionario_datos.md` §2 y
  * con el comentario de `admin_users.role` en `base_datos.sql`):
  *
  *   - `DEFAULT_ADMIN_ROLE` — el dueño del hotel.

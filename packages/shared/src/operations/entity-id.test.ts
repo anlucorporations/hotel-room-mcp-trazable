@@ -3,7 +3,7 @@ import { actionTypeHash, entityIdOf, uuidToBytes16 } from "./entity-id";
 
 /**
  * Vector de regresión de `entityId` (DT-AUD-03,
- * `RepoTecnico/propuesta_vNext/documento_tecnico.md` §4.2.1). Una divergencia en el encoding cambia
+ * `Viejo/RepoTecnico/propuesta_vNext/documento_tecnico.md` §4.2.1). Una divergencia en el encoding cambia
  * el digest y la firma deja de verificar on-chain: por eso los valores esperados son literales del
  * documento y no se recalculan aquí.
  */

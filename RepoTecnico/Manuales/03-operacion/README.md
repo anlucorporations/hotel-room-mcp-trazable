@@ -1,5 +1,10 @@
 # 03 · Operación diaria
 
+> **Manual histórico (v1).** Los puertos y scripts locales de este manual corresponden al
+> despliegue anterior. La operación vigente usa `anlu-deploy` y los servicios de
+> `vm-stateful-es`: ver
+> [`../../Propuesta_Despliegue_AnluES_v2.0.md`](../../Propuesta_Despliegue_AnluES_v2.0.md).
+
 > **Objetivo**: arrancar, parar y vigilar el sistema sin improvisar, y saber qué mirar cuando algo va mal.
 > **Puertos**: web **3000**, worker **8787**, MCP **8790** (el 8788 puede estar ocupado por otro
 > servicio de la máquina; el puerto se lee de `MCP_PORT`), PostgreSQL **5432**, Redis **6379**,

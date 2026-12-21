@@ -1,15 +1,18 @@
-# Estructura de datos — alta de una habitación (actualizado 2026-11-27; verificación certificada 2026-12-01)
+# Estructura de datos — alta de una habitación (actualizado 2026-12-18)
 
 > **Alcance de este documento** (§1–§4): alta de una habitación → script [`scripts/planta.ts`](../../scripts/planta.ts).
 > **Personal que opera el sistema** (§5): documento propio → [`estructura_datos_personal.md`](estructura_datos_personal.md).
 >
 > **Skill**: `@inyecta-datos` · **Proyecto**: `hotel-room-mcp-trazable`
-> **Contexto**: la plataforma está en **estado virgen** (plataforma limpia): base off-chain vacía (0 habitaciones, 0 noches, 0 ventas, 0 listados) y contrato `HotelNights` recién desplegado sin habitaciones registradas. Este documento describe **todo lo que hay que escribir** para que una habitación exista y se vea en la web, que es la base del script `@planta`.
+> **Contexto (2026-12-18)**: la plataforma está en **estado virgen** en el staging de Anlu ES: base
+> off-chain vacía (0 habitaciones, 0 noches, 0 ventas, 0 listados) y `HotelNights`
+> (`0xc4D4…ED575`) sin habitaciones registradas. El maestro vigente es de **50 habitaciones**
+> (101–115 simple, 116–130 doble, 201–220 suite) en dos plantas. Este documento describe **todo lo
+> que hay que escribir** para que una habitación exista y se vea en la web, base del script `@planta`.
 >
-> **Verificación certificada 2026-12-01**: cada dato de este documento fue probado contra el entorno real
-> (`cast` contra `http://127.0.0.1:8545`, `psql` contra `hotel_nft`, sistema de ficheros de
-> `docs/imagenes/`). El registro completo de evidencias está en [`verificacion_datos.md`](verificacion_datos.md).
-> Los datos corregidos con respecto a versiones previas se marcan como ⚠️ **CORREGIDO**.
+> **Verificación 2026-12-18/19**: datos comprobados contra el Anvil global
+> (`cast` contra `http://10.20.0.11:8545`), PostgreSQL `hotel_nft` (`10.20.0.6:5432`) y
+> `docs/imagenes/`. Evidencias en [`verificacion_datos.md`](verificacion_datos.md).
 
 ## 1. Proceso: qué se crea al dar de alta una habitación
 
@@ -92,15 +95,16 @@ trabajo», «jacuzzi» e «iluminación graduable» **no tienen código** de ser
 redactados en las descripciones (no se amplía el catálogo). «Vista a la piscina» se representa con
 `view_kind = GARDEN` (la piscina está en la zona de jardín), también descrito en el texto.
 
-## 4. Datos vigentes del parque (estado actual: virgen, 2026-11-27)
+## 4. Datos vigentes del parque (estado actual: virgen, 2026-12-18)
 
-La plataforma está en **estado virgen** tras el redeploy completo del 2026-11-27. No hay habitaciones,
-noches, ventas ni listados. Los datos se deben crear desde cero con `scripts/planta.ts`.
+La plataforma está en **estado virgen** tras el despliegue Anlu ES del 2026-12-18. No hay
+habitaciones, noches, ventas ni listados. Los datos se deben crear desde cero con
+`scripts/planta.ts` (maestro de 50 habitaciones) o `inject-data.ts`.
 
-| Dato | Valor actual (virgen, verificado 2026-12-01) | Evidencia |
+| Dato | Valor actual (virgen, verificado 2026-12-18) | Evidencia |
 |---|---|---|
 | Habitaciones en BD (`rooms`) | **0** | `psql` → `rooms: 0` |
-| Habitaciones registradas on-chain | **0** | `cast code` del contrato vivo; sin eventos `Mint` de habitación |
+| Habitaciones registradas on-chain | **0** | `isRoomRegistered` = `false` para las 50 habitaciones del maestro |
 | Publicaciones (`room_publications`) | **0** | `psql` → `room_publications: 0` |
 | Fotos (`room_images`) | **0** | `psql` → `room_images: 0` |
 | Noches acuñadas (`nfts`) | **0** | `psql` → `nfts: 0` |
@@ -128,25 +132,20 @@ ADMIN_USER=admin@hotel.es ADMIN_PASSWORD=... ADMIN_TOTP_SECRET=... \
   pnpm --filter @hotel/shared exec tsx ../../scripts/planta.ts --images-only --apply --publish --yes
 ```
 
-Las imágenes por tipo se toman de `docs/imagenes/` (una imagen por tipo, reutilizada para todas las
-habitaciones de ese tipo):
+Las imágenes por tipo se toman de `docs/imagenes/` (una por tipo, reutilizada para todas las
+habitaciones de ese tipo). El script `scripts/planta.ts` usa:
 
-| Tipo | Imagen de origen en `docs/imagenes/` | Estado verificado 2026-12-01 |
+| Tipo | Imagen de origen en `docs/imagenes/` | Estado verificado 2026-12-18 |
 |------|--------------------------------------|------------------------------|
-| Simple | `106-Simple-2026-11-22-1.jpg` | ✅ existe (444 KB) |
-| Doble | `101-Doble-2026-11-22-1.jpg` | ✅ existe (444 KB) |
-| Doble (habitación 116) | `116-Doble-2026-11-22-1.jpg` | ❌ **GAP: falta el fichero** (existe solo `116-Doble-2026-09-28-1.jpg`) |
-| Suite | `204-Suite-2026-11-22-1.jpg` | ✅ existe (150 KB) |
+| Simple | `101-Simple-2026-09-28-1.jpg` | ✅ existe |
+| Doble | `116-Doble-2026-09-28-1.jpg` | ✅ existe |
+| Suite | `201-Suite-2026-09-28-1.jpg` | ✅ existe |
 
-> **Nota:** las imágenes de `docs/imagenes/` fueron renombradas el 2026-11-27 para ajustarlas a la
-> planta vigente (habitaciones `x01`–`x03` = Doble, `x04`–`x05` = Suite, `x06`–`x10` = Simple).
-> La planta usa una imagen por tipo reutilizada para todas las habitaciones de ese tipo; cada
-> habitación necesita su propio nombre canónico de fichero (`<nº>-<Tipo>-<AAAA-MM-DD>-<n>.jpg`)
-> porque `room_images.file_name` es UNIQUE.
->
-> **⚠️ CORREGIDO 2026-12-01**: `116-Doble-2026-11-22-1.jpg` no existe en `docs/imagenes/` (166
-> archivos totales). El alta de la habitación 116 fallaría en el paso de foto hasta que se
-> materialice la imagen o se corrija la referencia. Véase [`verificacion_datos.md`](verificacion_datos.md) §G.
+> El antiguo GAP de la imagen `116-Doble-2026-11-22-1.jpg` está **resuelto**: el archivo existe,
+> y además el script usa la variante `116-Doble-2026-09-28-1.jpg`, que también existe. El maestro
+> vigente reparte 101–115 como simple, 116–130 como doble y 201–220 como suite (dos plantas).
+> Cada habitación sigue necesitando su propio nombre canónico de fichero
+> (`<nº>-<Tipo>-<AAAA-MM-DD>-<n>.jpg`) porque `room_images.file_name` es UNIQUE.
 
 ---
 
@@ -163,10 +162,10 @@ libre** en turnos, repartos e incidencias.
 
 ---
 
-## 6. Mapa completo de la plataforma (verificado 2026-11-27)
+## 6. Mapa completo de la plataforma (verificado 2026-12-18)
 
 Análisis de `packages/shared/src/db/schema.sql`, de `packages/contracts/src/HotelNights.sol` y de la
-cadena viva (chain-id 31337, Anvil local en `http://127.0.0.1:8545`). Los campos de cada tabla están en
+cadena viva (chain-id 31337, Anvil global en `http://10.20.0.11:8545`). Los campos de cada tabla están en
 el esquema; aquí solo el mapa por dominio.
 
 ### 6.1 Dominios de la base de datos (PostgreSQL)
@@ -187,14 +186,14 @@ el esquema; aquí solo el mapa por dominio.
 
 | Elemento | Valor |
 |---|---|
-| Contrato `HotelNights` | `0x9A676e781A523b5d0C0e43731313A708CB607508` — código desplegado verificado 2026-12-01 (`name()` = "Hotel Marina del Sol Nights", `symbol()` = "HMSN"). Registro de despliegue: bloque 64324 de la **instancia previa**; cadena actual en ≈14304 |
-| Contrato `HotelOperations` | `0xa513e6e4b8f2a923d98304ec87f64353c4d5c853` — código desplegado verificado 2026-12-01. Registro: bloque 40035 de la instancia previa |
-| Contrato `NightAuction` | No desplegado en esta instancia local (`NEXT_PUBLIC_AUCTION_ADDRESS` vacío) |
-| Cadena | Anvil local `http://127.0.0.1:8545`, chainId 31337, block-time 5 s, bloque ≈14304 en consulta (en ascenso) |
-| `paused()` | `false` (verificado 2026-12-01) |
-| `treasury()` | `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266` (acct0) (verificado 2026-12-01) |
-| `minListingPrice()` | 10000000000000000 wei (0,01 ETH) (verificado 2026-12-01) |
-| `burnBatchMax()` | 50 (verificado 2026-12-01) |
+| Contrato `HotelNights` | `0x12F4f5fBda81E032d2d63DABB43472f82004814a` — bloque 2; `name()` = "Hotel Marina del Sol Nights", `symbol()` = "HMSN" |
+| Contrato `HotelOperations` | `0x8631c3d1d45e9E2762a37F3a01570C8be8d95287` — bloque 3 |
+| Contrato `NightAuction` | `0x5bA8198f780a6B3F56Eb24E7e6404537B245Ef9A` — bloque 4; `AUCTION_ROLE` concedido por `HotelNights` |
+| Cadena | Anvil global `http://10.20.0.11:8545`, chainId 31337, cabeza 4 al verificar |
+| `paused()` | `false` |
+| `owner()` / `treasury()` | `0xC00Bf4aafa565D1E1D7Fe81578CE3B046cdd5Af3` |
+| `minListingPrice()` | 10000000000000000 wei (0,01 ETH) |
+| `burnBatchMax()` | 50 |
 | `totalSupply()` | revierte (sin contador global; se recuenta de eventos `Mint`/`Burn`) |
 
 | Función | Qué escribe | Espejo en BD |
@@ -204,12 +203,12 @@ el esquema; aquí solo el mapa por dominio.
 | `mint(room, date, price, metadataURI)` | Noche = token ERC-721 | `nfts` (`AVAILABLE`) |
 | `buy(tokenId)` / `buyResale(tokenId)` | Venta primaria / reventa con royalty (EIP-2981) | `sale_events`, `nfts` |
 | `burnExpired(tokenIds[])` (máx. `burnBatchMax()` = 50) | Quema de noches caducadas | `nfts` (`BURNED`) |
-| `markCheckedIn(...)` | Check-in firmado por recepción | pendiente de aparecer en esta cadena |
+| `markCheckedIn(...)` | Check-in firmado por recepción | `reservations` / `reservation_status_history` (0 registros) |
 | `royaltyBpsOf(roomType)` / `royaltyInfo(...)` | Royalty por tipo | — |
 | `withdrawFunds` / `treasury()` | Retiro a tesorería | — |
 
 Roles: `DEFAULT_ADMIN_ROLE`, `MINTER_ROLE`, `PAUSER_ROLE`, `TREASURER_ROLE`, `ROYALTY_ADMIN_ROLE`,
-`AUCTION_ADMIN_ROLE`, `BURNER_ROLE`, `RECEPTION_ROLE`. Quién los tiene: ver [`cuentas_anvil.md`](cuentas_anvil.md).
+`AUCTION_ROLE`, `BURNER_ROLE`, `RECEPTION_ROLE`. Quién los tiene: ver [`cuentas_anvil.md`](cuentas_anvil.md).
 
 ### 6.3 Flujo principal: noche desde la alta hasta la quema
 
@@ -227,11 +226,11 @@ flowchart TD
   H --> I
 ```
 
-### 6.4 Estado vigente del dato (virgen, verificado 2026-12-01)
+### 6.4 Estado vigente del dato (virgen, verificado 2026-12-18)
 
 | Dato | Valor | Verificación |
 |---|---|---|
-| Habitaciones registradas | 0 | `psql rooms: 0`; `cast code` del contrato sin habitaciones registradas |
+| Habitaciones registradas | 0 | `psql rooms: 0`; `isRoomRegistered` = `false` para las 50 habitaciones |
 | Noches acuñadas / quemadas / vivas | 0 / 0 / 0 | `psql nfts: 0` |
 | Ventas | 0 | `psql sale_events: 0` |
 | Check-ins on-chain | 0 | 0 eventos `CheckedIn`; dato de recepción solo en BD |
@@ -245,6 +244,7 @@ flowchart TD
    histórico de eventos `Mint`/`Burn`.
 2. El check-in no tiene ningún evento `CheckedIn` en esta cadena: el dato de recepción vive solo en
    BD (`reservations`, `reservation_status_history`) hasta que se inyecte on-chain.
-3. La documentación de `docs/inyeccion-datos.md` describe **cuatro cuentas** de Anvil y la cadena
-   `chainId 81234`; la cadena actual es **31337** con topología de 10 cuentas. Ese documento está
-   desfasado y debe actualizarse (ver `estado_inyeccion.md`).
+3. La cadena vigente es **31337** con el Anvil global de la plataforma; las referencias a un Anvil
+   local, a `chainId 81234` o a las cuentas clásicas de Anvil en documentos anteriores son
+   históricas. La fuente operativa actual es [`cuentas_anvil.md`](cuentas_anvil.md) y
+   [`verificacion_datos.md`](verificacion_datos.md).

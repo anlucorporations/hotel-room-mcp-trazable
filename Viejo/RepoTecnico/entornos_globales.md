@@ -107,7 +107,7 @@ Los valores de Polygon quedan **documentados como configuración de mainnet** (D
 | Registro | `packages/shared/deployments/81234.json` (git-ignored; se copia a la imagen vía `.gcloudignore`) |
 | Roles | `DEFAULT_ADMIN`, `MINTER`, `RECEPTION`, `PAUSER`, `BURNER`, `TREASURER` y **`ROYALTY_ADMIN`** (7) **verificados on-chain** para el owner |
 | Catálogo sembrado (C2) | habitación **201 (`suite`)** registrada; noche **`20120261115`** (2026-11-15, 0,2 CC) del hotel; **subasta abierta** (reserva 0,1 CC, 7 días, puja inicial 0,12 de la cuenta 1) |
-| Evidencia | [`evidencias/aceptacion-besu-81234-2026-10-13.json`](./evidencias/aceptacion-besu-81234-2026-10-13.json) · [`evidencias/c2-redeploy-besu-81234-2026-10-17.json`](./evidencias/c2-redeploy-besu-81234-2026-10-17.json) |
+| Evidencia | [`evidencias/aceptacion-besu-81234-2026-10-13.json`](../../RepoTecnico/evidencias/aceptacion-besu-81234-2026-10-13.json) · [`evidencias/c2-redeploy-besu-81234-2026-10-17.json`](../../RepoTecnico/evidencias/c2-redeploy-besu-81234-2026-10-17.json) |
 
 ### Comandos
 

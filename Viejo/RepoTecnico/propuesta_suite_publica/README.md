@@ -90,7 +90,7 @@ componentes de la suite pública, no reescribir el flujo.
 | Cirílico | Las seis familias cargadas (Cormorant, Onest, Spectral, Inter Tight, Playfair, Manrope) publican cirílico; el layout se prueba con textos RU |
 
 **Generador** (fuente única de previsualización y tablas):
-[`../../scripts/design/public-suite-v3.mjs`](../../scripts/design/public-suite-v3.mjs).
+[`../../scripts/design/public-suite-v3.mjs`](../../../scripts/design/public-suite-v3.mjs).
 
 ---
 

@@ -1,4 +1,4 @@
-# Estructura de datos — Personal que opera el sistema (actualizado 2026-11-27; verificación certificada 2026-12-01)
+# Estructura de datos — Personal que opera el sistema (actualizado 2026-12-18)
 
 > **Skill**: `@inyecta-datos` · **Proyecto**: `hotel-room-mcp-trazable` · **Paso 1 (análisis)**
 > **Alcance**: todo lo que hay que escribir para dar de alta a una persona del personal con acceso al
@@ -10,10 +10,11 @@
 > `packages/shared/src/domain/roles.ts`, `apps/web/src/app/api/admin/system/users/route.ts`,
 > `apps/web/src/components/admin/system/SystemUsers.tsx`, `docs/SRS.md` (CU-42).
 >
-> **Verificación certificada 2026-12-01**: los contadores de BD de este documento se comprobaron con
-> `psql` contra `hotel_nft` (`admin_users = 2`, `mfa_recovery_codes = 16`, `operator_wallets = 0`,
-> `terminal_operators = 0`) y los roles on-chain de acct0 con `cast call hasRole`. El registro
-> completo está en [`verificacion_datos.md`](verificacion_datos.md).
+> **Verificación 2026-12-18/19**: los contadores de BD de este documento se comprobaron con
+> `psql` contra `hotel_nft` en `10.20.0.6:5432` (`admin_users = 1`, `mfa_recovery_codes = 8`,
+> `operator_wallets = 0`, `terminal_operators = 0`) y los roles on-chain de las hot-wallets con
+> `cast call hasRole` contra el Anvil global. El registro completo está en
+> [`verificacion_datos.md`](verificacion_datos.md).
 
 ---
 
@@ -287,26 +288,26 @@ flowchart LR
 
 ---
 
-## 11. Estado actual y qué falta (verificado 2026-12-01)
+## 11. Estado actual y qué falta (verificado 2026-12-18)
 
 | Elemento | Estado verificado |
 |---|---|
 | Tablas `admin_users` / `mfa_recovery_codes` | Definidas en esquema y migración; se crean en runtime |
-| `admin_users` | **2 filas**: `admin@hotel.es` (`DEFAULT_ADMIN_ROLE`, active), `recepcion@hotel.es` (`RECEPTION_ROLE`, active) — `psql` verificado 2026-12-01 |
-| `mfa_recovery_codes` | **16 filas** (sin rotar) — `psql` verificado 2026-12-01 |
-| `operator_wallets` / `terminal_operators` | **0 / 0** — `psql` verificado 2026-12-01 |
-| `admin@hotel.es` (`DEFAULT_ADMIN_ROLE`) | **Existe**; wallet asociada **acct0** `0xf39Fd6e5…2266` (tiene `DEFAULT_ADMIN_ROLE` en el contrato, verificado con `cast call hasRole`) |
-| `recepcion@hotel.es` (`RECEPTION_ROLE`) | **Existe**; wallet asociada **acct0** `0xf39Fd6e5…2266` (tiene `RECEPTION_ROLE` en el contrato, verificado con `cast call hasRole`) |
+| `admin_users` | **1 fila**: `admin@hotel.es` (`DEFAULT_ADMIN_ROLE`, active) — `psql` verificado 2026-12-18 |
+| `mfa_recovery_codes` | **8 filas** — `psql` verificado 2026-12-18 |
+| `operator_wallets` / `terminal_operators` | **0 / 0** — `psql` verificado 2026-12-18 |
+| `admin@hotel.es` (`DEFAULT_ADMIN_ROLE`) | **Existe**; **no hay asociación formal operador↔wallet** (`operator_wallets = 0`). La wallet admin del contrato es `0xC00Bf4aafa565D1E1D7Fe81578CE3B046cdd5Af3` (`hotel-admin-private-key`), con `DEFAULT_ADMIN_ROLE` en `HotelNights` |
+| `recepcion@hotel.es` (`RECEPTION_ROLE`) | **No existe** en esta base. El rol on-chain `RECEPTION_ROLE` no está asignado a ninguna wallet en los nuevos contratos (pendiente de asignación); no hay operador de recepción dado de alta |
 | Cuentas `HOUSEKEEPING` | **No existen** |
 | Cuentas `MAINTENANCE` | **No existen** |
 | Personal operativo (capa B) | Sin inyectar (los turnos se crean desde el panel) |
-| Servidor MCP | Operativo en `127.0.0.1:8788` (`/health` OK); no expone herramientas de gestión de personal |
+| Servidor MCP | Operativo en `127.0.0.1:4320` y publicado en `https://hotel.tail528be9.ts.net/mcp/` (`/health` OK); no expone herramientas de gestión de personal |
 | `DELETE` de operadores | No implementado (la baja es `active = false`) |
 
-> No ha habido altas de personal desde el 2026-10-05. El redeploy del 2026-11-27 dejó la
-> plataforma en estado virgen: los dos operadores (`admin@hotel.es` y `recepcion@hotel.es`)
-> se conservaron sin rotar, pero no hay habitaciones, noches ni ventas. Ninguna cuenta es
-> borrable: la baja es `active = false`.
+> No hubo altas de personal adicionales en el despliegue Anlu ES del 2026-12-18: se provisionó
+> únicamente `admin@hotel.es`. La base queda en estado virgen de negocio (0 habitaciones, 0 noches,
+> 0 ventas). Las credenciales del operador viven en un archivo restringido fuera del repositorio;
+> no se copian aquí. Ninguna cuenta se borra: la baja es `active = false`.
 
 ---
 

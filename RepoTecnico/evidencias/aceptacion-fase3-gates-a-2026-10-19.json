@@ -14,7 +14,7 @@
       "id": "A2",
       "estado": "CUMPLE",
       "detalle": "Matriz de trazabilidad completa: 51/51 requisitos (30 RF + 21 RNF) y 45/45 CU-V con al menos un ciclo; se cerraron los huecos RF-K-10 y CU-V-26…29 (informes F6 y terminal F5).",
-      "evidencia": "RepoTecnico/propuesta_vNext/matriz_trazabilidad.md"
+      "evidencia": "Viejo/RepoTecnico/propuesta_vNext/matriz_trazabilidad.md"
     },
     {
       "id": "A3",

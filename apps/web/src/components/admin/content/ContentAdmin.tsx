@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useAdminSession } from "@/components/admin/useAdminSession";
 import { MODAL_PRIMARY, MODAL_SECONDARY, ModalShell } from "@/components/ui/ModalShell";
+import { withPublicPath } from "@/lib/public-path";
 
 const SECTIONS = ["HERO", "SERVICES", "EXPERIENCE", "ACTIVITIES", "CONTACT", "OTHER"] as const;
 type Section = (typeof SECTIONS)[number];
@@ -201,7 +202,7 @@ export function ContentAdmin() {
             {images.map((image) => (
               <li key={image.id} className="flex flex-col gap-2 rounded-brand border border-line bg-shell p-2">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/api/content/images/${image.fileName}`} alt={image.altTextEs ?? ""} className="h-28 w-full rounded-brand-sm object-cover" />
+                <img src={withPublicPath(`/api/content/images/${image.fileName}`)} alt={image.altTextEs ?? ""} className="h-28 w-full rounded-brand-sm object-cover" />
                 <p className="text-micro text-ink-soft">
                   #{image.position} {image.isCover ? `· ${t("cover")}` : ""}
                 </p>

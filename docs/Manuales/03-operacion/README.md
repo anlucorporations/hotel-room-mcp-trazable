@@ -1,5 +1,9 @@
 # 03 · Operación diaria: arrancar, vigilar y atender
 
+> **Manual histórico (v1).** La operación vigente usa `anlu-deploy` y los servicios de
+> `vm-stateful-es`: ver
+> [`../../../RepoTecnico/Propuesta_Despliegue_AnluES_v2.0.md`](../../../RepoTecnico/Propuesta_Despliegue_AnluES_v2.0.md).
+
 > Versión literal del manual técnico
 > [`RepoTecnico/Manuales/03-operacion/README.md`](../../../RepoTecnico/Manuales/03-operacion/README.md).
 > **Idea clave**: la cadena decide lo que es cierto; la base de datos es un índice reconstruible.

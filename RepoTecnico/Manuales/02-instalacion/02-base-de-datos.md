@@ -184,7 +184,7 @@ sudo docker exec hotel-postgres pg_dump -U hotel_admin -d hotel_nft --no-owner -
 ```
 
 **Pendiente de confirmar**: el **cron** que automatice estos dumps hacia el bucket. Hasta que exista,
-el respaldo es manual (registro: `RepoTecnico/estado_proyecto.md` § 2026-11-16 contin. 7).
+el respaldo es manual (registro: `Viejo/RepoTecnico/estado_proyecto.md` § 2026-11-16 contin. 7).
 
 ### 5.5 Runbook: se ha perdido la base
 
@@ -229,7 +229,7 @@ Otros huecos comprobados en M9 y no resueltos:
 ## 7. La base de PRODUCCIÓN: PostgreSQL 18 en Docker en `vm-databases`
 
 > **Ya NO es Cloud SQL** (migrado el 2026-11-16; registro
-> `RepoTecnico/estado_proyecto.md` § 2026-11-16 contin. 7). Este esquema de 13 tablas es el mismo.
+> `Viejo/RepoTecnico/estado_proyecto.md` § 2026-11-16 contin. 7). Este esquema de 13 tablas es el mismo.
 
 | Elemento | Valor |
 |---|---|

@@ -580,7 +580,7 @@ Pruebas unitarias: 189 del módulo assistant en verde (incluye fallback con noch
 
 **En cristiano.** El check-in funcionaba porque alguien puso la clave a mano; un redespliegue normal la habría vuelto a apagar.
 
-**Solución.** `infra/gcp/70-deploy-apps.sh` cablea `RECEPTION_WALLET_PRIVATE_KEY` desde el secreto **`hotel-reception-private-key`** (Secret Manager) en el servicio web, avisa si falta y se documentó en `RepoTecnico/entornos_globales.md`. El check-in por API sigue respondiendo **200 `CHECKED_IN`** con ancla on-chain.
+**Solución.** `infra/gcp/70-deploy-apps.sh` cablea `RECEPTION_WALLET_PRIVATE_KEY` desde el secreto **`hotel-reception-private-key`** (Secret Manager) en el servicio web, avisa si falta y se documentó en `Viejo/RepoTecnico/entornos_globales.md`. El check-in por API sigue respondiendo **200 `CHECKED_IN`** con ancla on-chain.
 
 ### 12.4 Las simples 101/102 ya se ofrecen
 

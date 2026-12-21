@@ -1,0 +1,72 @@
+apiVersion: anlu.local/v1
+kind: Project
+metadata:
+  name: hotel
+spec:
+  compose:
+    file: docker-compose.yml
+    services:
+      - web
+      - worker
+      - mcp
+      - monitor
+      - api
+  ports:
+    web: "4300:8080"
+    worker: "4310:8080"
+    mcp: "4320:8080"
+    monitor: "4330:8080"
+    api: "4340:8080"
+  public:
+    web: /hotel
+    api: /api
+    mcp: /mcp
+  health:
+    - name: web
+      url: http://127.0.0.1:4300/api/health
+    - name: worker
+      url: http://127.0.0.1:4310/health
+    - name: mcp
+      url: http://127.0.0.1:4320/health
+    - name: monitor
+      url: http://127.0.0.1:4330/health
+    - name: api
+      url: http://127.0.0.1:4340/health
+  env:
+    CHAIN_ID: "31337"
+    CONTRACT_ADDRESS: "0x5fbdb2315678afecb367f032d93f642f64180aa3"
+    NEXT_PUBLIC_CONTRACT_ADDRESS: "0x5fbdb2315678afecb367f032d93f642f64180aa3"
+    NEXT_PUBLIC_CHAIN_ID: "31337"
+    NEXT_PUBLIC_DEPLOYMENT_BLOCK: "44"
+    NEXT_PUBLIC_AUCTION_ADDRESS: "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    NEXT_PUBLIC_AUCTION_DEPLOYMENT_BLOCK: "116"
+    NEXT_PUBLIC_BASE_PATH: "/hotel"
+    NEXT_PUBLIC_SITE_URL: "https://hotel.tail528be9.ts.net/hotel"
+    HOTEL_OPERATIONS_CONTRACT_ADDRESS: "0xa513e6e4b8f2a923d98304ec87f64353c4d5c853"
+    HOTEL_OPERATIONS_DEPLOYMENT_BLOCK: "115"
+    EMAIL_ENABLED: "false"
+    # Asistente IA: motor gateway freellmapi en GCP (API compatible con OpenAI).
+    ASSISTANT_PROVIDER: "freellmapi"
+    FREELM_API_URL: "https://llm-gateway-4xuv4pqhca-uc.a.run.app/v1"
+    FREELM_MODEL: "auto"
+  secrets:
+    SESSION_SECRET: hotel-session-secret
+    REDIS_URL: hotel-redis-url
+    JWT_SECRET: hotel-jwt-secret
+    AES_SECRET_KEY: hotel-aes-secret-key
+    CHECKIN_SECRET_KEY: hotel-checkin-secret-key
+    TICKET_SIGNING_SECRET: hotel-ticket-signing-secret
+    MCP_SHARED_SECRET: hotel-mcp-shared-secret
+    RELAYER_WALLET_PRIVATE_KEY: hotel-relayer-private-key
+    RECEPTION_WALLET_PRIVATE_KEY: hotel-reception-private-key
+    BURNER_WALLET_PRIVATE_KEY: hotel-burner-private-key
+    ANCHOR_RELAYER_PRIVATE_KEY: hotel-anchor-relayer-private-key
+    MINTER_RELAYER_PRIVATE_KEY: hotel-minter-relayer-private-key
+    FREELM_API_KEY: freellm-api-key
+  databases:
+    postgres:
+      database: hotel_nft
+      user: hotel_app
+      env: DATABASE_URL
+  dependencies:
+    - anvil

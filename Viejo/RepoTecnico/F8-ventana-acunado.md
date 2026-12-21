@@ -165,7 +165,7 @@ habitación a habitación). No bloquea F8.
     PostgreSQL, ni Redis). Registra 3 habitaciones (simple/doble/suite), acuña 15 noches, repite el
     barrido (0 transacciones: idempotencia D-16), comprueba que el duplicado revierte on-chain,
     verifica el agotamiento con 5 noches libres y su rearme al ampliar a 12, y deja la evidencia en
-    [`evidencias/f8-mint-window-sweep.json`](./evidencias/f8-mint-window-sweep.json).
+    [`evidencias/f8-mint-window-sweep.json`](../../RepoTecnico/evidencias/f8-mint-window-sweep.json).
 
 **Pendiente (depende del cliente / del entorno, no del código):**
 

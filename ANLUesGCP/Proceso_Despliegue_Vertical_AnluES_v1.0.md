@@ -7,7 +7,7 @@
 | **Proyecto** | `hotel-room-mcp-trazable` — Hotel Marina del Sol |
 | **Commit base** | `53e1b8d` |
 | **Destino** | GCP `plataforma-anlu-es` · `us-central1` · catálogo `plataforma-cicd` |
-| **Referencias** | `Requisitos_para_Desplegar_Proyectos_v1.0.md` · `Plan_Adaptacion_Plataforma_AnluES_v1.0.md` · `Informe_Cumplimiento_Requisitos_AnluES_v1.0.md` · `../RepoTecnico/Propuesta_Despliegue_Infraestructura_Global_AnluES_v1.0.md` |
+| **Referencias** | `Requisitos_para_Desplegar_Proyectos_v1.0.md` · `Plan_Adaptacion_Plataforma_AnluES_v1.0.md` · `Informe_Cumplimiento_Requisitos_AnluES_v1.0.md` · `../Viejo/RepoTecnico/Propuesta_Despliegue_Infraestructura_Global_AnluES_v1.0.md` |
 | **Estado** | **Aprobado el 2026-12-16** por el responsable del proyecto, junto con la secuencia V0–V8. No se ha ejecutado ninguna fase todavía |
 | **Clasificación** | Interna. No contiene secretos. |
 

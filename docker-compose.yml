@@ -1,44 +1,79 @@
-version: '3.8'
-
+# Despliegue estándar Anlu ES (anlu-deploy). Solo servicios de aplicación: PostgreSQL, Redis y
+# Anvil viven en vm-stateful-es y el deployer inyecta sus URLs y secretos. Los puertos de host se
+# declaran en anlu.yaml (spec.ports), nunca aquí.
 services:
-  postgres:
-    image: postgres:16-alpine
-    container_name: hotel_postgres
-    restart: unless-stopped
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        APP: web
+        NEXT_PUBLIC_RPC_URL: ${NEXT_PUBLIC_RPC_URL}
+        NEXT_PUBLIC_CHAIN_ID: ${NEXT_PUBLIC_CHAIN_ID}
+        NEXT_PUBLIC_CONTRACT_ADDRESS: ${NEXT_PUBLIC_CONTRACT_ADDRESS}
+        NEXT_PUBLIC_DEPLOYMENT_BLOCK: ${NEXT_PUBLIC_DEPLOYMENT_BLOCK}
+        NEXT_PUBLIC_FAUCET_ADDRESS: ${NEXT_PUBLIC_FAUCET_ADDRESS:-}
+        NEXT_PUBLIC_AUCTION_ADDRESS: ${NEXT_PUBLIC_AUCTION_ADDRESS}
+        NEXT_PUBLIC_AUCTION_DEPLOYMENT_BLOCK: ${NEXT_PUBLIC_AUCTION_DEPLOYMENT_BLOCK}
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL}
+        NEXT_PUBLIC_BASE_PATH: ${NEXT_PUBLIC_BASE_PATH}
+        NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID: ${NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID:-}
+        NEXT_PUBLIC_APP_VERSION: ${NEXT_PUBLIC_APP_VERSION:-v0.1.3}
+        NEXT_PUBLIC_BUILD_DATE: ${NEXT_PUBLIC_BUILD_DATE:-}
     environment:
-      POSTGRES_USER: hotel_admin
-      POSTGRES_PASSWORD: hotel_secret_2026
-      POSTGRES_DB: hotel_nft_dev
-      PGDATA: /var/lib/postgresql/data/pgdata
-    ports:
-      - "5432:5432"
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U hotel_admin -d hotel_nft_dev"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-      start_period: 10s
+      RPC_URL: ${EVM_RPC_URL_INTERNAL}
+      MCP_BASE_URL: http://mcp:8080/mcp
+    command:
+      - sh
+      - -c
+      - "node /repo/scripts/anlu-prefix-proxy.mjs & exec pnpm --filter @hotel/web exec next start -p 3000"
 
-  redis:
-    image: redis:7-alpine
-    container_name: hotel_redis
-    restart: unless-stopped
-    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy noeviction
-    ports:
-      - "6379:6379"
-    volumes:
-      - redisdata:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 3s
-      retries: 5
-      start_period: 5s
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        APP: worker
+    environment:
+      RPC_URL: ${EVM_RPC_URL_INTERNAL}
+      DEPLOYMENT_BLOCK: ${NEXT_PUBLIC_DEPLOYMENT_BLOCK}
 
-volumes:
-  pgdata:
-    driver: local
-  redisdata:
-    driver: local
+  mcp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        APP: mcp
+    environment:
+      RPC_URL: ${EVM_RPC_URL_INTERNAL}
+      MCP_HOST: 0.0.0.0
+      MCP_ALLOWED_HOSTS: hotel.tail528be9.ts.net,hotel.tail528be9.ts.net:443,mcp,mcp:8080,127.0.0.1:8080,localhost:8080
+      MCP_ALLOWED_ORIGINS: https://hotel.tail528be9.ts.net
+      DEPLOYMENT_BLOCK: ${NEXT_PUBLIC_DEPLOYMENT_BLOCK}
+      OPERATIONS_CONTRACT_ADDRESS: ${HOTEL_OPERATIONS_CONTRACT_ADDRESS}
+      OPERATIONS_DEPLOYMENT_BLOCK: ${HOTEL_OPERATIONS_DEPLOYMENT_BLOCK}
+
+  # Alias público de la API de la web: `https://hotel.tail528be9.ts.net/api/*` →
+  # `http://web:3000/hotel/api/*`. Reutiliza la imagen de Node y el script de prefijo.
+  api:
+    image: node:24-bookworm-slim
+    volumes:
+      - ./scripts/anlu-prefix-proxy.mjs:/app/proxy.mjs:ro
+    environment:
+      PROXY_PORT: "8080"
+      PROXY_PREFIX: /hotel/api
+      TARGET_HOST: web
+      INTERNAL_PORT: "3000"
+    command: ["node", "/app/proxy.mjs"]
+
+  monitor:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        APP: monitor
+    environment:
+      CHAIN_RPC_URL: ${EVM_RPC_URL_INTERNAL}
+      CHAIN_ID: ${CHAIN_ID}
+      MONITOR_TARGETS: worker=http://worker:8080/health,mcp=http://mcp:8080/health
+      EMAIL_ENABLED: ${EMAIL_ENABLED}

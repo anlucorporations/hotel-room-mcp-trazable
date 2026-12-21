@@ -50,7 +50,7 @@ sistema, no para el hotel ni para el comprador.
 | Ver cómo se construyó y en qué orden | [`PLAN-CONSTRUCCION.md`](PLAN-CONSTRUCCION.md) |
 | Ver las historias de usuario y los sprints | [`BACKLOG-SPRINTS.md`](BACKLOG-SPRINTS.md) |
 | Saber **por qué** una pieza técnica es como es | [`adr/README.md`](adr/README.md) |
-| Ver qué está verificado hoy, con su medición | [`../RepoTecnico/estado_proyecto.md`](../RepoTecnico/estado_proyecto.md) |
+| Ver qué está verificado hoy, con su medición | [`../Viejo/RepoTecnico/estado_proyecto.md`](../Viejo/RepoTecnico/estado_proyecto.md) |
 | Ver cómo trata la web los datos personales | [`COMPLIANCE.md`](COMPLIANCE.md) · [`PMS-INTEGRATION.md`](PMS-INTEGRATION.md) |
 | Ver qué accesibilidad cumple la web | [`ACCESIBILIDAD-WCAG.md`](ACCESIBILIDAD-WCAG.md) |
 | Ver cómo funciona el pago con tarjeta | [`FIAT-ONRAMP.md`](FIAT-ONRAMP.md) (hoy **no** operativo) |

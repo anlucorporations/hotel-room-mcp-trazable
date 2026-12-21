@@ -1,5 +1,11 @@
 # Redeploy completo + borrado total de BD — 2026-11-23
 
+> **DOCUMENTO HISTÓRICO (v1, 2026-11-23).** El camino Cloud Run/GitLab y este procedimiento están
+> retirados. El despliegue vigente es `anlu-deploy up` y el estado actual está en
+> [`estado_inyeccion.md`](estado_inyeccion.md) y
+> [`verificacion_datos.md`](verificacion_datos.md). No ejecutar los comandos `infra/gcp/...` de
+> este documento (la carpeta ya no existe en el repositorio operativo).
+
 > **Proyecto**: `hotel-room-mcp-trazable` · **Entorno**: GCP `plataforma-txbarlovento` · **Fecha**: 2026-11-23
 > **Objetivo**: redesplegar todas las aplicaciones (web, worker, mcp, monitor) contra el **Anvil global en GCP Cloud Run**
 > (`https://vm-blockchain.tailb951ba.ts.net`, chainId 31337) y **borrar todos los registros de la base de datos** (off-chain),

@@ -138,10 +138,10 @@ Estados: **COMPLETO** (hecho y cableado) · **PARCIAL** (existe pero incompleto 
 | `docs/PERFORMANCE-REPORT.md` | **NO VÁLIDO** (certificación no reproducible) |
 | `docs/BRIEF-CLIENTE-INICIAL.md` | **VIGENTE**: es el origen y el criterio de aceptación del cliente |
 | `docs/RESPUESTA-CLIENTE-BORRADOR.md` | **NUEVO**: borrador a validar antes de enviar |
-| `RepoTecnico/auditoria_informe.md` | Auditoría v4 (histórico) |
-| `RepoTecnico/INFORME_OPTIMIZACION_V5.md` | **VIGENTE**: 22 hallazgos, veredicto NO CUMPLE |
+| `Viejo/RepoTecnico/auditoria_informe.md` | Auditoría v4 (histórico) |
+| `Viejo/RepoTecnico/INFORME_OPTIMIZACION_V5.md` | **VIGENTE**: 22 hallazgos, veredicto NO CUMPLE |
 | `RepoTecnico/DECISIONES-AUDITORIA-V5.md` | **VIGENTE**: 17 decisiones |
-| `RepoTecnico/ANTIGRAVITY/` | Planes de implementación de Sprint 0 y 1 (histórico) |
+| `Viejo/RepoTecnico/ANTIGRAVITY/` | Planes de implementación de Sprint 0 y 1 (histórico) |
 
 ---
 
@@ -1008,7 +1008,7 @@ enlace al catálogo. Es una dependencia de pago no presupuestada (RF-20, «PAR»
 
 ### Contexto
 
-Análisis de `RepoTecnico/reestructuraHotel.md`: reorganización del producto en tres suites
+Análisis de `Viejo/RepoTecnico/reestructuraHotel.md`: reorganización del producto en tres suites
 (Administración con sidebar derecha y acordeón, Front Office con barra superior, Pública como home de
 marca) más cinco dominios nuevos (Habitación, Housekeeping, Mantenimiento, Actividades y Motor de
 Reservas). **No se ha modificado la estructura del proyecto**: solo se han creado/actualizado documentos.
@@ -1017,9 +1017,9 @@ Reservas). **No se ha modificado la estructura del proyecto**: solo se han cread
 
 | Documento | Contenido |
 |---|---|
-| `RepoTecnico/propuesta_reestructura.md` | Análisis, IA de las tres suites, modelo de datos, plan de fases §7 recompuesto, riesgos y decisiones D-1…D-33 |
-| `RepoTecnico/proceso_actual_habitacion.md` | Diagramas del proceso **actual** de creación/publicación de noches (no existe el ente «habitación») |
-| `RepoTecnico/proceso_propuesto_habitacion.md` | Proceso **propuesto** de la sección Habitación, con las 33 decisiones registradas |
+| `Viejo/RepoTecnico/propuesta_reestructura.md` | Análisis, IA de las tres suites, modelo de datos, plan de fases §7 recompuesto, riesgos y decisiones D-1…D-33 |
+| `Viejo/RepoTecnico/proceso_actual_habitacion.md` | Diagramas del proceso **actual** de creación/publicación de noches (no existe el ente «habitación») |
+| `Viejo/RepoTecnico/proceso_propuesto_habitacion.md` | Proceso **propuesto** de la sección Habitación, con las 33 decisiones registradas |
 
 ### Decisiones cerradas (D-1…D-33)
 
@@ -1059,7 +1059,7 @@ catálogo en `/catalogo` y reseñas anónimas verificadas (D-27, D-28, D-31). De
 
 ### Entrevista (D-34…D-55)
 
-Bloque 2 **cerrado** con 21 decisiones en `RepoTecnico/proceso_propuesto_recepcion.md`:
+Bloque 2 **cerrado** con 21 decisiones en `Viejo/RepoTecnico/proceso_propuesto_recepcion.md`:
 Recepción/Reservas (D-34…D-43), Actividades (D-44…D-47), Housekeeping (D-48…D-51) y Mantenimiento
 (D-52…D-54), más el cierre de datos sobre el contacto del huésped (D-55). Ideas clave: administración
 configura y Front Office opera; la reserva **retiene** y el token se emite **solo al pagar el 100 %**;
@@ -1106,7 +1106,7 @@ bloqueo/liberación automáticos y preventivo con cronograma.
 
 ### Entrevista (D-56…D-64)
 
-Bloque 3 con **9 decisiones** en `RepoTecnico/proceso_propuesto_bloque3.md`:
+Bloque 3 con **9 decisiones** en `Viejo/RepoTecnico/proceso_propuesto_bloque3.md`:
 
 - **D-56** Roles `HOUSEKEEPING` y `MAINTENANCE` **en la base de datos**, sin wallet (contraseña + TOTP).
 - **D-57** Reserva ↔ token: al acuñar se **omiten** las noches reservadas; al pagar el 100 % se **asigna**
@@ -1149,7 +1149,7 @@ Bloque 3 con **9 decisiones** en `RepoTecnico/proceso_propuesto_bloque3.md`:
 
 ### Entrevista (D-65…D-72)
 
-Bloque 4 con **8 decisiones** en `RepoTecnico/proceso_propuesto_publica.md`:
+Bloque 4 con **8 decisiones** en `Viejo/RepoTecnico/proceso_propuesto_publica.md`:
 
 - **D-65** Reserva desde la web: retiene la noche, **anticipo por transferencia** y **liquidación con
   wallet**.
@@ -1186,7 +1186,7 @@ Bloque 4 con **8 decisiones** en `RepoTecnico/proceso_propuesto_publica.md`:
 
 ### Entrevista (D-73…D-75)
 
-Bloque 5 con **3 decisiones** en `RepoTecnico/proceso_propuesto_bloque5.md`:
+Bloque 5 con **3 decisiones** en `Viejo/RepoTecnico/proceso_propuesto_bloque5.md`:
 
 - **D-73** Galería del hotel en tabla **`hotel_images`** (sección de la home, posición, portada, alt text
   por idioma; reglas de imagen de `room_images`, gestionada por el administrador con wallet).
@@ -1222,7 +1222,7 @@ Bloque 5 con **3 decisiones** en `RepoTecnico/proceso_propuesto_bloque5.md`:
 
 ## 17. Plan definitivo consolidado (2026-09-26)
 
-Se consolida toda la entrevista en [`plan_definitivo.md`](plan_definitivo.md) — **versión 1.0**, pendiente
+Se consolida toda la entrevista en [`plan_definitivo.md`](./plan_definitivo.md) — **versión 1.0**, pendiente
 de aprobación del responsable (fase F0):
 
 - Integra las **75 decisiones (D-1…D-75)** y las **44 tablas** ya sincronizadas.
@@ -1986,7 +1986,7 @@ fases de la hoja de ruta:
 
 | **Release `v9` en GCP** | Imágenes `web/worker/mcp/monitor:v9` construidas con Cloud Build y desplegadas **solo con `--image`** (sin tocar contrato, base de datos ni reset): web `00009-76r`, worker `00007-scm`, mcp `00004-bl7` y worker pool del monitor al día. Detalle y rollback en `despliegue_gcp.md` §19 | `/health/ready` **READY**; `/` 200 con hero y **barra de reserva**; **imagen social 1200×630 servida** con `og:image` de producción; worker `lag 0` y **planificador de agotamiento de F8 activo**; **arreglo de entorno**: al worker le faltaba `CHECKIN_SECRET_KEY` (su listener fallaba al consolidar `CheckedIn`) y se añadió desde Secret Manager |
 
-| **Nombres de imagen de toda la plataforma** | Catálogo [`catalogo_imagenes.md`](./catalogo_imagenes.md): tres familias con patrón propio —habitación `<nº>-<Tipo>-<fecha>-<1..5>.jpg`, contenido `hotel-<seccion>-<fecha>-<n>.jpg` y manuales `doc-<pantalla>-<elemento>.svg`— con el **mapa de las 50 habitaciones** y el de las secciones de la home. Renombrados los 13 ficheros que no seguían patrón (9 ilustraciones a `doc-*`, el PNG de portada y las 3 fotos a la portada canónica de 101/116/201) y **actualizadas todas las referencias**: manuales, README, script del pipeline, `manuals.generated.ts`, copias públicas y el guardián de manuales | Guardián nuevo `images-naming.test.ts` **6/6** (valida cada fichero con el **validador real** del producto, cruza el tipo del nombre con el maestro, exige `doc-` en las ilustraciones y que ninguna referencia de los manuales esté rota) y **falsificado** (quitar el prefijo `doc-` pone 3 pruebas en rojo). El pipeline de manuales gana `--no-pdf` para entornos sin Chromium |
+| **Nombres de imagen de toda la plataforma** | Catálogo [`catalogo_imagenes.md`](../../RepoTecnico/catalogo_imagenes.md): tres familias con patrón propio —habitación `<nº>-<Tipo>-<fecha>-<1..5>.jpg`, contenido `hotel-<seccion>-<fecha>-<n>.jpg` y manuales `doc-<pantalla>-<elemento>.svg`— con el **mapa de las 50 habitaciones** y el de las secciones de la home. Renombrados los 13 ficheros que no seguían patrón (9 ilustraciones a `doc-*`, el PNG de portada y las 3 fotos a la portada canónica de 101/116/201) y **actualizadas todas las referencias**: manuales, README, script del pipeline, `manuals.generated.ts`, copias públicas y el guardián de manuales | Guardián nuevo `images-naming.test.ts` **6/6** (valida cada fichero con el **validador real** del producto, cruza el tipo del nombre con el maestro, exige `doc-` en las ilustraciones y que ninguna referencia de los manuales esté rota) y **falsificado** (quitar el prefijo `doc-` pone 3 pruebas en rojo). El pipeline de manuales gana `--no-pdf` para entornos sin Chromium |
 
 | **Release `v10` en GCP** | Release **solo de web** (los dos commits posteriores a `v9` no tocan `packages/` ni migraciones ni contrato): `web:v10` construida con Cloud Build y desplegada **solo con `--image`**, conservando **18 variables y 9 secretos**; `worker`, `mcp` y `monitor` **no se reconstruyen** y siguen en `v9`. Detalle y rollback en `despliegue_gcp.md` §20 | `/health/ready` **READY**; home **200**; las **9 páginas nuevas** de la suite pública → **200** con su título y contenido real; imagen social **1200×630** servida con `og:image` de producción; regresión de 14 rutas públicas **200** y APIs protegidas **401**; worker `lag 0` (bloque 478). **Desbloqueo de proceso**: el `gcloud` del snap no es utilizable, pero el SDK de `/home/dsh/google-cloud-sdk/bin/gcloud` sí (con `PATH` por delante) |
 
@@ -2604,7 +2604,7 @@ sustituye el sistema visual completo: vocabulario de tokens, valores, tipografí
    `apps/web/scripts/build-manuals.mjs`.
 5. **Documentación alineada**: `Manual_Identidad_Visual.md` **v2.0.0** (reescrito),
    `docs/DISENO-UX.md` §2, `docs/ACCESIBILIDAD-WCAG.md` **v2.0.0** y el nuevo
-   `RepoTecnico/analisis_visual.md` (informe de Fase 1 del skill).
+   `Viejo/RepoTecnico/analisis_visual.md` (informe de Fase 1 del skill).
 
 ### Dos correcciones que salieron de medir (no de mirar)
 
@@ -3341,17 +3341,17 @@ comportamiento observado en producción.
 2. Un **Ama de llaves** que coordine las actividades de las mucamas, supervise el estado de limpieza y suministro de habitaciones, revise cada habitación tras la limpieza (check-out o servicio diario) y notifique mantenimiento o cargos a la habitación por daños del huésped.
 3. **Acceso on-chain** para que ambos operadores firmen movimientos en su plataforma, analizando cuáles son obligatoriamente con wallet y cuáles no.
 
-**Estado**: propuesta de Fase 1 (Concepto) generada y aislada en `RepoTecnico/propuesta_vNext/`. **No se modifica código, contratos ni esquema actual.**
+**Estado**: propuesta de Fase 1 (Concepto) generada y aislada en `Viejo/RepoTecnico/propuesta_vNext/`. **No se modifica código, contratos ni esquema actual.**
 
 ### Artefactos generados
 
 | Artefacto | Ubicación | Estado |
 |---|---|---|
-| Requerimientos | `RepoTecnico/propuesta_vNext/requerimientos.md` | ✅ Completo |
-| Diccionario de datos | `RepoTecnico/propuesta_vNext/diccionario_datos.md` | ✅ Sincronizado |
-| Diagrama ER | `RepoTecnico/propuesta_vNext/diagrama_er.md` | ✅ Sincronizado |
-| Script SQL | `RepoTecnico/propuesta_vNext/base_datos.sql` | ✅ Ejecutable e idempotente |
-| Entornos globales | `RepoTecnico/propuesta_vNext/entornos_globales.md` | ✅ Completo |
+| Requerimientos | `Viejo/RepoTecnico/propuesta_vNext/requerimientos.md` | ✅ Completo |
+| Diccionario de datos | `Viejo/RepoTecnico/propuesta_vNext/diccionario_datos.md` | ✅ Sincronizado |
+| Diagrama ER | `Viejo/RepoTecnico/propuesta_vNext/diagrama_er.md` | ✅ Sincronizado |
+| Script SQL | `Viejo/RepoTecnico/propuesta_vNext/base_datos.sql` | ✅ Ejecutable e idempotente |
+| Entornos globales | `Viejo/RepoTecnico/propuesta_vNext/entornos_globales.md` | ✅ Completo |
 
 ### Decisiones clave de la propuesta
 
@@ -3429,7 +3429,7 @@ comportamiento observado en producción.
 
 ### Estado de auditoría (2026-10-06)
 
-- Informe: `RepoTecnico/propuesta_vNext/INFORME_AUDITORIA_VNEXT_V1.md` (con **Anexo A — Estado de resolución**)
+- Informe: `Viejo/RepoTecnico/propuesta_vNext/INFORME_AUDITORIA_VNEXT_V1.md` (con **Anexo A — Estado de resolución**)
 - Veredicto inicial: **NO LISTA** para Fase 2
 - Hallazgos: 3 CRÍTICOS, 19 ALTOS, 13 MEDIOS, 4 BAJOS
 - **Resueltos: 39/39 hallazgos** (3 CRÍTICOS, 19 ALTOS, 13 MEDIOS, 4 BAJOS) mediante las decisiones D-C13…D-C42.
@@ -3464,9 +3464,9 @@ comportamiento observado en producción.
 
 | Artefacto | Ruta | Contenido |
 |---|---|---|
-| Casos de uso | `RepoTecnico/propuesta_vNext/casos_uso.md` | 45 CU-V, 204 escenarios Gherkin, postcondiciones, trazabilidad |
-| Gráficos | `RepoTecnico/propuesta_vNext/casos_uso/` | Diagramas UML, 8 secuencias, 6 máquinas de estados |
-| Documento técnico | `RepoTecnico/propuesta_vNext/documento_tecnico.md` | Rev. 1.1.0 · 11 secciones + anexos |
+| Casos de uso | `Viejo/RepoTecnico/propuesta_vNext/casos_uso.md` | 45 CU-V, 204 escenarios Gherkin, postcondiciones, trazabilidad |
+| Gráficos | `Viejo/RepoTecnico/propuesta_vNext/casos_uso/` | Diagramas UML, 8 secuencias, 6 máquinas de estados |
+| Documento técnico | `Viejo/RepoTecnico/propuesta_vNext/documento_tecnico.md` | Rev. 1.1.0 · 11 secciones + anexos |
 
 **Auditorías ejecutadas:**
 
@@ -3500,7 +3500,7 @@ comportamiento observado en producción.
 
 **Decisión del cliente:** *solo el plan* — no se modifica código, contratos ni base de datos del sistema.
 
-**Artefacto:** `RepoTecnico/propuesta_vNext/plan_desarrollo.md` (759 líneas)
+**Artefacto:** `Viejo/RepoTecnico/propuesta_vNext/plan_desarrollo.md` (759 líneas)
 
 - **10 ciclos verticales F1–F10**, cada uno con entregable demostrable, tareas con rutas reales del monorepo, RF/RNF + CU-V, migración, pruebas/gates, riesgos y dependencias.
 - **Esfuerzo total: 77 días-persona** (~15–16 semanas secuencial, ~13 con solapes).
@@ -3689,7 +3689,7 @@ Procedimiento: `--no-traffic` → etiqueta de canario → verificación (salud +
 
 **Estado: 🟡 propuesta pendiente de conformidad — no se ha modificado ninguna línea de código.**
 
-Análisis de `RepoTecnico/propuesta_asiatente_hotel.md` y propuesta del incremento **v3**: asistente
+Análisis de `Viejo/RepoTecnico/propuesta_asiatente_hotel.md` y propuesta del incremento **v3**: asistente
 conversacional con coste mínimo, reutilizando el asistente ya construido (`apps/web/src/lib/assistant/`,
 17 módulos + tests) y las 4 herramientas MCP existentes.
 
@@ -3749,7 +3749,7 @@ orquestador ni sus guardrails, y con conmutador por variable de entorno.
 | `apps/web/src/lib/assistant/llm-provider.ts` | **Nuevo**. Fábrica/conmutador: `vertex` (por defecto) \| `anthropic` \| error. Import dinámico del SDK de Vertex |
 | `apps/web/src/app/api/assistant/route.ts` | Compone el LLM vía `createLlmClient(process.env)` **antes** de parsear el cuerpo; el 503 se emite si falta configuración |
 | `apps/web/package.json` | `+ ai@7.0.130`, `+ @ai-sdk/google-vertex@5.0.104` |
-| `.env.example`, `RepoTecnico/entornos_globales.md` | Documentadas `ASSISTANT_PROVIDER`, `VERTEX_MODEL`, `VERTEX_LOCATION`, `VERTEX_MAX_OUTPUT_TOKENS` (§3.7 nueva) |
+| `.env.example`, `Viejo/RepoTecnico/entornos_globales.md` | Documentadas `ASSISTANT_PROVIDER`, `VERTEX_MODEL`, `VERTEX_LOCATION`, `VERTEX_MAX_OUTPUT_TOKENS` (§3.7 nueva) |
 
 **Decisiones de implementación**
 - El adaptador **normaliza la entrada de las herramientas**: la especificación V4 del SDK admite el
@@ -3998,7 +3998,7 @@ criterio de aceptación del hito. Se probará con consultas reales en H3/H4.
 | `Hotel-DSH-GCP` | Congelada en `42255fd` (no recibe los commits de la v3) |
 | `main` | Intacta en `42255fd` |
 
-Queda registrado también en `RepoTecnico/entornos_globales.md` §1, que es donde el equipo consulta la
+Queda registrado también en `Viejo/RepoTecnico/entornos_globales.md` §1, que es donde el equipo consulta la
 política de repositorios y ramas.
 
 ### 14.10 Fase 3 · Hito H3 — prompt con citación y saneador de PII (2026-10-08) · COMPLETADO
@@ -4431,7 +4431,7 @@ herramientas»; (2) usar los avatares `avatar_hotel_40x40.webp` / `avatar_hotel_
 | D-83 | Alcance de «toda la plataforma» | **Web pública + suite de recepción** (comparten `PublicShell`); el back-office de administración queda fuera. |
 | D-84 | Página `/asistente` | **Se mantiene** como página completa; el widget es un acceso **adicional**. |
 
-Documentación del incremento: [`RepoTecnico/incremento_v4/`](./incremento_v4) (requerimientos con
+Documentación del incremento: [`Viejo/RepoTecnico/incremento_v4/`](./incremento_v4) (requerimientos con
 RF-61…RF-63 y RNF-47…RNF-52, casos de uso CU-51…CU-54 con Gherkin/EARS y trazabilidad, y plan vertical
 C1–C4). **Sin cambios en el modelo de datos**: `diccionario_datos.md`, `diagrama_er.md` y
 `base_datos.sql` no se tocan (RNF-51), y el contrato `HotelNights` y la frontera MCP (read-only +
@@ -4731,7 +4731,7 @@ al asistente** («¿qué habitaciones sencillas hay disponibles?») devolvió
 
 ## 18. Quema de caducadas: quick wins críticos de la auditoría V6 (2026-10-10) · `@equipoAuditoria`
 
-Tras la auditoría (`RepoTecnico/INFORME_OPTIMIZACION_V6.md`, veredicto **NO APTO**), se implementaron
+Tras la auditoría (`Viejo/RepoTecnico/INFORME_OPTIMIZACION_V6.md`, veredicto **NO APTO**), se implementaron
 los tres hallazgos que cambiaban el veredicto y se desplegaron como release **v51** (`357ff39`).
 
 | Hallazgo | Qué se hizo |
@@ -4760,7 +4760,7 @@ en `HEAD` (cita `CU-38`/`CU-39` de un commit ajeno sin catalogar en el SRS). No 
 ## 19. vNext: análisis de arranque de la Fase 3 (2026-10-10) · `@asistenteProyecto`
 
 **Petición:** «analiza vNext y prepárate para implementar». Análisis (lectura) en
-`RepoTecnico/propuesta_vNext/ANALISIS_ARRANQUE.md`; **no se ha escrito código de vNext**.
+`Viejo/RepoTecnico/propuesta_vNext/ANALISIS_ARRANQUE.md`; **no se ha escrito código de vNext**.
 
 **Estado.** La propuesta (Suite de Mantenimiento + Suite Ama de llaves con firma on-chain selectiva)
 está **completa y auditada**: 45 CU-V, diagramas, documento técnico y plan vertical de **10 ciclos
@@ -5223,7 +5223,7 @@ reserva en rango de fechas».
 (2) subastas para habitaciones premium; (3) WalletConnect; (4) despliegue en el faucet de la red de
 prueba Besu de Codecrypto».
 
-**Entregable:** [`propuesta_cumplimiento_4_puntos.md`](./propuesta_cumplimiento_4_puntos.md) — propuesta
+**Entregable:** [`propuesta_cumplimiento_4_puntos.md`](../../RepoTecnico/propuesta_cumplimiento_4_puntos.md) — propuesta
 con diseño técnico por punto, casos de uso en Gherkin/EARS con trazabilidad (CU-47…CU-51), plan de
 **5 ciclos verticales**, artefactos afectados (incluidos los tres artefactos de datos si el punto 2 se
 indexa off-chain), DoD, riesgos y **9 decisiones pendientes** del responsable agrupadas en 3 bloques.
@@ -5282,7 +5282,7 @@ punto cambia el esquema). Único bloqueo externo: credenciales de escritura y cu
 | **Aceptación TC-ACC-001** | Compra primaria firmada por `0x7099…79C8` (financiada con 1 CC): `buy()` status 1, `ownerOf`→comprador, `soldOnce`=true, evento `Sale(PRIMARY)` con 0,05 CC → **PASS** |
 | **ERC-2981** | `royaltyInfo(suite, 1 CC)` = 0,10 CC y `royaltyInfo(simple, 1 CC)` = 0,05 CC, receptor = treasury (coherente con D-06) |
 
-**Evidencia:** [`evidencias/aceptacion-besu-81234-2026-10-13.json`](./evidencias/aceptacion-besu-81234-2026-10-13.json)
+**Evidencia:** [`evidencias/aceptacion-besu-81234-2026-10-13.json`](../../RepoTecnico/evidencias/aceptacion-besu-81234-2026-10-13.json)
 · **Entorno documentado:** `entornos_globales.md` §2.bis.
 
 ### Incidencia detectada en el nodo (a reportar a Codecrypto)
@@ -5367,7 +5367,7 @@ configurable de **RF-08** con las decisiones **A1** (por tipo, 5 %/10 % iniciale
 | Sin rol | `AccessControlUnauthorizedAccount(0x7099…, ROYALTY_ADMIN_ROLE)` ✅ |
 | Por encima del tope | `InvalidRoyaltyBps(2001)` ✅ |
 
-**Evidencia:** [`evidencias/redeploy-c1-besu-81234-2026-10-13.json`](./evidencias/redeploy-c1-besu-81234-2026-10-13.json).
+**Evidencia:** [`evidencias/redeploy-c1-besu-81234-2026-10-13.json`](../../RepoTecnico/evidencias/redeploy-c1-besu-81234-2026-10-13.json).
 
 **Pendiente declarado:** la **producción GCP (Anvil 31337)** sigue en la versión D-06 con la web/mcp
 `v55`; su swap exige desplegar allí el contrato C1 y recompilar web/mcp. Al no sembrar, ese entorno
@@ -5574,7 +5574,7 @@ worker la reclamó en el siguiente ciclo y la ancló con el relayer:
 | Evento on-chain | `OperationalAction(actionType=CONFIG, payloadHash=0xbf7f…45e5, signer=owner)` |
 | Relayer | nonce `1`; la tx la pagó la hot wallet sin roles y el contrato acreditó al **firmante EIP-712** |
 | `/health` del worker | `anchor.scheduler = "enabled"` · último ciclo `{claimed:0, mined:0, failed:0}` (sin pendientes tras el anclaje) |
-| Evidencia | [`evidencias/f3-deploy-produccion-2026-10-18.json`](./evidencias/f3-deploy-produccion-2026-10-18.json) |
+| Evidencia | [`evidencias/f3-deploy-produccion-2026-10-18.json`](../../RepoTecnico/evidencias/f3-deploy-produccion-2026-10-18.json) |
 
 **Deuda heredada que sigue abierta (paso 4):** el worker continúa `down` por `emailDegraded`
 (SMTP `smtp.invalid`), la quema automática sigue desactivada y aún no hay UI que emita firmas
@@ -5619,7 +5619,7 @@ existía on-chain.
 **Coherencia on-chain ↔ off-chain en habitaciones:** la única registrada on-chain (201, `suite`)
 existe en `rooms` con tipo `SUITE`; ninguna `PUBLISHED` sin registro; toda fila del índice existe en
 el contrato; worker alineado. Auditoría completa en el reporte del job y en
-[`evidencias/c3-catalogo-habitaciones-2026-10-18.json`](./evidencias/c3-catalogo-habitaciones-2026-10-18.json).
+[`evidencias/c3-catalogo-habitaciones-2026-10-18.json`](../../RepoTecnico/evidencias/c3-catalogo-habitaciones-2026-10-18.json).
 
 **Estado:** catálogo vacío **a propósito** hasta que el administrador publique habitaciones y acuñe
 su ventana (D-14/D-17). Deuda heredada fuera de este ciclo: publicar + acuñar, SMTP real, quema,
@@ -5646,7 +5646,7 @@ hot-wallets y la limpieza de los jobs obsoletos.
 | Compra primaria | cuenta 2 `0x3C44…93BC` paga 0,2 CC · tx `0x17fcc9e6…64a0b` · bloque `5716469` · `ownerOf` = cuenta 2 |
 | Check-in | cuenta 0 (`RECEPTION_ROLE`) · tx `0x68185e7d…c64ff` · bloque `5716613` · `isCheckedIn=true` |
 | Estado final | `/api/nfts`: `20120261115` `AVAILABLE` (en subasta) · `20120261116` **`CHECKED_IN`** · catálogo vacío honesto |
-| Evidencia | [`evidencias/paso3-4-demo-operacion-2026-10-19.json`](./evidencias/paso3-4-demo-operacion-2026-10-19.json) |
+| Evidencia | [`evidencias/paso3-4-demo-operacion-2026-10-19.json`](../../RepoTecnico/evidencias/paso3-4-demo-operacion-2026-10-19.json) |
 
 ### Defecto real cazado por la ventana
 
@@ -5755,7 +5755,7 @@ concedido a la cuenta 0 en `HotelOperations` (+ `backupForRole`), wallet del rol
 
 Hallazgos reales corregidos en la ventana: nonce `bytes32` mal convertido (la firma nunca habría
 funcionado), carrera `SIGNED→MINED` al aplicar, fuga del payload RSC sin sesión y duplicado de firma
-(409 en vez de 500). Evidencia en [`evidencias/f4-mantenimiento-firma-2026-10-19.json`](./evidencias/f4-mantenimiento-firma-2026-10-19.json).
+(409 en vez de 500). Evidencia en [`evidencias/f4-mantenimiento-firma-2026-10-19.json`](../../RepoTecnico/evidencias/f4-mantenimiento-firma-2026-10-19.json).
 
 ---
 
@@ -5806,7 +5806,7 @@ probado ON y restaurado a off (D-C23).
 | Reporte de avería | ticket `OPEN` con `reported_by_role`; habitación marcada `MAINTENANCE` |
 | Acceso anónimo | sirve el acceso del back-office, sin datos del tablero en el payload |
 
-Evidencia: [`evidencias/f6-ama-de-llaves-2026-10-19.json`](./evidencias/f6-ama-de-llaves-2026-10-19.json).
+Evidencia: [`evidencias/f6-ama-de-llaves-2026-10-19.json`](../../RepoTecnico/evidencias/f6-ama-de-llaves-2026-10-19.json).
 
 ---
 
@@ -5833,7 +5833,7 @@ Evidencia: [`evidencias/f6-ama-de-llaves-2026-10-19.json`](./evidencias/f6-ama-d
 | Rendimiento (RNF-M-05) | tablero p95 **426,7 ms** (<500); listado p95 **334,4 ms** (<800) |
 | Despliegue | web `v74` → `hotel-mcp-web-00080-7d4`; MCP `v74` → `hotel-mcp-mcp-00022-g94`; salud READY/ok |
 
-Evidencia: [`evidencias/f7-f10-cierre-fase3-2026-10-19.json`](./evidencias/f7-f10-cierre-fase3-2026-10-19.json).
+Evidencia: [`evidencias/f7-f10-cierre-fase3-2026-10-19.json`](../../RepoTecnico/evidencias/f7-f10-cierre-fase3-2026-10-19.json).
 
 
 ---
@@ -5853,7 +5853,7 @@ el jefe valida en 24 h y reporte de averías.
 | Producción | `web:v77` (`00085-742`) y `worker:v77` (`00026-5m2`); E2E: login, cierre `PENDING_VERIFICATION`, incidencia resuelta, reporte 201 y bloqueo 423 |
 | Hallazgo | Corregido el vocabulario de `reported_by_role` al reportar desde recepción (`RECEPTION`, no `RECEPTION_ROLE`) |
 
-Evidencia: [`evidencias/f5-terminal-pin-2026-10-19.json`](./evidencias/f5-terminal-pin-2026-10-19.json).
+Evidencia: [`evidencias/f5-terminal-pin-2026-10-19.json`](../../RepoTecnico/evidencias/f5-terminal-pin-2026-10-19.json).
 
 
 ---
@@ -5869,7 +5869,7 @@ Evidencia: [`evidencias/f5-terminal-pin-2026-10-19.json`](./evidencias/f5-termin
 | Producción | `web:v78` (`00086-m62`) y `worker:v78` (`00027-qfn`); E2E: 4 alertas recordadas, tarea vencida escalada, validación `VALIDATED`, umbral CLOSED↔OPENED |
 | Pruebas | Dominios 8, planificadores 6, guardián F8 4; i18n paridad; typecheck limpio |
 
-Evidencia: [`evidencias/f8-suministros-sla-2026-10-19.json`](./evidencias/f8-suministros-sla-2026-10-19.json).
+Evidencia: [`evidencias/f8-suministros-sla-2026-10-19.json`](../../RepoTecnico/evidencias/f8-suministros-sla-2026-10-19.json).
 
 
 ---
@@ -5894,7 +5894,7 @@ Evidencia: [`evidencias/f8-suministros-sla-2026-10-19.json`](./evidencias/f8-sum
 - **A5** sigue documentado como **E2E manual con wallet inyectada** en escritorio/móvil (los flujos con datos se validaron contra producción y los specs de puerta están automatizados).
 - Estado del resto de criterios: A3, A4, A6–A14 cerrados con evidencia (`aceptacion_fase3.md`).
 
-Evidencia: [`evidencias/f9-admin-gobernanza-2026-10-19.json`](./evidencias/f9-admin-gobernanza-2026-10-19.json).
+Evidencia: [`evidencias/f9-admin-gobernanza-2026-10-19.json`](../../RepoTecnico/evidencias/f9-admin-gobernanza-2026-10-19.json).
 
 
 ---
@@ -5969,7 +5969,7 @@ Fronteras dobladas (y por qué es hermético): Redis (servidor RESP del repo), A
   cuando el entorno de pruebas tenga PostgreSQL servible; hoy están cubiertos por pruebas estáticas y
   evidencia de producción.
 
-Evidencia: [`evidencias/fase4-e2e-a5-wallet-2026-10-20.json`](./evidencias/fase4-e2e-a5-wallet-2026-10-20.json).
+Evidencia: [`evidencias/fase4-e2e-a5-wallet-2026-10-20.json`](../../RepoTecnico/evidencias/fase4-e2e-a5-wallet-2026-10-20.json).
 
 
 ---
@@ -6027,7 +6027,7 @@ requiere acceso al proyecto GCP. Se deja lista la guía de ejecución
 ([`F9-a9-drill-restauracion-iam.md`](./F9-a9-drill-restauracion-iam.md)): permisos exactos, comandos de
 restore/clon PITR, verificación de contenido y outbox, limpieza y plantilla de evidencia.
 
-Evidencia: [`evidencias/fase4-a12-sincronizacion-documental-2026-10-20.json`](./evidencias/fase4-a12-sincronizacion-documental-2026-10-20.json).
+Evidencia: [`evidencias/fase4-a12-sincronizacion-documental-2026-10-20.json`](../../RepoTecnico/evidencias/fase4-a12-sincronizacion-documental-2026-10-20.json).
 
 
 ---
@@ -6065,8 +6065,8 @@ producen dos artefactos nuevos, sin tocar código, contratos ni BD:
 
 | Documento | Contenido | Alcance |
 |---|---|---|
-| [`casos_uso_web.md`](./casos_uso_web.md) | **24 CU-W** detallados (Gherkin/EARS, trazabilidad, oráculos) + consolidación de **17 CU del MVP**, **21 CU del SRS** y **45 CU-V** con su estado de implementación + matriz RF/RNF→CU + criterios de aceptación web | Web **implementada** (F1–F10) |
-| [`casos_uso_apk.md`](./casos_uso_apk.md) | **24 CU-A** detallados para una **APK Android del huésped** definida desde cero + decisiones de producto asumidas + paridad web/APK + criterios técnicos de aceptación | App **nueva** (v1 propuesta; no existe aún en el repo) |
+| [`casos_uso_web.md`](../../RepoTecnico/casos_uso_web.md) | **24 CU-W** detallados (Gherkin/EARS, trazabilidad, oráculos) + consolidación de **17 CU del MVP**, **21 CU del SRS** y **45 CU-V** con su estado de implementación + matriz RF/RNF→CU + criterios de aceptación web | Web **implementada** (F1–F10) |
+| [`casos_uso_apk.md`](../../RepoTecnico/casos_uso_apk.md) | **24 CU-A** detallados para una **APK Android del huésped** definida desde cero + decisiones de producto asumidas + paridad web/APK + criterios técnicos de aceptación | App **nueva** (v1 propuesta; no existe aún en el repo) |
 
 **Cobertura:** 109 objetivos de actor en la web (24 CU-W + 83 heredados/PR) y 24 en la APK; ningún
 requisito del alcance queda huérfano (§6 de cada documento, con la deuda de RF-30…RF-55 y las
@@ -6100,29 +6100,29 @@ Generados los diagramas Mermaid de Fase 2 para los dos catálogos de casos de us
 
 | Fichero | Contenido |
 |---|---|
-| [`casos_uso/diagrama_casos_uso_web.md`](./casos_uso/diagrama_casos_uso_web.md) | 3 diagramas de casos de uso web: público/huésped, recepción+back-office+operación y suites de personal (referencia CU-V); tabla de «include»/«extend». |
-| [`casos_uso/diagrama_casos_uso_apk.md`](./casos_uso/diagrama_casos_uso_apk.md) | 2 diagramas de la APK: viaje del huésped y protección/privacidad/plataforma; convenciones ⛓/📴/🔒. |
-| [`casos_uso/diagramas_secuencia_web.md`](./casos_uso/diagramas_secuencia_web.md) | Secuencias de CU-W-05 (compra primaria), CU-W-10 (check-in JWS), CU-W-20 (publicación firmada + acuñado) y CU-W-23 (flag CONFIG). |
-| [`casos_uso/diagramas_secuencia_apk.md`](./casos_uso/diagramas_secuencia_apk.md) | Secuencias de CU-A-07 (compra), CU-A-10 (resguardo QR offline), CU-A-16 (push/deep link) y CU-A-18 (biometría + Play Integrity). |
+| [`casos_uso/diagrama_casos_uso_web.md`](../../RepoTecnico/casos_uso/diagrama_casos_uso_web.md) | 3 diagramas de casos de uso web: público/huésped, recepción+back-office+operación y suites de personal (referencia CU-V); tabla de «include»/«extend». |
+| [`casos_uso/diagrama_casos_uso_apk.md`](../../RepoTecnico/casos_uso/diagrama_casos_uso_apk.md) | 2 diagramas de la APK: viaje del huésped y protección/privacidad/plataforma; convenciones ⛓/📴/🔒. |
+| [`casos_uso/diagramas_secuencia_web.md`](../../RepoTecnico/casos_uso/diagramas_secuencia_web.md) | Secuencias de CU-W-05 (compra primaria), CU-W-10 (check-in JWS), CU-W-20 (publicación firmada + acuñado) y CU-W-23 (flag CONFIG). |
+| [`casos_uso/diagramas_secuencia_apk.md`](../../RepoTecnico/casos_uso/diagramas_secuencia_apk.md) | Secuencias de CU-A-07 (compra), CU-A-10 (resguardo QR offline), CU-A-16 (push/deep link) y CU-A-18 (biometría + Play Integrity). |
 
 **Coherencia:** mismos actores, IDs y estados canónicos que `casos_uso_web.md` / `casos_uso_apk.md`; los
 flujos enlazan a las rutas/API/pruebas citadas en los CU. La auditoría de los documentos y diagramas se
 ejecuta con `@audita` (3 fases, 7 lentes) y su informe queda en
-[`INFORME_AUDITORIA_CASOS_USO_V1.md`](./INFORME_AUDITORIA_CASOS_USO_V1.md).
+[`INFORME_AUDITORIA_CASOS_USO_V1.md`](../../RepoTecnico/INFORME_AUDITORIA_CASOS_USO_V1.md).
 
 
 ---
 
 ## 56. Cierre de hallazgos de la auditoría de casos de uso (2026-10-20)
 
-Continuación del informe [`INFORME_AUDITORIA_CASOS_USO_V1.md`](./INFORME_AUDITORIA_CASOS_USO_V1.md):
+Continuación del informe [`INFORME_AUDITORIA_CASOS_USO_V1.md`](../../RepoTecnico/INFORME_AUDITORIA_CASOS_USO_V1.md):
 
 | Hallazgo | Estado | Evidencia / artefacto |
 |---|---|---|
 | H-15 · CSRF/rate-limit | **Verificado con residual** | cookies `HttpOnly` + `SameSite=Lax` (`apps/web/src/lib/guard.ts:231-243`); el rate limit perimetral solo cubre `/api/admin` y `/api/reception` (`apps/web/src/middleware.ts:59`) → residual en escrituras de huésped, documentado en `casos_uso_web.md` §7.1 |
 | H-16 · vocabulario de estados | **Cerrado** | `casos_uso_apk.md` §1 con los estados canónicos por tabla y remisión al guardián documental |
-| H-02 · legal Play/NFT/consumo | **Borrador listo, pendiente de dictamen** | [`legal/play-billing-apk-v1.md`](./legal/play-billing-apk-v1.md): políticas de Play, consumo UE/ES, MiCA/fiscalidad, decisiones L-1…L-5 y checklist para la asesoría |
-| H-03 · DPIA wallet/PII | **Borrador listo, pendiente del DPO** | [`legal/DPIA-apk-huesped-v1.md`](./legal/DPIA-apk-huesped-v1.md): flujos, bases legales, retención, 10 riesgos con mitigación y residual **MEDIO** |
+| H-02 · legal Play/NFT/consumo | **Borrador listo, pendiente de dictamen** | [`legal/play-billing-apk-v1.md`](../../RepoTecnico/legal/play-billing-apk-v1.md): políticas de Play, consumo UE/ES, MiCA/fiscalidad, decisiones L-1…L-5 y checklist para la asesoría |
+| H-03 · DPIA wallet/PII | **Borrador listo, pendiente del DPO** | [`legal/DPIA-apk-huesped-v1.md`](../../RepoTecnico/legal/DPIA-apk-huesped-v1.md): flujos, bases legales, retención, 10 riesgos con mitigación y residual **MEDIO** |
 | H-01 · numeración RF | **Mitigado, deuda abierta** | Anexo A de correspondence en `casos_uso_web.md` §9; pendiente renumerar el PRD |
 
 **Recomendación de producto para H-02:** pago en **checkout web** en la v1 de la APK (la app descubre,
@@ -6155,8 +6155,8 @@ Ejecutado el proceso `@manuales` adaptado a los manuales existentes del proyecto
 
 | Pieza | Resultado |
 |---|---|
-| Técnicos | 5 manuales nuevos en [`Manuales/07-suites-vnext/`](./Manuales/07-suites-vnext/README.md): mantenimiento+terminal, ama de llaves+suministros, daños/reclamaciones, gobernanza/firmas y recepción vNext+publicación |
-| Literales | 7 manuales nuevos en [`docs/Manuales/07-suites-vnext/`](../docs/Manuales/07-suites-vnext/README.md) con «Empezar en 5 minutos», mermaid, infografía y «si algo falla» |
+| Técnicos | 5 manuales nuevos en [`Manuales/07-suites-vnext/`](../../RepoTecnico/Manuales/07-suites-vnext/README.md): mantenimiento+terminal, ama de llaves+suministros, daños/reclamaciones, gobernanza/firmas y recepción vNext+publicación |
+| Literales | 7 manuales nuevos en [`docs/Manuales/07-suites-vnext/`](../../docs/Manuales/07-suites-vnext/README.md) con «Empezar en 5 minutos», mermaid, infografía y «si algo falla» |
 | Imágenes | 5 infografías SVG propias + 2 portadas para CU-38/CU-39 |
 | PDF/HTML | **44 manuales · 484 secciones** regenerados con Chromium (`docs/pdf/` y `apps/web/public/manual/`) |
 | Ayuda web | Nueva sección **«Manuales de las suites (personal)»** en `/ayuda` (ES/EN/RU), dentro de las 3 + 7 + 34 entradas |
@@ -6166,7 +6166,7 @@ Ejecutado el proceso `@manuales` adaptado a los manuales existentes del proyecto
 en verde · `next build` verde.
 
 Aceptación de fase: [`aceptacion_fase5.md`](./aceptacion_fase5.md). Evidencia:
-[`evidencias/fase5-manuales-2026-10-20.json`](./evidencias/fase5-manuales-2026-10-20.json).
+[`evidencias/fase5-manuales-2026-10-20.json`](../../RepoTecnico/evidencias/fase5-manuales-2026-10-20.json).
 
 **Pendiente para dar por terminado el proyecto:** confirmación del responsable de que los manuales
 reflejan la operación real (y validación del contenido del manual del huésped, pendiente del cliente).
@@ -6207,7 +6207,7 @@ fecha 2026-10-20.
 1. **A9** — drill de restauración a instancia aislada: permiso IAM `cloudsql.backups.restore`; guía en
    [`F9-a9-drill-restauracion-iam.md`](./F9-a9-drill-restauracion-iam.md).
 2. **H-02/H-03 de la auditoría** — dictamen legal de Play/MiCA y aprobación de la DPIA; borradores en
-   [`legal/`](./legal/).
+   [`legal/`](../../RepoTecnico/legal).
 3. **Contenido del manual del huésped** (dirección y datos del hotel, RF-56), dependiente del cliente.
 4. **Manuales de la APK** cuando exista build de la aplicación.
 
@@ -6258,8 +6258,8 @@ Para facilitar el cierre de **H-03** (privacidad) se añadió al bloque legal:
 
 | Documento | Contenido |
 |---|---|
-| [`legal/DPIA-apk-huesped-v1.md`](./legal/DPIA-apk-huesped-v1.md) | DPIA pre-rellenada: flujos, bases legales, retención, 10 riesgos con mitigación y residual MEDIO |
-| [`legal/registro-actividades-tratamiento.md`](./legal/registro-actividades-tratamiento.md) | **Registro de actividades (art. 30 RGPD)**: 10 tratamientos (reserva, wallet, resguardo, avisos, reseñas, daños, derechos, seguridad, telemetría, fiscalidad) con finalidad, base legal, datos, destinatarios, transferencias, plazos y medidas |
+| [`legal/DPIA-apk-huesped-v1.md`](../../RepoTecnico/legal/DPIA-apk-huesped-v1.md) | DPIA pre-rellenada: flujos, bases legales, retención, 10 riesgos con mitigación y residual MEDIO |
+| [`legal/registro-actividades-tratamiento.md`](../../RepoTecnico/legal/registro-actividades-tratamiento.md) | **Registro de actividades (art. 30 RGPD)**: 10 tratamientos (reserva, wallet, resguardo, avisos, reseñas, daños, derechos, seguridad, telemetría, fiscalidad) con finalidad, base legal, datos, destinatarios, transferencias, plazos y medidas |
 
 **Verificación adicional:** las páginas de Ayuda (índice + manuales generales + 7 manuales de suites) pasan
 axe sin violaciones critical/serious en escritorio y móvil (se añadieron las 7 rutas nuevas al escaneo de
@@ -6283,8 +6283,8 @@ Se prepara la **siguiente versión** (app móvil) sin construir código todavía
 
 | Artefacto | Contenido |
 |---|---|
-| [`docs/adr/ADR-31-app-android-huesped.md`](../docs/adr/ADR-31-app-android-huesped.md) | Decisión: Android nativo (Kotlin/Compose), no custodial con WalletConnect v2 + deep link, v1 solo huésped, **pago en checkout web** hasta dictamen legal, biometría obligatoria + Integrity opcional, offline del resguardo |
-| [`plan_desarrollo_apk.md`](./plan_desarrollo_apk.md) | Plan vertical **A1–A6** con tareas, gates, dependencias, estimación (≈46–58 días-persona) y criterios de aceptación |
+| [`docs/adr/ADR-31-app-android-huesped.md`](../../docs/adr/ADR-31-app-android-huesped.md) | Decisión: Android nativo (Kotlin/Compose), no custodial con WalletConnect v2 + deep link, v1 solo huésped, **pago en checkout web** hasta dictamen legal, biometría obligatoria + Integrity opcional, offline del resguardo |
+| [`plan_desarrollo_apk.md`](../../RepoTecnico/plan_desarrollo_apk.md) | Plan vertical **A1–A6** con tareas, gates, dependencias, estimación (≈46–58 días-persona) y criterios de aceptación |
 
 **Dependencias declaradas:** toolchain Android + CI, WalletConnect projectId, FCM y Play Console
 (pendientes); H-02 (legal) y H-03 (DPIA/RAT) son **gate de publicación**, no de desarrollo.
@@ -6308,7 +6308,7 @@ dominio (consume las APIs existentes y firma en la wallet).
 
 Solo se desplegó **web**; worker (v78) y MCP (v74) no cambiaron. Documentado en
 [`despliegue_gcp.md`](./despliegue_gcp.md) §95 y evidencia
-[`evidencias/release-v82-2026-10-20.json`](./evidencias/release-v82-2026-10-20.json).
+[`evidencias/release-v82-2026-10-20.json`](../../RepoTecnico/evidencias/release-v82-2026-10-20.json).
 
 
 ---
@@ -6370,7 +6370,7 @@ web (`web:v83`, guías navegables) y repositorio (`docs/manual-huesped.md`). Doc
 | Siguiente quema | **2026-10-22 12:00** Europe/Madrid (el cerrojo diario del 21 quedó consumido por el ciclo de verificación) |
 
 El incidente y el arreglo quedan documentados en [`despliegue_gcp.md`](./despliegue_gcp.md) §98 y en
-[`evidencias/release-v85-quema-2026-10-21.json`](./evidencias/release-v85-quema-2026-10-21.json). El
+[`evidencias/release-v85-quema-2026-10-21.json`](../../RepoTecnico/evidencias/release-v85-quema-2026-10-21.json). El
 `/health` del worker sigue devolviendo **503** por `emailDegraded` (SMTP de relleno), estado
 preexistente y ajeno a esta release.
 
@@ -6426,7 +6426,7 @@ de foto.
 > `/`, `/catalogo`, foto de habitación y `/api/public/rooms` → **200**; catálogo con **48** visibles
 > (101/102 siguen bloqueadas por mantenimiento).
 
-Evidencia: [`evidencias/release-v84-habitaciones-2026-10-21.json`](./evidencias/release-v84-habitaciones-2026-10-21.json)
+Evidencia: [`evidencias/release-v84-habitaciones-2026-10-21.json`](../../RepoTecnico/evidencias/release-v84-habitaciones-2026-10-21.json)
 y [`despliegue_gcp.md`](./despliegue_gcp.md) §99.
 
 ---
@@ -6469,7 +6469,7 @@ catálogo; el resto de producción sigue igual (**48 visibles**, 101/102 por man
 backfill opcional de las 50 ya publicadas (hoy solo la 201 y las de prueba están registradas on-chain),
 y la ventana completa de 90 noches sigue siendo manual (Acuñar ventana / Barrido global).
 
-Evidencia: [`evidencias/release-v86-publicacion-minteo-2026-10-21.json`](./evidencias/release-v86-publicacion-minteo-2026-10-21.json)
+Evidencia: [`evidencias/release-v86-publicacion-minteo-2026-10-21.json`](../../RepoTecnico/evidencias/release-v86-publicacion-minteo-2026-10-21.json)
 y [`despliegue_gcp.md`](./despliegue_gcp.md) §100.
 
 
@@ -6508,7 +6508,7 @@ vacío. Catálogo público: `{"rooms": []}`.
 | Config | web: contrato/bloque/subasta nuevos + `MINT_ON_PUBLISH_ENABLED=true`; worker: `CONTRACT_ADDRESS`/`DEPLOYMENT_BLOCK` nuevos |
 | Verificación | `/health/ready`, `/`, `/catalogo`, `/api/public/rooms` → 200; `{"rooms":[]}`; worker `ok`, `lag 0` |
 
-Evidencia: [`evidencias/reset-publicaciones-contrato-nuevo-2026-10-22.json`](./evidencias/reset-publicaciones-contrato-nuevo-2026-10-22.json)
+Evidencia: [`evidencias/reset-publicaciones-contrato-nuevo-2026-10-22.json`](../../RepoTecnico/evidencias/reset-publicaciones-contrato-nuevo-2026-10-22.json)
 y [`despliegue_gcp.md`](./despliegue_gcp.md) §101.
 
 
@@ -6547,7 +6547,7 @@ republicaron sobre el contrato nuevo. Además, el primer minteo manual del 24-oc
 metadata de prueba; al ser inmutable se retiró su fila del índice (no se ofrece) y el 24-oct queda con
 5 noches. El operador de QA usado se desactivó y se invalidó su hash.
 
-Evidencia: [`evidencias/verificacion-publicacion-imagen-tipo-oct25-2026-10-22.json`](./evidencias/verificacion-publicacion-imagen-tipo-oct25-2026-10-22.json)
+Evidencia: [`evidencias/verificacion-publicacion-imagen-tipo-oct25-2026-10-22.json`](../../RepoTecnico/evidencias/verificacion-publicacion-imagen-tipo-oct25-2026-10-22.json)
 y [`despliegue_gcp.md`](./despliegue_gcp.md) §102.
 
 
@@ -6589,7 +6589,7 @@ publicadas con ventana **abierta** desde ahora: el calendario marcaba publicados
 arreglo; son futuros y no se pueden quemar. Se retiraron del índice (no se ofertan) y no afectan a la
 verificación. El operador de QA se desactivó y se invalidó su hash.
 
-Evidencia: [`evidencias/verificacion-publicacion-masiva-fecha-2026-10-22.json`](./evidencias/verificacion-publicacion-masiva-fecha-2026-10-22.json)
+Evidencia: [`evidencias/verificacion-publicacion-masiva-fecha-2026-10-22.json`](../../RepoTecnico/evidencias/verificacion-publicacion-masiva-fecha-2026-10-22.json)
 y [`despliegue_gcp.md`](./despliegue_gcp.md) §103.
 
 
@@ -6629,7 +6629,7 @@ con sus **50 fotos**. Checkpoints del worker reiniciados al contrato nuevo.
 worker siguió viva con el contrato anterior y aparecieron publicaciones nuevas (215/216/219/220). Se
 eliminó esa revisión, se repitió la limpieza a las 15:29 y el estado final quedó limpio.
 
-Evidencia: [`evidencias/reset-publicaciones-contrato-nuevo-v2-2026-10-22.json`](./evidencias/reset-publicaciones-contrato-nuevo-v2-2026-10-22.json)
+Evidencia: [`evidencias/reset-publicaciones-contrato-nuevo-v2-2026-10-22.json`](../../RepoTecnico/evidencias/reset-publicaciones-contrato-nuevo-v2-2026-10-22.json)
 y [`despliegue_gcp.md`](./despliegue_gcp.md) §104.
 
 ---
@@ -6638,7 +6638,7 @@ y [`despliegue_gcp.md`](./despliegue_gcp.md) §104.
 
 **Petición.** El responsable entrega el `projectId` de WalletConnect Cloud:
 `de053d144ca84cbf4eab76fad97f200a`. Es un **identificador público** (viaja en el bundle del cliente),
-no un secreto; así está declarado en [`ADR-29`](../docs/adr/ADR-29-walletconnect-v2-activacion-por-projectid.md).
+no un secreto; así está declarado en [`ADR-29`](../../docs/adr/ADR-29-walletconnect-v2-activacion-por-projectid.md).
 
 **Estado real.** No faltaba en producción: `web:v64` (C0, 2026-10-17) lo activó y todas las releases
 posteriores —incluida **`web:v89`**— lo llevan inyectado en el BUILD. Verificado hoy sobre el bundle de
@@ -6653,8 +6653,8 @@ el `projectId` y `walletConnect`.
 - `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` añadido al `.env` local (no versionado) para desarrollo.
 - Documentado para la **APK (A1.3)**: se inyecta en su configuración de build; puede requerir registrar
   el dominio/enlaces de la app en WalletConnect Cloud.
-- Actualizados [`docs/BACKLOG-SPRINTS.md`](../docs/BACKLOG-SPRINTS.md) (B-4 fuera de pendientes),
-  [`plan_desarrollo_apk.md`](./plan_desarrollo_apk.md) (dependencia resuelta) y
+- Actualizados [`docs/BACKLOG-SPRINTS.md`](../../docs/BACKLOG-SPRINTS.md) (B-4 fuera de pendientes),
+  [`plan_desarrollo_apk.md`](../../RepoTecnico/plan_desarrollo_apk.md) (dependencia resuelta) y
   [`entornos_globales.md`](./entornos_globales.md).
 
 **Pendiente que sigue abierto:** la prueba manual en dispositivo del QR WalletConnect sobre Besu
@@ -6665,8 +6665,8 @@ el `projectId` y `walletConnect`.
 ## 75. DEUDA SALDADA — un solo indexador de eventos (ADR-34 · D-87) (2026-10-22)
 
 **Petición.** Unificar los dos indexadores de la misma noche (índice del listener y agregados del
-procesador), deuda declarada en [ADR-25](../docs/adr/ADR-25-dashboard-fuente-unica.md) y
-[`SRS §7.7`](../docs/SRS.md).
+procesador), deuda declarada en [ADR-25](../../docs/adr/ADR-25-dashboard-fuente-unica.md) y
+[`SRS §7.7`](../../docs/SRS.md).
 
 **Problema.** El listener escaneaba la cadena para escribir `nfts` y el `AggregateProcessor` volvía a
 escanearla (`getDomainLogs`) para los agregados/histórico, cada uno con su cursor y su ritmo. Los dos
@@ -6710,8 +6710,8 @@ pero `/health` parpadeaba a `down` con `aggregateLag = -1` (el checkpoint del in
 delante de otra lectura de cabeza del RPC balanceado). `v91` añade la tolerancia descrita y deja el
 endpoint estable; el 503 espurio al monitor desaparece.
 
-Artefactos: [ADR-34](../docs/adr/ADR-34-un-solo-indexador-de-eventos.md) · [`BACKLOG §3.6`](../docs/BACKLOG-SPRINTS.md)
-· [`SRS §7.7`](../docs/SRS.md) · manual [`02-base-de-datos`](./Manuales/02-instalacion/02-base-de-datos.md).
+Artefactos: [ADR-34](../../docs/adr/ADR-34-un-solo-indexador-de-eventos.md) · [`BACKLOG §3.6`](../../docs/BACKLOG-SPRINTS.md)
+· [`SRS §7.7`](../../docs/SRS.md) · manual [`02-base-de-datos`](../../RepoTecnico/Manuales/02-instalacion/02-base-de-datos.md).
 
 ---
 

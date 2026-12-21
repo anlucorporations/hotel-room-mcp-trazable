@@ -3,8 +3,8 @@
 > **Fase**: 3 (Terminación, hito M9) · **Fecha**: 2026-09-23
 > **Fuente primaria**: `docs/BRIEF-CLIENTE-INICIAL.md`
 > **Especificaciones vigentes**: [`docs/PRD.md`](../docs/PRD.md) v2.0.0 · [`docs/SRS.md`](../docs/SRS.md) v2.0.0 · decisiones normativas en [`docs/adr/`](../docs/adr/README.md)
-> **Estado del proyecto**: [`RepoTecnico/estado_proyecto.md`](estado_proyecto.md) · **Cobertura**: [`RepoTecnico/cobertura.md`](cobertura.md)
-> **Auditoría de origen**: [`RepoTecnico/INFORME_OPTIMIZACION_V5.md`](INFORME_OPTIMIZACION_V5.md) (22 hallazgos, veredicto NO CUMPLE)
+> **Estado del proyecto**: [`Viejo/RepoTecnico/estado_proyecto.md`](../Viejo/RepoTecnico/estado_proyecto.md) · **Cobertura**: [`RepoTecnico/cobertura.md`](cobertura.md)
+> **Auditoría de origen**: [`Viejo/RepoTecnico/INFORME_OPTIMIZACION_V5.md`](../Viejo/RepoTecnico/INFORME_OPTIMIZACION_V5.md) (22 hallazgos, veredicto NO CUMPLE)
 
 ## Cómo leer este documento
 

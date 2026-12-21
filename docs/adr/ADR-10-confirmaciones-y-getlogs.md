@@ -26,4 +26,4 @@ confirmaciones, chunks de 2.000) y se cambian por variables de entorno, sin toca
 
 ## Dónde se ve
 
-`.env.example`, `apps/worker/src/config.ts`, `apps/worker/src/listener-runtime.ts`, `apps/monitor/src/chain-monitor.ts`, `RepoTecnico/entornos_globales.md` §2.
+`.env.example`, `apps/worker/src/config.ts`, `apps/worker/src/listener-runtime.ts`, `apps/monitor/src/chain-monitor.ts`, `Viejo/RepoTecnico/entornos_globales.md` §2.

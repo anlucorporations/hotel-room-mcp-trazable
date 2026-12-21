@@ -1,7 +1,7 @@
 # Aceptación global de la Fase 3 — estado de los criterios A1–A14
 
 **Fecha:** 2026-10-19 · **Actualizado:** 2026-10-20 (A5 automatizado en la Fase 4) · **Alcance:** criterios alcanzables sin los ciclos F5/F8/F9.
-**Evidencia detallada:** [`evidencias/aceptacion-fase3-gates-a-2026-10-19.json`](./evidencias/aceptacion-fase3-gates-a-2026-10-19.json) y [`evidencias/fase4-e2e-a5-wallet-2026-10-20.json`](./evidencias/fase4-e2e-a5-wallet-2026-10-20.json).
+**Evidencia detallada:** [`evidencias/aceptacion-fase3-gates-a-2026-10-19.json`](../../RepoTecnico/evidencias/aceptacion-fase3-gates-a-2026-10-19.json) y [`evidencias/fase4-e2e-a5-wallet-2026-10-20.json`](../../RepoTecnico/evidencias/fase4-e2e-a5-wallet-2026-10-20.json).
 
 | # | Criterio | Estado | Evidencia |
 |---|---|---|---|

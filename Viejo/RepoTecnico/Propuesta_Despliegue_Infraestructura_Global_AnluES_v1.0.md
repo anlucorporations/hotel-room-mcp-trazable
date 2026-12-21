@@ -1,5 +1,10 @@
 # Propuesta de despliegue en la infraestructura global Anlu ES
 
+> **SUSTITUIDA (2026-12-18):** el camino v1 (GitLab → pipeline central → Cloud Run/Artifact
+> Registry + PlatformGrant) fue retirado. La propuesta vigente es
+> [`Propuesta_Despliegue_AnluES_v2.0.md`](../../RepoTecnico/Propuesta_Despliegue_AnluES_v2.0.md), basada en el
+> procedimiento local de `/srv/dev/anlu/`.
+
 ## Hotel Marina del Sol (`hotel-room-mcp-trazable`) sobre GCP `plataforma-anlu-es`
 
 | | |

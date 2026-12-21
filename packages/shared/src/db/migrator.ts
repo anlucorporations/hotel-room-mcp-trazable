@@ -985,7 +985,7 @@ CREATE INDEX IF NOT EXISTS idx_hotel_offers_image ON hotel_offers(image_id);
 -- vNext · Fase 3 · F1 — Suite de Mantenimiento + Ama de llaves (CU-V-40, RNF-M-19)
 -- ----------------------------------------------------------------------------
 -- Portado LITERALMENTE del artefacto aprobado y auditado
--- RepoTecnico/propuesta_vNext/base_datos.sql (auditoría V1: 39 hallazgos resueltos).
+-- Viejo/RepoTecnico/propuesta_vNext/base_datos.sql (auditoría V1: 39 hallazgos resueltos).
 -- 12 tablas nuevas, 19 columnas y 3 CHECK sobre 4 tablas existentes (la 5.ª tabla
 -- extendida, admin_users, es extensión lógica de roles: sin DDL), semilla de 10 áreas
 -- comunes (4 críticas) y el trigger append-only de la auditoría. Orden de dependencias

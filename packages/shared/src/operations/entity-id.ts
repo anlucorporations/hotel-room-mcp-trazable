@@ -4,7 +4,7 @@ import type { OperationalActionType } from "./types";
 
 /**
  * Derivación canónica de `entityId` y del hash del tipo de acción (DT-AUD-03,
- * `RepoTecnico/propuesta_vNext/documento_tecnico.md` §4.2.1).
+ * `Viejo/RepoTecnico/propuesta_vNext/documento_tecnico.md` §4.2.1).
  *
  * Qué bytes se hashean, exactamente:
  *

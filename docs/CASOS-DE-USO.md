@@ -7,14 +7,18 @@
 > errores/eventos canónicos, máquina de estados, política de burn, CU de administración
 > y onboarding. El **faucet** se reclasifica como utilidad del entorno de pruebas (§8).
 >
-> **Ajuste de vigencia (2026-11-17, release v4-txblv-8).** La cadena canónica es el **Anvil global
-> de `vm-blockchain` (Tailscale `100.85.239.67:8545`, chainId 31337)**; la red Besu (chainId 81234)
-> quedó **retirada** en v4-txblv-6 y solo se conserva como referencia histórica. El ETH de prueba lo
-> dispensa el **faucet on-chain del Anvil** (`0x25C1bdB4…b476`, §8); el faucet HTTP de Codecrypto
-> (`faucet.codecrypto.academy`) fue eliminado. El asistente IA (CU-08) opera con el proveedor
-> vigente **opencode** (gateway OpenCode de la plataforma). Este documento no menciona la base de
-> datos; la capa de persistencia vigente es **PostgreSQL 18 en Docker** en `vm-databases`
-> (10.140.0.2:5433), no Cloud SQL.
+> **Ajuste de vigencia (2026-12-20, release local post-redespliegue).** La cadena canónica es el **Anvil
+> local en `127.0.0.1:8545` (chainId 31337)**, desplegado desde cero con contratos vírgenes y BD limpia.
+> Los contratos desplegados son:
+> - `HotelNights`: `0x5fbdb2315678afecb367f032d93f642f64180aa3` (bloque 44)
+> - `HotelOperations`: `0xa513e6e4b8f2a923d98304ec87f64353c4d5c853` (bloque 115)
+> - `NightAuction`: `0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6` (bloque 116)
+> Registro de despliegue: `packages/shared/deployments/31337.json`.
+> La red Besu (chainId 81234) quedó retirada; no hay faucet HTTP ni faucet on-chain desplegado en este
+> entorno local — las wallets de prueba se financian con `anvil_setBalance` o `cast send` desde la
+> cuenta #0 del despliegue. El asistente IA (CU-08) opera con el proveedor configurado en `.env`
+> (`ASSISTANT_PROVIDER=freellmapi`). Este documento no menciona la base de datos remota; la capa de
+> persistencia vigente es **PostgreSQL local en `127.0.0.1:5432`** (base `hotel_nft_dev`).
 >
 > **Actualización de vigencia (2026-11-18, release v4-txblv-9).** Se ejecutó la **batería de pruebas
 > de cartera** ([`../RepoPrueba/`](../RepoPrueba/), corrida del 2026-11-18): **1009/1009
@@ -1010,70 +1014,54 @@ Escenario: Red incorrecta
 > despliegue de producción real es un asunto de la monetización (on-ramp), tratado en Fase 2 de
 > `REQUISITOS.md`.
 >
-> **Vigencia (2026-11-17, release v4-txblv-8).** No existe ningún **faucet HTTP**: el cliente del
-> antiguo grifo de Codecrypto (`faucet.codecrypto.academy`) fue eliminado en v4-txblv-6. El ETH de
-> prueba lo dispensa el **faucet on-chain del Anvil global** — contrato `Faucet` con instancia
-> vigente **`0x25C1bdB4aeCfe75Dd5e80A62dd46d7146457b476`** (registro
-> `packages/shared/deployments/31337.json`): la web lo firma directamente contra el contrato
-> (`dispense()`), sin endpoint HTTP intermedio. Verificado on-chain el 2026-11-18: código
-> desplegado, saldo del grifo 100 ETH y `amount()` = 30 ETH por dispensación. **Re-verificación
-> puntual (2026-11-18, ~23:24 UTC, `cast` contra el Anvil global 31337):** mismo contrato
-> `0x25C1bdB4…b476`, `amount()` = 30 ETH, `lowThreshold()` = 150 ETH, `cooldown()` = 86 400 s,
-> saldo del grifo 100 ETH y `owner()` = `0xb4eCE9a93c2d400e4322EfFF9Ae9dA284aD200DF` (cuenta 0 del
-> mnemonic de la plataforma según el mapa de cuentas de la entrega). Sin cambios de fondo: los
-> criterios de CU-PR-01 siguen vigentes tal cual. Alternativas de
-> financiación fuera de la web: `cast send` desde una clave del pool de cuentas o
-> `anvil_setBalance` por administración (el 2026-11-17 las 10 cuentas del mnemonic de la
-> plataforma se repusieron a 10.000 ETH con `anvil_setBalance`, sin reset del nodo; los contratos
-> Hotel y Auction quedaron intactos).
+> **Vigencia (2026-12-20, release local post-redespliegue).** No existe ningún **faucet on-chain** desplegado
+> en este entorno local (el despliegue se ejecutó con `DEPLOY_FAUCET=false`, valor por defecto). Las
+> wallets de prueba se financian directamente con `anvil_setBalance` o `cast send` desde la cuenta #0 del
+> despliegue (`0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266`, clave privada en `CREDENCIALES_ADMIN_Y_ANVIL.txt`).
+> El faucet HTTP de Codecrypto (`faucet.codecrypto.academy`) fue eliminado en v4-txblv-6. Los criterios de
+> CU-PR-01 se mantienen como referencia para entornos donde sí se despliegue el faucet, pero no son
+> ejecutables en este entorno local sin desplegar primero el contrato `Faucet`.
 
 ### CU-PR-01 — Dispensar ETH del faucet (entorno de pruebas)
 
 - **Actor primario:** Tester / CI
 - **Trazabilidad:** RF-21 (reclasificado como utilidad de pruebas)
-- **Precondición:** entorno de pruebas (Anvil global, chainId 31337); faucet on-chain desplegado y
-  financiado (saldo ≥ `amount()`).
+- **Precondición:** entorno de pruebas (Anvil local, chainId 31337); **no hay faucet desplegado** —
+  las wallets se financian con `anvil_setBalance` o `cast send` desde la cuenta #0 del despliegue.
 
 ```gherkin
-Escenario: Dispensación en pruebas
-  Dado que la wallet de test no recibió fondos del grifo en las últimas FAUCET_COOLDOWN_SECONDS
-  Y el faucet on-chain (0x25C1bdB4…b476) tiene saldo ≥ amount()
-  Cuando solicita fondos (botón «Conseguir ETH de prueba» o dispense() desde script)
-  Entonces su saldo aumenta exactamente en amount() (= FAUCET_AMOUNT_WEI)
-  Y se emite FaucetDispensed(wallet, amount)
+Escenario: Financiación de wallet de prueba (sin faucet)
+  Dado que el tester opera contra Anvil local (127.0.0.1:8545, chainId 31337)
+  Y la cuenta #0 del despliegue tiene saldo para financiar
+  Cuando el operador ejecuta anvil_setBalance(walletDeTest, 10 ETH) o cast send desde la cuenta #0
+  Entonces la wallet de prueba queda con saldo para firmar compras y reventas
+  Y no se depende de ningún faucet HTTP ni on-chain
 
-Escenario: Cooldown del faucet
-  Dado que la wallet recibió fondos hace 23 h 59 m
-  Cuando solicita de nuevo
-  Entonces revierte con FaucetCooldownActive(wallet, disponibleEn)
-  Y a las 24 h exactas (≥ FAUCET_COOLDOWN_SECONDS sobre block.timestamp) la solicitud tiene éxito
-
-Escenario: Financiación alternativa sin la web
-  Dado que el tester opera por consola o administración
-  Cuando financia la wallet con cast send desde una clave del pool, o el operador la repone con anvil_setBalance
+Escenario: Financiación alternativa con cast send
+  Dado que el tester opera por consola
+  Cuando financia la wallet con cast send desde una clave del pool de cuentas
   Entonces la wallet queda con saldo para firmar compras y reventas
-  Y no se depende de ningún faucet HTTP
 ```
 
 **Restricciones (EARS)**
-- Donde el entorno sea de pruebas, el sistema deberá ofrecer el faucet on-chain del Anvil
-  (`dispense()`), que dispensará `FAUCET_AMOUNT_WEI` con una ventana mínima de
-  `FAUCET_COOLDOWN_SECONDS` por wallet.
-- El sistema **no** deberá desplegar el faucet en el entorno de producción y **no deberá exponer
-  ningún endpoint HTTP** que reparta ETH; la dispensación irá siempre firmada contra el contrato.
+- El sistema **no** debería desplegar el faucet en el entorno de producción y **no debería exponer
+  ningún endpoint HTTP** que reparta ETH; la dispensación irá siempre firmada contra el contrato
+  cuando el faucet esté disponible en un entorno de pruebas.
+- En este entorno local sin faucet, la financiación de wallets de prueba es una operación de
+  administración (anvil_setBalance / cast send), no una función del producto.
 
 ---
 
 ## 9. Restricciones globales del sistema (EARS)
 
-- **[RNF-03]** El sistema deberá operar con `baseFee = 0` y min-gas-price `MIN_GAS_PRICE_WEI` (= 1000 wei) en el **Anvil global (chainId 31337)**, enviando las transacciones con fees explícitos (legacy `--with-gas-price 1000` o EIP-1559 con `maxFeePerGas` fijado): el gas es **despreciable pero no nulo**. Un test (TC-ACC-001) deberá verificar el gas efectivo con `gasPrice ≥ 1000 wei`. *(Histórico: el umbral se fijó en el spike de Besu, red retirada.)*
+- **[RNF-03]** El sistema deberá operar con `baseFee = 0` y min-gas-price `MIN_GAS_PRICE_WEI` (= 1000 wei) en el **Anvil local (chainId 31337)**, enviando las transacciones con fees explícitos (legacy `--with-gas-price 1000` o EIP-1559 con `maxFeePerGas` fijado): el gas es **despreciable pero no nulo**. Un test (TC-ACC-001) deberá verificar el gas efectivo con `gasPrice ≥ 1000 wei`. *(Histórico: el umbral se fijó en el spike de Besu, red retirada.)*
 - **[RNF-05]** El sistema no deberá escribir on-chain ningún dato personal; los únicos campos públicos serán wallet, habitación, fecha, tipo y precio.
 - **[RNF-10]** El sistema no deberá permitir ninguna transmisión de propiedad que no pase por las funciones de compra/reventa con precio > 0; `transferFrom`/`safeTransferFrom` directos deberán revertir con `DirectTransferDisabled`.
 - **[RNF-13]** El sistema deberá operar con una wallet dedicada (distinta de la personal del hotel) y, en producción, con multifirma para el owner.
 - **[RNF-14]** El sistema deberá aplicar checks-effects-interactions y `nonReentrant` en compra, reventa y `withdraw`.
 - **[RNF-17]** El sistema deberá exponer `GET /health → 200 {status, lastBlock, uptime}` por componente (web, MCP, worker, monitor, RPC) y, tras N fallos consecutivos, devolver `503` y registrar `COMPONENT_DOWN`. *(El antiguo componente «faucet de pruebas» desaparece: no hay servicio HTTP de faucet; el grifo es un contrato on-chain y su indicador es `lowBalance()`.)*
 - **[RNF-20]** El sistema deberá pasar `@axe-core/playwright` sin violaciones *critical*/*serious* y cumplir contraste ≥ 4,5:1 (texto normal) y ≥ 3:1 (texto grande) en catálogo, filtros y chat.
-- **[RNF-22]** El sistema deberá validarse sobre la red vigente, el **Anvil global de `vm-blockchain` (chainId 31337)**, conservando la estructura de oráculos: percentiles de tiempo de bloque sobre ≥100 bloques con tx reales, latencia RPC P95 sobre ≥100 muestras y, con **≥1 reconexión forzada**, **0 eventos `Sale` perdidos y 0 duplicados**; `baseFee = 0`. Los umbrales numéricos heredados del plan sobre Besu (P50 ≤ 3 s, P95 ≤ 6 s; latencia RPC P95 ≤ 400 ms) quedan como **referencia histórica**: la revalidación de esos umbrales sobre Anvil 31337 está **pendiente de confirmar** (el código/config vigente no los fija).
+- **[RNF-22]** El sistema deberá validarse sobre la red vigente, el **Anvil local de `127.0.0.1:8545` (chainId 31337)**, conservando la estructura de oráculos: percentiles de tiempo de bloque sobre ≥100 bloques con tx reales, latencia RPC P95 sobre ≥100 muestras y, con **≥1 reconexión forzada**, **0 eventos `Sale` perdidos y 0 duplicados**; `baseFee = 0`. Los umbrales numéricos heredados del plan sobre Besu (P50 ≤ 3 s, P95 ≤ 6 s; latencia RPC P95 ≤ 400 ms) quedan como **referencia histórica**: la revalidación de esos umbrales sobre Anvil 31337 está **pendiente de confirmar** (el código/config vigente no los fija).
 
 ---
 

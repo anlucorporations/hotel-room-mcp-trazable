@@ -138,7 +138,7 @@ egress VPC (`--network=hotel-mcp-vpc --subnet=hotel-mcp-euw1
 ## 6. Construcción de imágenes (Cloud Build)
 
 No hay Docker en el entorno local, así que las imágenes se construyen con
-**Cloud Build** a partir de un único [`Dockerfile`](../Dockerfile) parametrizado
+**Cloud Build** a partir de un único [`Dockerfile`](../../Dockerfile) parametrizado
 por `--build-arg APP=<web|worker|mcp|monitor>` y
 [`infra/docker/cloudbuild.yaml`](../infra/docker/cloudbuild.yaml).
 
@@ -3495,10 +3495,10 @@ gcloud run services update-traffic hotel-mcp-worker --region=europe-west1 --to-r
 ### 86.10. Referencias
 
 - Credenciales completas (CONFIDENCIAL, fuera de git): `~/.config/hotel-mcp/DESPLIEGUE-GCP.md`.
-- Inventario de sistema saneado (**histórico, cadena Anvil 31337**): [`BaseOperaciones/inventario_sistema.md`](./BaseOperaciones/inventario_sistema.md).
-- Red Besu: [`entornos_globales.md`](./entornos_globales.md) §2.bis; runbook: [`RUNBOOK.md`](../docs/RUNBOOK.md).
-- Subasta: [ADR-28](../docs/adr/ADR-28-subastas-on-chain-con-pull-payments.md); mensajes de firma:
-  [ADR-30](../docs/adr/ADR-30-mensajes-firmados-legibles-en-la-wallet.md).
+- Inventario de sistema saneado (**histórico, cadena Anvil 31337**): [`BaseOperaciones/inventario_sistema.md`](../../RepoTecnico/BaseOperaciones/inventario_sistema.md).
+- Red Besu: [`entornos_globales.md`](./entornos_globales.md) §2.bis; runbook: [`RUNBOOK.md`](../../docs/RUNBOOK.md).
+- Subasta: [ADR-28](../../docs/adr/ADR-28-subastas-on-chain-con-pull-payments.md); mensajes de firma:
+  [ADR-30](../../docs/adr/ADR-30-mensajes-firmados-legibles-en-la-wallet.md).
 - Evidencias: `RepoTecnico/evidencias/aceptacion-besu-81234-2026-10-13.json`,
   `RepoTecnico/evidencias/c2-redeploy-besu-81234-2026-10-17.json` y
   `RepoTecnico/evidencias/c3-catalogo-habitaciones-2026-10-18.json`.
@@ -3943,7 +3943,7 @@ forzado de dev) para ejecutar un ciclo real sin esperar a las 12:00; la revisió
 --to-revisions=hotel-mcp-worker-00027-qfn=100` (worker:v78). La siguiente quema programada es la del
 **2026-10-22 a las 12:00** Europe/Madrid.
 
-Evidencia: [`evidencias/release-v85-quema-2026-10-21.json`](./evidencias/release-v85-quema-2026-10-21.json).
+Evidencia: [`evidencias/release-v85-quema-2026-10-21.json`](../../RepoTecnico/evidencias/release-v85-quema-2026-10-21.json).
 
 ---
 
@@ -4005,7 +4005,7 @@ habitaciones publicadas** (la 201 ya estaba). Estado final: **50/50 `PUBLISHED`*
 **Pendiente.** Sustituir las fotos de tipo reutilizadas por las del hotel cuando el cliente las
 entregue (D-20) y resolver las incidencias abiertas de 101/102 si se quieren vender.
 
-Evidencia: [`evidencias/release-v84-habitaciones-2026-10-21.json`](./evidencias/release-v84-habitaciones-2026-10-21.json).
+Evidencia: [`evidencias/release-v84-habitaciones-2026-10-21.json`](../../RepoTecnico/evidencias/release-v84-habitaciones-2026-10-21.json).
 
 ---
 
@@ -4059,7 +4059,7 @@ worker: volver a `worker:v85`. La tabla `room_mint_jobs` es aditiva y no rompe v
 **Pendiente.** Salud del outbox (jobs `PENDING`), alerta de saldo del relayer, backfill de las 50 ya
 publicadas y rotación de la hot wallet.
 
-Evidencia: [`evidencias/release-v86-publicacion-minteo-2026-10-21.json`](./evidencias/release-v86-publicacion-minteo-2026-10-21.json).
+Evidencia: [`evidencias/release-v86-publicacion-minteo-2026-10-21.json`](../../RepoTecnico/evidencias/release-v86-publicacion-minteo-2026-10-21.json).
 
 
 
@@ -4111,7 +4111,7 @@ resto de secretos.
 **Rollback.** No existe rollback de cadena. Volver al estado anterior exigiría repuntar
 `CONTRACT_ADDRESS` a `0xf8b1…25f4` y restaurar el índice desde backup; no se recomienda.
 
-Evidencia: [`evidencias/reset-publicaciones-contrato-nuevo-2026-10-22.json`](./evidencias/reset-publicaciones-contrato-nuevo-2026-10-22.json).
+Evidencia: [`evidencias/reset-publicaciones-contrato-nuevo-2026-10-22.json`](../../RepoTecnico/evidencias/reset-publicaciones-contrato-nuevo-2026-10-22.json).
 
 
 ---
@@ -4146,7 +4146,7 @@ y se repitió la publicación sobre el contrato nuevo. Además se retiró del í
 | Publicaciones ancladas | 6 (`room_publications.on_chain_anchored = true`) |
 | Índice | Oct-23: 6 · Oct-24: 5 · Oct-25: 6 noches |
 
-Evidencia: [`evidencias/verificacion-publicacion-imagen-tipo-oct25-2026-10-22.json`](./evidencias/verificacion-publicacion-imagen-tipo-oct25-2026-10-22.json).
+Evidencia: [`evidencias/verificacion-publicacion-imagen-tipo-oct25-2026-10-22.json`](../../RepoTecnico/evidencias/verificacion-publicacion-imagen-tipo-oct25-2026-10-22.json).
 
 
 ---
@@ -4179,7 +4179,7 @@ ninguna instancia antigua (sin soporte de `target_date`) procesara jobs de fecha
 prueba se desactivó. Los tokens sobrantes del ensayo previo (10720261023/11820261023) se retiraron del
 índice; son inmutables on-chain.
 
-Evidencia: [`evidencias/verificacion-publicacion-masiva-fecha-2026-10-22.json`](./evidencias/verificacion-publicacion-masiva-fecha-2026-10-22.json).
+Evidencia: [`evidencias/verificacion-publicacion-masiva-fecha-2026-10-22.json`](../../RepoTecnico/evidencias/verificacion-publicacion-masiva-fecha-2026-10-22.json).
 
 
 ---
@@ -4237,7 +4237,7 @@ alineó a `CONTRACT_ADDRESS=0x8b1B…0253` y `DEPLOYMENT_BLOCK=5848830` (revisi�
 repitió la limpieza completa y se promovió v89. Regla operativa: **al promover un worker, eliminar la
 revisión anterior** para que ninguna instancia antigua procese jobs.
 
-Evidencia: [`evidencias/reset-publicaciones-contrato-nuevo-v2-2026-10-22.json`](./evidencias/reset-publicaciones-contrato-nuevo-v2-2026-10-22.json).
+Evidencia: [`evidencias/reset-publicaciones-contrato-nuevo-v2-2026-10-22.json`](../../RepoTecnico/evidencias/reset-publicaciones-contrato-nuevo-v2-2026-10-22.json).
 
 ---
 
@@ -4245,7 +4245,7 @@ Evidencia: [`evidencias/reset-publicaciones-contrato-nuevo-v2-2026-10-22.json`](
 
 **Motivo.** Saldar la deuda de los **dos indexadores de la misma noche**: el listener escaneaba la
 cadena para el índice `nfts` y el `AggregateProcessor` la volvía a escanear para los agregados, con
-cursores y ritmos distintos. Decisión y detalle: [ADR-34](../docs/adr/ADR-34-un-solo-indexador-de-eventos.md).
+cursores y ritmos distintos. Decisión y detalle: [ADR-34](../../docs/adr/ADR-34-un-solo-indexador-de-eventos.md).
 
 **Cambio desplegado.** El listener decodifica cada lote una sola vez (`decodeCanonicalDomainEvents`) y
 lo publica con `onCanonicalEvents` (eventos + `scannedToBlock`); `AggregateEventIngestor` alimenta los
@@ -4279,7 +4279,7 @@ sigue `HotelNights` `0x8b1B…0253` y `worker:v91` conserva `CONTRACT_ADDRESS`/`
 **Rollback.** Redesplegar la imagen `worker:v89` desde Artifact Registry (vuelve al doble escaneo); no
 hay migraciones ni cambios de contrato que revertir ni restaurar.
 
-Evidencia: [`evidencias/un-solo-indexador-2026-10-23.json`](./evidencias/un-solo-indexador-2026-10-23.json).
+Evidencia: [`evidencias/un-solo-indexador-2026-10-23.json`](../../RepoTecnico/evidencias/un-solo-indexador-2026-10-23.json).
 
 ---
 

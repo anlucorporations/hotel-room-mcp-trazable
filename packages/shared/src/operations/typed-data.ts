@@ -6,7 +6,7 @@ import type { OperationalActionInput, OperationalActionMessage } from "./types";
 
 /**
  * Mensaje firmado de una operación (vNext · F2 · T2.6):
- * `RepoTecnico/propuesta_vNext/documento_tecnico.md` §4.2 y §4.2.1.
+ * `Viejo/RepoTecnico/propuesta_vNext/documento_tecnico.md` §4.2 y §4.2.1.
  *
  * La firma de tipo es `OperationalAction(bytes32 actionType,bytes32 entityId,bytes32 payloadHash,
  * bytes32 nonce,uint256 deadline)` y el digest es `keccak256(0x1901 ‖ domainSeparator ‖ hashStruct)`.

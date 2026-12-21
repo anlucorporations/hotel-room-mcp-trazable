@@ -4,9 +4,9 @@ import { defineChain, type Address, type Chain } from "viem";
 
 /**
  * Configuración de cadena/contrato para el cliente (CU-17, docs/SRS.md §9). Dirigida por `NEXT_PUBLIC_*`
- * (inyectadas en build). La **red del proyecto es el Anvil global en GCP Cloud Run** (chainId **31337**),
- * servido directamente (sin proxy en vm-blockchain). En desarrollo/CI el RPC es local y se usa la misma
- * cadena apuntando al RPC local. La red de Besu de Codecrypto quedó retirada: no hay rama alternativa de red.
+ * (inyectadas en build). La **red del proyecto es el Anvil global de Anlu ES** (chainId **31337**),
+ * servido por el nodo RPC público de la plataforma o por el Anvil interno de `vm-stateful-es`.
+ * La red de Besu de Codecrypto quedó retirada: no hay rama alternativa de red.
  */
 const DEV_CONTRACT: Address = "0x5FbDB2315678afecb367f032d93F642f64180aa3";
 
@@ -28,8 +28,8 @@ export const contractAddress: Address =
  * la UI de faucet queda oculta sin tocar más nada (retrocompatibilidad). Solo en dev/test se
  * inyecta la dirección que escribió `Deploy.s.sol` y propagó `sync-deployment.ts`.
  */
-export const faucetAddress: Address | null =
-  (process.env.NEXT_PUBLIC_FAUCET_ADDRESS as Address | undefined) ?? null;
+const rawFaucetAddress = process.env.NEXT_PUBLIC_FAUCET_ADDRESS?.trim();
+export const faucetAddress: Address | null = rawFaucetAddress ? (rawFaucetAddress as Address) : null;
 
 /**
  * Bloque de despliegue: punto de inicio del escaneo de `getLogs` (fuente única, ADR-09).
@@ -46,8 +46,8 @@ export const deploymentBlock: bigint = BigInt(process.env.NEXT_PUBLIC_DEPLOYMENT
  * `AuctionCreated`. `null` = la subasta no está desplegada en este entorno, y `/subastas` lo dice
  * (no se inventa una dirección ni se apunta a otro contrato: D-07).
  */
-export const auctionAddress: Address | null =
-  (process.env.NEXT_PUBLIC_AUCTION_ADDRESS as Address | undefined) ?? null;
+const rawAuctionAddress = process.env.NEXT_PUBLIC_AUCTION_ADDRESS?.trim();
+export const auctionAddress: Address | null = rawAuctionAddress ? (rawAuctionAddress as Address) : null;
 
 export const auctionDeploymentBlock: bigint = BigInt(
   process.env.NEXT_PUBLIC_AUCTION_DEPLOYMENT_BLOCK ??

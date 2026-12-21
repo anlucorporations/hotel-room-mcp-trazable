@@ -94,7 +94,7 @@ versionado que no devuelva referencias operativas a la plataforma anterior ni se
 
 | Elemento | Acción |
 |---|---|
-| `RepoTecnico/DESPLIEGUE_INICIAL.con-credenciales.md` (trackeado y en `origin/main`) | **P0**: retirar del índice, purgar de todo el historial (incluidas ramas y tags), rotar todas las credenciales, verificar con `gitleaks` histórico |
+| `Viejo/RepoTecnico/DESPLIEGUE_INICIAL.con-credenciales.md` (trackeado y en `origin/main`) | **P0**: retirar del índice, purgar de todo el historial (incluidas ramas y tags), rotar todas las credenciales, verificar con `gitleaks` histórico |
 | `.env.example` con claves privadas de cuentas de desarrollo | Reescribir: solo nombres y placeholders; ninguna clave con formato de clave privada |
 | `.gitlab-ci.yml` con claves privadas de Anvil en comentarios/variables | Reescribir: cuentas efímeras de test o fixtures generados en el job |
 | Documentos con credenciales/URLs de acceso antiguas | Buscar y sanear/eliminar; la copia de Google Drive y cualquier respaldo externo también se revoca |
@@ -121,10 +121,10 @@ versionado que no devuelva referencias operativas a la plataforma anterior ni se
 | Elemento | Acción |
 |---|---|
 | `README.md` | Reescribir: arquitectura, requisitos, puesta en marcha local, despliegue **por la plataforma**, documentación y enlaces |
-| `RepoTecnico/DESPLIEGUE_INICIAL.md`, `despliegue_gcp.md`, `infraestructura_gcp.md`, `entornos_globales.md` | **Reemplazar** por documentación canónica de Anlu ES (`docs/ENTORNOS-ANLUES.md`, `docs/DESPLIEGUE-ANLUES.md`, `docs/INFRAESTRUCTURA-ANLUES.md`) o eliminar |
-| `RepoTecnico/F8-preflight.md`, `F8-runbook.md`, `F8-ventana-acunado.md`, `F9-*`, `ci-post-entrega-*` | Eliminar (procedimientos de la plataforma anterior) |
-| `RepoTecnico/estado_proyecto.md` | Retirar del árbol activo; sustituir por un estado limpio del proyecto en Anlu ES (el histórico queda en Git si se decide no purgarlo) |
-| `RepoTecnico/ENTREGA.md` | Eliminar/rehacer tras el primer despliegue con URLs, revisiones y ledger reales |
+| `Viejo/RepoTecnico/DESPLIEGUE_INICIAL.md`, `despliegue_gcp.md`, `infraestructura_gcp.md`, `entornos_globales.md` | **Reemplazar** por documentación canónica de Anlu ES (`docs/ENTORNOS-ANLUES.md`, `docs/DESPLIEGUE-ANLUES.md`, `docs/INFRAESTRUCTURA-ANLUES.md`) o eliminar |
+| `Viejo/RepoTecnico/F8-preflight.md`, `F8-runbook.md`, `F8-ventana-acunado.md`, `F9-*`, `ci-post-entrega-*` | Eliminar (procedimientos de la plataforma anterior) |
+| `Viejo/RepoTecnico/estado_proyecto.md` | Retirar del árbol activo; sustituir por un estado limpio del proyecto en Anlu ES (el histórico queda en Git si se decide no purgarlo) |
+| `Viejo/RepoTecnico/ENTREGA.md` | Eliminar/rehacer tras el primer despliegue con URLs, revisiones y ledger reales |
 | `RepoTecnico/BaseOperaciones/*` (estado de inyección, redeploy/reset, cuentas, verificaciones) | Eliminar los registros del entorno anterior; mantener solo `estructura_datos*.md` y regenerar lo aplicable |
 | `RepoTecnico/evidencias/**` y capturas/resultados de pruebas antiguos | **Eliminar** del árbol activo; la evidencia nueva se guarda en `ANLUesGCP/evidencias/` |
 | `docs/RUNBOOK.md` | Reescribir para Anlu ES (arranque, despliegue, rollback, restauración, incidentes, rotación, contactos) |
@@ -133,7 +133,7 @@ versionado que no devuelva referencias operativas a la plataforma anterior ni se
 | `RepoTecnico/Manuales/**` | Revisar y regenerar los manuales técnicos; retirar los de la infraestructura anterior |
 | ADRs con red/despliegue antiguo (p. ej. ADR de red, espejo Besu, faucet, despliegue) | Actualizar a Anlu ES o marcarlos como sustituidos; no dejar instrucciones aplicables de la red anterior |
 | `RepoPrueba/**` (resultados/capturas/runner) | Eliminar resultados y capturas del entorno anterior; adaptar features/runner a 31337 y a la nueva infraestructura |
-| `RepoComplemento/**` | Sanear o regenerar las presentaciones/informes que citen la infraestructura anterior; no mezclar con documentación activa |
+| `Viejo/RepoComplemento/**` | Sanear o regenerar las presentaciones/informes que citen la infraestructura anterior; no mezclar con documentación activa |
 | Informes históricos de auditoría/optimización | Decidir: sanear referencias operativas y mover a `docs/historial/` con la marca **NO OPERATIVO**, o eliminar si la decisión D-14 es limpieza total |
 | `ANLUesGCP/**` | Se conserva como **paquete de cumplimiento de onboarding** (requisitos, informe, plan, evidencias); queda excluido del grep de referencias históricas y no se publica en la app |
 
@@ -188,7 +188,7 @@ anterior y documentación obsoleta.
 |---|---|---|
 | F1-T1 | **Incidente de credenciales (P0)**: rotar todas las credenciales expuestas; revocar tokens/claves; retirar el archivo del índice; purgar el historial en todos los remotos; forzar actualización coordinada; verificar con escáner histórico | Informe de incidente, `gitleaks` sin hallazgos, remotos reescritos |
 | F1-T2 | Aplicar el inventario de §4.2: borrar `infra/gcp`, scripts/CI de despliegue anterior, Anvil node/proxy, workflows GitHub, scripts obsoletos; crear `infra/anlu/` solo con manifiestos/preflight | MR de limpieza |
-| F1-T3 | Aplicar el inventario de §4.3: reescribir README/RUNBOOK/entornos; eliminar/reescribir docs de despliegue, estado y evidencias antiguas; regenerar manuales y ayuda; sanear ADRs, `RepoPrueba` y `RepoComplemento` | Documentación limpia + guardianes en verde |
+| F1-T3 | Aplicar el inventario de §4.3: reescribir README/RUNBOOK/entornos; eliminar/reescribir docs de despliegue, estado y evidencias antiguas; regenerar manuales y ayuda; sanear ADRs, `RepoPrueba` y `Viejo/RepoComplemento` | Documentación limpia + guardianes en verde |
 | F1-T4 | Limpiar `.env.example`, claves literales de CI y fixtures; sustituir por placeholders o generación efímera; actualizar a chainId 31337 y Anlu ES | `.env.example` limpio + CI sin claves |
 | F1-T5 | Añadir guardianes automatizados: escáner de secretos (histórico y working tree), test que falle ante identificadores/URLs antiguas, test que prohíba `gcloud run deploy`/`docker push` en el árbol, test de documentación sincronizada | Jobs/tests nuevos en verde |
 | F1-T6 | Revisar `git grep` de cierre: sin `txbarlovento`, `tailb951ba`, `vm-blockchain`, `hotel-mcp-pg`, `hotel-mcp-run`, `PlataformaGlobal`, `v4-txblv`, `v4-global`, `f8-build-images`, `70-deploy-apps`, `81234`, `besu`, `polygon`, `europe-west1` fuera de `ANLUesGCP/` y de la zona histórica aprobada | Evidencia del grep |

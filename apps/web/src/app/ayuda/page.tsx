@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { PublicShell } from "@/components/layout/PublicShell";
 import { MANUALS, type ManualDoc } from "@/lib/help/manuals.generated";
+import { prefixInlineHtml, withPublicPath } from "@/lib/public-path";
 import styles from "./manual.module.css";
 
 /**
@@ -44,7 +45,7 @@ function ManualCard({
         <div
           className={`${styles.manual} text-small`}
           // Cita inicial del manual, ya convertida a HTML por el generador (contenido propio).
-          dangerouslySetInnerHTML={{ __html: manual.lead }}
+          dangerouslySetInnerHTML={{ __html: prefixInlineHtml(manual.lead) }}
         />
         <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">
           <Link
@@ -54,7 +55,7 @@ function ManualCard({
             {read}
           </Link>
           <a
-            href={manual.pdf}
+            href={withPublicPath(manual.pdf)}
             download
             className="text-small font-medium text-ink-soft underline transition-colors hover:text-ink"
           >
@@ -190,7 +191,7 @@ export default async function AyudaPage() {
           <figure className="overflow-hidden rounded-brand border border-line bg-mist-2">
             {/* eslint-disable-next-line @next/next/no-img-element -- SVG de manual servido estático */}
             <img
-              src="/manual/imagenes/doc-mapa-iniciacion-sistema.svg"
+              src={withPublicPath("/manual/imagenes/doc-mapa-iniciacion-sistema.svg")}
               alt={t("mapAlt")}
               className="h-auto w-full"
             />

@@ -5,16 +5,17 @@
  * sin depender de la consola de GCP. La fuente de verdad son dos variables inyectadas **en el
  * build** de la imagen (Next las incrusta en el bundle del cliente):
  *
- *   · `NEXT_PUBLIC_APP_VERSION` — etiqueta de release (p. ej. `v4-txblv-12`), la misma que
- *     etiqueta la imagen en Artifact Registry (`${REGISTRY}/web:<tag>`).
+ *   · `NEXT_PUBLIC_APP_VERSION` — etiqueta de release (p. ej. `v0.1.3`), la misma que
+ *     identifica el artefacto desplegado por Anlu ES.
  *   · `NEXT_PUBLIC_BUILD_DATE` — fecha del build en formato `DD/MM/AAAA`.
  *
  * La fecha se **genera en el build**, no se lee del reloj del servidor: así la etiqueta identifica
- * el artefacto exacto que se está ejecutando y no el momento en que se mira la pantalla. Cloud Run
- * además expone `APP_VERSION` en runtime (lo fija el script de despliegue con el tag de la
- * imagen), que es lo que devuelve `/api/health` para verificación operativa.
+ * el artefacto exacto que se está ejecutando y no el momento en que se mira la pantalla. El
+ * despliegue de Anlu ES puede además exponer `APP_VERSION` en runtime, que es lo que devuelve
+ * `/api/health` para verificación operativa.
  *
- * En desarrollo (sin build de GCP) se muestra `dev` y no se muestra fecha, para no inventar datos.
+ * En desarrollo (sin build de despliegue) se muestra `dev` y no se muestra fecha, para no inventar
+ * datos.
  */
 
 /** Etiqueta de release del artefacto; `dev` si el build no la recibió. */

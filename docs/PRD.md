@@ -67,7 +67,7 @@ en el mercado secundario del hotel**, donde el royalty queda para el establecimi
 | Persistencia | **PostgreSQL** (única) · **Redis** para cola, locks y blocklist |
 | Red pública | **Fase posterior**: Polygon PoS, con su coste, su presupuesto de gas y su dictamen MiCA/fiscal |
 
-Detalle de entornos, puertos y variables: [`RepoTecnico/entornos_globales.md`](../RepoTecnico/entornos_globales.md).
+Detalle de entornos, puertos y variables: [`Viejo/RepoTecnico/entornos_globales.md`](../Viejo/RepoTecnico/entornos_globales.md).
 
 ## 3. Actores
 

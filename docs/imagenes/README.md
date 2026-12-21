@@ -336,6 +336,19 @@ Nuevas para la batería de cartera de [`RepoPrueba/`](../../RepoPrueba) (corrida
 |---|---|---|
 | `doc-arquitectura-general.png` | 01 · Arquitectura | Las piezas del sistema: web, MCP, worker, monitor, Anvil 31337, PostgreSQL y Redis |
 
+## Capturas reales de la aplicación
+
+Pantallazos del entorno de pruebas en ejecución (`docs/imagenes/capturas/`). Se copian a
+`apps/web/public/manual/imagenes/` y se sirven como `GET /manual/imagenes/<fichero>` desde la
+sección de Ayuda (`/help/manual`).
+
+| Fichero | URL capturada | Qué debe verse |
+|---|---|---|
+| `hotel-admin.png` | `/hotel/admin` | Acceso del back-office: campos de usuario y contraseña, botón **Continue**, y el segundo factor TOTP (código de 6 dígitos). |
+| `hotel-admin-paso1.png` | `/hotel/admin/dashboard` | Panel de administración: menú de gestión del hotel tras entrar con doble factor. |
+| `hotel-catalogo.png` | catálogo de noches | Catálogo de habitaciones con tipos, disponibilidad y precios de las noches tokenizadas. |
+| `hotel-salud.png` | `/hotel/api/health` | Endpoint de salud: `{"status":"ok","service":"web","version":"v0.1.3"}`. |
+
 ## Ilustraciones de los manuales de la wallet (08-wallet)
 
 Cada imagen sale del marcador `<!-- GENERAR_IMAGEN: … -->` de su manual en `docs/Manuales/08-wallet/`.

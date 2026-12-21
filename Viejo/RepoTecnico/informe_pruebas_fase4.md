@@ -80,6 +80,6 @@ corepack pnpm --filter @hotel/web exec playwright test
 > (`libnspr4`, `libnss3`, …) instaladas sin root extrayendo los `.deb` en una ruta local +
 > `LD_LIBRARY_PATH`; en CI lo resuelve `playwright install --with-deps chromium`.
 
-**Evidencias:** [`evidencias/fase4-e2e-a5-wallet-2026-10-20.json`](./evidencias/fase4-e2e-a5-wallet-2026-10-20.json) ·
-[`evidencias/fase4-a12-sincronizacion-documental-2026-10-20.json`](./evidencias/fase4-a12-sincronizacion-documental-2026-10-20.json) ·
+**Evidencias:** [`evidencias/fase4-e2e-a5-wallet-2026-10-20.json`](../../RepoTecnico/evidencias/fase4-e2e-a5-wallet-2026-10-20.json) ·
+[`evidencias/fase4-a12-sincronizacion-documental-2026-10-20.json`](../../RepoTecnico/evidencias/fase4-a12-sincronizacion-documental-2026-10-20.json) ·
 [`aceptacion_fase3.md`](./aceptacion_fase3.md)

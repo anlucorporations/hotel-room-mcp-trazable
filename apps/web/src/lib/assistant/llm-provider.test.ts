@@ -2,12 +2,14 @@ import { describe, expect, it } from "vitest";
 import { AnthropicLlmClient } from "./anthropic-client";
 import {
   DEFAULT_ANTHROPIC_MODEL,
+  DEFAULT_FREELM_MODEL,
   DEFAULT_OPENCODE_MODEL,
   DEFAULT_VERTEX_LOCATION,
   DEFAULT_VERTEX_MODEL,
   createLlmClient,
 } from "./llm-provider";
 import { OpenCodeLlmClient } from "./opencode-client";
+import { OpenAiCompatibleLlmClient } from "./openai-compatible-client";
 import { VercelAiLlmClient } from "./vercel-ai-client";
 
 describe("createLlmClient", () => {
@@ -177,5 +179,71 @@ describe("valores numéricos límite del entorno", () => {
     const resultado = await createLlmClient({ GOOGLE_CLOUD_PROJECT: "hotel-mcp", VERTEX_THINKING_BUDGET: "-1" } as never);
 
     expect(resultado.ok).toBe(true);
+  });
+});
+
+describe("createLlmClient — motor freellmapi (API compatible con OpenAI)", () => {
+  it("con ASSISTANT_PROVIDER=freellmapi y gateway completo, devuelve el cliente OpenAI-compatible", async () => {
+    const result = await createLlmClient({
+      ASSISTANT_PROVIDER: "freellmapi",
+      FREELM_API_URL: "https://llm-gateway.example/v1",
+      FREELM_API_KEY: "freellmapi-test",
+    });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.provider).toBe("freellmapi");
+    expect(result.model).toBe(DEFAULT_FREELM_MODEL);
+    expect(result.client).toBeInstanceOf(OpenAiCompatibleLlmClient);
+  });
+
+  it("acepta LLM_GATEWAY_URL/LLM_GATEWAY_API_KEY como alternativa", async () => {
+    const result = await createLlmClient({
+      ASSISTANT_PROVIDER: "freellmapi",
+      LLM_GATEWAY_URL: "https://llm-gateway.example/v1",
+      LLM_GATEWAY_API_KEY: "k",
+    });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.model).toBe(DEFAULT_FREELM_MODEL);
+  });
+
+  it("usa el modo auto de freellmapi y NO hereda LLM_MODEL_ID (que es de OpenCode)", async () => {
+    const result = await createLlmClient({
+      ASSISTANT_PROVIDER: "freellmapi",
+      FREELM_API_URL: "https://llm-gateway.example/v1",
+      FREELM_API_KEY: "freellmapi-test",
+      LLM_MODEL_ID: "minimaxai/minimax-m3.1-flash",
+    });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.model).toBe("auto");
+  });
+
+  it("respeta FREELM_MODEL si se fija explícitamente", async () => {
+    const result = await createLlmClient({
+      ASSISTANT_PROVIDER: "freellmapi",
+      FREELM_API_URL: "https://llm-gateway.example/v1",
+      FREELM_API_KEY: "freellmapi-test",
+      FREELM_MODEL: "auto:smart",
+    });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.model).toBe("auto:smart");
+  });
+
+  it("falla en cerrado si falta URL o clave", async () => {
+    const sinNada = await createLlmClient({ ASSISTANT_PROVIDER: "freellmapi" });
+    expect(sinNada.ok).toBe(false);
+
+    const sinClave = await createLlmClient({
+      ASSISTANT_PROVIDER: "freellmapi",
+      FREELM_API_URL: "https://llm-gateway.example/v1",
+    });
+    expect(sinClave.ok).toBe(false);
+    if (!sinClave.ok) expect(sinClave.reason).toContain("FREELM_API_KEY");
   });
 });

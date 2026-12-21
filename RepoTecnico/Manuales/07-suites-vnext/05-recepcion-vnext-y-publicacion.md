@@ -3,7 +3,7 @@
 > **Tema:** F1/F8/F10 (publicación de ficha firmada, ventana de acuñación y recepción vNext).
 > **Fuentes:** `apps/web/src/app/recepcion/**`, `apps/web/src/app/api/reception/**`,
 > `apps/web/src/app/admin/habitacion/**`, `apps/web/src/components/admin/rooms/**`,
-> `apps/web/src/app/api/admin/rooms/**`, `RepoTecnico/estado_proyecto.md` §47/§50.
+> `apps/web/src/app/api/admin/rooms/**`, `Viejo/RepoTecnico/estado_proyecto.md` §47/§50.
 
 ## 1. Recepción vNext (F10)
 

@@ -43,8 +43,8 @@
   },
   "pendiente": "Para entrega real: verificar el dominio del hotel en Mailtrap (DNS), ajustar SMTP_FROM/ADMIN_EMAIL y desplegar con GCP_SMTP_MODE=live",
   "docs": [
-    "RepoTecnico/despliegue_gcp.md §106",
-    "RepoTecnico/entornos_globales.md §3.5",
-    "RepoTecnico/ENTREGA.md §6 #7"
+    "Viejo/RepoTecnico/despliegue_gcp.md §106",
+    "Viejo/RepoTecnico/entornos_globales.md §3.5",
+    "Viejo/RepoTecnico/ENTREGA.md §6 #7"
   ]
 }

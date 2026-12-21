@@ -8,6 +8,7 @@ import {
   HUESPED_PRINTABLE,
   type HuespedManual,
 } from "@/lib/help/huesped.generated";
+import { prefixInlineHtml, withPublicPath } from "@/lib/public-path";
 import styles from "../manual.module.css";
 
 /**
@@ -43,7 +44,7 @@ function CaseCard({
         <div
           className={`${styles.manual} text-small`}
           // Cita inicial del manual, convertida a HTML por el generador (texto escapado).
-          dangerouslySetInnerHTML={{ __html: manual.lead }}
+          dangerouslySetInnerHTML={{ __html: prefixInlineHtml(manual.lead) }}
         />
         <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">
           <Link
@@ -53,7 +54,7 @@ function CaseCard({
             {read}
           </Link>
           <a
-            href={HUESPED_PRINTABLE}
+            href={withPublicPath(HUESPED_PRINTABLE)}
             download
             className="text-small font-medium text-ink-soft underline transition-colors hover:text-ink"
           >
@@ -83,7 +84,7 @@ export default async function HuespedPage() {
         <figure className="overflow-hidden rounded-brand border border-line bg-shell">
           {/* eslint-disable-next-line @next/next/no-img-element -- SVG de manual servido estático */}
           <img
-            src={`/manual/imagenes/${HUESPED_OVERVIEW_IMAGE}`}
+            src={withPublicPath(`/manual/imagenes/${HUESPED_OVERVIEW_IMAGE}`)}
             alt={t("huespedMapAlt")}
             className="h-auto w-full"
           />
@@ -91,7 +92,7 @@ export default async function HuespedPage() {
 
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <a
-            href={HUESPED_PRINTABLE}
+            href={withPublicPath(HUESPED_PRINTABLE)}
             download
             className="text-small font-semibold text-azure-deep underline transition-colors hover:text-coral-text"
           >

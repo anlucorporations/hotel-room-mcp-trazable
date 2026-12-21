@@ -6,7 +6,7 @@ import {
 } from "../constants";
 
 /**
- * Dominio EIP-712 de las operaciones (`RepoTecnico/propuesta_vNext/documento_tecnico.md` §4.2).
+ * Dominio EIP-712 de las operaciones (`Viejo/RepoTecnico/propuesta_vNext/documento_tecnico.md` §4.2).
  *
  * `name` y `version` son constantes de protocolo: cambiarlos invalida TODAS las firmas antiguas
  * (el `domainSeparator` entra en el digest). `chainId` y `verifyingContract` se reciben por parámetro

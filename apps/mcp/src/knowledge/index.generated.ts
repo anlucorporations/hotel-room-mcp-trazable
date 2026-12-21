@@ -2,7 +2,7 @@
  * GENERADO por `apps/mcp/scripts/build-knowledge-index.mjs` — NO EDITAR A MANO.
  *
  * Regenerar con: `corepack pnpm --filter @hotel/mcp run knowledge`.
- * Última generación: 2026-10-20
+ * Última generación: 2026-12-19
  *
  * Fuentes: 21 manuales dirigidos a personas (huésped, recepción y propietario).
  *
@@ -1314,6 +1314,24 @@ export const KNOWLEDGE_CHUNKS: readonly KnowledgeChunk[] = [
     text: "Un detalle importante: el menú te ofrece una sola acción de cartera según cómo estés. Si no hay conexión, «Conectar wallet». Si estás en otra red, «Cambiar de red». Y si ya está todo bien, «Desconectar wallet». No verás las tres a la vez. Lo que no hace conectar la cartera, por si te lo preguntas: - No te cobra nada. - No firma ninguna operación. - No da a la web acceso a tu dinero ni a tus fichas. - No crea una cuenta con contraseña: tu cartera es tu identidad.",
   },
   {
+    id: "huesped-02-preparar-tu-cartera#paso-a-paso~6",
+    doc: "huesped-02-preparar-tu-cartera",
+    docTitle: "Prepara tu cartera y ponte en la red del hotel",
+    section: "Paso a paso",
+    audience: "cliente",
+    source: "docs/Manuales/06-huesped/02-preparar-tu-cartera.md",
+    text: "Si tu cartera no aparece en la lista para conectar, avisa a soporte: es un hallazgo conocido. Hay un error abierto (H-1) por el que la lista «Elige tu billetera» nunca ofrece las carteras «inyectadas» sin anuncio propio: por ejemplo, la cartera del navegador de un móvil o una cartera antigua. Una cartera normal del navegador (como MetaMask) sí conecta, porque se anuncia sola. Mientras se corrige ( pendiente de confirmar ), conecta con la app de la cartera o con WalletConnect si el hotel lo tiene activado; y si tu cartera sigue sin salir, dilo a soporte para que lo registren.",
+  },
+  {
+    id: "huesped-02-preparar-tu-cartera#paso-a-paso~7",
+    doc: "huesped-02-preparar-tu-cartera",
+    docTitle: "Prepara tu cartera y ponte en la red del hotel",
+    section: "Paso a paso",
+    audience: "cliente",
+    source: "docs/Manuales/06-huesped/02-preparar-tu-cartera.md",
+    text: "Sobre el dinero de prueba (aclaración 2026-11-18). En la red vigente, el ETH de prueba vive en las cuentas de la plataforma y en el grifo del hotel: un contrato con 100 ETH de saldo que reparte 30 ETH por petición, verificado en la cadena ese día. Las cuentas «clásicas» de Anvil de los tutoriales están a cero en esta red: no son de la plataforma y no tienen saldo. Si el botón del grifo no aparece, quien gestiona el entorno puede recargar tu cartera a mano desde la cadena.",
+  },
+  {
     id: "huesped-02-preparar-tu-cartera#si-algo-no-funciona~1",
     doc: "huesped-02-preparar-tu-cartera",
     docTitle: "Prepara tu cartera y ponte en la red del hotel",
@@ -1347,7 +1365,7 @@ export const KNOWLEDGE_CHUNKS: readonly KnowledgeChunk[] = [
     section: "Si algo no funciona",
     audience: "cliente",
     source: "docs/Manuales/06-huesped/02-preparar-tu-cartera.md",
-    text: "Puede estar instalada en otro navegador o desactivada en este. Actívala en este navegador y recarga la página. - El aviso de red equivocada no se va. Acepta el cambio en tu cartera y vuelve a pulsar el botón. Si sigue igual, cámbiala a mano desde tu cartera y recarga. - No ves el botón «Conseguir ETH de prueba». Solo aparece si el hotel lo tiene configurado, hay cartera conectada y estás en la red correcta. No es un error: puede que no esté disponible.",
+    text: "Puede estar instalada en otro navegador o desactivada en este. Actívala en este navegador y recarga la página. Si tu cartera es de las que van dentro de otra app (el navegador del móvil) o es antigua, puede ser el hallazgo conocido H-1: no es culpa tuya; avisa a soporte. - El aviso de red equivocada no se va. Acepta el cambio en tu cartera y vuelve a pulsar el botón. Si sigue igual, cámbiala a mano desde tu cartera y recarga. - No ves el botón «Conseguir ETH de prueba». Solo aparece si el hotel lo tiene configurado, hay cartera conectada y estás en la red correcta. No es un error: puede que no esté disponible.",
   },
   {
     id: "huesped-02-preparar-tu-cartera#preguntas-rapidas",
@@ -2691,13 +2709,22 @@ export const KNOWLEDGE_CHUNKS: readonly KnowledgeChunk[] = [
     text: "Si sale bien, verás este aviso: «¡Listo! Recibiste ETH de prueba en tu wallet.» 8. Mira tu saldo: habrá subido justo la cantidad que reparte el grifo, ni más ni menos. En el entorno de desarrollo son 30 ETH de prueba . 9. Ya puedes usar ese saldo para firmar compras y reventas de práctica. 10. Cada cartera puede pedirlo una vez cada 24 horas . 11. Si vuelves a pulsar antes de tiempo, el sistema te dirá a qué hora puedes pedirlo otra vez. 12. Mientras el grifo no tenga dinero para una entrega, el botón se queda desactivado y pone Faucet sin fondos .",
   },
   {
-    id: "huesped-16-dinero-de-prueba#cosas-que-conviene-saber",
+    id: "huesped-16-dinero-de-prueba#cosas-que-conviene-saber~1",
     doc: "huesped-16-dinero-de-prueba",
     docTitle: "Consigue dinero de prueba (solo en el entorno de pruebas)",
     section: "Cosas que conviene saber",
     audience: "cliente",
     source: "docs/Manuales/06-huesped/16-dinero-de-prueba.md",
-    text: "- La cantidad es fija. No la eliges tú. - El grifo paga siempre a la cartera que firma. No puedes pedirlo para otra persona. - En el hotel real (producción) este botón no existe: no se despliega. - Si no ves el botón, es que este entorno no lo tiene configurado. - La hora que te dice para volver a pedirlo es la de tu reloj, así que puede ir con unos segundos de diferencia.",
+    text: "- La cantidad es fija. No la eliges tú. - El grifo paga siempre a la cartera que firma. No puedes pedirlo para otra persona. - En el hotel real (producción) este botón no existe: no se despliega. - Si no ves el botón, es que este entorno no lo tiene configurado. - La hora que te dice para volver a pedirlo es la de tu reloj, así que puede ir con unos segundos de diferencia. - Vigencia (2026-11-18): el grifo del despliegue es un contrato verificado en la cadena, con 100 ETH de saldo y 30 ETH por petición. No existe ningún grifo HTTP externo: si el botón no aparece, quien gestiona el entorno puede recargar tu cartera a mano desde la cadena.",
+  },
+  {
+    id: "huesped-16-dinero-de-prueba#cosas-que-conviene-saber~2",
+    doc: "huesped-16-dinero-de-prueba",
+    docTitle: "Consigue dinero de prueba (solo en el entorno de pruebas)",
+    section: "Cosas que conviene saber",
+    audience: "cliente",
+    source: "docs/Manuales/06-huesped/16-dinero-de-prueba.md",
+    text: "El dinero de prueba de la red vigente vive en las cuentas de la plataforma y en este grifo; las cuentas «clásicas» de Anvil de los tutoriales están a cero en esta red.",
   },
   {
     id: "huesped-16-dinero-de-prueba#si-algo-no-funciona~1",
@@ -2742,7 +2769,7 @@ export const KNOWLEDGE_CHUNKS: readonly KnowledgeChunk[] = [
     section: "Paso a paso",
     audience: "cliente",
     source: "docs/Manuales/06-huesped/17-si-algo-no-funciona.md",
-    text: "Si tu cartera no conecta 1. Mira si tienes una cartera instalada en el navegador. Si no la tienes, la web te muestra un enlace para instalar MetaMask. 2. Si la tienes, pulsa Conectar wallet y aprueba el permiso en tu móvil. 3. Si cerraste el aviso sin querer, no pasa nada: vuelve a pulsar Conectar wallet . 4. Cuando esté conectada, verás tu dirección acortada arriba a la derecha, con una forma parecida a 0x1234…abcd . Si estás en la red equivocada",
+    text: "Si tu cartera no conecta",
   },
   {
     id: "huesped-17-si-algo-no-funciona#paso-a-paso~2",
@@ -2751,7 +2778,7 @@ export const KNOWLEDGE_CHUNKS: readonly KnowledgeChunk[] = [
     section: "Paso a paso",
     audience: "cliente",
     source: "docs/Manuales/06-huesped/17-si-algo-no-funciona.md",
-    text: "1. Verás el aviso «Estás en la red equivocada.» y un botón Cambiar de red . 2. Púlsalo. Tu cartera te pedirá aprobar el cambio. 3. Si te dice que tu cartera no tiene esa red, apruébala cuando te la ofrezca y vuelve a intentarlo. 4. Si cerraste el aviso sin aceptar, vuelve a pulsar Cambiar de red . 5. Si sigue sin funcionar, cambia la red a mano en tu cartera y recarga la página. Si una compra no sale",
+    text: "1. Mira si tienes una cartera instalada en el navegador. Si no la tienes, la web te muestra un enlace para instalar MetaMask. 2. Si la tienes, pulsa Conectar wallet y aprueba el permiso en tu móvil. 3. Si cerraste el aviso sin querer, no pasa nada: vuelve a pulsar Conectar wallet . 4. Cuando esté conectada, verás tu dirección acortada arriba a la derecha, con una forma parecida a 0x1234…abcd . 5. Si tu cartera no aparece en la lista para conectar , no es culpa tuya: es un hallazgo conocido (H-1) del selector de carteras. Conecta con la app de tu cartera y avisa a soporte para que lo registren.",
   },
   {
     id: "huesped-17-si-algo-no-funciona#paso-a-paso~3",
@@ -2760,7 +2787,7 @@ export const KNOWLEDGE_CHUNKS: readonly KnowledgeChunk[] = [
     section: "Paso a paso",
     audience: "cliente",
     source: "docs/Manuales/06-huesped/17-si-algo-no-funciona.md",
-    text: "1. Si cerraste la firma en tu cartera, no se te ha cobrado nada. Puedes intentarlo otra vez cuando quieras. 2. Si el mensaje dice que la reserva no se completó, tampoco hay cobro. Vuelve a intentarlo. 3. Si el aviso dice que te falta saldo, mira cuánto te falta y cuánto tienes. 4. Si el hotel ha pausado las ventas, verás un aviso. No se puede comprar hasta que las reanude. 5. Cuando la operación sale bien, aparece un recibo. Si la red tiene explorador, el recibo lleva un enlace. Si no, muestra un código que puedes copiar.",
+    text: "Si estás en la red equivocada 1. Verás el aviso «Estás en la red equivocada.» y un botón Cambiar de red . 2. Púlsalo. Tu cartera te pedirá aprobar el cambio. 3. Si te dice que tu cartera no tiene esa red, apruébala cuando te la ofrezca y vuelve a intentarlo. 4. Si cerraste el aviso sin aceptar, vuelve a pulsar Cambiar de red . 5. Si sigue sin funcionar, cambia la red a mano en tu cartera y recarga la página. Si una compra no sale",
   },
   {
     id: "huesped-17-si-algo-no-funciona#paso-a-paso~4",
@@ -2769,7 +2796,7 @@ export const KNOWLEDGE_CHUNKS: readonly KnowledgeChunk[] = [
     section: "Paso a paso",
     audience: "cliente",
     source: "docs/Manuales/06-huesped/17-si-algo-no-funciona.md",
-    text: "Si no ves el código QR de tu resguardo",
+    text: "1. Si cerraste la firma en tu cartera, no se te ha cobrado nada. Puedes intentarlo otra vez cuando quieras. 2. Si el mensaje dice que la reserva no se completó, tampoco hay cobro. Vuelve a intentarlo. 3. Si el aviso dice que te falta saldo, mira cuánto te falta y cuánto tienes. 4. Si el hotel ha pausado las ventas, verás un aviso. No se puede comprar hasta que las reanude. 5. Cuando la operación sale bien, aparece un recibo. Si la red tiene explorador, el recibo lleva un enlace. Si no, muestra un código que puedes copiar.",
   },
   {
     id: "huesped-17-si-algo-no-funciona#paso-a-paso~5",
@@ -2778,7 +2805,7 @@ export const KNOWLEDGE_CHUNKS: readonly KnowledgeChunk[] = [
     section: "Paso a paso",
     audience: "cliente",
     source: "docs/Manuales/06-huesped/17-si-algo-no-funciona.md",
-    text: "1. Entra en Mis noches , busca la noche y pulsa Ver mi resguardo QR . 2. Firma con tu cartera. Es para demostrar que la noche es tuya. 3. Si el código no se dibuja en pantalla, tu resguardo sigue valiendo . Copia el texto largo que aparece debajo (el token) y enséñalo en recepción. 4. Recepción puede pegar ese texto a mano si el escáner no funciona. 5. Si abres la pantalla de check-in y te dice que no hay resguardo, vuelve a Mis noches y genéralo otra vez. 6. Si en recepción te dicen que el resguardo ya se usó, pide ayuda en el mostrador.",
+    text: "Si no ves el código QR de tu resguardo",
   },
   {
     id: "huesped-17-si-algo-no-funciona#paso-a-paso~6",
@@ -2787,10 +2814,19 @@ export const KNOWLEDGE_CHUNKS: readonly KnowledgeChunk[] = [
     section: "Paso a paso",
     audience: "cliente",
     source: "docs/Manuales/06-huesped/17-si-algo-no-funciona.md",
-    text: "Si la noche que querías ya está vendida 1. Antes de que firmes, el sistema comprueba si la noche sigue disponible. 2. Si ya está vendida, verás «Esta noche ya está vendida. Elige otra noche del catálogo.» 3. Pulsa el enlace y elige otra noche. 4. Si te lo dice el asistente, pídele otra noche o búscala tú en el catálogo. Si una página no carga",
+    text: "1. Entra en Mis noches , busca la noche y pulsa Ver mi resguardo QR . 2. Firma con tu cartera. Es para demostrar que la noche es tuya. 3. Si el código no se dibuja en pantalla, tu resguardo sigue valiendo . Copia el texto largo que aparece debajo (el token) y enséñalo en recepción. 4. Recepción puede pegar ese texto a mano si el escáner no funciona. 5. Si abres la pantalla de check-in y te dice que no hay resguardo, vuelve a Mis noches y genéralo otra vez. 6. Si en recepción te dicen que el resguardo ya se usó, pide ayuda en el mostrador.",
   },
   {
     id: "huesped-17-si-algo-no-funciona#paso-a-paso~7",
+    doc: "huesped-17-si-algo-no-funciona",
+    docTitle: "Si algo no funciona",
+    section: "Paso a paso",
+    audience: "cliente",
+    source: "docs/Manuales/06-huesped/17-si-algo-no-funciona.md",
+    text: "Si la noche que querías ya está vendida 1. Antes de que firmes, el sistema comprueba si la noche sigue disponible. 2. Si ya está vendida, verás «Esta noche ya está vendida. Elige otra noche del catálogo.» 3. Pulsa el enlace y elige otra noche. 4. Si te lo dice el asistente, pídele otra noche o búscala tú en el catálogo. Si una página no carga",
+  },
+  {
+    id: "huesped-17-si-algo-no-funciona#paso-a-paso~8",
     doc: "huesped-17-si-algo-no-funciona",
     docTitle: "Si algo no funciona",
     section: "Paso a paso",

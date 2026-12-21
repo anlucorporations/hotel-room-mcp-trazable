@@ -76,7 +76,16 @@ export function startPreventiveScheduler(deps: PreventiveSchedulerDeps): Prevent
     if (inFlight) return null;
     const dayKey = dayKeyInZone(now(), timeZone);
     const lockKey = `${PREVENTIVE_LOCK_PREFIX}${dayKey}`;
-    const dailyLock = await lock.acquire(lockKey, 26 * 3600);
+    let dailyLock: string | null = null;
+    try {
+      dailyLock = await lock.acquire(lockKey, 26 * 3600);
+    } catch (error: unknown) {
+      // Redis no disponible: sin cerrojo distribuido no se puede garantizar exclusión entre
+      // réplicas; se omite esta pasada y se reintenta en la siguiente (degradado, no se tira el
+      // worker). Con una sola instancia del worker no hay competencia real.
+      logger.warn({ error, dayKey }, "no se pudo adquirir el cerrojo preventivo (Redis caído): se omite la pasada");
+      return null;
+    }
     if (dailyLock === null) {
       logger.debug({ dayKey }, "preventivo: ya se avisó hoy; nada que hacer");
       return null;

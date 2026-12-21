@@ -4,7 +4,7 @@
 > `docker-compose.yml` del repositorio está **desalineado** —declara PostgreSQL 16 frente al 18 real—
 > y se conserva solo como referencia).
 > **Resultado esperado**: `/health/ready` responde **200** con `postgres`, `redis` y `polygonRPC` en `UP`.
-> **Fuentes**: [`../../entornos_globales.md`](../../entornos_globales.md), [`.env.example`](../../../.env.example),
+> **Fuentes**: [`../../entornos_globales.md`](../../../Viejo/RepoTecnico/entornos_globales.md), [`.env.example`](../../../.env.example),
 > [`docs/PLAN-CONSTRUCCION.md`](../../../docs/PLAN-CONSTRUCCION.md) §4 (hito M0).
 
 ## 0. Requisitos previos

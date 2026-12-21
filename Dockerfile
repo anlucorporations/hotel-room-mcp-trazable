@@ -30,7 +30,7 @@ COPY packages/shared/package.json packages/shared/
 # en lugar de resolver versiones nuevas en silencio.
 RUN pnpm install --frozen-lockfile
 
-# 2) Código fuente (lo excluido está en .gcloudignore / .dockerignore). Los ficheros
+# 2) Código fuente (lo excluido está en .dockerignore). Los ficheros
 # quedan propiedad de `node` para que el runtime no root pueda servir y subir medios.
 COPY --chown=node:node . .
 
@@ -47,6 +47,7 @@ ARG NEXT_PUBLIC_AUCTION_DEPLOYMENT_BLOCK="0"
 ARG NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID=""
 # URL pública del sitio: la usan la metadata Open Graph/Twitter y los enlaces absolutos.
 ARG NEXT_PUBLIC_SITE_URL=""
+ARG NEXT_PUBLIC_BASE_PATH=""
 # Identidad del artefacto (2026-11-20): etiqueta de release y fecha del build. Next las incrusta
 # en el bundle del cliente, así que la navbar de todas las suites puede mostrar qué versión está
 # en servicio sin depender de la consola de GCP.
@@ -62,6 +63,7 @@ ENV NEXT_PUBLIC_RPC_URL=$NEXT_PUBLIC_RPC_URL \
     NEXT_PUBLIC_AUCTION_DEPLOYMENT_BLOCK=$NEXT_PUBLIC_AUCTION_DEPLOYMENT_BLOCK \
     NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID=$NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID \
     NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL \
+    NEXT_PUBLIC_BASE_PATH=$NEXT_PUBLIC_BASE_PATH \
     NEXT_PUBLIC_APP_VERSION=$NEXT_PUBLIC_APP_VERSION \
     NEXT_PUBLIC_BUILD_DATE=$NEXT_PUBLIC_BUILD_DATE
 

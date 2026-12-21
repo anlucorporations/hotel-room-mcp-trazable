@@ -1,5 +1,9 @@
 # 03 · Despliegue y redespliegue del contrato
 
+> **Manual histórico (v1).** La red canónica vigente es el Anvil global de `vm-stateful-es` y el
+> despliegue se hace con `anlu-deploy`; ver
+> [`../../Propuesta_Despliegue_AnluES_v2.0.md`](../../Propuesta_Despliegue_AnluES_v2.0.md).
+
 > **Contrato**: **`HotelNights`** (único). La generación legacy `HotelNFT` + `HotelMarketplace` se
 > **retiró del árbol** en M9 y `Deploy.s.sol` nunca la desplegó (ADR-02).
 > **Red canónica**: Anvil **global** en `vm-blockchain` (`chainId 31337`); en local, un Anvil propio

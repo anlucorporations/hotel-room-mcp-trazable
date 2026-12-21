@@ -6,7 +6,7 @@
 | **Fecha de resolución** | 2026-12-16 |
 | **Proyecto** | `hotel-room-mcp-trazable` — Hotel Marina del Sol |
 | **Resuelto por** | Responsable del proyecto |
-| **Referencias** | `Plan_Adaptacion_Plataforma_AnluES_v1.0.md` · `Proceso_Despliegue_Vertical_AnluES_v1.0.md` · `../RepoTecnico/Propuesta_Despliegue_Infraestructura_Global_AnluES_v1.0.md` |
+| **Referencias** | `Plan_Adaptacion_Plataforma_AnluES_v1.0.md` · `Proceso_Despliegue_Vertical_AnluES_v1.0.md` · `../Viejo/RepoTecnico/Propuesta_Despliegue_Infraestructura_Global_AnluES_v1.0.md` |
 | **Estado** | Decisiones registradas. Algunas condicionan la viabilidad de producción o requieren confirmación de plataforma/Legal |
 | **Clasificación** | Interna. No contiene secretos. |
 

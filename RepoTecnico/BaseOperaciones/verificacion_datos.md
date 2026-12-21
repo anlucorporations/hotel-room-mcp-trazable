@@ -1,156 +1,164 @@
-# Registro de verificación certificada — Base de Operaciones
+# Registro de verificación — Base de Operaciones (despliegue Anlu ES)
 
 > **Proyecto**: `hotel-room-mcp-trazable` · **Ámbito**: `RepoTecnico/BaseOperaciones/` · **Skill**: `@inyecta-datos`
-> **Fecha de verificación**: 2026-12-01 · **Verificador**: Lead (sesión DSH)
-> **Objetivo del registro**: dar constancia de que cada dato de los documentos de Base de Operaciones
-> fue probado contra el entorno real y se marcó como CERTIFICADO, CORREGIDO, PENDIENTE o GAP.
-> Ningún dato se da por correcto sin su evidencia de comando y resultado.
+> **Fecha de verificación**: 2026-12-20 (America/Caracas) · **Entorno**: GCP `plataforma-anlu-es` (staging)
+> **Despliegue verificado**: `anlu-deploy up`, estado `2026-12-20T19:26:56Z`
+> **Objetivo**: dejar constancia de cada dato de Base de Operaciones contra el entorno real, con
+> comando y resultado. Ningún dato se da por correcto sin evidencia.
 
 ---
 
-## A. Entorno de verificación (estado el 2026-12-01)
+## A. Entorno verificado
 
-| Componente | Estado verificado | Evidencia |
+| Componente | Valor verificado | Evidencia |
 |---|---|---|
-| Anvil local | `http://127.0.0.1:8545`, chain-id **31337**, block-time **5 s**, bloque ≈ **14304** (en ascenso) | `cast chain-id` → `31337`; `cast block-number` → `14286` (14304 en comprobación posterior) |
-| PostgreSQL | `127.0.0.1:5432`, BD `hotel_nft`, usuario `hotel_admin` | `psql` OK; `rooms=0`, `nfts=0`, `admin_users=2` |
-| Redis | `127.0.0.1:6379` | `redis-cli ping` → `PONG` |
-| Web | `:3000/api/health` → `{"status":"ok","service":"web"}` | `curl` HTTP 200 |
-| MCP | `127.0.0.1:8788/health` → `{"status":"ok","component":"mcp","details":{"block":14304}}` | `curl` HTTP 200 |
-| Worker | `127.0.0.1:8787` **sin respuesta** (puerto no escucha) | `curl` sin respuesta; `ss -tlnp` sin `8787` |
+| Proyecto GCP | `plataforma-anlu-es` (`231532956579`) | `gcloud projects list` |
+| VMs | `vm-dev-es` y `vm-stateful-es` (`us-central1-a`) `RUNNING` | `gcloud compute instances list` |
+| Anvil global | `http://10.20.0.11:8545` (interno), chainId **31337**, cabeza **bloque 4** | `cast chain-id` / `cast block-number` |
+| RPC público | `https://rpc.tail528be9.ts.net/eth?api_key=<key>`; `/health` → `200`; `eth_chainId` → `0x7a69` | `curl` |
+| PostgreSQL | **17.12**, `10.20.0.6:5432`, BD `hotel_nft`, usuario de app `hotel_app` | `psql "select version()"` + `\dt` |
+| Redis | **7.4.12**, `10.20.0.12:6379`, requiere auth (secreto `hotel-redis-url`) | `redis-cli` con el secreto → `PONG` |
+| Web | `http://127.0.0.1:4300/api/health` → `200` `version=v0.1.3`; público `/hotel/api/health` → `200` | `curl` |
+| API | `http://127.0.0.1:4340/health` → `200`; público `/api/health` → `200` | `curl` |
+| Worker | `http://127.0.0.1:4310/health` → `ok`, `lag 0`, `lastBlock 4`, `headBlock 4` | `curl` |
+| MCP | `http://127.0.0.1:4320/health` → `ok`, `block 4`; público `/mcp/health` → `200` | `curl` |
+| Monitor | `http://127.0.0.1:4330/health` → `ok` | `curl` |
+| Orquestación | `docker compose` proyecto `anlu-hotel`; 5 servicios con health `ok` | `/srv/dev/anlu/state/hotel.json` |
 
----
+## B. Cadena y contratos (verificado con `cast`)
 
-## B. Cadena y contratos (verificado con `cast` contra `http://127.0.0.1:8545`)
-
-| Dato | Valor documentado (previo) | Valor verificado 2026-12-01 | Estado | Evidencia |
-|---|---|---|---|---|
-| `HotelNights` dirección | `0x9A676e781A523b5d0C0e43731313A708CB607508` | Misma dirección; **código desplegado** (33.217 bytes hex) | CERTIFICADO | `cast code 0x9A676e…0866` → bytecode no vacío; `name()` → `"Hotel Marina del Sol Nights"`; `symbol()` → `"HMSN"` |
-| `HotelOperations` dirección | `0xa513e6e4b8f2a923d98304ec87f64353c4d5c853` | Misma dirección; **código desplegado** | CERTIFICADO | `cast code 0xa513e6…c853` → bytecode no vacío |
-| `NightAuction` | «No desplegado en esta instancia local» | No hay dirección configurada (`NEXT_PUBLIC_AUCTION_ADDRESS` vacío en `.env`); no verificado en cadena | CERTIFICADO (ausente) | `.env` sin dirección de subasta; `cast code` solo confirma HotelNights/HotelOperations |
-| `paused()` | `false` | `false` | CERTIFICADO | `cast call paused()(bool)` → `false` |
-| `treasury()` | acct0 | `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266` (acct0) | CERTIFICADO | `cast call treasury()(address)` → acct0 |
-| `minListingPrice()` | 0,01 ETH | `10000000000000000` wei = 0,01 ETH | CERTIFICADO | `cast call minListingPrice()(uint256)` → `1e16` |
-| `burnBatchMax()` | 50 | `50` | CERTIFICADO | `cast call burnBatchMax()(uint256)` → `50` |
-| `totalSupply()` | revierte (sin contador global) | Revierte (sin contador global; se cuenta de eventos `Mint`/`Burn`) | CERTIFICADO | `cast call totalSupply()` → ejecución revertida |
-| Bloque de despliegue registrado | 64324 (HotelNights) / 40035 (HotelOperations) | Números de una **instancia previa de la cadena**. Cadena actual en ≈14304; las direcciones de contrato siguen vivas | CORREGIDO | `cast block-number` → ≈14304 ≠ 64324; `packages/shared/deployments/31337.json` conserva el registro histórico de la instancia anterior |
-
-> **Segundo despliegue observado**: existe un segundo `HotelNights` en `0x59b670e9fA9D0A427751Af201D676719a970857b` (mismo `name()`/`symbol()`, bloque ≈14195 per CHECKPOINT.md 2026-12-01). La aplicación está configurada en `.env` contra `0x9A676e78…0866`; el segundo no es el usado por los servicios.
-
----
-
-## C. Cuentas de Anvil y saldos (verificado con `cast balance` / `cast nonce`)
-
-| Cuenta | Dirección | Saldo verificado 2026-12-01 | Nonce verificado | Documentado antes | Estado |
-|---|---|---|---|---|---|
-| acct0 | `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266` | **9,998.999988 ETH** (≈9999, gastó en despliegue) | 30 | ~9999 ETH | CERTIFICADO |
-| acct1 | `0x70997970C51812dc3A010C7d01b50e0d17dc79C8` | **10000 ETH** | 0 | 10000 ETH | CERTIFICADO |
-| acct2 | `0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC` | **10000 ETH** | 0 | 10000 ETH | CERTIFICADO |
-| acct3 | `0x90F79bf6EB2c4f870365E785982E1f101E93b906` | **10000 ETH** | 0 | 10000 ETH | CERTIFICADO |
-| acct4 | `0xf100d77F47B9ffF6a42C8b69Fe28295100B2C828` | **0 ETH** | 0 | 10000 ETH | CORREGIDO |
-| acct5 | `0x2AeC7ad2C612BF3F4F09DD8d845DBaE673621f40` | **0 ETH** | 0 | 10000 ETH | CORREGIDO |
-| acct6 | `0xcE6E11e1260a16e1F92eA4F7DABF5D8b2f10C7EC` | **0 ETH** | 0 | 10000 ETH | CORREGIDO |
-| acct7 | `0x4d847937C12B289c2e3D6F3F08564c5ed008AE3a` | **0 ETH** | 0 | 10000 ETH | CORREGIDO |
-| acct8 | `0x63D6F5fCf959e1464544Be8cBB71D19c710EbFe6` | **0 ETH** | 0 | 10000 ETH | CORREGIDO |
-| acct9 | `0x7fE1B8BBFb363208104F396CDA095aA44ef1EA51` | **0 ETH** | 0 | 10000 ETH | CORREGIDO |
-
-> **Corrección aplicada**: los documentos anteriores afirmaban que las 10 cuentas tienen 10.000 ETH. En realidad solo acct0–acct3 tienen fondo; **acct4–acct9 tienen 0 ETH** (no pueden pagar gas: no son candidatas válidas para huéspedes/compradores sin previo faucet).
-
----
-
-## D. Roles on-chain de `HotelNights` (verificado con `cast call hasRole`)
-
-| Rol | acct0 | acct1 | acct2 | acct3 | Estado vs documentación |
-|---|---|---|---|---|---|
-| `DEFAULT_ADMIN_ROLE` | ✅ true | false | false | false | acct0 tiene todos los roles |
-| `MINTER_ROLE` | ✅ true | false | false | false | — |
-| `PAUSER_ROLE` | ✅ true | false | false | false | — |
-| `TREASURER_ROLE` | ✅ true | false | false | false | — |
-| `ROYALTY_ADMIN_ROLE` | ✅ true | false | false | false | — |
-| `BURNER_ROLE` | ✅ true | false | false | false | — |
-| `RECEPTION_ROLE` | ✅ true | false | false | false | — |
-
-> **Corrección aplicada**: `inventario_sistema.md` §2.2 afirmaba que `DEFAULT_ADMIN_ROLE` está en acct1, `MINTER/PAUSER/TREASURER/ROYALTY_ADMIN` en acct1, `BURNER` en acct2, `RECEPTION` en acct3, y que acct0 solo tenía `TREASURER_ROLE`. **Falso**: **acct0 tiene TODOS los roles operativos** (excepto `AUCTION_ADMIN_ROLE`, que no existe como función pública consultable porque no hay subasta desplegada); acct1–acct3 no tienen ningún rol.
-
----
-
-## E. Base de datos `hotel_nft` (verificado con `psql`)
-
-| Tabla | Valor verificado 2026-12-01 | Documentado antes | Estado |
-|---|---|---|---|
-| `rooms` | 0 | 0 (virgen) | CERTIFICADO |
-| `nfts` | 0 | 0 (virgen) | CERTIFICADO |
-| `sale_events` | 0 | 0 (virgen) | CERTIFICADO |
-| `listings` | 0 | 0 (virgen) | CERTIFICADO |
-| `reservations` | 0 | 0 (virgen) | CERTIFICADO |
-| `admin_users` | 2: `admin@hotel.es` (`DEFAULT_ADMIN_ROLE`, active), `recepcion@hotel.es` (`RECEPTION_ROLE`, active) | 2, sin rotar | CERTIFICADO |
-| `mfa_recovery_codes` | 16 | 16, sin rotar | CERTIFICADO |
-| `room_types` | 3 (`SIMPLE`, `DOBLE`, `SUITE`) | 3 | CERTIFICADO |
-| `room_amenities` | 8 (`WIFI`, `AC`, `HEATING`, `TV`, `PRIVATE_BATH`, `BALCONY`, `SEA_VIEW`, `MINIBAR`) | 8 | CERTIFICADO |
-| `room_space_types` | 6 (`DORMITORIO`, `SALON`, `BAÑO`, `TERRAZA`, `COCINA`, `VESTIDOR`) | 6 | CERTIFICADO |
-
-> **Estado virgen confirmado**: 0 habitaciones, 0 noches, 0 ventas, 0 listados, 0 reservas. Catálogos de semilla y operadores conservados (redeploy 2026-11-27, sin reinyección).
-
----
-
-## F. Coherencia `.env` ↔ cadena (verificado derivando direcciones con `cast wallet address`)
-
-| Variable | Dirección derivada | Cuenta Anvil | Estado |
-|---|---|---|---|
-| `DEPLOYER_PRIVATE_KEY` | `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266` | acct0 ✅ | CERTIFICADO |
-| `MINTER_RELAYER_PRIVATE_KEY` | `0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d` | acct1 ✅ | CERTIFICADO |
-| `RECEPTION_WALLET_PRIVATE_KEY` | `0x7c852118294e51e653712a81e05800f419141751be58f605c371e15141b007a6` | acct2 ✅ | CERTIFICADO |
-| `BURNER_WALLET_PRIVATE_KEY` | `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266` | acct0 (igual que desplegador) ✅ | CERTIFICADO |
-| `CONTRACT_ADDRESS` | `0x9A676e781A523b5d0C0e43731313A708CB607508` | HotelNights live ✅ | CERTIFICADO |
-| `CHAIN_ID` / `NEXT_PUBLIC_CHAIN_ID` | `31337` | 31337 ✅ | CERTIFICADO |
-| `RPC_URL` / `NEXT_PUBLIC_RPC_URL` | `http://127.0.0.1:8545` | responde ✅ | CERTIFICADO |
-| `DEPLOYMENT_BLOCK` / `NEXT_PUBLIC_DEPLOYMENT_BLOCK` | `64324` | bloque de instancia previa; cadena actual ≈14304 | CORREGIDO (solo el número de bloque) |
-
----
-
-## G. Scripts e imágenes (verificado en sistema de ficheros)
-
-| Elemento | Ruta | Estado verificado 2026-12-01 | Estado |
-|---|---|---|---|
-| Script de planta | `scripts/planta.ts` | Existe (34 KB), modos dry-run / `--apply` / `--publish` documentados | CERTIFICADO |
-| Script de inyección datos | `packages/contracts/scripts/inject-data.ts` | Existe (referenciado como `scripts/inject-data.ts` con `--filter @hotel/contracts`) | CERTIFICADO |
-| Imagen canónica Doble | `docs/imagenes/101-Doble-2026-11-22-1.jpg` | Existe, 444 KB | CERTIFICADO |
-| Imagen canónica Doble | `docs/imagenes/116-Doble-2026-11-22-1.jpg` | **FALTA** (existe solo `116-Doble-2026-09-28-1.jpg`) | GAP |
-| Imagen canónica Suite | `docs/imagenes/204-Suite-2026-11-22-1.jpg` | Existe, 150 KB | CERTIFICADO |
-| Imagen canónica Simple | `docs/imagenes/106-Simple-2026-11-22-1.jpg` | Existe, 444 KB | CERTIFICADO |
-| Total imágenes | `docs/imagenes/` | 166 archivos | CERTIFICADO |
-
-> **GAP**: `estructura_datos.md` §4 y `cuentas-y-credenciales.md` §3 referencian `116-Doble-2026-11-22-1.jpg`, que no existe. El alta de la habitación 116 fallaría en el paso de foto hasta que se materialice o se corrija la referencia.
-
----
-
-## H. Correcciones aplicadas a los documentos de Base de Operaciones
-
-| Archivo | Dato corregido | Antes | Después (verificado 2026-12-01) |
-|---|---|---|---|
-| `cuentas_anvil.md` | Saldos acct4–9 | 10000 ETH cada una | 0 ETH (sin fondo para gas) |
-| `cuentas_anvil.md` | Roles on-chain | acct1=MINTER, acct2=RECEPTION, acct3=..., acct0=TREASURER solo | **acct0=TODOS los roles; acct1–3=sin roles** |
-| `cuentas_anvil.md` | Huéspedes 4–9 | «financiados con saldo para gas» | 0 ETH; no válidos para gas sin faucet previo |
-| `cuentas-y-credenciales.md` | Saldos tabla §2 | 10000 ETH todas las cuentas | acct0–3 con fondo; acct4–9 = 0 ETH |
-| `cuentas-y-credenciales.md` | Imagen doble | `116-Doble-2026-11-22-1.jpg` dada por existente | Marcada como GAP (falta el fichero) |
-| `inventario_sistema.md` | Roles por cuenta (§2.2) | DEFAULT_ADMIN en acct1; roles separados acct1/acct2/acct3 | acct0 con todos los roles; acct1–3 sin roles |
-| `inventario_sistema.md` | Carteras de operadores (§3.2) | admin→`0x9423e32e…` (acct1 inventada), recepción→`0xc4d47529…`, burner→`0x89Dd06d6…` | admin→acct0 `0xf39Fd6e5…2266`; recepción→acct0 (misma, tiene RECEPTION_ROLE); burner→acct0 |
-| `estructura_datos.md` | Bloques de despliegue (§6.2) | 64324 / 40035 como bloques vigentes | Números de instancia previa; cadena actual ≈14304; direcciones de contrato verificadas live |
-| `estructura_datos.md` | Imagen canónica doble (§4) | `116-Doble-2026-11-22-1.jpg` dada por existente | Marcada GAP |
-| `estado_inyeccion.md` | Vigencia | Última sección 2026-11-27 | Nueva sección «Vigente · 2026-12-01 — verificación certificada» |
-| `estado_inyeccion.md` | Servicios | Worker disponible en 8787 | Worker **no responde** en 8787 (pendiente) |
-
----
-
-## I. Datos que quedan sin certificar (pendientes, no bloquantes)
-
-| Dato | Por qué no está certificado | Acción sugerida |
+| Dato | Valor verificado | Estado |
 |---|---|---|
-| `casos_uso_inyeccion.md` | El documento no existe (Paso 2 del skill pendiente) | Crearse en esta misma actualización de Base de Operaciones |
-| Worker en `localhost:8787` | Puerto no escucha; los documentos dicen «disponible» | Verificar si el servicio se inició con otra ruta/puerto o levantarlo; corregir docs |
-| Check-ins on-chain | 0 eventos `CheckedIn`; dato de recepción solo en BD | Decidir si se inyectan check-ins o se deja en BD (ya anotado como hallazgo previo) |
-| Multisig Gnosis Safe (B-7) | Fuera de alcance del proyecto | Sin cambios |
+| `HotelNights` | `0x12F4f5fBda81E032d2d63DABB43472f82004814a`, bloque **2**, bytecode no vacío, `name()` = `Hotel Marina del Sol Nights`, `symbol()` = `HMSN` | CERTIFICADO |
+| `HotelOperations` | `0x8631c3d1d45e9E2762a37F3a01570C8be8d95287`, bloque **3**, bytecode no vacío | CERTIFICADO |
+| `NightAuction` | `0x5bA8198f780a6B3F56Eb24E7e6404537B245Ef9A`, bloque **4**, bytecode no vacío | CERTIFICADO |
+| `HotelNights.owner()` / `pendingOwner()` | `0xC00Bf4aafa565D1E1D7Fe81578CE3B046cdd5Af3` / dirección cero | CERTIFICADO |
+| `HotelNights.treasury()` | `0xC00Bf4aafa565D1E1D7Fe81578CE3B046cdd5Af3` | CERTIFICADO |
+| `HotelNights.paused()` | `false` | CERTIFICADO |
+| `HotelNights.minListingPrice()` | `10000000000000000` wei (0,01 ETH) | CERTIFICADO |
+| `HotelNights.burnBatchMax()` | `50` | CERTIFICADO |
+| `HotelNights.totalSupply()` | revierte (no hay contador global) | CERTIFICADO |
+| Habitaciones registradas (`isRoomRegistered` 101–130 y 201–220) | **0** respuestas `true` | CERTIFICADO |
+| `HotelNights` `AUCTION_ROLE` → `NightAuction` | `true` | CERTIFICADO |
+| `NightAuction.hotel()` / `paused()` | `0x12F4…4814a` / `false` | CERTIFICADO |
+| `HotelOperations` roles de admin | `DEFAULT_ADMIN_ROLE`, `HEAD_MAINTENANCE_ROLE`, `HEAD_KEEPER_ROLE` | CERTIFICADO |
+| Registro de despliegue | `packages/shared/deployments/31337.json` sincronizado a las direcciones/bloques anteriores | CERTIFICADO |
 
----
+> No hay contrato `Faucet` del proyecto ni multisig Gnosis Safe. El contrato `NightAuction` está
+> desplegado y no pausado.
+>
+> **Nota:** Los contratos anteriores (`0xc4D4…ED575`, `0x4Dd5…Bb71`, `0x1377…70a`) fueron
+> reemplazados por el redespliegue del 2026-12-20.
 
-> **Certificación**: el 2026-12-01 se probó cada dato listado arriba contra el entorno real (`cast`, `psql`, `curl`, `redis-cli`, sistema de ficheros). Los datos marcados CERTIFICADO coinciden con la realidad del entorno; los marcados CORREGIDO se han actualizado en los documentos de Base de Operaciones; los marcados GAP requieren acción material (fichero faltante o servicio caído) antes de una inyección real.
+## C. Wallets y roles (verificado con `cast`, sin imprimir claves)
+
+Las direcciones se derivaron desde Secret Manager con `cast wallet address`; los secretos no se
+copiaron al repositorio ni a este documento.
+
+| Secreto | Dirección | Saldo ETH | Nonce | Roles |
+|---|---|---:|---:|---|
+| `hotel-admin-private-key` | `0xC00Bf4aafa565D1E1D7Fe81578CE3B046cdd5Af3` | **0.1533** | 10 | `DEFAULT_ADMIN`, `MINTER`, `RECEPTION`, `PAUSER`, `BURNER`, `TREASURER`, `ROYALTY_ADMIN` en `HotelNights`; admin/head en `HotelOperations`; admin en `NightAuction` |
+| `hotel-minter-relayer-private-key` | `0xeCd16D70D380445891fa217739B5987B539B9607` | **0** | 0 | — (sin roles aún en nuevos contratos) |
+| `hotel-anchor-relayer-private-key` | `0x9cAabd8e2a0c43FbA29005639DB0016c04FEfa4b` | **0** | 0 | — (relayer EIP-712, sin roles aún) |
+| `hotel-relayer-private-key` | `0x059CC68D1eA74bD30b0e3565f0fa480bdC03d26B` | **0** | 0 | — (sin roles aún en nuevos contratos) |
+| `hotel-reception-private-key` | `0x850Ba3d8e6562de8a123d783459be0535e310dEC` | **0** | 0 | — (sin roles aún en nuevos contratos) |
+| `hotel-burner-private-key` | `0x78d4f0acd2bF323C3b519DF2055Be1c1E43b0AD5` | **0** | 0 | — (sin roles aún en nuevos contratos) |
+
+**Cuentas clásicas de Anvil** (`0xf39F…`, `0x7099…`, `0x3C44…`, `0x90F7…`): tienen saldo en la
+cadena (la primera ~9.900 ETH; las demás 10.000 ETH) pero **no tienen ningún rol** en
+`HotelNights` y no son las hot-wallets del proyecto. Son cuentas de referencia del nodo, no
+operadores de Anlu ES.
+
+**Wallet admin anterior** `0x5Ed920c83A6e903c9B6fCBBF1657766BAB99DD49`: **0 ETH**, nonce 0, ya no
+es administradora de los contratos vigentes tras el redespliegue del 2026-12-20.
+
+> ⚠️ **GAP operativo:** todas las hot-wallets con rol o función de relayer salvo la del desplegador
+> están a **0 ETH** y **sin roles asignados** en los nuevos contratos. Hasta asignarles roles y
+> fondearlas, fallarán por gas `registerRoom`/`mint` (minter), `markCheckedIn` (reception),
+> quema (burner/relayer) y anclaje (anchor). No se modificó ningún saldo ni rol en esta
+> verificación.
+
+## D. Base de datos `hotel_nft` (verificado con `psql`)
+
+| Tabla | Registros | Nota |
+|---|---:|---|
+| Tablas públicas | **61** | esquema migrado |
+| `rooms` | **0** | sin inyección |
+| `nfts` | **0** | |
+| `sale_events` | **0** | |
+| `listings` | **0** | |
+| `reservations` | **0** | |
+| `room_images` / `room_publications` / `room_mint_jobs` | **0 / 0 / 0** | |
+| `admin_users` | **1** | `admin@hotel.es`, `DEFAULT_ADMIN_ROLE`, `active = true` |
+| `mfa_recovery_codes` | **8** | del operador admin |
+| `operator_wallets` / `terminal_operators` | **0 / 0** | sin asociación operador↔wallet ni terminales |
+| `room_types` / `room_amenities` / `room_space_types` | **3 / 8 / 6** | catálogos semilla |
+| `platform_settings` | **1** | |
+| `worker_checkpoints` | **1** fila | `contract_address = 0x12f4…4814a`, `last_block = 4` |
+| `worker_aggregate_counters` | **1** fila | `id = 0`, contadores a 0, `last_block = 4` |
+| `room_status_history` / `room_cleaning_checklists` | **0 / 0** | |
+
+No existe el operador `recepcion@hotel.es`: la única cuenta de `admin_users` es
+`admin@hotel.es`. No hay cuentas `HOUSEKEEPING` ni `MAINTENANCE`.
+
+## E. Configuración de despliegue y credenciales
+
+| Elemento | Valor verificado | Estado |
+|---|---|---|
+| Manifiesto | `anlu.yaml`: `compose.file: docker-compose.yml`, servicios `web, worker, mcp, monitor, api`, `public` = `/hotel`, `/api`, `/mcp` | CERTIFICADO |
+| Compose | `docker-compose.yml` solo de aplicación; sin Postgres/Redis/Anvil locales; sin `ports` de host | CERTIFICADO |
+| URL pública web | `https://hotel.tail528be9.ts.net/hotel/` → `200` | CERTIFICADO |
+| URL pública API | `https://hotel.tail528be9.ts.net/api/` (health `/api/health` → `200`) | CERTIFICADO |
+| URL pública MCP | `https://hotel.tail528be9.ts.net/mcp/` (`/mcp/health` → `200`; `initialize` JSON-RPC → `200`) | CERTIFICADO |
+| RPC público | `https://rpc.tail528be9.ts.net/eth?api_key=<key>` y `/sol` | CERTIFICADO |
+| `NEXT_PUBLIC_SITE_URL` | `https://hotel.tail528be9.ts.net/hotel` | CERTIFICADO |
+| `NEXT_PUBLIC_BASE_PATH` | `/hotel` | CERTIFICADO |
+| Credenciales de operador | `admin@hotel.es`; datos en `~/.config/hotel-mcp/operador-admin-hotel.txt` (600), fuera del repo | CERTIFICADO (sin valores en este documento) |
+| Secretos de app | nombres en `anlu.yaml`; valores en Secret Manager (`plataforma-anlu-es`) | CERTIFICADO (solo nombres) |
+| Base de datos | `hotel_nft` en `10.20.0.6:5432`; contraseña derivada en `anlu-local-hotel-postgres-password` | CERTIFICADO |
+| Redis | `hotel-redis-url` (con auth); se usa como secreto porque la dependencia `redis` del deployer no inyecta contraseña | CERTIFICADO |
+| Nodos Funnel | `hotel.tail528be9.ts.net` y `rpc.tail528be9.ts.net` con contenedores `anlu-edge-hotel` / `anlu-edge-rpc` | CERTIFICADO |
+| MagicDNS | Tras añadir los grants de ACL (`autogroup:admin` y `tag:server-dev` → `tag:server-funnel`, tcp:443), la VM resuelve `hotel` → `100.104.120.92` y `rpc` → `100.64.183.7` | CERTIFICADO |
+
+## F. Scripts e imágenes
+
+| Elemento | Estado verificado | Nota |
+|---|---|---|
+| `scripts/planta.ts` | Existe; plan de 50 habitaciones (101–115 simple, 116–130 doble, 201–220 suite) | CERTIFICADO |
+| `packages/contracts/scripts/inject-data.ts` | Existe; usa `buildRoomSeed()` y provisiona operadores | CERTIFICADO |
+| Imagen Simple usada por `planta.ts` | `docs/imagenes/101-Simple-2026-09-28-1.jpg` existe | CERTIFICADO |
+| Imagen Doble usada por `planta.ts` | `docs/imagenes/116-Doble-2026-09-28-1.jpg` existe | CERTIFICADO |
+| Imagen Suite usada por `planta.ts` | `docs/imagenes/201-Suite-2026-09-28-1.jpg` existe | CERTIFICADO |
+| Variantes `116-Doble-2026-11-22-1.jpg` y `201-Suite-2026-11-22-1.jpg` | Existen | CERTIFICADO; el GAP antiguo de la imagen 116 está resuelto |
+| Precios de arranque | `planta.ts`: 0,06 / 0,10 / 0,80 ETH (simple/doble/suite); `packages/shared` `buildRoomSeed()`: 0,05 / 0,09 / 0,25 ETH | ⚠️ DIVERGENCIA: unificar antes de una inyección real |
+| Imágenes totales | `docs/imagenes/` contiene 163 archivos en la verificación | CERTIFICADO |
+
+## G. Correcciones aplicadas a los documentos de Base de Operaciones
+
+| Archivo | Corrección | Valor vigente |
+|---|---|---|
+| `cuentas_anvil.md` | Entorno | Anvil global `10.20.0.11:8545`; contratos `0x12F4…`, `0x8631…`, `0x5bA8…`; wallets de Secret Manager; saldo real y roles; nueva admin `0xC00B…` |
+| `verificacion_datos.md` | Este registro | Verificación 2026-12-20 |
+| `inventario_sistema.md` | Plataforma, suites, cuentas y servicios | 61 tablas, PostgreSQL 17.12, Redis 7.4.12, 5 servicios sanos, 1 operador, tests actuales |
+| `estado_inyeccion.md` | Estado vigente | 0 habitaciones/noches/ventas; solo `admin@hotel.es`; sin inyección de datos; contratos redeployados |
+| `estructura_datos.md` | Contexto, cuentas y contratos | 50 habitaciones (no 40), 2 plantas, 0 registros, contratos de staging, GAP imagen 116 resuelto |
+| `estructura_datos_personal.md` | Contadores y cuentas | `admin_users=1`, `mfa_recovery_codes=8`, solo `admin@hotel.es`; sin `recepcion@hotel.es` |
+| `casos_uso_inyeccion.md` | Matriz de inyección | Roles reales: admin/minter/anchor/relayer/reception/burner; saldos y gas; 0 datos |
+| `redeploy-reset-2026-11-23.md` | Aviso de histórico | Procedimiento v1 Cloud Run retirado; usar `anlu-deploy` |
+
+## H. Datos sin certificar / pendientes (no bloquean la documentación)
+
+| Dato / situación | Acción sugerida |
+|---|---|
+| Hot-wallets sin gas ni roles (minter, anchor, relayer, reception, burner) | Asignar roles y fondear desde la tesorería/admin antes de operar on-chain |
+| Sin datos de negocio | Decidir si se ejecuta `inject-data.ts` o `planta.ts`; el responsable indicó solo operador en esta ronda |
+| Sin operador de recepción ni suites de personal | Provisionar cuando se necesite recepción/housekeeping/mantenimiento |
+| Divergencia de precios de arranque `planta.ts` vs `buildRoomSeed()` | Unificar la tarifa base antes de inyectar |
+| Correo y push | `EMAIL_ENABLED=false`; sin VAPID configurado en el manifiesto |
+| WalletConnect | sin `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID`; no se ofrece conector WalletConnect |
+| Redis | La dependencia `redis` del deployer no inyecta contraseña; se usa el secreto `hotel-redis-url` |
+| Autenticación de MCP | MCP público de solo lectura con allowlist de Host/Origin; revisar rate limiting/autenticación si se expone a terceros |
+| Renovación de auth key de Funnel | Caduca a 90 días; los nodos existentes siguen operando |
+
+> La verificación se hizo con `cast`, `psql`, `redis-cli`, `curl` y consulta a Secret Manager; no
+> se copiaron secretos a los documentos ni al repositorio.

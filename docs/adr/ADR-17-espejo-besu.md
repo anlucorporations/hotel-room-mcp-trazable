@@ -24,4 +24,4 @@ laboratorio, de modo que configuración, registro de despliegue y claves sirven 
 
 ## Dónde se ve
 
-`packages/shared/src/constants.ts`, `packages/shared/src/network.ts`, `.env.example`, `RepoTecnico/entornos_globales.md` §2.
+`packages/shared/src/constants.ts`, `packages/shared/src/network.ts`, `.env.example`, `Viejo/RepoTecnico/entornos_globales.md` §2.

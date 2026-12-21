@@ -156,7 +156,7 @@ Después de un cambio de contrato, además: **redespliegue** y **resincronizaci�
 3. Si toca el esquema: migración ordenada, diccionario actualizado y verificación contra una base ya
    creada.
 4. Si publicas una cifra de calidad: **instrumento + artefacto**, o se declara **sin medir**.
-5. Registra el avance en [`../../estado_proyecto.md`](../../estado_proyecto.md) §9 y actualiza el PRD/SRS
+5. Registra el avance en [`../../estado_proyecto.md`](../../../Viejo/RepoTecnico/estado_proyecto.md) §9 y actualiza el PRD/SRS
    si cambia un requisito o su estado.
 
 ---

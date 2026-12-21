@@ -33,7 +33,7 @@ export function walletConnectProjectId(raw: string | undefined = process.env.NEX
 }
 
 /** URL pública del sitio con la que se anuncian los metadatos de WalletConnect (sin `/` final). */
-export const WALLETCONNECT_DEFAULT_URL = "https://hotel-mcp-web-d6jlzeq5yq-ew.a.run.app";
+export const WALLETCONNECT_DEFAULT_URL = "https://hotel.tail528be9.ts.net/hotel";
 
 /** `NEXT_PUBLIC_SITE_URL` saneada; si falta, el host de producción. */
 export function walletConnectSiteUrl(raw: string | undefined): string {

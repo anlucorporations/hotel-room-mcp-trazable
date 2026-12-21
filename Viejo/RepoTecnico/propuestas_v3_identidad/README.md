@@ -103,7 +103,7 @@ la aplicación es un cambio de valores + fuentes + un pequeño ajuste de shell, 
 | Contraste A | [`contraste-propuesta-a-cal-y-sal.md`](contraste-propuesta-a-cal-y-sal.md) | 42 pares aprobados + 4 prohibidos, con ratio exacto |
 | Contraste B | [`contraste-propuesta-b-posidonia.md`](contraste-propuesta-b-posidonia.md) | 44 pares aprobados + 4 prohibidos |
 | Capturas | [`capturas/`](capturas) | PNG de página completa, landing, hero, móvil y admin |
-| Generador | [`../../scripts/design/proposals-v3.mjs`](../../scripts/design/proposals-v3.mjs) + [`proposals-v3.data.mjs`](../../scripts/design/proposals-v3.data.mjs) | fuente única: si un dato cambia, se regenera todo |
+| Generador | [`../../scripts/design/proposals-v3.mjs`](../../../scripts/design/proposals-v3.mjs) + [`proposals-v3.data.mjs`](../../../scripts/design/proposals-v3.data.mjs) | fuente única: si un dato cambia, se regenera todo |
 
 ---
 

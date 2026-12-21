@@ -47,7 +47,7 @@ principales del producto no renderizaban.** Ninguna verificación sustituye a ej
         ↓
 (5) Verificación adversarial independiente → reservas → corregir → documentar
         ↓
-(6) Cerrar: registrar en RepoTecnico/estado_proyecto.md §9 con evidencias y hashes
+(6) Cerrar: registrar en Viejo/RepoTecnico/estado_proyecto.md §9 con evidencias y hashes
 ```
 
 ## 2. Entornos
@@ -67,7 +67,7 @@ principales del producto no renderizaban.** Ninguna verificación sustituye a ej
 
 - **No hay *failover* multi-RPC** ni Sentry: se retiraron del alcance (ADR-26).
 - Los valores de Polygon quedan como **configuración documentada de mainnet**, no como implementación.
-- Detalle de puertos, variables y comandos: [`RepoTecnico/entornos_globales.md`](../RepoTecnico/entornos_globales.md).
+- Detalle de puertos, variables y comandos: [`Viejo/RepoTecnico/entornos_globales.md`](../Viejo/RepoTecnico/entornos_globales.md).
 
 ## 3. Compuertas de calidad (quality gates)
 
@@ -157,7 +157,7 @@ reorg real de Polygon sin probar; escaneo axe sin datos reales.
 4. Si toca el esquema: migración incremental e idempotente **en el orden correcto** (primero la
    columna, después el índice) y actualización del diccionario de datos.
 5. Si publica una cifra de calidad: instrumento + artefacto, o se declara **sin medir**.
-6. Al cerrar: registro en `RepoTecnico/estado_proyecto.md` §9 y actualización del PRD/SRS si cambia un
+6. Al cerrar: registro en `Viejo/RepoTecnico/estado_proyecto.md` §9 y actualización del PRD/SRS si cambia un
    requisito o su estado.
 
 ### Convenciones de trabajo del repositorio

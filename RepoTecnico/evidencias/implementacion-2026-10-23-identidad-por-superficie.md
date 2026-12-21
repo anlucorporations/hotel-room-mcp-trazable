@@ -41,12 +41,12 @@ re-viste las mismas utilidades dentro de `.admin-surface` (generado por
   `a11y.test.ts` sigue midiendo la identidad pública contra el preset (fuente única) y el generador
   de la piel administrativa mide B. **0 fallos** en las tres.
 - **Distribución pública**: «Marina Editorial» (referencia Wix wh-1061) documentada en
-  [`RepoTecnico/propuesta_suite_publica/README.md`](./propuesta_suite_publica/README.md).
+  [`Viejo/RepoTecnico/propuesta_suite_publica/README.md`](./propuesta_suite_publica/README.md).
 - **Tipografías**: las cuatro familias se autohospedan en `apps/web/public/fonts/` y se declaran en `apps/web/src/app/fonts.css` (latin + cyrillic); build y runtime no dependen de Google Fonts.
 - **Rutas**: todas las rutas y su lógica se conservan; el cambio es presentacional. Se añade la ficha pública `/habitaciones/[room]` y **las tarjetas de una noche la enlazan** desde el título y desde el filete «Ver la habitación» (`NightCard`, catálogo y reventa).
 - **Ficha pública**: galería editorial (16/10 + dos 4/3), relato, servicios, políticas y reseñas del tipo a la izquierda, tarjeta de reserva **sticky 7/4** a la derecha; sin precio inventado (remite al catálogo, donde se comprueba contra la cadena). Namespace `roomDetail` en ES/EN/RU.
 - **Back-office**: capturada la **piel Posidonia con sesión de shell** (sidebar con acordeón, cabecera de contenido, bloque de sesión y cifras en estado degradado honesto) en [`admin-posidonia-dashboard.png`](./admin-posidonia-dashboard.png) y su versión móvil. La captura se hizo sobre el **build de producción local**; sin Postgres/Redis en el entorno, el render de servidor valida un JWT de captura y la respuesta de `/api/auth/session` se sustituye en el navegador, de modo que el panel muestra la piel y el estado degradado reales sin datos operativos.
-- **Pendiente declarado**: el resto de plantillas editoriales de **contenido institucional** (heredan ya cabecera y pie) y el **modo noche** del personal (propuesto, no aprobado). El detalle por fases vive en [`02-propuesta-suite-publica.md`](../propuesta_suite_publica/02-propuesta-suite-publica.md) §11.
+- **Pendiente declarado**: el resto de plantillas editoriales de **contenido institucional** (heredan ya cabecera y pie) y el **modo noche** del personal (propuesto, no aprobado). El detalle por fases vive en [`02-propuesta-suite-publica.md`](../../Viejo/RepoTecnico/propuesta_suite_publica/02-propuesta-suite-publica.md) §11.
 
 **Verificación de esta versión**: `pnpm --filter @hotel/web exec tsc --noEmit` OK · `vitest run src/lib`
 **620/620** · `next build` **EXIT 0** · `contrast-audit` **51 pares, 0 fallos** · rutas

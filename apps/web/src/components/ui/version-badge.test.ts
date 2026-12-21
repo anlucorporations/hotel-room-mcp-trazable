@@ -11,7 +11,7 @@ import { describe, expect, it } from "vitest";
  *   1. **Todas las navbars** (pública, back-office, Front Office y las dos suites de personal)
  *      renderizan `<VersionBadge />`. Una suite que se quede sin ella es un agujero: el operador
  *      no puede saber con qué build está trabajando.
- *   2. La etiqueta **llega al bundle**: el build declara los `ARG`/`ENV` y Cloud Build los pasa.
+ *   2. La etiqueta **llega al bundle**: el build declara los `ARG`/`ENV` y el compose los pasa.
  *      Si el pipeline deja de inyectarlos, la etiqueta desaparece en silencio (el componente
  *      devuelve `null` cuando no hay metadatos) y nadie se entera salvo mirando la consola.
  *   3. El despliegue fija `APP_VERSION` con el **tag de la imagen**, de modo que `/api/health`
@@ -54,7 +54,7 @@ describe("Etiqueta de versión · presencia en todas las suites", () => {
   });
 });
 
-describe("Etiqueta de versión · el pipeline la lleva al bundle", () => {
+describe("Etiqueta de versión · el compose de Anlu ES la lleva al bundle", () => {
   it("el Dockerfile declara e inyecta versión y fecha", () => {
     const source = read("Dockerfile");
     expect(source).toContain("ARG NEXT_PUBLIC_APP_VERSION");
@@ -63,12 +63,10 @@ describe("Etiqueta de versión · el pipeline la lleva al bundle", () => {
     expect(source).toContain("NEXT_PUBLIC_BUILD_DATE=$NEXT_PUBLIC_BUILD_DATE");
   });
 
-  it("Cloud Build pasa las dos sustituciones", () => {
-    const source = read("infra/docker/cloudbuild.yaml");
-    expect(source).toContain("_NEXT_PUBLIC_APP_VERSION: \"\"");
-    expect(source).toContain("_NEXT_PUBLIC_BUILD_DATE: \"\"");
-    expect(source).toContain("--build-arg=NEXT_PUBLIC_APP_VERSION=${_NEXT_PUBLIC_APP_VERSION}");
-    expect(source).toContain("--build-arg=NEXT_PUBLIC_BUILD_DATE=${_NEXT_PUBLIC_BUILD_DATE}");
+  it("docker-compose.yml pasa versión y fecha al build", () => {
+    const source = read("docker-compose.yml");
+    expect(source).toContain("NEXT_PUBLIC_APP_VERSION: ${NEXT_PUBLIC_APP_VERSION:-v0.1.3}");
+    expect(source).toContain("NEXT_PUBLIC_BUILD_DATE: ${NEXT_PUBLIC_BUILD_DATE:-}");
   });
 
   it("/api/health publica la versión y la fecha del build", () => {

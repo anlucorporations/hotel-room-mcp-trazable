@@ -1,5 +1,5 @@
 {
-  "fecha": "2026-11-26T20:07:58.210Z",
+  "fecha": "2026-12-21T00:41:39.424Z",
   "chainId": 31337,
   "contrato": "0xa513E6E4b8f2a923D98304ec87F64353C4D5C853",
   "relayer": "0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc",
@@ -8,17 +8,17 @@
   "entityUuid": "3f2504e0-4f89-11d3-9a0c-0305e82c3301",
   "entityId": "0x5c41210b06cc3b609178b5590a2e82a14824789eedc3e40e39de005661e08d0e",
   "payloadHash": "0x0a44397da488fcdae4ed8b9e2cb56ae2d162174e2d8c12d91d2cc79c17eb80e5",
-  "nonce": "0xe60695b5fca11419dbb2635192b24a72a3be529743054d9c5395b67517ec1183",
-  "deadline": "1817077733",
-  "digest": "0x517fff0fd40ffda02ddebf3a5117c22d3f1d431b9db363657d6cf861ef04f981",
+  "nonce": "0x8a1d63a770054336e0e26494ec8eafe33ec346ef7ec8075e5076013690c0e5c1",
+  "deadline": "1797817294",
+  "digest": "0x41eaa6d625b53719bcdc7b1247a5bfc0c06a94495629a1df4fc51f87c550c026",
   "domainSeparator": {
     "contrato": "0x2a1a25262963d3aa30d58e35d60144f03da6cd4cf41e828c60e6cb83eb6b21d0",
     "motor": "0x2a1a25262963d3aa30d58e35d60144f03da6cd4cf41e828c60e6cb83eb6b21d0"
   },
-  "txHash": "0x66738e59e28984a3de855fb7cac392b5caf2be81e190d4e2ef37eaffed66e155",
+  "txHash": "0xefbae49058b6ec486fc136c42bbaa38b9c6a9a428906940dbec8ce4c40131a48",
   "evento": {
     "signer": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
-    "timestamp": "1817074135"
+    "timestamp": "1797813695"
   },
   "nonceConsumido": true,
   "replayRechazado": true

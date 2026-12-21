@@ -1,11 +1,12 @@
 # Casos de uso de inyección de datos operativos
 
-> **Proyecto**: `hotel-room-mcp-trazable` · **Skill**: `@inyecta-datos` · **Paso 2** (documentación de casos de uso)
-> **Estado**: creado 2026-12-01 como parte de la actualización certificada de Base de Operaciones.
-> **Estado de partida verificado (2026-12-01)**: plataforma en **estado virgen** — 0 habitaciones, 0 noches, 0
-> ventas, 0 listados; `admin@hotel.es` y `recepcion@hotel.es` activos en BD; acct0 con todos los roles
-> on-chain; acct4–acct9 con 0 ETH; worker en puerto 8787 sin respuesta; imagen `116-Doble-2026-11-22-1.jpg`
-> faltante. Véase [`verificacion_datos.md`](verificacion_datos.md).
+> **Proyecto**: `hotel-room-mcp-trazable` · **Skill**: `@inyecta-datos` · **Paso 2**
+> **Estado**: actualizado 2026-12-20 con el redespliegue Anlu ES en staging.
+> **Estado de partida verificado (2026-12-20)**: 0 habitaciones, 0 noches, 0 ventas, 0 listados;
+> único operador `admin@hotel.es`; `HotelNights` `0x12F4…4814a`, `HotelOperations`
+> `0x8631…5287` y `NightAuction` `0x5bA8…Ef9A` desplegados en el Anvil global (`chainId 31337`);
+> 5 servicios sanos; las hot-wallets con rol salvo la admin están a **0 ETH** y sin roles
+> asignados en los nuevos contratos. Véase [`verificacion_datos.md`](verificacion_datos.md).
 
 ---
 
@@ -27,7 +28,11 @@
 
 **Actor**: operador owner (`admin@hotel.es`, `DEFAULT_ADMIN_ROLE`).  
 **Script**: `scripts/planta.ts` (modo seco por defecto; `--apply` ejecuta; `--yes` salta la confirmación interactiva).  
-**Datos de entrada**: 40 habitaciones, plantas 1–4, 10 por planta (3 dobles, 2 suites, 5 simples por planta), precios (simple 0,06 ETH / doble 0,10 ETH / suite 0,80 ETH), estado `DRAFT`, 8 servicios del catálogo, 1 foto por tipo de `docs/imagenes/`.
+**Datos de entrada**: 50 habitaciones en dos plantas (101–115 simple, 116–130 doble, 201–220 suite).
+Los precios de arranque que declara `scripts/planta.ts` son 0,06 / 0,10 / 0,80 ETH
+(simple/doble/suite); el maestro `buildRoomSeed()` de `packages/shared` declara 0,05 / 0,09 / 0,25 ETH
+(divergencia a unificar antes de inyectar). Estado `DRAFT`, 8 servicios del catálogo, 1 foto por
+tipo de `docs/imagenes/`.
 
 ```mermaid
 flowchart TD
@@ -57,20 +62,23 @@ flowchart TD
 | HTTP 409 (habitación ya existe) | Se omite; no se vuelve a enviar la alta (ahorra cuota del WAF) |
 | Servicio/espacio no en catálogo | La alta se rechaza (validación contra `room_amenities` / `room_space_types`) |
 | Ficha sin descripción en español o sin imagen | No se puede publicar (D-6, D-20, D-21) |
-| Imagen canónica faltante | ⚠️ `116-Doble-2026-11-22-1.jpg` no existe (GAP certificado 2026-12-01) |
+| Imagen fuente faltante | Las tres fuentes usadas por `planta.ts` (`101-Simple-2026-09-28-1.jpg`, `116-Doble-2026-09-28-1.jpg`, `201-Suite-2026-09-28-1.jpg`) existen; el antiguo GAP de la 116 está resuelto |
 
-**Datos verificados como previos**: catálogos `room_types=3`, `room_amenities=8`, `room_space_types=6` (verificados con `psql` 2026-12-01). Imágenes: 3 de 4 canónicas existen; `116-Doble-2026-11-22-1.jpg` falta.
+**Datos verificados como previos**: `rooms=0`, catálogos `room_types=3`, `room_amenities=8`,
+`room_space_types=6`; 0 habitaciones registradas on-chain (`isRoomRegistered=false` en las 50).
+Las imágenes fuente existen (ver [`verificacion_datos.md`](verificacion_datos.md) §F).
 
 ---
 
 ## CU-INJ-2 · Registro on-chain de habitaciones (`registerRoom`)
 
-**Actor**: cuenta con `MINTER_ROLE` (en la cadena vigente solo acct0 lo tiene; acct1 declara la clave en `.env` pero no tiene el rol — ver [`verificacion_datos.md`](verificacion_datos.md) §D).  
-**Contrato**: `HotelNights` `0x9A676e781A523b5d0C0e43731313A708CB607508`.
+**Actor**: wallet con `MINTER_ROLE`: `0xeCd16D70D380445891fa217739B5987B539B9607`
+(`hotel-minter-relayer-private-key`), **0 ETH** → debe fondearse antes de registrar/mintear.
+**Contrato**: `HotelNights` `0x12F4f5fBda81E032d2d63DABB43472f82004814a`.
 
 ```mermaid
 sequenceDiagram
-    participant R as Relayer (acct0 / MINTER_ROLE)
+    participant R as Relayer minter (0xeCd1…9607 / MINTER_ROLE)
     participant C as Contrato HotelNights
     participant DB as BD hotel_nft (rooms)
     R->>C: registerRoom(room_number, room_type)
@@ -91,7 +99,8 @@ sequenceDiagram
 | Sin `MINTER_ROLE` en el firmante | Revierte por AccessControl |
 | Contrato pausado (`paused()=true`) | Revierte; actualmente `paused()=false` (verificado) |
 
-**Dato previo verificado**: acct0 tiene `MINTER_ROLE` ✅; acct1/acct2 no lo tienen ⚠️.
+**Dato verificado**: el minter relayer tiene `MINTER_ROLE` ✅ pero saldo 0 ETH ⚠️; el admin no
+tiene `MINTER_ROLE`.
 
 ---
 
@@ -116,7 +125,8 @@ flowchart TD
 
 ## CU-INJ-4 · Venta primaria y reventa con royalty
 
-**Actores**: comprador (wallet de huésped, acct4–acct9 tras faucet), vendedor (reventa).  
+**Actores**: comprador (wallet de huésped con ETH; no hay carteras de huésped configuradas en el
+entorno actual), vendedor (reventa).
 **Contrato**: `HotelNights` (`buy()` / `buyResale()` con royalty EIP-2981).
 
 ```mermaid
@@ -124,7 +134,7 @@ sequenceDiagram
     participant C as Comprador (huésped)
     participant H as HotelNights
     participant V as Vendedor (reventa)
-    participant T as Tesorería (acct0)
+    participant T as Tesorería (0xC00B… / hotel-admin-private-key)
     C->>H: buy(tokenId) + precio
     H-->>C: transferencia del token; venta en sale_events
     alt reventa
@@ -134,19 +144,23 @@ sequenceDiagram
     end
 ```
 
-**Requisito de datos**: el comprador necesita ETH para gas y precio — acct4–acct9 tienen 0 ETH (GAP de saldo: requieren faucet).  
+**Requisito de datos**: el comprador necesita ETH para gas y precio. Las cuentas clásicas de Anvil
+no tienen roles y no son carteras de huésped del proyecto; para simular compras hay que declarar
+`GUEST_PRIVATE_KEYS`/carteras con fondos o usar el faucet de la plataforma. Hoy no hay compradores
+configurados ni reservas.
 **Reglas**: `minListingPrice() = 0,01 ETH`; royalty por tipo de habitación (`royaltyBpsOf`); reventa entre huéspedes.
 
 ---
 
 ## CU-INJ-5 · Check-in on-chain (`markCheckedIn`)
 
-**Actor**: recepción con `RECEPTION_ROLE` (en la cadena vigente solo acct0 lo tiene).  
+**Actor**: recepción con `RECEPTION_ROLE`: wallet `0x850Ba3d8e6562de8a123d783459be0535e310dEC`
+(`hotel-reception-private-key`), **0 ETH** → debe fondearse para el anclaje.
 **Contrato**: `HotelNights` `markCheckedIn(...)` ancla el check-in del titular de una noche viva.
 
 ```mermaid
 sequenceDiagram
-    participant Rec as Recepción (acct0 / RECEPTION_ROLE)
+    participant Rec as Recepción (0x850B…0dEC / RECEPTION_ROLE)
     participant H as HotelNights
     participant DB as BD hotel_nft (reservations)
     Rec->>H: markCheckedIn(tokenId, ...) firmado
@@ -160,7 +174,10 @@ sequenceDiagram
 
 ## CU-INJ-6 · Quema de noches caducadas (`burnExpired`)
 
-**Actor**: cuenta con `BURNER_ROLE` (acct0 lo tiene; `BURNER_WALLET_PRIVATE_KEY` declara acct0 en `.env`).  
+**Actor**: cuentas con `BURNER_ROLE`: `0x78d4f0acd2bF323C3b519DF2055Be1c1E43b0AD5`
+(`hotel-burner-private-key`) y `0x059CC68D1eA74bD30b0e3565f0fa480bdC03d26B`
+(`hotel-relayer-private-key`); **ambas con 0 ETH**. El worker registró `INSUFFICIENT_GAS` y la quema
+quedó suspendida.
 **Límite**: máximo `burnBatchMax() = 50` tokenIds por lote.
 
 ```mermaid
@@ -197,7 +214,9 @@ sequenceDiagram
 
 **Reglas de validación**: correo con `@`; rol del catálogo (`DEFAULT_ADMIN_ROLE`, `RECEPTION_ROLE`, `HOUSEKEEPING`, `MAINTENANCE`); password ≥ 12 si se aporta; username UNIQUE (repetir rota credenciales); sin `AES_SECRET_KEY` falla en cerrado (CWE-798).
 
-**Estado verificado 2026-12-01**: existen owner y recepción; **no existen** cuentas `HOUSEKEEPING` ni `MAINTENANCE`; capa B (turnos, repartos, incidencias) sin inyectar.
+**Estado verificado 2026-12-18**: existe solo `admin@hotel.es` (`DEFAULT_ADMIN_ROLE`, 8 códigos de
+rescate); **no existe** `recepcion@hotel.es` ni cuentas `HOUSEKEEPING`/`MAINTENANCE`; capa B
+(turnos, repartos, incidencias) sin inyectar. `operator_wallets = 0`.
 
 **Decisiones pendientes antes de inyectar personal**: alcance (solo capa A o también capa B), método (API vs BD directa), plantilla de personas y correos por rol.
 
@@ -205,15 +224,15 @@ sequenceDiagram
 
 ## Matriz de trazabilidad de inyección
 
-| CU | Precede | Requiere | Cuenta on-chain | Tabla BD principal | Verificado 2026-12-01 |
+| CU | Precede | Requiere | Cuenta on-chain | Tabla BD principal | Verificado 2026-12-18 |
 |---|---|---|---|---|---|
-| CU-INJ-1 | — | catálogos + imágenes | — | `rooms`, `room_images`, ... | ✅ catálogos OK; ⚠️ imagen 116 falta |
-| CU-INJ-2 | CU-INJ-1 | `MINTER_ROLE` | acct0 ✅ (acct1 ❌) | `rooms` (espejo) | ✅ |
-| CU-INJ-3 | CU-INJ-2 | `MINTER_ROLE` | acct0 ✅ | `nfts`, `room_mint_jobs` | ✅ (0 noches hoy) |
-| CU-INJ-4 | CU-INJ-3 | comprador con ETH | acct4–9 (0 ETH ⚠️) | `sale_events`, `nfts` | ⚠️ saldo 0 en huéspedes |
-| CU-INJ-5 | CU-INJ-4 | `RECEPTION_ROLE` | acct0 ✅ (acct2 ❌) | `reservations`, `reservation_status_history` | ✅ (0 check-ins) |
-| CU-INJ-6 | CU-INJ-3 | `BURNER_ROLE` | acct0 ✅ | `nfts` (BURNED) | ✅ (0 noches hoy) |
-| CU-INJ-7 | — | `AES_SECRET_KEY` | — | `admin_users`, `mfa_recovery_codes` | ✅ (2 usuarios, 16 códigos) |
+| CU-INJ-1 | — | catálogos + imágenes | — | `rooms`, `room_images`, ... | ✅ catálogos OK; 0 rooms; imágenes OK |
+| CU-INJ-2 | CU-INJ-1 | `MINTER_ROLE` + gas | minter relayer `0xeCd1…9607` (0 ETH ⚠️) | `rooms` (espejo) | ⚠️ rol sí, gas no |
+| CU-INJ-3 | CU-INJ-2 | `MINTER_ROLE` + gas | minter relayer `0xeCd1…9607` (0 ETH ⚠️) | `nfts`, `room_mint_jobs` | ⚠️ rol sí, gas no; 0 noches |
+| CU-INJ-4 | CU-INJ-3 | comprador con ETH | sin carteras de huésped configuradas | `sale_events`, `nfts` | ⚠️ faltan compradores/fondos |
+| CU-INJ-5 | CU-INJ-4 | `RECEPTION_ROLE` + gas | reception `0x850B…0dEC` (0 ETH ⚠️) | `reservations`, `reservation_status_history` | ⚠️ rol sí, gas no; 0 check-ins |
+| CU-INJ-6 | CU-INJ-3 | `BURNER_ROLE` + gas | burner `0x78d4…0AD5` / relayer `0x059C…d26B` (0 ETH ⚠️) | `nfts` (BURNED) | ⚠️ rol sí, gas no; 0 noches |
+| CU-INJ-7 | — | `AES_SECRET_KEY` | — | `admin_users`, `mfa_recovery_codes` | ✅ (1 usuario, 8 códigos) |
 
 ---
 
@@ -221,4 +240,6 @@ sequenceDiagram
 
 - El script `planta.ts` **nunca se ejecuta automáticamente**: pide confirmación interactiva (`--yes` para no interactivo) y registra cada ejecución en `.deploy-logs/planta-<fecha>.log`.
 - `inject-data.ts` vive en `packages/contracts/scripts/inject-data.ts` (se ejecuta con `pnpm --filter @hotel/contracts exec tsx scripts/inject-data.ts`); incluye confirmación interactiva antes de cambios.
-- Antes de cualquier inyección con fondos reales de gas: verificar `cast balance` de la cuenta firmante (acct4–acct9 tienen 0 ETH hoy).
+- Antes de cualquier inyección con fondos reales de gas: verificar `cast balance` de la wallet
+  firmante. Las hot-wallets de minter, reception, burner, relayer y anchor están a 0 ETH; las
+  cuentas clásicas de Anvil no tienen roles y no son las wallets del proyecto.

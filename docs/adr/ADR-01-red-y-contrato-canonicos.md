@@ -32,4 +32,4 @@ de royalty se eliminó al quedar sin efecto (D-20, ADR-18).
 ## Dónde se ve
 
 `packages/shared/src/constants.ts`, `packages/shared/src/network.ts`, `apps/web/src/config/chain.ts`,
-`packages/contracts/script/Deploy.s.sol`, `RepoTecnico/entornos_globales.md` §2.
+`packages/contracts/script/Deploy.s.sol`, `Viejo/RepoTecnico/entornos_globales.md` §2.

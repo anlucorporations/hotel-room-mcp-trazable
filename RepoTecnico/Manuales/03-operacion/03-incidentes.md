@@ -168,7 +168,7 @@ el índice quedaría coherente. Con el RPC sano el anclaje tarda ~40 ms.
 2. Qué se comprobó (comando o endpoint **con su salida**).
 3. Qué se hizo y qué efecto tuvo.
 4. Si el incidente reveló una causa que el sistema no detectaba o diagnosticaba mal, **abre deuda**:
-   primera línea en `RepoTecnico/estado_proyecto.md` y, si cambia una decisión, un **ADR nuevo**
+   primera línea en `Viejo/RepoTecnico/estado_proyecto.md` y, si cambia una decisión, un **ADR nuevo**
    (los ADR no se reescriben: se sustituyen).
 5. Si el incidente afectó a dinero o a un check-in, deja la traza del bloque y del hash.
 

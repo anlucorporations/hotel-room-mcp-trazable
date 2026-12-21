@@ -1,5 +1,10 @@
 # Registro de servicios activos y dependencias
 
+> **Documento histórico (v1).** Su estado («0/4 servicios desplegados», SA/Cloud Run/ledger) ya no
+> aplica: el proyecto está desplegado en `https://hotel.tail528be9.ts.net/hotel/` con el
+> procedimiento local de Anlu ES. Ver
+> [`../RepoTecnico/Propuesta_Despliegue_AnluES_v2.0.md`](../RepoTecnico/Propuesta_Despliegue_AnluES_v2.0.md).
+
 | | |
 |---|---|
 | **Documento** | Registro operativo de servicios v1.0 |

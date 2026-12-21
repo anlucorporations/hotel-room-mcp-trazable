@@ -1,7 +1,7 @@
 # A9 · Drill de restauración a una instancia aislada — guía de ejecución
 
 **Estado:** pendiente **solo** del permiso IAM. El resto del criterio A9 (backups + PITR + outbox) está
-cerrado y medido; ver [`evidencias/a9-dr-rpo-rto.json`](./evidencias/a9-dr-rpo-rto.json).
+cerrado y medido; ver [`evidencias/a9-dr-rpo-rto.json`](../../RepoTecnico/evidencias/a9-dr-rpo-rto.json).
 
 | Dato | Valor |
 |---|---|

@@ -134,7 +134,7 @@ confirmé por la vía fuerte: al reprocesar el histórico desde el bloque 0 en u
 quedan **todas** datadas y la serie resultante coloca exactamente 22 ventas en 2026-09 y 4 en 2026-12. El
 comentario del código («en lugar de inventar fecha», `migrator.ts:207-209`) es una falsa dicotomía: leer el
 timestamp del bloque que contiene la propia venta no es inventar nada, y el remedio documentado en
-`RepoTecnico/estado_proyecto.md:583` (un `reset` completo) además borra la idempotencia y reprocesa todo.
+`Viejo/RepoTecnico/estado_proyecto.md:583` (un `reset` completo) además borra la idempotencia y reprocesa todo.
 Está declarado en la UI (`DashboardMetrics.tsx:90-98`, `dashboard.undatedWarning`), por eso es MEDIA y no
 bloqueante; pero el criterio «las cifras del dashboard cuadran con el histórico» hoy solo se cumple sobre el
 subconjunto datado.

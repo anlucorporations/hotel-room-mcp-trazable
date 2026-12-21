@@ -12,7 +12,7 @@ El pliego (RF-08) pide un royalty ERC-2981 **configurable** por el rol `ROYALTY_
 points*, rango 0–2000 y por defecto 1000. La implementación vigente desde D-06 fijó el royalty **por
 construcción** a partir del tipo de habitación (500 bps simple/doble, 1000 bps suite) y **eliminó** el
 rol y el setter. El informe de cumplimiento frente al repositorio de referencia
-(`RepoTecnico/INFORME_CUMPLIMIENTO_REPO_ETH-EJERCICIOS.md` §8) marcó esa diferencia como la brecha
+(`Viejo/RepoTecnico/INFORME_CUMPLIMIENTO_REPO_ETH-EJERCICIOS.md` §8) marcó esa diferencia como la brecha
 principal, porque además `REQUISITOS.md` seguía describiendo el requisito configurable: documento y
 código se contradecían.
 

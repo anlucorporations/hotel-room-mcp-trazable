@@ -28,7 +28,7 @@ Se reescribió un clon aislado de la rama `Hotel-DSH-GCP-v4` (431 commits) con:
 ```bash
 git clone --no-local --branch Hotel-DSH-GCP-v4 --single-branch <repo> /tmp/d14-rewrite
 cd /tmp/d14-rewrite
-git filter-repo --path "RepoTecnico/DESPLIEGUE_INICIAL.con-credenciales.md" --invert-paths --force
+git filter-repo --path "Viejo/RepoTecnico/DESPLIEGUE_INICIAL.con-credenciales.md" --invert-paths --force
 ```
 
 | Comprobación | Resultado |

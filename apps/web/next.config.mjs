@@ -43,6 +43,7 @@ function loadMonorepoEnv() {
 loadMonorepoEnv();
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
+const basePath = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").trim().replace(/\/+$/, "");
 
 /**
  * Cabeceras de seguridad HTTP (hardening, RNF-13). Conservadoras para no romper la app:
@@ -61,6 +62,7 @@ const securityHeaders = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  basePath: basePath || undefined,
   // El build de producción no repite typecheck/lint: son gates propios en CI
   // (`pnpm typecheck`, `pnpm lint`). Sin esto, `next build` intenta tipar
   // también `apps/web/test/**`, que importa `jose` (dependencia de
@@ -73,6 +75,9 @@ const nextConfig = {
   // se sirven tal cual con CSP estricta que impide scripts incrustados en el SVG. Los
   // `remotePatterns` para el CDN real se configuran en F1.
   images: {
+    // `sharp` no queda enlazado como dependencia directa en la imagen de producción de este
+    // monorepo; el optimizador devolvía 400. Se sirve el original (mismo origen, sin red externa).
+    unoptimized: true,
     dangerouslyAllowSVG: true,
     contentDispositionType: "attachment",
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",

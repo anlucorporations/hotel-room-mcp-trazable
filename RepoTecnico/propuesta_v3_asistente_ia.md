@@ -5,7 +5,7 @@
 | **Fecha** | 2026-10-07 |
 | **Base de partida** | `main` @ `42255fd` — release **v39** desplegada en GCP |
 | **Autor** | `@asistenteProyecto` (director de proyecto + ingeniero senior) |
-| **Documento origen analizado** | `RepoTecnico/propuesta_asiatente_hotel.md` |
+| **Documento origen analizado** | `Viejo/RepoTecnico/propuesta_asiatente_hotel.md` |
 | **Estado** | 🟡 **PROPUESTA — pendiente de conformidad**. No se ha modificado ninguna línea de código. |
 | **Alcance** | Incremento **v3** de la plataforma: asistente conversacional IA en producción de prueba, con coste mínimo. |
 | **Decisiones confirmadas** (2026-10-07) | LLM **Gemini 2.5 Flash-Lite en Vertex AI**, endpoint regional **`europe-west1`**, con **Vercel AI SDK** detrás del puerto `LlmClient` · **sin secretos nuevos** (IAM con la SA ya desplegada `hotel-mcp-run@`) · RAG como **5ª herramienta del MCP** · `min-instances=0` + *keep-warm* solo en la demo · audiencia **cliente final / huésped** · **solo español** en la primera iteración · **sanitización de PII** como defensa en profundidad |
@@ -22,7 +22,7 @@ Tras verificar el repositorio, esa propuesta **ignora que el asistente ya existe
 17 módulos en `apps/web/src/lib/assistant/` (orquestador con puerto `LlmClient`, pasarela MCP, prompt con
 guardrails, filtro anti-fuga, rate-limit y validación de tx server-side) más `/api/assistant`,
 `/asistente` y el handoff de compra. Su **único** bloqueo es que `ANTHROPIC_API_KEY` está vacía
-([estado_proyecto.md](estado_proyecto.md) §M9: «dependencia de pago no presupuestada»).
+([estado_proyecto.md](../Viejo/RepoTecnico/estado_proyecto.md) §M9: «dependencia de pago no presupuestada»).
 
 **La v3 propuesta invierte el enfoque**: en lugar de construir un stack nuevo, **reutiliza el 95 % del
 código existente** y añade lo mínimo imprescindible (**1 adaptador de LLM sobre el Vercel AI SDK contra
@@ -312,7 +312,7 @@ coseno en memoria. Coste único ≈ 0,01 USD; runtime 0 USD. **Sigue sin necesit
 | 10 | `infra/gcp/10-enable-apis.sh` | Añade `aiplatform.googleapis.com` | Edición |
 | 11 | `infra/gcp/20-iam-and-wif.sh` | `roles/aiplatform.user` a `hotel-mcp-run@` (la SA ya desplegada) | Edición |
 | 12 | `infra/gcp/70-deploy-apps.sh` | Variables `ASSISTANT_PROVIDER=vertex`, `VERTEX_MODEL`, `VERTEX_LOCATION=europe-west1`, `GOOGLE_CLOUD_PROJECT`. **Sin secretos nuevos** | Edición |
-| 13 | `RepoTecnico/entornos_globales.md` | Documenta las variables nuevas | Edición |
+| 13 | `Viejo/RepoTecnico/entornos_globales.md` | Documenta las variables nuevas | Edición |
 | 14 | `RepoTecnico/requerimientos.md` | Añade RF-56… · RNF-22… · RT-13… (ver §7) | Edición |
 
 **No se toca:** las 4 herramientas MCP existentes · el orquestador y sus tests · los guardrails

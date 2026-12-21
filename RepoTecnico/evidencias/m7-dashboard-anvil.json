@@ -1,7 +1,7 @@
 {
   "hito": "M7",
   "premisa": "serie mensual, desglose por tipo y ranking de más revendidas cuadrando con el histórico real; accesibilidad sobre la paleta real (D-11, D-16)",
-  "fecha": "2026-11-27T02:50:15.751Z",
+  "fecha": "2026-12-21T00:42:27.383Z",
   "red": {
     "chainId": 31337,
     "rpc": "http://127.0.0.1:8545",
@@ -9,115 +9,115 @@
     "operadorAdmin": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
   },
   "transacciones": {
-    "mint-103-simple": "0xf3f9726e9e140dc90fc4d7f9e60bf354290dec41be19a103f8f6769993e2f411",
-    "buy-103-simple": "0x2992fbdfbc4bd071d4dce8bb22989dd2794c59a5fbbd9e72bdb2838da0ecbf11",
-    "list-103-reventa": "0x349dc65b98fc9b1462c97d6901c0eff9e75df72aeebc280a86f19d0eee0cbd0c",
-    "buyResale-103-reventa": "0x14a56b68e63cddaadf44edfe04bd88586fc69800b001fbfc950ae4542629d97a",
-    "mint-119-doble": "0x4058e4fef2ebe07840ebf105e8ff27d7ba261353b79ce0ea69056651304f64c8",
-    "buy-119-doble": "0xff96bb3ba46274dac8be8109e8ec013ff7613beaf2fe000c866d623e903d5208",
-    "mint-204-suite": "0x1258d1eec535a852fa919cee71fdfb4a9d89f3b68f60f5aa7d9ce6445d1ccbf6",
-    "buy-204-suite": "0x63d3815bf1f3212f3bea14032cb85e5b11235b1ebf188a7afdb0a3a14462f9b8",
-    "list-119-reventa": "0xc23b94cd103e7d6ffe3e5f54bd813b6b11dcb8f9cccbd90042aecbc739e0f895",
-    "buyResale-119-reventa": "0xc6535680fecd3124b13c85e082e40181a2b0ff3a84501e14c1f31e988c9a9b63",
-    "mint-105-frontera": "0x5a118f9aa0e95765f932b6ac2a4b13b8b50236e5e3a72bae6b9d99cad80a67a1",
-    "buy-105-frontera": "0x000e95e0f4e5ec17f862363ba8bf217f0f440d1ac1cc9abb0d94080750b0e58a"
+    "mint-103-simple": "0x0258f50c1725eb2a40341fb964406a2502bb41ed1c578b14c8831cb42e30f7ce",
+    "buy-103-simple": "0xe2fb9d7c44ceb00ad83ffeb6a1386ff38a5daf98d460554474facec83a774499",
+    "list-103-reventa": "0xcb31904649b0614a9b0153ad231ae1cbb50a019145336527ba2cb6a7b71e2185",
+    "buyResale-103-reventa": "0x95e11ba8368fe899f2dc6d9b9e45b2dc922e03fec3ceb07136c771bc19ce8b76",
+    "mint-119-doble": "0xfd3cf52234833cd607d716c82337704561e4811bdb410d1a9ef61c1382e25c17",
+    "buy-119-doble": "0x5da7d3f2b3d189e3395943196a5efe521fe130080c68a609b8bc96986b4f8ffc",
+    "mint-204-suite": "0x3c20ae02fbc56bb30504102dbfd9935e3964d53195ff78cfb8adb509d57fe17c",
+    "buy-204-suite": "0x9e4daa38fa73c4f6d4186001612b0cab342b6d9076f08303ae25538e69f618ce",
+    "list-119-reventa": "0x67c8ada5536f6e134e992ea5e9c585f0f9d956ff4a4004881350134df03fcd97",
+    "buyResale-119-reventa": "0xe2045ee5fa65a1cc49ef36274a9fc4010602521b5fbc3fa67a2f9fbc8fef17f7",
+    "mint-105-frontera": "0x43196f771dcba94de3fce160e812c36e8c717a286600735843244aa9d696fff3",
+    "buy-105-frontera": "0x8995c495e56f34f3a06a723f7cb3cb2bcd389e366f221239aa994f7decb384ce"
   },
   "comprobaciones": [
     "La cadena responde y es la esperada",
     "La cuenta de operación tiene PAUSER_ROLE (puede pausar el contrato de verdad)",
-    "El reloj de la cadena cruza de mes: 2027-08 → 2027-09",
-    "La frontera elegida separa el mes del hotel (2027-10) del de UTC (2027-09)",
-    "Ventas de esta corrida: 4 primaria(s) y 2 reventa(s) en los meses 2027-08/2027-09 (bloque 6382)",
+    "El reloj de la cadena cruza de mes: 2027-01 → 2027-03",
+    "La frontera elegida separa el mes del hotel (2027-04) del de UTC (2027-03)",
+    "Ventas de esta corrida: 4 primaria(s) y 2 reventa(s) en los meses 2027-01/2027-03 (bloque 501)",
     "Las 6 ventas de esta corrida están en el histórico con su precio, tipo y comprador exactos",
     "Los contadores incluyen el volumen de esta corrida (primaria 0.65 POL, reventa 0.4 POL, royalties 0.02 POL)",
-    "La serie mensual del SQL es idéntica a la derivada del histórico (11 meses)",
+    "La serie mensual del SQL es idéntica a la derivada del histórico (5 meses)",
     "El desglose por tipo del SQL es idéntico al derivado del histórico (3 tipos)",
-    "El ranking de más revendidas del SQL es idéntico al derivado del histórico (10 noches)",
+    "El ranking de más revendidas del SQL es idéntico al derivado del histórico (5 noches)",
     "Tras el relleno, NINGUNA venta del histórico queda fuera de la serie mensual (0 sin fecha)",
-    "La serie mensual contiene los dos meses reales del E2E (2026-11, 2027-01, 2027-02, 2027-03, 2027-04, 2027-05, 2027-06, 2027-07, 2027-08, 2027-09, 2027-10)",
-    "La fila de frontera está a caballo de dos meses: hotel 2027-10 vs UTC 2027-09",
-    "La serie mensual cuenta esa venta en el mes del HOTEL (2027-10), no en el de UTC (2027-09)",
+    "La serie mensual contiene los dos meses reales del E2E (2026-12, 2027-01, 2027-02, 2027-03, 2027-04)",
+    "La fila de frontera está a caballo de dos meses: hotel 2027-04 vs UTC 2027-03",
+    "La serie mensual cuenta esa venta en el mes del HOTEL (2027-04), no en el de UTC (2027-03)",
     "El desglose por tipo cubre simple, doble y suite (los tres tipos del maestro)",
     "La venta primaria de la suite se atribuye al tipo suite",
     "La reventa de una noche simple se atribuye al tipo simple",
     "La reventa de una noche doble se atribuye al tipo doble",
-    "El ranking encabeza con la noche 11920270217 (1 reventa(s))",
+    "El ranking encabeza con la noche 11920270131 (1 reventa(s))",
     "El ranking incluye las noches revendidas en esta corrida",
     "Las ventas sin marca temporal se declaran (0) y coinciden con el SQL",
-    "Toda venta del histórico está datada o declarada sin fecha (67 en total)",
+    "Toda venta del histórico está datada o declarada sin fecha (16 en total)",
     "El payload HTTP /aggregates es el mismo objeto que el del proceso (sin pérdida en JSON)",
-    "El histórico HTTP trae las mismas 67 ventas que el proceso",
+    "El histórico HTTP trae las mismas 16 ventas que el proceso",
     "El contrato queda EN PAUSA (las vistas leen este mismo `paused()`)",
     "Con el contrato en pausa, `buy` revierte con EnforcedPause (lo que la vista ya no ofrece)",
     "El contrato vuelve a estar operativo (`paused()` = false)",
     "Sin pausa, la misma compra simula correctamente (la diferencia es la pausa)",
-    "Tras la reventa, el dueño on-chain de la noche 11920270920 es el comprador (0x976EA7…)",
-    "Se ha localizado una noche quemada en la cadena (10820270804)",
+    "Tras la reventa, el dueño on-chain de la noche 11920270313 es el comprador (0x976EA7…)",
+    "Se ha localizado una noche quemada en la cadena (10820270125)",
     "`ownerOf` de una noche quemada revierte: la clasificación «no existe» (404) es real",
     "`ownerOf` de un token nunca emitido también revierte (misma vía de fallo)"
   ],
   "resultado": "COMPLETO",
   "meses": {
-    "mesAnterior": "2027-08",
-    "mesSiguiente": "2027-09",
-    "fronteraHotel": "2027-10",
-    "fronteraUtc": "2027-09",
+    "mesAnterior": "2027-01",
+    "mesSiguiente": "2027-03",
+    "fronteraHotel": "2027-04",
+    "fronteraUtc": "2027-03",
     "fronteraComprada": true
   },
   "ventasDeEstaCorrida": [
     {
       "etiqueta": "103-simple",
       "tipo": "primary",
-      "tokenId": "10320270821",
+      "tokenId": "10320270211",
       "precioWei": "100000000000000000",
       "royaltyWei": "0",
       "comprador": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
-      "txHash": "0x2992fbdfbc4bd071d4dce8bb22989dd2794c59a5fbbd9e72bdb2838da0ecbf11"
+      "txHash": "0xe2fb9d7c44ceb00ad83ffeb6a1386ff38a5daf98d460554474facec83a774499"
     },
     {
       "etiqueta": "103-reventa",
       "tipo": "secondary",
-      "tokenId": "10320270821",
+      "tokenId": "10320270211",
       "precioWei": "150000000000000000",
       "royaltyWei": "7500000000000000",
       "comprador": "0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc",
-      "txHash": "0x14a56b68e63cddaadf44edfe04bd88586fc69800b001fbfc950ae4542629d97a"
+      "txHash": "0x95e11ba8368fe899f2dc6d9b9e45b2dc922e03fec3ceb07136c771bc19ce8b76"
     },
     {
       "etiqueta": "119-doble",
       "tipo": "primary",
-      "tokenId": "11920270920",
+      "tokenId": "11920270313",
       "precioWei": "200000000000000000",
       "royaltyWei": "0",
       "comprador": "0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc",
-      "txHash": "0xff96bb3ba46274dac8be8109e8ec013ff7613beaf2fe000c866d623e903d5208"
+      "txHash": "0x5da7d3f2b3d189e3395943196a5efe521fe130080c68a609b8bc96986b4f8ffc"
     },
     {
       "etiqueta": "204-suite",
       "tipo": "primary",
-      "tokenId": "20420270924",
+      "tokenId": "20420270317",
       "precioWei": "300000000000000000",
       "royaltyWei": "0",
       "comprador": "0x976EA74026E726554dB657fA54763abd0C3a0aa9",
-      "txHash": "0x63d3815bf1f3212f3bea14032cb85e5b11235b1ebf188a7afdb0a3a14462f9b8"
+      "txHash": "0x9e4daa38fa73c4f6d4186001612b0cab342b6d9076f08303ae25538e69f618ce"
     },
     {
       "etiqueta": "119-reventa",
       "tipo": "secondary",
-      "tokenId": "11920270920",
+      "tokenId": "11920270313",
       "precioWei": "250000000000000000",
       "royaltyWei": "12500000000000000",
       "comprador": "0x976EA74026E726554dB657fA54763abd0C3a0aa9",
-      "txHash": "0xc6535680fecd3124b13c85e082e40181a2b0ff3a84501e14c1f31e988c9a9b63"
+      "txHash": "0xe2045ee5fa65a1cc49ef36274a9fc4010602521b5fbc3fa67a2f9fbc8fef17f7"
     },
     {
       "etiqueta": "105-frontera",
       "tipo": "primary",
-      "tokenId": "10520271014",
+      "tokenId": "10520270414",
       "precioWei": "50000000000000000",
       "royaltyWei": "0",
       "comprador": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
-      "txHash": "0x000e95e0f4e5ec17f862363ba8bf217f0f440d1ac1cc9abb0d94080750b0e58a"
+      "txHash": "0x8995c495e56f34f3a06a723f7cb3cb2bcd389e366f221239aa994f7decb384ce"
     }
   ],
   "filasDeEstaCorrida": {
@@ -130,89 +130,47 @@
     "remaining": 0
   },
   "contadoresTrasLaCorrida": {
-    "primariaWei": "7030000000000000000",
-    "reventaWei": "3150000000000000000",
-    "royaltiesWei": "157500000000000000",
-    "vendidas": 51,
-    "minteadas": 63
+    "primariaWei": "1620000000000000000",
+    "reventaWei": "1000000000000000000",
+    "royaltiesWei": "50000000000000000",
+    "vendidas": 11,
+    "minteadas": 12
   },
   "agregados": {
-    "lastBlock": 6382,
+    "lastBlock": 501,
     "timeZone": "Europe/Madrid",
     "ventasSinFecha": 0,
     "serieMensual": [
       {
-        "month": "2026-11",
-        "primaryVolumeWei": "2870000000000000000",
-        "secondaryVolumeWei": "200000000000000000",
-        "primarySales": 21,
-        "secondarySales": 1
-      },
-      {
-        "month": "2027-01",
-        "primaryVolumeWei": "100000000000000000",
-        "secondaryVolumeWei": "150000000000000000",
-        "primarySales": 1,
-        "secondarySales": 1
-      },
-      {
-        "month": "2027-02",
-        "primaryVolumeWei": "500000000000000000",
-        "secondaryVolumeWei": "250000000000000000",
-        "primarySales": 2,
-        "secondarySales": 1
-      },
-      {
-        "month": "2027-03",
-        "primaryVolumeWei": "670000000000000000",
-        "secondaryVolumeWei": "800000000000000000",
-        "primarySales": 7,
-        "secondarySales": 4
-      },
-      {
-        "month": "2027-04",
-        "primaryVolumeWei": "320000000000000000",
-        "secondaryVolumeWei": "200000000000000000",
-        "primarySales": 3,
-        "secondarySales": 1
-      },
-      {
-        "month": "2027-05",
-        "primaryVolumeWei": "200000000000000000",
-        "secondaryVolumeWei": "300000000000000000",
-        "primarySales": 2,
-        "secondarySales": 2
-      },
-      {
-        "month": "2027-06",
-        "primaryVolumeWei": "800000000000000000",
-        "secondaryVolumeWei": "400000000000000000",
+        "month": "2026-12",
+        "primaryVolumeWei": "420000000000000000",
+        "secondaryVolumeWei": "350000000000000000",
         "primarySales": 4,
         "secondarySales": 2
       },
       {
-        "month": "2027-07",
-        "primaryVolumeWei": "870000000000000000",
-        "secondaryVolumeWei": "450000000000000000",
-        "primarySales": 6,
+        "month": "2027-01",
+        "primaryVolumeWei": "600000000000000000",
+        "secondaryVolumeWei": "400000000000000000",
+        "primarySales": 3,
         "secondarySales": 2
       },
       {
-        "month": "2027-08",
-        "primaryVolumeWei": "150000000000000000",
-        "secondaryVolumeWei": "150000000000000000",
-        "primarySales": 2,
-        "secondarySales": 1
+        "month": "2027-02",
+        "primaryVolumeWei": "50000000000000000",
+        "secondaryVolumeWei": "0",
+        "primarySales": 1,
+        "secondarySales": 0
       },
       {
-        "month": "2027-09",
+        "month": "2027-03",
         "primaryVolumeWei": "500000000000000000",
         "secondaryVolumeWei": "250000000000000000",
         "primarySales": 2,
         "secondarySales": 1
       },
       {
-        "month": "2027-10",
+        "month": "2027-04",
         "primaryVolumeWei": "50000000000000000",
         "secondaryVolumeWei": "0",
         "primarySales": 1,
@@ -222,72 +180,72 @@
     "desglosePorTipo": [
       {
         "roomType": "simple",
-        "primarySales": 30,
-        "secondarySales": 12,
-        "primaryVolumeWei": "2610000000000000000",
-        "secondaryVolumeWei": "2150000000000000000",
-        "totalVolumeWei": "4760000000000000000"
+        "primarySales": 7,
+        "secondarySales": 3,
+        "primaryVolumeWei": "620000000000000000",
+        "secondaryVolumeWei": "500000000000000000",
+        "totalVolumeWei": "1120000000000000000"
       },
       {
         "roomType": "doble",
-        "primarySales": 11,
-        "secondarySales": 4,
-        "primaryVolumeWei": "1570000000000000000",
-        "secondaryVolumeWei": "1000000000000000000",
-        "totalVolumeWei": "2570000000000000000"
+        "primarySales": 2,
+        "secondarySales": 2,
+        "primaryVolumeWei": "400000000000000000",
+        "secondaryVolumeWei": "500000000000000000",
+        "totalVolumeWei": "900000000000000000"
       },
       {
         "roomType": "suite",
-        "primarySales": 10,
+        "primarySales": 2,
         "secondarySales": 0,
-        "primaryVolumeWei": "2850000000000000000",
+        "primaryVolumeWei": "600000000000000000",
         "secondaryVolumeWei": "0",
-        "totalVolumeWei": "2850000000000000000"
+        "totalVolumeWei": "600000000000000000"
       }
     ],
     "rankingRevendidas": [
       {
-        "tokenId": "11920270217",
+        "tokenId": "11920270131",
         "room": 119,
-        "dateYYYYMMDD": 20270217,
+        "dateYYYYMMDD": 20270131,
         "roomType": "doble",
         "resaleCount": 1,
         "resaleVolumeWei": "250000000000000000"
       },
       {
-        "tokenId": "11920270701",
+        "tokenId": "11920270313",
         "room": 119,
-        "dateYYYYMMDD": 20270701,
+        "dateYYYYMMDD": 20270313,
         "roomType": "doble",
         "resaleCount": 1,
         "resaleVolumeWei": "250000000000000000"
       },
       {
-        "tokenId": "11920270718",
-        "room": 119,
-        "dateYYYYMMDD": 20270718,
-        "roomType": "doble",
-        "resaleCount": 1,
-        "resaleVolumeWei": "250000000000000000"
-      },
-      {
-        "tokenId": "11920270920",
-        "room": 119,
-        "dateYYYYMMDD": 20270920,
-        "roomType": "doble",
-        "resaleCount": 1,
-        "resaleVolumeWei": "250000000000000000"
-      },
-      {
-        "tokenId": "10220261227",
+        "tokenId": "10220270120",
         "room": 102,
-        "dateYYYYMMDD": 20261227,
+        "dateYYYYMMDD": 20270120,
         "roomType": "simple",
         "resaleCount": 1,
         "resaleVolumeWei": "200000000000000000"
+      },
+      {
+        "tokenId": "10320270101",
+        "room": 103,
+        "dateYYYYMMDD": 20270101,
+        "roomType": "simple",
+        "resaleCount": 1,
+        "resaleVolumeWei": "150000000000000000"
+      },
+      {
+        "tokenId": "10320270211",
+        "room": 103,
+        "dateYYYYMMDD": 20270211,
+        "roomType": "simple",
+        "resaleCount": 1,
+        "resaleVolumeWei": "150000000000000000"
       }
     ],
-    "totalVentasHistorico": 67
+    "totalVentasHistorico": 16
   },
   "verificacionComplementaria": {
     "accesibilidad": {

@@ -3,7 +3,7 @@ import { canonicalJson } from "../domain/canonical-json";
 import { payloadHashFromCanonicalJson, payloadHashOf } from "./payload";
 
 /**
- * `payloadHash` (DT-AUD-03, `RepoTecnico/propuesta_vNext/documento_tecnico.md` §4.2.1):
+ * `payloadHash` (DT-AUD-03, `Viejo/RepoTecnico/propuesta_vNext/documento_tecnico.md` §4.2.1):
  * `keccak256(actionType ‖ "|" ‖ canonicalJson(payload))`. Aquí se fijan las invariantes que hacen que
  * el hash sea reproducible: misma acción + mismo contenido ⇒ mismo hash, sea cual sea el orden en que
  * se construyeron los objetos.

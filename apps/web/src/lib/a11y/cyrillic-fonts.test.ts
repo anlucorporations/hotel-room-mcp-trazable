@@ -44,8 +44,9 @@ describe("Accesibilidad tipográfica · cirílico cubierto por las fuentes de ma
       expect(cyrillicFamilies, `${family} sin cara cyrillic`).toContain(family);
       expect(latinFamilies, `${family} sin cara latin`).toContain(family);
     }
-    // Los woff2 se sirven desde el propio origen (no se vuelve a Google Fonts).
-    expect(fontsCss).toContain("url('/fonts/");
+    // Los woff2 son activos locales del proyecto (no se vuelve a Google Fonts). Se referencian
+    // de forma relativa para que Next aplique el basePath público (/hotel) al URL generado.
+    expect(fontsCss).toContain("url('../../public/fonts/");
   });
 
   it("las familias variable declaran el rango de pesos que usa la interfaz", () => {

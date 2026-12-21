@@ -26,4 +26,4 @@ cero; **redesplegar sin reiniciar** produce otra dirección.
 
 ## Dónde se ve
 
-`packages/contracts/src/HotelNights.sol`, `apps/worker/src/rebind.ts`, `apps/worker/src/main.ts`, `RepoTecnico/entornos_globales.md` §5.
+`packages/contracts/src/HotelNights.sol`, `apps/worker/src/rebind.ts`, `apps/worker/src/main.ts`, `Viejo/RepoTecnico/entornos_globales.md` §5.
