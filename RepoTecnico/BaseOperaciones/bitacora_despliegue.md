@@ -11,6 +11,7 @@
 | 1 | 2026-12-18 | Despliegue inicial | `v0.1.3` | `939a380` / tag `v0.1.3` | Migración a Anlu ES staging: `anlu-deploy up`, servicios web/worker/mcp/monitor/api sobre `vm-stateful-es` | ok; 5/5 health; estado `2026-12-18T23:49:44Z` | [`verificacion_datos.md`](verificacion_datos.md) |
 | 2 | 2026-12-20 | Redespliegue | `v0.1.3` | `939a380` / tag `v0.1.3` | Ajuste de `anlu.yaml`: integración del asistente con LLM Gateway FreeLLMAPI (`FREELM_API_URL`) | ok; estado `2026-12-20T17:17:49Z` | `/srv/dev/anlu/state/hotel.json` |
 | 3 | 2026-12-20 | Redespliegue | `v0.1.3` | `939a380` / tag `v0.1.3` | Redespliegue completo: contratos redeployados en Anvil (`HotelNights` `0x12F4…`, `HotelOperations` `0x8631…`, `NightAuction` `0x5bA8…`), `anlu.yaml` y `packages/shared/deployments/31337.json` sincronizados, 5/5 health `ok` | ok; 5/5 health; estado `2026-12-20T19:26:56Z` | [`verificacion_datos.md`](verificacion_datos.md), [`cuentas_anvil.md`](cuentas_anvil.md) |
+| 4 | 2026-12-22 | Redespliegue | `v0.1.3-2-g7f05289-dirty` | `7f05289` | Cambio de UI del back-office (AdminLTE): menú de usuario (`data-testid="admin-session-block"`: sesión, WalletMenu y chips de rol) reubicado del sidebar al navbar superior; árbol de secciones documentado en `docs/ARBOL-SECCIONES.md`. Servicios web/worker/mcp/monitor/api sobre `vm-stateful-es` | ok; 5/5 health; estado `2026-12-22T01:10:46Z` | `/srv/dev/anlu/state/hotel.json` |
 
 ## Cómo registrar la versión del proyecto
 

@@ -1,7 +1,8 @@
 # Estado de la inyección de datos · @InyectaDatos
 
 > Memoria de avance del skill. **Última actualización: 2026-12-20** (redespliegue Anlu ES en
-> staging con `anlu-deploy up`). El estado vigente está en este documento; los hitos anteriores se resumen al final.
+ > staging con `anlu-deploy up`). **Última operación: redespliegue 2026-12-22** (`anlu-deploy up`,
+ > commit `7f05289`). El estado vigente está en este documento; los hitos anteriores se resumen al final.
 > Evidencias: [`verificacion_datos.md`](verificacion_datos.md).
 
 ## Avance vigente
@@ -25,7 +26,7 @@
 |---|---|
 | Proyecto / GCP | `hotel-room-mcp-trazable` · `plataforma-anlu-es` |
 | Procedimiento | `anlu-deploy up` (Docker Compose en `vm-dev-es`; estado en `vm-stateful-es`) |
-| Estado local | `/srv/dev/anlu/state/hotel.json` · `status ok` · actualizado `2026-12-20T19:26:56Z` |
+| Estado local | `/srv/dev/anlu/state/hotel.json` · `status ok` · actualizado `2026-12-22T01:10:46Z` |
 | Servicios | `web` :4300, `worker` :4310, `mcp` :4320, `monitor` :4330, `api` :4340 (5/5 health `ok`) |
 | Web pública | `https://hotel.tail528be9.ts.net/hotel/` |
 | API pública | `https://hotel.tail528be9.ts.net/api/` |
@@ -33,6 +34,7 @@
 | RPC público | `https://rpc.tail528be9.ts.net/eth?api_key=<key>` · `/sol` |
 | Redis | `10.20.0.12:6379`, con autenticación; `REDIS_URL` desde secreto `hotel-redis-url` |
 | PostgreSQL | `17.12` en `10.20.0.6:5432`, BD `hotel_nft`, usuario `hotel_app` |
+| Commit desplegado | `7f05289` (`v0.1.3-2-g7f05289-dirty`) |
 
 ### Cadena y contratos
 

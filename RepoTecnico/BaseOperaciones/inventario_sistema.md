@@ -122,7 +122,7 @@ deployer. No hay credenciales en el compositor ni en este documento.
 
 ---
 
-## 4. Servicios e infraestructura (verificado 2026-12-18/19)
+## 4. Servicios e infraestructura (verificado 2026-12-22)
 
 | Servicio | Estado | Endpoint | Verificación |
 |---|---|---|---|
@@ -137,8 +137,13 @@ deployer. No hay credenciales en el compositor ni en este documento.
 | Monitor | ✅ | `http://127.0.0.1:4330/health` | `ok` |
 
 Despliegue: proyecto Compose `anlu-hotel`; estado `/srv/dev/anlu/state/hotel.json` (actualizado
-2026-12-18T23:49:44Z, `status ok`). El borde público es el nodo Funnel propio
+2026-12-22T01:10:46Z, `status ok`). El borde público es el nodo Funnel propio
 `hotel.tail528be9.ts.net`; `worker` y `monitor` no se publican.
+
+> Cambio de UI (commit `7f05289`, 2026-12-22): el menú de usuario del back-office
+> (`data-testid="admin-session-block"`: sesión, WalletMenu y chips de rol) se reubicó del
+> sidebar al navbar superior (distribución AdminLTE); árbol de secciones en
+> `docs/ARBOL-SECCIONES.md`.
 
 ---
 
