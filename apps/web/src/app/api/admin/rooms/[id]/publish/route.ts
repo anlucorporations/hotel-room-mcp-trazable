@@ -156,6 +156,16 @@ export async function POST(request: NextRequest, { params }: RouteParams): Promi
       );
     }
 
+    // Verificar si ya hay una publicación activa para esta habitación (evita duplicados)
+    const existingPubs = await roomsRepo.listPublications(id);
+    const hasActivePub = existingPubs.some((pub) => pub.unpublishedAt === null);
+    if (hasActivePub) {
+      return NextResponse.json(
+        { error: "ALREADY_PUBLISHED", message: "La habitación ya tiene una publicación activa." },
+        { status: 409 },
+      );
+    }
+
     // Firma opcional de la wallet: si viene una, vienen las dos y deben verificar el MENSAJE LEGIBLE
     // (ADR-30), que se reconstruye aquí con los datos de la BD, la hora declarada y el host.
     const signature = typeof body?.signature === "string" ? body.signature : null;

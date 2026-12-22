@@ -167,6 +167,13 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         results.push({ roomId: id, roomNumber: room.roomNumber, ok: false, error: "ALREADY_ARCHIVED", message: "La habitación está archivada." });
         continue;
       }
+      // Verificar si ya hay una publicación activa para esta habitación (evita duplicados)
+      const existingPubs = await roomsRepo.listPublications(id);
+      const hasActivePub = existingPubs.some((pub) => pub.unpublishedAt === null);
+      if (hasActivePub && targetDate === null) {
+        results.push({ roomId: id, roomNumber: room.roomNumber, ok: false, error: "ALREADY_PUBLISHED", message: "La habitación ya tiene una publicación activa." });
+        continue;
+      }
       // Con fecha seleccionada sí se admite una habitación ya publicada: se añade esa noche.
       if (room.publicationStatus === "PUBLISHED" && targetDate === null) {
         results.push({ roomId: id, roomNumber: room.roomNumber, ok: false, error: "ALREADY_PUBLISHED", message: "La habitación ya está publicada." });
