@@ -5,7 +5,7 @@ import { AuthService, RoomMintJobsRepository, RoomsRepository, type RoomRecord }
 import { requireRole } from "@/lib/guard";
 import { isMintOnPublishEnabled } from "@/lib/mint-on-publish";
 import { bulkPublishErrorEntries, summarizeBulkPublishResults } from "@/lib/room-bulk-feedback";
-import { roomContentHash } from "@/lib/rooms";
+import { roomContentHash, verifyRoomPublicationSignature } from "@/lib/rooms";
 
 export const dynamic = "force-dynamic";
 
@@ -85,7 +85,16 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   if (!auth.ok) return auth.response;
 
   const body = (await request.json().catch(() => null)) as
-    | { roomIds?: unknown; confirmTotpCode?: unknown; txHashes?: unknown; date?: unknown }
+    | {
+        roomIds?: unknown;
+        confirmTotpCode?: unknown;
+        txHashes?: unknown;
+        date?: unknown;
+        signature?: unknown;
+        signerAddress?: unknown;
+        issuedAt?: unknown;
+        signatures?: unknown;
+      }
     | null;
 
   // Publicación masiva acotada a la fecha seleccionada en el tablero (2026-10-22). Sin `date` se
@@ -126,29 +135,42 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     );
   }
 
-  const confirmCode = typeof body?.confirmTotpCode === "string" ? body.confirmTotpCode : undefined;
-  if (!confirmCode) {
-    return NextResponse.json(
-      { error: "MFA_REQUIRED", message: "Se requiere re-confirmación TOTP (confirmTotpCode)." },
-      { status: 403 },
-    );
-  }
-
-  const user = await authService.findUser(auth.session.username);
-  if (!user || !user.active) {
-    return NextResponse.json(
-      { error: "UNAUTHORIZED", message: "Operador inexistente o inactivo." },
-      { status: 401 },
-    );
-  }
-  if (!authService.verifyUserTotp(user, confirmCode)) {
-    return NextResponse.json(
-      { error: "INVALID_MFA", message: "Código TOTP inválido o expirado." },
-      { status: 403 },
-    );
-  }
-
   const txHashes =
+    body?.txHashes && typeof body.txHashes === "object" && !Array.isArray(body.txHashes)
+      ? (body.txHashes as Record<string, unknown>)
+      : {};
+
+  // Firma de wallet OBLIGATORIA: signature, signerAddress e issuedAt son requeridos (D-1/D-2 · ADR-30).
+  // Para publicación masiva, se acepta una firma por habitación en `signatures` (claveada por roomId),
+  // o una firma global que se verifica contra cada habitación.
+  const globalSignature = typeof body?.signature === "string" ? body.signature : null;
+  const globalSignerAddress = typeof body?.signerAddress === "string" ? body.signerAddress : null;
+  const globalIssuedAt = typeof body?.issuedAt === "number" ? body.issuedAt : null;
+  const perRoomSignatures =
+    body?.signatures && typeof body.signatures === "object" && !Array.isArray(body.signatures)
+      ? (body.signatures as Record<string, { signature?: string; signerAddress?: string; issuedAt?: number }>)
+      : {};
+
+  if (!globalSignature || !globalSignerAddress || globalIssuedAt === null || !Number.isInteger(globalIssuedAt)) {
+    return NextResponse.json(
+      {
+        error: "WALLET_SIGNATURE_REQUIRED",
+        message:
+          "Se requiere firma de wallet autorizada: signature, signerAddress e issuedAt son obligatorios para publicación masiva.",
+      },
+      { status: 400 },
+    );
+  }
+  const host = request.headers.get("host") ?? new URL(request.url).host;
+  if (!host) {
+    return NextResponse.json(
+      { error: "INVALID_SIGNATURE", message: "No se pudo determinar el host de la petición." },
+      { status: 400 },
+    );
+  }
+
+  const results: BulkRoomResult[] = [];
+  const mintOnPublish = isMintOnPublishEnabled();
     body?.txHashes && typeof body.txHashes === "object" && !Array.isArray(body.txHashes)
       ? (body.txHashes as Record<string, unknown>)
       : {};
@@ -188,6 +210,42 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         continue;
       }
 
+      // Verificar firma de wallet para esta habitación (D-1/D-2 · ADR-30).
+      // Se prefiere la firma por habitación (per-room), si no se usa la firma global.
+      const roomSig = perRoomSignatures[id];
+      const signature = roomSig?.signature ?? globalSignature;
+      const signerAddress = roomSig?.signerAddress ?? globalSignerAddress;
+      const issuedAt = roomSig?.issuedAt ?? globalIssuedAt;
+      if (!signature || !signerAddress || issuedAt === null || !Number.isInteger(issuedAt)) {
+        results.push({
+          roomId: id,
+          roomNumber: room.roomNumber,
+          ok: false,
+          error: "WALLET_SIGNATURE_REQUIRED",
+          message: "Se requiere firma de wallet para esta habitación.",
+        });
+        continue;
+      }
+      const valid = await verifyRoomPublicationSignature({
+        roomNumber: prepared.room.roomNumber,
+        roomType: prepared.room.roomType,
+        contentHash: prepared.contentHash,
+        issuedAtSeconds: issuedAt,
+        domain: host,
+        signature,
+        signerAddress,
+      });
+      if (!valid) {
+        results.push({
+          roomId: id,
+          roomNumber: room.roomNumber,
+          ok: false,
+          error: "INVALID_SIGNATURE",
+          message: "La firma de wallet no corresponde a esta ficha, ha caducado o el firmante no coincide.",
+        });
+        continue;
+      }
+
       // D-85: el lote solo ENCOLA. El worker registra cada habitación, ancla la huella y mintea su
       // primera noche; si algo falla, esa habitación se queda en DRAFT y el job queda FAILED.
       if (mintOnPublish) {
@@ -200,8 +258,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
             roomId: id,
             targetDate,
             contentHash,
-            signature: null,
-            signerAddress: null,
+            signature,
+            signerAddress,
             publishedBy: auth.session.username,
           });
         } catch (enqueueError: unknown) {
@@ -238,8 +296,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         roomId: id,
         contentHash,
         txHash,
-        signature: null,
-        signerAddress: null,
+        signature,
+        signerAddress,
         publishedBy: auth.session.username,
       });
       await roomsRepo.setPublicationStatus(

@@ -114,27 +114,6 @@ export async function POST(request: NextRequest, { params }: RouteParams): Promi
     | null;
 
   const confirmCode = typeof body?.confirmTotpCode === "string" ? body.confirmTotpCode : undefined;
-  if (!confirmCode) {
-    return NextResponse.json(
-      { error: "MFA_REQUIRED", message: "Se requiere re-confirmación TOTP (confirmTotpCode)." },
-      { status: 403 },
-    );
-  }
-
-  const user = await authService.findUser(auth.session.username);
-  if (!user || !user.active) {
-    return NextResponse.json(
-      { error: "UNAUTHORIZED", message: "Operador inexistente o inactivo." },
-      { status: 401 },
-    );
-  }
-  if (!authService.verifyUserTotp(user, confirmCode)) {
-    return NextResponse.json(
-      { error: "INVALID_MFA", message: "Código TOTP inválido o expirado." },
-      { status: 403 },
-    );
-  }
-
   try {
     const prepared = await preparePublication(id);
     if (!prepared) {
@@ -166,48 +145,46 @@ export async function POST(request: NextRequest, { params }: RouteParams): Promi
       );
     }
 
-    // Firma opcional de la wallet: si viene una, vienen las dos y deben verificar el MENSAJE LEGIBLE
-    // (ADR-30), que se reconstruye aquí con los datos de la BD, la hora declarada y el host.
+    // Firma de wallet OBLIGATORIA: signature, signerAddress e issuedAt son requeridos (D-1/D-2 · ADR-30).
     const signature = typeof body?.signature === "string" ? body.signature : null;
     const signerAddress = typeof body?.signerAddress === "string" ? body.signerAddress : null;
     const issuedAt = typeof body?.issuedAt === "number" ? body.issuedAt : null;
-    if (signature !== null || signerAddress !== null) {
-      if (!signature || !signerAddress) {
-        return NextResponse.json(
-          { error: "INVALID_SIGNATURE", message: "signature y signerAddress deben venir juntas." },
-          { status: 400 },
-        );
-      }
-      // El host del header es lo normal; el respaldo en la URL cubre proxies/tests que no lo rellenan.
-      const host = request.headers.get("host") ?? new URL(request.url).host;
-      if (issuedAt === null || !Number.isInteger(issuedAt) || !host) {
-        return NextResponse.json(
-          {
-            error: "INVALID_SIGNATURE",
-            message: "Falta la marca temporal de la firma (issuedAt) o el host de la petición.",
-          },
-          { status: 400 },
-        );
-      }
-      const valid = await verifyRoomPublicationSignature({
-        roomNumber: prepared.room.roomNumber,
-        roomType: prepared.room.roomType,
-        contentHash: prepared.contentHash,
-        issuedAtSeconds: issuedAt,
-        domain: host,
-        signature,
-        signerAddress,
-      });
-      if (!valid) {
-        return NextResponse.json(
-          {
-            error: "INVALID_SIGNATURE",
-            message:
-              "La firma no corresponde a esta ficha, ha caducado (más de 5 minutos) o el firmante no coincide.",
-          },
-          { status: 422 },
-        );
-      }
+    if (!signature || !signerAddress || issuedAt === null || !Number.isInteger(issuedAt)) {
+      return NextResponse.json(
+        {
+          error: "WALLET_SIGNATURE_REQUIRED",
+          message:
+            "Se requiere firma de wallet autorizada: signature, signerAddress e issuedAt son obligatorios.",
+        },
+        { status: 400 },
+      );
+    }
+    // El host del header es lo normal; el respaldo en la URL cubre proxies/tests que no lo rellenan.
+    const host = request.headers.get("host") ?? new URL(request.url).host;
+    if (!host) {
+      return NextResponse.json(
+        { error: "INVALID_SIGNATURE", message: "No se pudo determinar el host de la petición." },
+        { status: 400 },
+      );
+    }
+    const valid = await verifyRoomPublicationSignature({
+      roomNumber: prepared.room.roomNumber,
+      roomType: prepared.room.roomType,
+      contentHash: prepared.contentHash,
+      issuedAtSeconds: issuedAt,
+      domain: host,
+      signature,
+      signerAddress,
+    });
+    if (!valid) {
+      return NextResponse.json(
+        {
+          error: "INVALID_SIGNATURE",
+          message:
+            "La firma de wallet no corresponde a esta ficha, ha caducado (más de 5 minutos) o el firmante no coincide.",
+        },
+        { status: 422 },
+      );
     }
 
     const txHash = readTxHash(body?.txHash);
