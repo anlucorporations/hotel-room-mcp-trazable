@@ -4,6 +4,7 @@ import { AdminSignInScreen } from "@/components/admin/AdminSignInScreen";
 import { currentAdminSession } from "@/lib/admin-session";
 import { MAINTENANCE_SUITE_ROLES } from "@/lib/mantenimiento/roles";
 import { SuiteNav } from "@/components/ui/SuiteNav";
+import { PublicShell } from "@/components/layout/PublicShell";
 export const dynamic = "force-dynamic";
 
 /**
@@ -17,6 +18,9 @@ export const dynamic = "force-dynamic";
  *
  * La comprobación vive en el layout **y** en cada ruta de API (defensa en profundidad): un layout
  * puede ocultar el árbol, no impedir que se renderice (lección de M7 · H1).
+ *
+ * Usa la plantilla pública unificada (PublicShell): cabecera fija arriba y pie fijo abajo con la
+ * etiqueta de versión (versión + fecha), idéntico al Front Office.
  */
 export default async function SuiteLayout({ children }: { children: ReactNode }) {
   const session = await currentAdminSession([...MAINTENANCE_SUITE_ROLES]);
@@ -34,9 +38,11 @@ export default async function SuiteLayout({ children }: { children: ReactNode })
     { href: "/mantenimiento/tablero", label: t("nav.board") },
   ];
   return (
-    <div className="flex flex-col gap-4">
-      <SuiteNav label={t("nav.label")} links={links} />
-      {children}
-    </div>
+    <PublicShell>
+      <div className="flex flex-col gap-4">
+        <SuiteNav label={t("nav.label")} links={links} />
+        {children}
+      </div>
+    </PublicShell>
   );
 }

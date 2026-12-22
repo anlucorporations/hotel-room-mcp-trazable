@@ -20,6 +20,11 @@ export const PALETTE = {
   // — Texto —
   ink: "#000C1E",
   "ink-soft": "#505F76",
+  "dark-ochre": "#8B6E35",
+  // — Mar / Mediterránea —
+  "sea-blue": "#1E6091",
+  "sea-blue-dark": "#154E76",
+  "sea-blue-light": "#5A9BD4",
   // — Marca / acción (azul profundo) —
   azure: "#000C1E",
   "azure-deep": "#1A2436",
@@ -35,13 +40,23 @@ export const PALETTE = {
   // — Premium sobre claro y estados de habitación —
   amber: "#7A5A1E",
   fern: "#2F6B4F",
+  olive: "#6B8E23",
+  terracotta: "#E07A5F",
   // — Bordes —
   line: "#E0E3E5",
   "line-strong": "#74777F",
+  // — Aguamarina «visual / /visual» (estilo visual unificado de las 4 suites) —
+  aguamarina: "#0E7C73",
+  "aguamarina-dark": "#0B665E",
+  "aguamarina-light": "#5FB8AE",
+  "aguamarina-pale": "#E4F6F3",
+  "aguamarina-mist": "#F0FBF7",
+  "aguamarina-ink": "#0B3A34",
+  "aguamarina-ink-soft": "#4E7A73",
   // — Estados semánticos —
   success: "#065F46",
   "success-bg": "#E3F5EE",
-  warning: "#7A5A0B",
+  warning: "#8B6E35",
   "warning-bg": "#FDF3D9",
   error: "#BA1A1A",
   "error-bg": "#FDE9E9",
@@ -127,6 +142,13 @@ export const DECLARED_TEXT_ON_BACKGROUND: ReadonlyArray<{
   { foreground: "navy", background: "shell", where: "título marino sobre tarjeta blanca (sidebar activo)" },
   { foreground: "pearl", background: "navy", where: "detalle perla sobre marina (iconos, cifras)" },
   { foreground: "pearl", background: "navy-soft", where: "filete/etiqueta perla sobre marina suave" },
+  // Aguamarina: interactivo principal y texto sobre fondos claros.
+  { foreground: "shell", background: "aguamarina", where: "texto blanco sobre aguamarina principal" },
+  { foreground: "shell", background: "aguamarina-dark", where: "texto blanco sobre aguamarina oscuro" },
+  { foreground: "aguamarina-ink", background: "shell", where: "texto aguamarina sobre tarjeta blanca" },
+  { foreground: "aguamarina-ink-soft", background: "shell", where: "texto aguamarina suave sobre tarjeta blanca" },
+  { foreground: "aguamarina-ink-soft", background: "mist", where: "texto aguamarina suave sobre lienzo porcelana" },
+  { foreground: "aguamarina-ink", background: "aguamarina-mist", where: "texto aguamarina sobre fondo aguamarina bruma" },
   // Estados semánticos: el color de estado se usa como texto sobre su propio fondo teñido.
   { foreground: "success", background: "success-bg", where: "confirmación sobre su fondo teñido" },
   { foreground: "success", background: "mist", where: "confirmación como texto sobre porcelana" },

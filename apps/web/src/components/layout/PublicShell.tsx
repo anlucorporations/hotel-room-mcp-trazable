@@ -21,7 +21,11 @@ export function PublicShell({ children }: { children: ReactNode }) {
       <div className="flex min-h-screen flex-col">
         <SkipLink target="#contenido" label={t("skipToContent")} />
         <SiteHeader />
-        <main id="contenido" tabIndex={-1} className="flex-1 outline-none">
+        <main
+          id="contenido"
+          tabIndex={-1}
+          className="flex-1 outline-none pt-[76px] pb-[240px]"
+        >
           {children}
         </main>
         <SiteFooter />

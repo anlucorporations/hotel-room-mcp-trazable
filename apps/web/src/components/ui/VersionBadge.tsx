@@ -17,7 +17,7 @@ export function VersionBadge({
   className = "",
   tone = "light",
 }: {
-  /** Clases extra para el contenedor (posición dentro de la barra). */
+  /** Clases extra para el contenedor (posición dentro de la barra o el pie). */
   readonly className?: string;
   /** `light` sobre fondo claro (suite pública) · `dark` sobre la barra del back-office. */
   readonly tone?: "light" | "dark";
@@ -35,14 +35,14 @@ export function VersionBadge({
       data-testid="version-badge"
       title={`${t("versionLabel")}: ${RELEASE_LABEL}`}
       aria-label={`${t("versionLabel")}: ${RELEASE_LABEL}`}
-      className={`inline-flex flex-none items-center gap-1 rounded-pill border px-2 py-1 text-micro font-medium tabular-nums tracking-wide tablet:px-2.5 ${toneClass} ${className}`}
+      className={`inline-flex flex-none items-center gap-1.5 rounded-pill border px-2.5 py-1.5 text-small font-medium tabular-nums tracking-wide ${toneClass} ${className}`}
     >
       <span aria-hidden="true" className="font-semibold">
         {APP_VERSION}{DEPLOY_NUMBER && DEPLOY_NUMBER !== "0" ? ` #${DEPLOY_NUMBER}` : ""}
-        {/* La fecha se oculta por debajo de `tablet` para no desbordar la cabecera en 320–390 px;
-            el `title`/`aria-label` siguen llevando la etiqueta completa. */}
-        {RELEASE_DATE ? <span className="hidden tablet:inline"> · {RELEASE_DATE}</span> : null}
       </span>
+      {RELEASE_DATE ? (
+        <span className="font-medium text-ink-soft/80">· {RELEASE_DATE}</span>
+      ) : null}
     </span>
   );
 }

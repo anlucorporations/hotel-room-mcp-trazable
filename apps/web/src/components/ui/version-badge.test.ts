@@ -22,23 +22,17 @@ const REPO_ROOT = fileURLToPath(new URL("../../../../../", import.meta.url));
 
 const read = (relative: string): string => readFileSync(`${REPO_ROOT}${relative}`, "utf8");
 
-/** Superficies de navegación donde debe verse la versión. */
+/** Superficies donde debe verse la versión. Ahora vive en el pie fijo (SiteFooter) y en las
+ * barras de los entornos que conservan su propia navbar (back-office, Front Office). */
 const NAVBARS: readonly { file: string; label: string }[] = [
-  { file: "apps/web/src/components/layout/SiteHeader.tsx", label: "suite pública" },
+  { file: "apps/web/src/components/layout/SiteFooter.tsx", label: "pie público (versión + fecha)" },
   { file: "apps/web/src/components/admin/AdminLayout.tsx", label: "back-office" },
   { file: "apps/web/src/components/reception/FrontOfficeShell.tsx", label: "Front Office" },
-  { file: "apps/web/src/components/ui/SuiteNav.tsx", label: "suites de personal" },
-  { file: "apps/web/src/app/housekeeping/page.tsx", label: "housekeeping heredado" },
 ];
 
 describe("Etiqueta de versión · presencia en todas las suites", () => {
   it.each(NAVBARS)("la navbar de $label renderiza la etiqueta", ({ file }) => {
     expect(read(file)).toContain("<VersionBadge");
-  });
-
-  it("SuiteNav (compartida por Mantenimiento y Ama de llaves) la incluye una sola vez", () => {
-    const source = read("apps/web/src/components/ui/SuiteNav.tsx");
-    expect(source.match(/<VersionBadge/g) ?? []).toHaveLength(1);
   });
 
   it("la etiqueta existe como componente compartido con testid estable", () => {

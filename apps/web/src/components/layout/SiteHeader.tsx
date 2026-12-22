@@ -7,7 +7,6 @@ import { useTranslations } from "next-intl";
 import { WalletMenu } from "@/components/wallet/WalletMenu";
 import { AssistantHeaderTrigger } from "@/components/assistant/AssistantDock";
 import { useAdminSession } from "@/components/admin/useAdminSession";
-import { VersionBadge } from "@/components/ui/VersionBadge";
 import { isActiveRoute } from "./navigation";
 
 type ShellLabelKey =
@@ -96,20 +95,11 @@ export function SiteHeader() {
   // D-77: la cabecera pública conoce la sesión para que el menú de Usuario ofrezca los accesos a
   // las suites que corresponden al tipo de usuario. Es solo vista: cada suite revalida en servidor.
   const session = useAdminSession();
-  // Distribución editorial (2026-10-23): en la home la cabecera se superpone al hero y se vuelve
-  // sólida al hacer scroll. En el resto de páginas es sticky y sólida desde el primer píxel.
-  const isHome = pathname === "/";
-  const [scrolled, setScrolled] = useState(false);
-  useEffect(() => {
-    if (!isHome) return;
-    const onScroll = () => setScrolled(window.scrollY > 12);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [isHome]);
-  const headerClass = isHome ? "fixed" : "sticky top-0";
+  // Cabecera siempre fija en la parte superior de la pantalla (no solo sticky), igual en la
+  // home que en el resto de páginas públicas.
+  const headerClass = "fixed top-0 z-40 border-b";
   // Distribución de referencia (demo «Hotel Chain»): cabecera translúcida blanca con `backdrop-blur`
-  // y filete inferior, fija en la home. El velo oscuro de la versión anterior se retiró: la
+  // y filete inferior, fija en la pantalla. El velo oscuro de la versión anterior se retiró: la
   // legibilidad del wordmark y del menú viene del propio fondo claro translúcido.
   const toneClass =
     "border-line bg-shell/90 text-ink backdrop-blur-xl supports-[backdrop-filter]:bg-shell/90";
@@ -119,11 +109,7 @@ export function SiteHeader() {
   const navActive = "text-ink";
 
   return (
-    <header
-      className={`${headerClass} top-0 z-40 border-b transition-[background-color,box-shadow] duration-300 ${toneClass} ${
-        scrolled ? "shadow-[0_10px_30px_-18px_rgba(0,12,30,0.35)]" : ""
-      }`}
-    >
+    <header className={`${headerClass} ${toneClass} shadow-card`}>
       <div className="mx-auto flex h-[76px] w-full max-w-7xl items-center gap-4 px-5 tablet:px-8">
         <Link
           href="/"
@@ -196,9 +182,6 @@ export function SiteHeader() {
         </nav>
 
         <div className="ml-auto flex items-center gap-1.5 tablet:gap-2">
-          {/* Versión desplegada (2026-11-20): visible en escritorio y móvil para saber qué build
-              está sirviendo la suite. En móvil va antes de los controles para no robarlos ancho. */}
-          <VersionBadge />
           {/* En móvil el avatar del asistente (RF-61.2) va en la cabecera; la wallet sigue
               dentro del panel para no robar ancho ni romper el wordmark a 320–390 px. */}
           <div className="tablet:hidden"><AssistantHeaderTrigger /></div>

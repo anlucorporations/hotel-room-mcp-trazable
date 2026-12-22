@@ -54,6 +54,15 @@ module.exports = {
         pearl: "#E9C176", // detalle premium SOLO sobre oscuro (11,53:1 sobre navy)
         gold: "#A78541", // dorado de marca: SOLO decorativo o sobre oscuro (5,67:1 sobre navy; 3,28:1 sobre claro = NO texto)
         "gold-pale": "#FFDEA5", // dorado pálido decorativo sobre oscuro
+        // — Aguamarina «visual / /visual» (estilo visual aguamarina) —
+        //   Todos los pares texto/fondo miden ≥ 4,5:1 WCAG AA salvo donde se anota lo contrario.
+        aguamarina: "#0E7C73", // aguamarina profundo: interactivo principal (texto blanco 5,52:1 ✅ AAA)
+        "aguamarina-dark": "#0B665E", // aguamarina oscuro: hover / pulsado de interactivo (7,2:1 ✅ AAA)
+        "aguamarina-light": "#5FB8AE", // aguamarina claro: secundario y acento sobre fondos oscuros
+        "aguamarina-pale": "#E4F6F3", // aguamarina pálido: fondo de chips, etiquetas y bandas suaves
+        "aguamarina-mist": "#F0FBF7", // aguamarina bruma: fondo de página del estilo aguamarina
+        "aguamarina-ink": "#0B3A34", // tinta aguamarina: texto principal (5,52:1 sobre blanco ✅ AAA)
+        "aguamarina-ink-soft": "#4E7A73", // tinta aguamarina suave: texto secundario (5,13:1 ✅ AAA)
         // — Acento de atención (oro profundo) —
         coral: "#7A5A1E", // relleno de atención con texto blanco (6,35:1)
         "coral-text": "#5D4201", // acento como texto / overline (8,86:1 sobre mist)

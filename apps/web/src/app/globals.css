@@ -44,6 +44,14 @@
   --dark-ochre: #8b6e35;
   --olive: #6b8e23;
   --terracotta: #e07a5f;
+  /* — Aguamarina «visual / /visual» (estilo visual aguamarina) — */
+  --aguamarina: #0e7c73;
+  --aguamarina-dark: #0b665e;
+  --aguamarina-light: #5fb8ae;
+  --aguamarina-pale: #e4f6f3;
+  --aguamarina-mist: #f0fbf7;
+  --aguamarina-ink: #0b3a34;
+  --aguamarina-ink-soft: #4e7a73;
   --ease: cubic-bezier(0.22, 0.68, 0.24, 1);
   /* Identidad mediterránea, autohospedada en `fonts.css` (latin + cyrillic). */
   --font-display: "Manrope";

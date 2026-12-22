@@ -4,6 +4,7 @@ import { AdminSignInScreen } from "@/components/admin/AdminSignInScreen";
 import { currentAdminSession } from "@/lib/admin-session";
 import { HOUSEKEEPING_SUITE_ROLES } from "@/lib/housekeeping-suite/session";
 import { SuiteNav } from "@/components/ui/SuiteNav";
+import { PublicShell } from "@/components/layout/PublicShell";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +14,9 @@ export const dynamic = "force-dynamic";
  * Roles: `HEAD_KEEPER` (ama, con wallet para la inspección opcional), `HOUSEKEEPER` (camarera, sin
  * wallet) y `HOUSEKEEPING` (suite heredada, D-77); el owner entra a todas. La comprobación se repite
  * en cada página RSC (M7 · H1).
+ *
+ * Usa la plantilla pública unificada (PublicShell): cabecera fija arriba y pie fijo abajo con la
+ * etiqueta de versión (versión + fecha), idéntico al Front Office.
  */
 export default async function AmaDeLlavesLayout({ children }: { children: ReactNode }) {
   const session = await currentAdminSession([...HOUSEKEEPING_SUITE_ROLES]);
@@ -29,9 +33,11 @@ export default async function AmaDeLlavesLayout({ children }: { children: ReactN
     { href: "/ama-de-llaves/informes", label: t("nav.reports") },
   ];
   return (
-    <div className="flex flex-col gap-4">
-      <SuiteNav label={t("nav.label")} links={links} />
-      {children}
-    </div>
+    <PublicShell>
+      <div className="flex flex-col gap-4">
+        <SuiteNav label={t("nav.label")} links={links} />
+        {children}
+      </div>
+    </PublicShell>
   );
 }
