@@ -110,7 +110,7 @@ export function SiteHeader() {
 
   return (
     <header className={`${headerClass} ${toneClass} shadow-card`}>
-      <div className="mx-auto flex h-[76px] w-full max-w-7xl items-center gap-4 px-5 tablet:px-8">
+      <div className="flex h-[76px] w-full items-center gap-4 px-5 tablet:px-8">
         <Link
           href="/"
           aria-label={t("brandHome")}
