@@ -1,7 +1,7 @@
 import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { AuthService, RoomMintJobsRepository, RoomsRepository, type RoomRecord } from "@hotel/shared";
+import { RoomMintJobsRepository, RoomsRepository, type RoomRecord } from "@hotel/shared";
 import { requireRole } from "@/lib/guard";
 import { isMintOnPublishEnabled } from "@/lib/mint-on-publish";
 import { roomContentHash, verifyRoomPublicationSignature } from "@/lib/rooms";
@@ -9,7 +9,6 @@ import { roomContentHash, verifyRoomPublicationSignature } from "@/lib/rooms";
 export const dynamic = "force-dynamic";
 
 const roomsRepo = new RoomsRepository();
-const authService = new AuthService();
 const mintJobsRepo = new RoomMintJobsRepository();
 
 interface RouteParams {
@@ -105,7 +104,6 @@ export async function POST(request: NextRequest, { params }: RouteParams): Promi
   const { id } = await params;
   const body = (await request.json().catch(() => null)) as
     | {
-        confirmTotpCode?: unknown;
         txHash?: unknown;
         signature?: unknown;
         signerAddress?: unknown;
@@ -113,7 +111,6 @@ export async function POST(request: NextRequest, { params }: RouteParams): Promi
       }
     | null;
 
-  const confirmCode = typeof body?.confirmTotpCode === "string" ? body.confirmTotpCode : undefined;
   try {
     const prepared = await preparePublication(id);
     if (!prepared) {

@@ -1,7 +1,7 @@
 import { logError } from "@/lib/logging";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { AuthService, RoomMintJobsRepository, RoomsRepository, type RoomRecord } from "@hotel/shared";
+import { RoomMintJobsRepository, RoomsRepository, type RoomRecord } from "@hotel/shared";
 import { requireRole } from "@/lib/guard";
 import { isMintOnPublishEnabled } from "@/lib/mint-on-publish";
 import { bulkPublishErrorEntries, summarizeBulkPublishResults } from "@/lib/room-bulk-feedback";
@@ -10,7 +10,6 @@ import { roomContentHash, verifyRoomPublicationSignature } from "@/lib/rooms";
 export const dynamic = "force-dynamic";
 
 const roomsRepo = new RoomsRepository();
-const authService = new AuthService();
 const mintJobsRepo = new RoomMintJobsRepository();
 
 /** Límite de saneo (2026-10-04): evita lotes desproporcionados y protege el endpoint. */
@@ -87,7 +86,6 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   const body = (await request.json().catch(() => null)) as
     | {
         roomIds?: unknown;
-        confirmTotpCode?: unknown;
         txHashes?: unknown;
         date?: unknown;
         signature?: unknown;
@@ -168,12 +166,6 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       { status: 400 },
     );
   }
-
-  const results: BulkRoomResult[] = [];
-  const mintOnPublish = isMintOnPublishEnabled();
-    body?.txHashes && typeof body.txHashes === "object" && !Array.isArray(body.txHashes)
-      ? (body.txHashes as Record<string, unknown>)
-      : {};
 
   const results: BulkRoomResult[] = [];
   const mintOnPublish = isMintOnPublishEnabled();
