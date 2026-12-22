@@ -23,6 +23,7 @@ services:
     environment:
       RPC_URL: ${EVM_RPC_URL_INTERNAL}
       MCP_BASE_URL: http://mcp:8080/mcp
+      MINT_ON_PUBLISH_ENABLED: ${MINT_ON_PUBLISH_ENABLED:-true}
     command:
       - sh
       - -c
