@@ -3,15 +3,16 @@ import { getTranslations } from "next-intl/server";
 import { AdminSignInScreen } from "@/components/admin/AdminSignInScreen";
 import { currentAdminSession } from "@/lib/admin-session";
 import { MAINTENANCE_SUITE_ROLES } from "@/lib/mantenimiento/roles";
-import { SuiteShell } from "@/components/layout/SuiteShell";
+import { PublicShell } from "@/components/layout/PublicShell";
+import { SuiteNav } from "@/components/ui/SuiteNav";
 export const dynamic = "force-dynamic";
 
 /**
  * Puerta y distribución de la **Suite de Mantenimiento** (vNext).
  *
- * Usa `SuiteShell`: distribución de dashboard con sidebar lateral colapsable,
- * área de contenido a pantalla completa, cabecera y pie fijos. Estilo aguamarina
- * unificado con el resto de suites de personal.
+ * Aplica la misma distribución y estilo que el Front Office: cabecera fija superior,
+ * pie fijo inferior con versión + fecha, y navegación de la suite como banda de píldoras
+ * dentro del contenido principal. Sin sidebar izquierdo.
  */
 export default async function SuiteLayout({ children }: { children: ReactNode }) {
   const session = await currentAdminSession([...MAINTENANCE_SUITE_ROLES]);
@@ -27,8 +28,9 @@ export default async function SuiteLayout({ children }: { children: ReactNode })
     { href: "/mantenimiento/tablero", label: t("nav.board") },
   ];
   return (
-    <SuiteShell suiteTitle={t("suiteTitle")} navItems={navItems}>
+    <PublicShell>
+      <SuiteNav label={t("nav.label")} links={navItems} />
       {children}
-    </SuiteShell>
+    </PublicShell>
   );
 }

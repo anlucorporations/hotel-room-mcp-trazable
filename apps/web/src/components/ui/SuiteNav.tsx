@@ -44,8 +44,8 @@ export function SuiteNav({
             data-testid={`suite-nav-${link.href.split("/").filter(Boolean).join("-")}`}
             className={
               active
-                ? "min-h-touch rounded-pill border border-transparent bg-navy px-4 text-small font-semibold text-shell transition-colors hover:bg-navy-soft"
-                : "min-h-touch rounded-pill border border-line px-4 text-small font-medium text-ink transition-colors hover:bg-mist-2 focus-visible:outline-2 focus-visible:outline-azure"
+                ? "min-h-touch rounded-pill border border-transparent bg-aguamarina px-4 text-small font-semibold text-aguamarina-ink transition-colors hover:bg-aguamarina-dark"
+                : "min-h-touch rounded-pill border border-line px-4 text-small font-medium text-ink-soft transition-colors hover:bg-mist-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-aguamarina"
             }
           >
             {link.label}
