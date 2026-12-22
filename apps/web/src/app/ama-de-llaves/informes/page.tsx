@@ -14,10 +14,6 @@ export default async function AmaDeLlavesReportsPage() {
   const rows = await new HousekeepingRepository().productivityReport(from, to).catch(() => []);
   return (
     <>
-      <header className="flex flex-col gap-1">
-        <h1 className="font-display text-h2 font-semibold tracking-tight text-ink">{t("reports.title")}</h1>
-        <p className="text-body text-ink-soft">{t("reports.tagline", { from, to })}</p>
-      </header>
       <section className="rounded-brand border border-line px-4 py-3" data-testid="productivity-report">
         {rows.length === 0 ? (
           <p data-testid="empty-state" className="text-small text-ink-soft">{t("reports.empty")}</p>

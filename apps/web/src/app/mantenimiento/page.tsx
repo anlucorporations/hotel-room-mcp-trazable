@@ -57,12 +57,7 @@ export default async function MaintenanceDashboardPage() {
 
   return (
     <>
-      <header className="flex flex-col gap-1">
-        <h1 className="font-display text-h2 font-semibold tracking-tight text-ink">{t("title")}</h1>
-        <p className="text-body text-ink-soft">{t("dashboardTagline")}</p>
-      </header>
-
-      <section className="grid gap-3 tablet:grid-cols-4" data-testid="maintenance-dashboard">
+      <section className="grid gap-3 tablet:grid-cols-4 desktop:grid-cols-6" data-testid="maintenance-dashboard">
         {stats.map((stat) => (
           <Link key={stat.key} href={stat.href} className={`${CARD} transition-colors hover:bg-mist-2`}>
             <p className="text-micro uppercase tracking-wider text-ink-soft">{t(`dashboard.${stat.key}`)}</p>
@@ -71,7 +66,7 @@ export default async function MaintenanceDashboardPage() {
         ))}
       </section>
 
-      <section className="grid gap-3 tablet:grid-cols-2">
+      <section className="grid gap-3 tablet:grid-cols-2 desktop:grid-cols-4">
         <div className={CARD}>
           <h2 className="text-h4 font-semibold text-ink">{t("criticalAreasTitle")}</h2>
           {criticalAreas.length === 0 ? (
@@ -98,8 +93,8 @@ export default async function MaintenanceDashboardPage() {
 
       <section className="flex flex-col gap-2">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-h4 font-semibold text-ink">{t("incidentsTitle")}</h2>
-          <Link href="/mantenimiento/incidencias" className="text-small font-semibold text-azure underline">
+          <h2 className="text-h4 font-semibold text-aguamarina-ink">{t("incidentsTitle")}</h2>
+          <Link href="/mantenimiento/incidencias" className="text-small font-semibold text-aguamarina-ink underline">
             {t("seeAll")}
           </Link>
         </div>

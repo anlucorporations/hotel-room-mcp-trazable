@@ -1,4 +1,3 @@
-import { getTranslations } from "next-intl/server";
 import {
   HousekeepingRepository,
   INSPECTION_REQUIRES_SIGNATURE_KEY,
@@ -17,15 +16,14 @@ export const dynamic = "force-dynamic";
 export default async function AmaDeLlavesInspectionsPage() {
   const session = await currentHousekeepingSession();
   if (!session.ok) return null;
-  const t = await getTranslations("amaDeLlaves");
   const repo = new HousekeepingRepository();
   const settings = new SettingsRepository();
   const date = defaultBoardDate();
-  const [board, inspections, flag] = await Promise.all([
+  const [board] = await Promise.all([
     fetchRoomStateBoard(date),
-    repo.listInspections().catch(() => []),
-    settings.get(INSPECTION_REQUIRES_SIGNATURE_KEY).catch(() => null),
   ]);
+  const inspections = await repo.listInspections().catch(() => []);
+  const flag = await settings.get(INSPECTION_REQUIRES_SIGNATURE_KEY).catch(() => null);
   const rows: InspectionDto[] = inspections.map((inspection) => ({
     id: inspection.id,
     roomId: inspection.roomId,
@@ -40,10 +38,6 @@ export default async function AmaDeLlavesInspectionsPage() {
 
   return (
     <>
-      <header className="flex flex-col gap-1">
-        <h1 className="font-display text-h2 font-semibold tracking-tight text-ink">{t("inspections.title")}</h1>
-        <p className="text-body text-ink-soft">{t("inspections.tagline")}</p>
-      </header>
       <InspectionPanel
         rooms={board.rooms}
         inspections={rows}

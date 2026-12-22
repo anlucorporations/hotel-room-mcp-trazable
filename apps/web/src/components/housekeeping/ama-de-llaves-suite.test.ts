@@ -43,7 +43,7 @@ describe("Suite Ama de llaves · rutas (F6 · T6.1)", () => {
     // Hallazgo CRITICAL del informe `RepoTecnico/auditoria_ui_suites_adminlte.md`: `/informes`
     // existía pero no estaba en el nav. Igual que en mantenimiento: cada page.tsx tiene entrada.
     const layout = read(`${APP}/layout.tsx`);
-    expect(layout).toContain("SuiteNav");
+    expect(layout).toContain("SuiteShell");
     for (const page of ["/turnos", "/asignaciones", "/inspecciones", "/danos", "/suministros", "/informes"]) {
       expect(existsSync(`${APP}${page}/page.tsx`), `falta ${page}/page.tsx`).toBe(true);
       expect(layout, `la entrada /ama-de-llaves${page} no está en el nav del layout`).toContain(`href: "/ama-de-llaves${page}"`);

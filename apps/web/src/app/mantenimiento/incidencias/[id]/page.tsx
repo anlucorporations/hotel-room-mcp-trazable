@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
 import { currentMaintenanceSession } from "@/lib/mantenimiento/session";
 import { MaintenanceRepository, RoomsRepository } from "@hotel/shared";
 import { IncidentDetail } from "@/components/maintenance/IncidentDetail";
@@ -18,7 +17,6 @@ export default async function MaintenanceIncidentDetailPage({
   // Defensa en profundidad (M7 · H1): el payload RSC de la página no debe generarse sin sesión.
   const session = await currentMaintenanceSession();
   if (!session.ok) return null;
-  const t = await getTranslations("maintenance");
   const { id } = await params;
   if (!UUID.test(id)) notFound();
   const repo = new MaintenanceRepository();
@@ -42,10 +40,6 @@ export default async function MaintenanceIncidentDetailPage({
 
   return (
     <>
-      <header className="flex flex-col gap-1">
-        <h1 className="font-display text-h2 font-semibold tracking-tight text-ink">{t("incidentDetailTitle")}</h1>
-        <p className="text-body text-ink-soft">{t("incidentDetailTagline")}</p>
-      </header>
       <IncidentDetail
         incident={{
           id: incident.id,

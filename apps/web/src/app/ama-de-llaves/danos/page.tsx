@@ -42,10 +42,6 @@ export default async function AmaDeLlavesDamagesPage() {
 
   return (
     <>
-      <header className="flex flex-col gap-1">
-        <h1 className="font-display text-h2 font-semibold tracking-tight text-ink">{t("pageTitle")}</h1>
-        <p className="text-body text-ink-soft">{t("pageTagline")}</p>
-      </header>
       {tokens.length === 0 ? (
         <p data-testid="empty-state" className="rounded-brand border border-dashed border-line px-4 py-6 text-small text-ink-soft">
           {t("noSoldNights")}

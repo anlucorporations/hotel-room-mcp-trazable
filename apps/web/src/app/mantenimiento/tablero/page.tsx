@@ -1,4 +1,3 @@
-import { getTranslations } from "next-intl/server";
 import { currentMaintenanceSession } from "@/lib/mantenimiento/session";
 import { MaintenanceBoard } from "@/components/maintenance/MaintenanceBoard";
 
@@ -14,13 +13,8 @@ export default async function MaintenanceBoardPage() {
   // Defensa en profundidad (M7 · H1): el payload RSC de la página no debe generarse sin sesión.
   const session = await currentMaintenanceSession();
   if (!session.ok) return null;
-  const t = await getTranslations("maintenance");
   return (
     <>
-      <header className="flex flex-col gap-1">
-        <h1 className="font-display text-h2 font-semibold tracking-tight text-ink">{t("boardTitle")}</h1>
-        <p className="text-body text-ink-soft">{t("tagline")}</p>
-      </header>
       <MaintenanceBoard />
     </>
   );

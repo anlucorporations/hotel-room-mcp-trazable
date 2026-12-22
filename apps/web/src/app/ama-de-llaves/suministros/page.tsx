@@ -19,10 +19,6 @@ export default async function AmaDeLlavesSuppliesPage() {
 
   return (
     <>
-      <header className="flex flex-col gap-1">
-        <h1 className="font-display text-h2 font-semibold tracking-tight text-ink">{t("supplies.title")}</h1>
-        <p className="text-body text-ink-soft">{t("supplies.tagline")}</p>
-      </header>
       <section className="rounded-brand border border-line px-4 py-3" data-testid="supplies-board">
         <h2 className="text-h4 font-semibold text-ink">{t("supplies.catalogTitle")}</h2>
         {items.length === 0 ? (

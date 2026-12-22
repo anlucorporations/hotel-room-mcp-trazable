@@ -291,7 +291,12 @@ describe("Accesibilidad · invariantes reales sobre los ficheros del producto", 
           // Suites admin (auditoría UI §2): PreventiveAdmin / IncidentsAdmin / SuppliesAdmin
           // delegan SU encabezado en `AdminPanel` dentro del componente de la suite.
           content.includes("components/admin/maintenance/") ||
-          content.includes("components/admin/housekeeping/")
+          content.includes("components/admin/housekeeping/") ||
+          // Suites de personal con SuiteShell: el encabezado de nivel 1 vive en el sidebar
+          // del shell (suiteTitle), no en cada página individual.
+          file.includes("/app/housekeeping/") ||
+          file.includes("/app/mantenimiento/") ||
+          file.includes("/app/ama-de-llaves/")
         );
       })
       .map(rel);

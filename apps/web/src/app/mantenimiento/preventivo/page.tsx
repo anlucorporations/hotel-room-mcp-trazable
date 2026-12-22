@@ -1,4 +1,3 @@
-import { getTranslations } from "next-intl/server";
 import { currentMaintenanceSession } from "@/lib/mantenimiento/session";
 import { MaintenanceRepository } from "@hotel/shared";
 import { PreventiveBoard } from "@/components/maintenance/PreventiveBoard";
@@ -11,7 +10,6 @@ export default async function MaintenancePreventivePage() {
   // Defensa en profundidad (M7 · H1): el payload RSC de la página no debe generarse sin sesión.
   const session = await currentMaintenanceSession();
   if (!session.ok) return null;
-  const t = await getTranslations("maintenance");
   const repo = new MaintenanceRepository();
   const tasks = await repo.listTasks({ status: "PENDING" }).catch(() => []);
 
@@ -39,11 +37,6 @@ export default async function MaintenancePreventivePage() {
 
   return (
     <>
-      <header className="flex flex-col gap-1">
-        <h1 className="font-display text-h2 font-semibold tracking-tight text-ink">{t("preventiveTitle")}</h1>
-        <p className="text-body text-ink-soft">{t("preventiveTagline")}</p>
-        <p className="text-small text-ink-soft">{t("preventiveSignatureNote")}</p>
-      </header>
       <PreventiveBoard tasks={rows} />
     </>
   );

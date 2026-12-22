@@ -63,7 +63,7 @@ describe("Suite de Mantenimiento · rutas (F4 · T4.1)", () => {
     // existía pero no estaba en el nav (solo accesible tecleando la URL). El guardián exige que
     // cada page.tsx de la suite tenga su entrada en el layout, y que el nav marque la activa.
     const layout = read(`${APP}/layout.tsx`);
-    expect(layout).toContain("SuiteNav");
+    expect(layout).toContain("SuiteShell");
     const pages = ["/incidencias", "/preventivo", "/validaciones", "/areas-comunes", "/informes", "/tablero"];
     for (const page of pages) {
       expect(existsSync(`${APP}${page}/page.tsx`), `falta ${page}/page.tsx`).toBe(true);

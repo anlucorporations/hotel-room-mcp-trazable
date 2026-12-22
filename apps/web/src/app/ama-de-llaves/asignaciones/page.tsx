@@ -39,10 +39,6 @@ export default async function AmaDeLlavesAssignmentsPage() {
 
   return (
     <>
-      <header className="flex flex-col gap-1">
-        <h1 className="font-display text-h2 font-semibold tracking-tight text-ink">{t("assignments.title")}</h1>
-        <p className="text-body text-ink-soft">{t("assignments.tagline")}</p>
-      </header>
       <AssignmentBoard
         date={date}
         shifts={shifts.map((shift) => ({ id: shift.id, label: shift.label }))}

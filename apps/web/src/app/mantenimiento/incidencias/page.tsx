@@ -52,14 +52,6 @@ export default async function MaintenanceIncidentsPage({
 
   return (
     <>
-      <header className="flex flex-col gap-1">
-        <h1 className="font-display text-h2 font-semibold tracking-tight text-ink">{t("incidentsTitle")}</h1>
-        <p className="text-body text-ink-soft">{t("incidentsTagline")}</p>
-      </header>
-      {/* Filtro por estado (hallazgo CRITICAL del informe auditoria_ui_suites_adminlte.md §3.2):
-          la URL ya soportaba `?status=` pero no existía control de UI. Enlaces server-rendered:
-          el activo se marca con `aria-current="page"` + resaltado, y «Todas» devuelve al listado
-          completo. Los estados usan las claves `status.*` ya existentes. */}
       <nav aria-label={t("incidentsTitle")} data-testid="incident-status-filter" className="flex flex-wrap gap-2">
         {([undefined, ...STATUSES] as const).map((option) => {
           const active = option === status;

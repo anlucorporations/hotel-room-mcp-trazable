@@ -28,10 +28,6 @@ export default async function AmaDeLlavesShiftsPage() {
 
   return (
     <>
-      <header className="flex flex-col gap-1">
-        <h1 className="font-display text-h2 font-semibold tracking-tight text-ink">{t("shifts.title")}</h1>
-        <p className="text-body text-ink-soft">{t("shifts.tagline")}</p>
-      </header>
       <ShiftPlanner
         date={date}
         shifts={rows}

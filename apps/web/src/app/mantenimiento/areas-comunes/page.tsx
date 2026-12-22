@@ -1,4 +1,3 @@
-import { getTranslations } from "next-intl/server";
 import { currentMaintenanceSession } from "@/lib/mantenimiento/session";
 import { MaintenanceRepository } from "@hotel/shared";
 import { CommonAreasBoard } from "@/components/maintenance/CommonAreasBoard";
@@ -11,7 +10,6 @@ export default async function MaintenanceCommonAreasPage() {
   // Defensa en profundidad (M7 · H1): el payload RSC de la página no debe generarse sin sesión.
   const session = await currentMaintenanceSession();
   if (!session.ok) return null;
-  const t = await getTranslations("maintenance");
   const repo = new MaintenanceRepository();
   const [areas, pendingLogs] = await Promise.all([
     repo.listAreas().catch(() => []),
@@ -55,10 +53,6 @@ export default async function MaintenanceCommonAreasPage() {
 
   return (
     <>
-      <header className="flex flex-col gap-1">
-        <h1 className="font-display text-h2 font-semibold tracking-tight text-ink">{t("areasTitle")}</h1>
-        <p className="text-body text-ink-soft">{t("areasTagline")}</p>
-      </header>
       <CommonAreasBoard areas={areaRows} pendingLogs={logRows} />
     </>
   );
