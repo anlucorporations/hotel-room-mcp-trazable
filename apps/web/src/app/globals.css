@@ -2,8 +2,10 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Identidad «Atelier» (unificada 2026-11-12).
-   Azul profundo (#000C1E), bruma neutra (#F7F9FB) y oro de marca (#A78541/#E9C176).
+/* Identidad mediterránea «Cal & Sal» (2026-12-22).
+   Caliza cálida, azul Egeo (#1E6091), terracota (#E07A5F sobre oscuro), olivo (#6B8E23)
+   y bruma neutra (#F7F9FB). Azul profundo (#000C1E), oro de marca (#A78541/#E9C176)
+   y tipografía Cormorant Garamond (display) + Inter (UI).
    Este `:root` es el espejo de runtime del preset para TODA la aplicación; el preset es la
    fuente de verdad que miden los guardianes. La suite administrativa aplica los mismos tokens
    dentro del scope `.admin-surface` (ver `app/admin-surface.css`). */
@@ -29,15 +31,23 @@
   --fern: #2f6b4f;
   --success: #065f46;
   --success-bg: #e3f5ee;
-  --warning: #7a5a0b;
+  --warning: #8b6e35;
   --warning-bg: #fdf3d9;
   --error: #ba1a1a;
   --error-bg: #fde9e9;
   --info: #33547a;
   --info-bg: #e6edf6;
+  /* — Mar Mediterránea — */
+  --sea-blue: #1e6091;
+  --sea-blue-dark: #154e76;
+  --sea-blue-light: #5a9bd4;
+  --dark-ochre: #8b6e35;
+  --olive: #6b8e23;
+  --terracotta: #e07a5f;
   --ease: cubic-bezier(0.22, 0.68, 0.24, 1);
-  /* Identidad «Atelier», autohospedada en `fonts.css` (latin + cyrillic). */
+  /* Identidad mediterránea, autohospedada en `fonts.css` (latin + cyrillic). */
   --font-display: "Manrope";
+  --font-display-serif: "Cormorant Garamond";
   --font-sans: "Inter";
 }
 

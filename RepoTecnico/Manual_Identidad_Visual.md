@@ -143,9 +143,15 @@ valores reales del preset; se indica el fondo de cada medición.
 | `border` / `divider` | `line` | <span style="display:inline-block;width:18px;height:12px;border-radius:2px;background:#E0E3E5;border:1px solid rgba(0,0,0,.18)"></span> | `#E0E3E5` | `hsl(204 9% 89%)` | 1,29 / 1,22:1 | Filetes **decorativos** (no controles) |
 | `border-strong` | `line-strong` | <span style="display:inline-block;width:18px;height:12px;border-radius:2px;background:#74777F;border:1px solid rgba(0,0,0,.18)"></span> | `#74777F` | `hsl(224 5% 48%)` | 4,48 / 4,24 / 4,06:1 | **Frontera de controles** (WCAG 1.4.11) |
 | `success` / `success-bg` | — | <span style="display:inline-block;width:18px;height:12px;border-radius:2px;background:#065F46;border:1px solid rgba(0,0,0,.18)"></span> | `#065F46` / `#E3F5EE` | `hsl(163 88% 20%)` / `hsl(157 47% 93%)` | 6,79:1 | Confirmaciones |
-| `warning` / `warning-bg` | — | <span style="display:inline-block;width:18px;height:12px;border-radius:2px;background:#7A5A0B;border:1px solid rgba(0,0,0,.18)"></span> | `#7A5A0B` / `#FDF3D9` | `hsl(43 84% 26%)` / `hsl(43 90% 92%)` | 5,77:1 | Avisos |
+| `warning` / `warning-bg` | — | <span style="display:inline-block;width:18px;height:12px;border-radius:2px;background:#8B6E35;border:1px solid rgba(0,0,0,.18)"></span> | `#8B6E35` / `#FDF3D9` | `hsl(36 44% 38%)` / `hsl(43 90% 92%)` | 4,52:1 | Avisos |
 | `error` / `error-bg` | — | <span style="display:inline-block;width:18px;height:12px;border-radius:2px;background:#BA1A1A;border:1px solid rgba(0,0,0,.18)"></span> | `#BA1A1A` / `#FDE9E9` | `hsl(0 76% 42%)` / `hsl(0 83% 95%)` | 5,54:1 | Errores y bloqueos |
 | `info` / `info-bg` | — | <span style="display:inline-block;width:18px;height:12px;border-radius:2px;background:#33547A;border:1px solid rgba(0,0,0,.18)"></span> | `#33547A` / `#E6EDF6` | `hsl(212 41% 34%)` / `hsl(214 47% 93%)` | 6,62:1 | Información y ayuda |
+| Interactivo | `sea-blue` | <span style="display:inline-block;width:18px;height:12px;border-radius:2px;background:#1E6091;border:1px solid rgba(0,0,0,.18)"></span> | `#1E6091` | `hsl(203 68% 34%)` | 4,92:1 sobre shell ✅ | Botones, enlaces, acciones |
+| Interactivo-hover | `sea-blue-dark` | <span style="display:inline-block;width:18px;height:12px;border-radius:2px;background:#154E76;border:1px solid rgba(0,0,0,.18)"></span> | `#154E76` | `hsl(203 68% 28%)` | 6,64:1 sobre shell ✅ | Hover y pulsado de interactivo |
+| Focus-ring | `sea-blue-light` | <span style="display:inline-block;width:18px;height:12px;border-radius:2px;background:#5A9BD4;border:1px solid rgba(0,0,0,.18)"></span> | `#5A9BD4` | `hsl(203 63% 59%)` | Anillo de foco (3,4:1 sobre shell) | Focus visible de accesibilidad |
+| Ocre oscuro | `dark-ochre` | <span style="display:inline-block;width:18px;height:12px;border-radius:2px;background:#8B6E35;border:1px solid rgba(0,0,0,.18)"></span> | `#8B6E35` | `hsl(36 44% 38%)` | 4,52:1 sobre shell ✅ | Texto de advertencia sobre claro |
+| Olivo | `olive` | <span style="display:inline-block;width:18px;height:12px;border-radius:2px;background:#6B8E23;border:1px solid rgba(0,0,0,.18)"></span> | `#6B8E23` | `hsl(81 50% 41%)` | 4,08:1 texto grande sobre shell ✅ | Etiquetas y acentos |
+| Terracota | `terracotta` | <span style="display:inline-block;width:18px;height:12px;border-radius:2px;background:#E07A5F;border:1px solid rgba(0,0,0,.18)"></span> | `#E07A5F` | `hsl(13 65% 62%)` | 8,54:1 sobre navy ✅ (SOLO sobre oscuro) | Detalle decorativo sobre fondos oscuros |
 
 **Notas de la tabla.**
 
@@ -417,6 +423,19 @@ lleva más de **una** banda oscura completa (hero).
     (`brand-pieces.test.ts`).
 12. **Un texto nuevo** entra en ES/EN/RU a la vez (`i18n-parity.test.ts`).
 
+### 5.4 Versión desplegada en el navegador
+
+La etiqueta de versión desplegada se muestra en **ambos shells** (público y administrativo) mediante el componente `VersionBadge` (`apps/web/src/components/ui/VersionBadge.tsx`):
+
+- La **versión** (`APP_VERSION`) proviene de `NEXT_PUBLIC_APP_VERSION`, inyectada por Next.js en el build de Docker.
+- La **fecha** (`RELEASE_DATE`) proviene de `NEXT_PUBLIC_BUILD_DATE`, inyectada del mismo modo.
+- La etiqueta completa es `RELEASE_LABEL` = `${APP_VERSION} · ${RELEASE_DATE}`.
+- En desarrollo (build sin metadatos, `HAS_RELEASE_METADATA=false`) **no se pinta nada**: una etiqueta `dev` sería ruido, no información.
+- En la cabecera pública (`SiteHeader`) se muestra en tono claro sobre `shell/70`.
+- En el navbar del back-office (`Topbar`/`AdminLayout`) se muestra en tono oscuro sobre `mist-2`, a la izquierda del enlace de Ayuda.
+
+Esto permite que en **cualquier pantalla** se lea qué versión del artefacto está en uso, sin depender de la consola de GCP. El desplegador de Anlu ES (`anlu-deploy`) inyecta `NEXT_PUBLIC_APP_VERSION` y `NEXT_PUBLIC_BUILD_DATE` en el build de cada imagen.
+
 ### 5.3 Ejemplo correcto
 
 ```tsx
@@ -570,6 +589,7 @@ const textFill = PALETTE.ink;       // texto y cifras
 
 | Versión | Fecha | Cambios |
 |---|---|---|
+| **3.1.0** | **2026-12-22** | **Evolución mediterránea «Cal & Sal»**: se añaden **azul mar Egeo** (`#1E6091`, `sea-blue`) como interactivo primario con su oscuro de hover (`#154E76`) y su tono de foco (`#5A9BD4`); **ocre oscuro** (`#8B6E35`, `dark-ochre`) para texto de advertencia sobre claro (4,52:1 ✅ AA, sustituye al `#7A5A0B` que medía 3,3:1); **olivo** (`#6B8E23`) para etiquetas y acentos; **terracota** (`#E07A5F`) como detalle decorativo **solo sobre fondos oscuros** (8,54:1 sobre navy). Se añaden variables CSS `:root` para todos los nuevos roles y se espejan en el scope `.admin-surface`. La tipografía display se amplía con `Cormorant Garamond` (`--font-display-serif`) como alternativa serif mediterránea. **La versión desplegada (`NEXT_PUBLIC_APP_VERSION`) se muestra en el navegador** mediante `VersionBadge` en ambos shells (público y administrativo), junto con la fecha del build (`NEXT_PUBLIC_BUILD_DATE`). |
 | **3.0.0** | **2026-11-12** | **Identidad única «Atelier»** para toda la app, inspirada en la demo «Hotel Chain» de Chrome Labs: azul profundo `#000C1E`, bruma neutra `#F7F9FB` y oro de marca `#A78541`/`#E9C176`; **Manrope + Inter** autohospedadas (latin + cyrillic) en toda la app; cabecera fija con blur, hero a sangre con velo y overline dorado, buscador flotante, contenedor 1440 px y tarjetas de imagen con radio 18–28 px; **se retiran «Cal & Sal» y «Posidonia»** como identidades simultáneas y el scope `.admin-surface` pasa a ser solo un aislamiento de overrides del back-office; escala, radios, sombras y breakpoints del preset se conservan; pares de §7 medidos con WCAG 2.1. |
 | **2.0.0** | 2026-10-23 | **Dos identidades simultáneas**: suite pública «Cal & Sal» (caliza cálida, azul mar, terracota; Cormorant Garamond + Onest) y suite administrativa «Posidonia» (verde-teal, agua; Spectral + Inter Tight) aplicada con `.admin-surface`; cuatro familias con cirílico; distribución editorial de la suite pública (Wix wh-1061) y AdminLTE en el back-office. **Edición anterior, sustituida por 3.0.0.** |
 | **1.x** | 2026-09 | «Mediterráneo editorial»: 12 tokens cálidos, escala con `clamp`, radio `brand-xs`, cascada cirílica de respaldo, frontera de controles y primeros guardianes; redistribución del back-office al estilo AdminLTE (D-78/D-80/D-82). **Histórico.** |

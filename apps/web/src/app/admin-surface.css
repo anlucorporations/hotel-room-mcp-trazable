@@ -1,17 +1,17 @@
 /**
- * PIEL DE LA SUITE ADMINISTRATIVA (identidad unificada «Atelier») — generado por
+ * PIEL DE LA SUITE ADMINISTRATIVA (identidad mediterránea «Cal & Sal») — generado por
  * `scripts/design/build-admin-surface.mjs`. NO editar a mano: regenerar el script.
  *
- * Se aplica dentro del scope `.admin-surface` (raíz de AdminLayout). Desde 2026-11-12 la suite
- * administrativa comparte la MISMA paleta y tipografía que la pública (azul profundo, bruma
- * neutra y oro; Manrope + Inter): el scope existe para poder aislar overrides puntuales del
- * back-office sin duplicar el preset. El markup no cambia.
+ * Se aplica dentro del scope `.admin-surface` (raíz de AdminLayout). Desde 2026-12-22 la suite
+ * administrativa comparte la MISMA paleta mediterránea que la pública (caliza cálida, azul
+ * Egeo, terracota, olivo, bruma neutra; Cormorant Garamond + Inter): el scope existe para
+ * poder aislar overrides puntuales del back-office sin duplicar el preset. El markup no cambia.
  *
  * Fuente de verdad de los valores: `scripts/design/proposals-v3.data.mjs` (PROPOSAL_B).
  */
 
 .admin-surface {
-  /* Tokens de la identidad unificada para estilos en línea y anillo de foco. */
+  /* Tokens de la identidad mediterránea para estilos en línea y anillo de foco. */
   --mist: #F7F9FB;
   --mist-2: #F2F4F6;
   --shell: #FFFFFF;
@@ -33,13 +33,21 @@
   --line-strong: #74777F;
   --success: #065F46;
   --success-bg: #E3F5EE;
-  --warning: #7A5A0B;
+  --warning: #8B6E35;
   --warning-bg: #FDF3D9;
   --error: #BA1A1A;
   --error-bg: #FDE9E9;
   --info: #33547A;
   --info-bg: #E6EDF6;
+  /* — Mar Mediterránea — */
+  --sea-blue: #1E6091;
+  --sea-blue-dark: #154E76;
+  --sea-blue-light: #5A9BD4;
+  --dark-ochre: #8B6E35;
+  --olive: #6B8E23;
+  --terracotta: #E07A5F;
   --font-display: "Manrope";
+  --font-display-serif: "Cormorant Garamond";
   --font-sans: "Inter";
   font-family: var(--font-sans), "Segoe UI", system-ui, -apple-system, sans-serif;
   color: var(--ink);
