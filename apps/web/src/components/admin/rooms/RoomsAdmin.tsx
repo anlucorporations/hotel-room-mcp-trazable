@@ -3,7 +3,6 @@
 import {
   useCallback,
   useEffect,
-  useRef,
   useState,
   type ComponentProps,
   type FormEvent,
@@ -80,8 +79,6 @@ import { useMintWindow } from "./useMintWindow";
  */
 
 /** Estilos del panel (los mismos del resto del back-office). */
-const FIELD =
-  "min-h-touch w-full rounded-brand border border-line-strong bg-shell px-3 text-ink outline-none focus:border-azure";
 const ACTION =
   "min-h-touch rounded-pill bg-azure px-5 font-semibold text-shell transition-colors hover:bg-azure-deep disabled:opacity-60";
 const GHOST =
@@ -159,9 +156,8 @@ export function RoomsAdmin() {
   const [sweepCurrent, setSweepCurrent] = useState(0);
   const [sweepTotal, setSweepTotal] = useState(0);
 
-  const [mfaOpen, setMfaOpen] = useState(false);
-  const [mfaCode, setMfaCode] = useState("");
-  const totpRef = useRef<HTMLInputElement>(null);
+  const [signatureOpen, setSignatureOpen] = useState(false);
+  const [signingAddress, setSigningAddress] = useState<string | null>(null);
 
   // — Tablero 2026-10-04: acciones rápidas y masivas (petición del responsable) —
 
@@ -420,6 +416,7 @@ export function RoomsAdmin() {
     if (targetIds.length === 0) return;
     setPublishing(true);
     setNotice(null);
+    setSigningAddress(null);
     try {
       if (targetIds.length > 1) {
         await publishBatch(targetIds);
@@ -434,12 +431,11 @@ export function RoomsAdmin() {
         const res = await apiFetch(`/api/admin/rooms/${room.id}/publish`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ confirmTotpCode: mfaCode.trim() }),
+          body: JSON.stringify({}),
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.message || t("publishError"));
-        setMfaOpen(false);
-        setMfaCode("");
+        setSignatureOpen(false);
         setPendingPublish(null);
         setNotice({ kind: "ok", text: t("publishQueued") });
         await loadRooms();
@@ -511,7 +507,6 @@ export function RoomsAdmin() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          confirmTotpCode: mfaCode.trim(),
           ...(txHash ? { txHash } : {}),
           ...(signature && signerAddress && issuedAtSeconds
             ? { signature, signerAddress, issuedAt: issuedAtSeconds }
@@ -520,8 +515,7 @@ export function RoomsAdmin() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.message || t("publishError"));
-      setMfaOpen(false);
-      setMfaCode("");
+      setSignatureOpen(false);
       setPendingPublish(null);
       setDetail((current) =>
         current ? { ...current, room: (data.room ?? current.room) as AdminRoom } : current,
@@ -551,13 +545,12 @@ export function RoomsAdmin() {
       const res = await apiFetch("/api/admin/rooms/bulk/publish", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ roomIds: ids, confirmTotpCode: mfaCode.trim() }),
+        body: JSON.stringify({ roomIds: ids }),
       });
       const data = await res.json().catch(() => ({}));
       const queued = typeof data.queued === "number" ? data.queued : 0;
       if (!res.ok && queued === 0) throw new Error(data.message || ta("roomBulkPublishError"));
-      setMfaOpen(false);
-      setMfaCode("");
+      setSignatureOpen(false);
       setPendingPublish(null);
       setNotice({ kind: "ok", text: ta("roomBulkPublishQueued", { queued }) });
       exitBulkMode();
@@ -609,7 +602,7 @@ export function RoomsAdmin() {
     const res = await apiFetch("/api/admin/rooms/bulk/publish", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ roomIds: ids, confirmTotpCode: mfaCode.trim(), txHashes }),
+      body: JSON.stringify({ roomIds: ids, txHashes }),
     });
     const data = await res.json().catch(() => ({}));
     // El endpoint devuelve el detalle por habitación (`results`) y, si no se publicó ninguna, un
@@ -617,8 +610,7 @@ export function RoomsAdmin() {
     const feedback = summarizeBulkPublishResults(data.results, data.published);
     const failed = feedback.failed;
     if (!res.ok && feedback.published === 0) throw new Error(data.message || ta("roomBulkPublishError"));
-    setMfaOpen(false);
-    setMfaCode("");
+    setSignatureOpen(false);
     setPendingPublish(null);
     setNotice({
       kind: "ok",
@@ -916,7 +908,7 @@ export function RoomsAdmin() {
                           onClick={() => {
                             if (bulkAction === "PUBLISH" && selectedIds.size > 0) {
                               setPendingPublish({ ids: [...selectedIds] });
-                              setMfaOpen(true);
+                              setSignatureOpen(true); setSigningAddress(address ?? null);
                             } else {
                               changeBulkAction("PUBLISH");
                             }
@@ -1040,7 +1032,7 @@ export function RoomsAdmin() {
                           onClick={(event) => {
                             event.stopPropagation();
                             setPendingPublish({ ids: [entry.id] });
-                            setMfaOpen(true);
+                            setSignatureOpen(true); setSigningAddress(address ?? null);
                           }}
                           disabled={entry.publicationStatus === "PUBLISHED"}
                           aria-label={ta("roomQuickPublish")}
@@ -1102,7 +1094,7 @@ export function RoomsAdmin() {
           closeLabel={ta("roomDetailClose")}
           onClose={closeDetail}
           // Con el TOTP o el formulario abiertos encima, `Escape` y el tabulador son de ellos.
-          enabled={!mfaOpen && !formOpen}
+          enabled={!signatureOpen && !formOpen}
           testId="room-detail-dialog"
           actions={
             room ? (
@@ -1133,7 +1125,7 @@ export function RoomsAdmin() {
                     data-testid="room-publish-open"
                     onClick={() => {
                       setPendingPublish({ ids: [room.id] });
-                      setMfaOpen(true);
+                      setSignatureOpen(true); setSigningAddress(address ?? null);
                     }}
                     className={ACTION}
                   >
@@ -1237,31 +1229,31 @@ export function RoomsAdmin() {
         />
       )}
 
-      {mfaOpen && (
+      {signatureOpen && (
         <ModalShell
           title={t("publishTitle")}
           subtitle={t("publishTagline")}
           closeLabel={t("cancel")}
           onClose={() => {
-            setMfaOpen(false);
+            setSignatureOpen(false);
             setPendingPublish(null);
+            setSigningAddress(null);
           }}
           testId="room-publish-dialog"
-          initialFocus={totpRef}
           footerTestId="room-publish-footer"
           footer={
             <>
-              <button type="button" onClick={() => setMfaOpen(false)} disabled={publishing} className={GHOST}>
+              <button type="button" onClick={() => setSignatureOpen(false)} disabled={publishing} className={GHOST}>
                 {t("cancel")}
               </button>
               <button
                 type="submit"
                 form="room-publish-form"
                 data-testid="room-publish-confirm"
-                disabled={publishing || mfaCode.trim().length !== 6}
+                disabled={publishing || !signingAddress}
                 className={ACTION}
               >
-                {publishing ? t("publishing") : t("mfaConfirm")}
+                {publishing ? t("publishing") : t("walletConfirm")}
               </button>
             </>
           }
@@ -1271,23 +1263,17 @@ export function RoomsAdmin() {
               {ta("roomBulkCount", { count: pendingPublish.ids.length })}
             </p>
           )}
-          <form id="room-publish-form" onSubmit={handlePublish} className="flex flex-col gap-3">
-            <label className="flex flex-col gap-1 text-small font-medium text-ink">
-              {t("mfaCode")}
-              <input
-                ref={totpRef}
-                type="text"
-                inputMode="numeric"
-                pattern="[0-9]{6}"
-                maxLength={6}
-                required
-                value={mfaCode}
-                onChange={(event) => setMfaCode(event.target.value)}
-                data-testid="room-publish-totp"
-                className={FIELD}
-              />
-            </label>
-          </form>
+          {signingAddress && (
+            <div className="flex flex-col gap-2">
+              <p className="text-small text-ink-soft">
+                {t("walletSigningFor", { address: signingAddress })}
+              </p>
+              <p className="text-micro text-ink-soft">
+                {t("walletSignMessage")}
+              </p>
+            </div>
+          )}
+          <form id="room-publish-form" onSubmit={handlePublish} className="flex flex-col gap-3" />
         </ModalShell>
       )}
     </div>

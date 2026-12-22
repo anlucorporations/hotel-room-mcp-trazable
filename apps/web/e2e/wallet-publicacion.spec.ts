@@ -17,7 +17,7 @@ import {
  *
  * Qué se prueba de verdad (no un doble del componente): un navegador real ejecuta la UI de
  * publicación de `/admin/habitacion`, descubre una cartera **EIP-6963** inyectada con
- * `addInitScript`, la conecta por el menú de sesión del back-office, pide el TOTP y completa el
+ * `addInitScript`, la conecta por el menú de sesión del back-office y completa el
  * flujo **preparar → firmar → confirmar → aplicar** de `RoomsAdmin`. La firma la produce la cartera
  * con una cuenta viem real (`personal_sign`), y el spec la **recupera** del cuerpo del POST para
  * comprobar que corresponde al mensaje de publicación (ADR-30: ficha + huella + hora + dominio).
@@ -392,9 +392,8 @@ test.describe("A5 · wallet inyectada (escritorio y móvil)", () => {
       await expect(navToggle).toHaveAttribute("aria-expanded", "false");
     }
 
-    // 2) Publicar con TOTP: el panel prepara la huella, la cartera firma y el POST lleva la firma.
+    // 2) Publicar con firma de wallet: el panel prepara la huella, la cartera firma y el POST lleva la firma.
     await page.getByTestId(`room-quick-publish-${ROOM_NUMBER}`).click();
-    await page.getByTestId("room-publish-totp").fill("123456");
     const publishRequest = page.waitForRequest(
       (request: Request) =>
         request.method() === "POST" && /\/api\/admin\/rooms\/[^/]+\/publish$/.test(request.url()),
@@ -402,15 +401,11 @@ test.describe("A5 · wallet inyectada (escritorio y móvil)", () => {
     await page.getByTestId("room-publish-confirm").click();
     const request = await publishRequest;
     const body = request.postDataJSON() as {
-      confirmTotpCode?: string;
-      txHash?: string;
       signature?: string;
       signerAddress?: string;
       issuedAt?: number;
     };
 
-    expect(body.confirmTotpCode).toBe("123456");
-    expect(body.txHash).toMatch(/^0x[0-9a-f]{64}$/);
     expect(body.signerAddress?.toLowerCase()).toBe(WALLET.address.toLowerCase());
     expect(typeof body.issuedAt).toBe("number");
     expect(body.signature).toMatch(/^0x[0-9a-f]{130}$/);
