@@ -1,0 +1,1085 @@
+<h1 id="informe-final-de-entrega-hotel-marina-del-sol">Informe Final de
+Entrega — Hotel Marina del Sol</h1>
+<blockquote>
+<p><strong>Proyecto</strong>: <code>hotel-room-mcp-trazable</code> ·
+<strong>Versión</strong>: <code>v0.1.3-dirty</code> ·
+<strong>Commit</strong>: <code>939a380</code> <strong>Fecha de
+entrega</strong>: 2026-12-20 · <strong>Fecha serial</strong>:
+<code>20261220</code> <strong>Entorno</strong>: staging de Anlu ES
+(<code>vm-dev-es</code> + <code>vm-stateful-es</code>, GCP
+<code>plataforma-anlu-es</code>)</p>
+</blockquote>
+<hr />
+<h2 id="datos-técnicos-de-desarrollo-y-despliegue">1. Datos técnicos de
+desarrollo y despliegue</h2>
+<h3 id="stack-tecnológico">Stack tecnológico</h3>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Componente</th>
+<th>Tecnología</th>
+<th>Versión</th>
+<th>Rol</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Monorepo</td>
+<td>pnpm + Turborepo</td>
+<td>pnpm 10.32.1</td>
+<td>Gestión de dependencias y build</td>
+</tr>
+<tr class="even">
+<td>Runtime</td>
+<td>Node.js</td>
+<td>≥ 24</td>
+<td>Ejecución de servicios</td>
+</tr>
+<tr class="odd">
+<td>Web</td>
+<td>Next.js (App Router)</td>
+<td>15.5.x</td>
+<td>Tienda pública, back-office, recepción, suites, terminal, ayuda,
+asistente IA</td>
+</tr>
+<tr class="even">
+<td>Worker</td>
+<td>Node + tsup</td>
+<td>—</td>
+<td>Listener on-chain, colas BullMQ, anclaje, quema, emails,
+retención</td>
+</tr>
+<tr class="odd">
+<td>MCP</td>
+<td>Node + tsup</td>
+<td>—</td>
+<td>Servidor MCP de solo lectura (<code>/health</code>,
+<code>/mcp</code>)</td>
+</tr>
+<tr class="even">
+<td>Monitor</td>
+<td>Node + tsup</td>
+<td>—</td>
+<td>Sondeo de <code>worker</code> y <code>mcp</code>, vigilancia de
+cadena y gas</td>
+</tr>
+<tr class="odd">
+<td>Sidecar API</td>
+<td>Node (<code>node:24-bookworm-slim</code>)</td>
+<td>—</td>
+<td>Alias público <code>/api</code> →
+<code>web:3000/hotel/api</code></td>
+</tr>
+<tr class="even">
+<td>Contratos</td>
+<td>Foundry (Solidity)</td>
+<td>0.8.24</td>
+<td><code>HotelNights</code>, <code>HotelOperations</code>,
+<code>NightAuction</code></td>
+</tr>
+<tr class="odd">
+<td>Base de datos</td>
+<td>PostgreSQL</td>
+<td>17.12</td>
+<td><code>hotel_nft</code>, 61 tablas, rol <code>hotel_app</code></td>
+</tr>
+<tr class="even">
+<td>Cola / estado</td>
+<td>Redis</td>
+<td>7.4.12</td>
+<td>BullMQ, locks distribuidos, blocklist JWT</td>
+</tr>
+<tr class="odd">
+<td>Cadena</td>
+<td>Anvil global</td>
+<td><code>chainId 31337</code></td>
+<td><code>10.20.0.11:8545</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="coordenadas-de-red-y-despliegue">Coordenadas de red y
+despliegue</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Elemento</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Proyecto GCP</td>
+<td><code>plataforma-anlu-es</code> (<code>231532956579</code>)</td>
+</tr>
+<tr class="even">
+<td>VMs</td>
+<td><code>vm-dev-es</code> (aplicación) + <code>vm-stateful-es</code>
+(estado), <code>us-central1-a</code></td>
+</tr>
+<tr class="odd">
+<td>RPC interno</td>
+<td><code>http://10.20.0.11:8545</code></td>
+</tr>
+<tr class="even">
+<td>RPC público</td>
+<td><code>https://rpc.tail528be9.ts.net/eth?api_key=&lt;key&gt;</code> y
+<code>/sol</code></td>
+</tr>
+<tr class="odd">
+<td>Web pública</td>
+<td><code>https://hotel.tail528be9.ts.net/hotel/</code></td>
+</tr>
+<tr class="even">
+<td>API pública</td>
+<td><code>https://hotel.tail528be9.ts.net/api/</code></td>
+</tr>
+<tr class="odd">
+<td>MCP público</td>
+<td><code>https://hotel.tail528be9.ts.net/mcp/</code></td>
+</tr>
+<tr class="even">
+<td>Nodo edge</td>
+<td><code>anlu-edge-hotel</code> (Tailscale + Funnel)</td>
+</tr>
+<tr class="odd">
+<td>Puertos locales</td>
+<td><code>web:4300</code>, <code>worker:4310</code>,
+<code>mcp:4320</code>, <code>monitor:4330</code>,
+<code>api:4340</code></td>
+</tr>
+<tr class="even">
+<td>Base de datos</td>
+<td><code>hotel_nft</code> en <code>10.20.0.6:5432</code>, usuario
+<code>hotel_app</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="direcciones-de-contratos-anvil-chainid-31337">Direcciones de
+contratos (Anvil, chainId 31337)</h3>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Contrato</th>
+<th>Dirección</th>
+<th>Bloque</th>
+<th>Estado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>HotelNights</code></td>
+<td><code>0x12F4…4814a</code></td>
+<td>2</td>
+<td>Desplegado, código verificado</td>
+</tr>
+<tr class="even">
+<td><code>HotelOperations</code></td>
+<td><code>0x8631…5287</code></td>
+<td>3</td>
+<td>Desplegado, código verificado</td>
+</tr>
+<tr class="odd">
+<td><code>NightAuction</code></td>
+<td><code>0x5bA8…Ef9A</code></td>
+<td>4</td>
+<td>Desplegado, código verificado</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Nota: las direcciones anteriores (<code>0xc4D4…ED575</code>,
+<code>0x4Dd5…Bb71</code>, <code>0x1377…70a</code>) fueron reemplazadas
+por el redespliegue del 2026-12-20.</p>
+</blockquote>
+<h3 id="procedimiento-de-despliegue">Procedimiento de despliegue</h3>
+<p>El despliegue usa el procedimiento local de Anlu ES
+(<code>anlu-deploy</code>), sin GitLab CI/CD, Cloud Run, Artifact
+Registry ni <code>docker push</code>:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">/srv/dev/anlu/bin/anlu-deploy</span> validate /home/anlucorporationses/workspace/hotel-room-mcp-trazable</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">/srv/dev/anlu/bin/anlu-deploy</span> up       /home/anlucorporationses/workspace/hotel-room-mcp-trazable</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">/srv/dev/anlu/bin/anlu-deploy</span> status   /home/anlucorporationses/workspace/hotel-room-mcp-trazable</span></code></pre></div>
+<p>Resultado del último <code>anlu-deploy up</code>
+(2026-12-20T19:26:56Z): <code>status: ok</code>, 5/5 health endpoints en
+<code>ok</code>, rutas públicas <code>/hotel</code>, <code>/api</code> y
+<code>/mcp</code> activas.</p>
+<hr />
+<h2 id="estructura-lógica-y-flujo-de-trabajo">2. Estructura lógica y
+flujo de trabajo</h2>
+<h3 id="árbol-de-directorios-comentado">Árbol de directorios
+comentado</h3>
+<pre><code>hotel-room-mcp-trazable/
+├── apps/
+│   ├── web/          Next.js 15 (App Router) — tienda pública, back-office, recepción, suites, terminal, ayuda, asistente IA
+│   ├── worker/       Node/tsup — listener on-chain, colas BullMQ, anclaje, quema, emails, retención, agregados
+│   ├── mcp/          Node/tsup — servidor MCP de solo lectura (/health, /mcp)
+│   └── monitor/      Node/tsup — sondeo de salud de worker y mcp, vigilancia de cadena y gas
+├── packages/
+│   ├── contracts/    Foundry — HotelNights (ERC-721/2981), HotelOperations, NightAuction, Faucet; scripts de despliegue
+│   ├── shared/       TypeScript — dominio, entorno, BD, Redis, ABI, auth, pases, push, deployments, logger
+│   └── config/       Presets — tsconfig, ESLint y Tailwind compartidos
+├── scripts/          Node/shell — migraciones, proxy de prefijo, backup/DR, carga, E2E, operación
+├── docs/             PRD, SRS, requisitos, arquitectura, operación, ADR, manuales
+├── RepoTecnico/      Documentación técnica, propuestas, manuales, evidencias, BaseOperaciones
+├── RepoPrueba/       Batería de pruebas de cartera y resultados
+├── Viejo/            Archivo histórico (documentación v1, propuestas descartadas)
+├── ANLUesGCP/        Evaluación histórica del camino v1 (sustituida)
+├── anlu.yaml         Manifiesto de despliegue Anlu ES (servicios, puertos, rutas públicas, secretos, base de datos)
+├── docker-compose.yml Compose de aplicación (web, worker, mcp, monitor, api); sin servicios de estado locales
+├── Dockerfile        Imagen única del monorepo; componente por ARG APP (web|worker|mcp|monitor)
+└── package.json      Workspace pnpm + Turborepo</code></pre>
+<h3 id="flujo-de-trabajo-operativo">Flujo de trabajo operativo</h3>
+<pre class="mermaid"><code>flowchart TD
+    A[Visitante: https://hotel.tail528be9.ts.net/hotel/] --&gt; B[Nodo edge anlu-edge-hotel]
+    B --&gt; C[web :4300 — Next.js basePath=/hotel]
+    B --&gt; D[api :4340 — alias /api → web:3000/hotel/api]
+    B --&gt; E[mcp :4320 — servidor MCP de solo lectura]
+    C --&gt; F[PostgreSQL hotel_nft @ 10.20.0.6:5432]
+    C --&gt; G[Redis 10.20.0.12:6379]
+    C --&gt; H[Anvil 10.20.0.11:8545 vía RPC interno]
+    G --&gt; I[worker :4310 — listener on-chain, colas BullMQ]
+    I --&gt; F
+    I --&gt; H
+    E --&gt; H
+    J[monitor :4330 — sondea worker y mcp] --&gt; I
+    J --&gt; E
+    K[Wallet: https://rpc.tail528be9.ts.net/eth] --&gt; H</code></pre>
+<h3 id="rutas-públicas">Rutas públicas</h3>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Ruta pública</th>
+<th>Destino local</th>
+<th>Servicio</th>
+<th>Autenticación</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>/hotel/</code></td>
+<td><code>http://127.0.0.1:4300</code></td>
+<td>web</td>
+<td>Pública (catálogo, ayuda)</td>
+</tr>
+<tr class="even">
+<td><code>/hotel/api/health</code></td>
+<td><code>http://127.0.0.1:4300/api/health</code></td>
+<td>web</td>
+<td>Pública</td>
+</tr>
+<tr class="odd">
+<td><code>/api/</code></td>
+<td><code>http://127.0.0.1:4340</code></td>
+<td>api (sidecar)</td>
+<td>Misma auth que <code>/hotel/api</code></td>
+</tr>
+<tr class="even">
+<td><code>/api/health</code></td>
+<td><code>http://127.0.0.1:4340/health</code></td>
+<td>api</td>
+<td>Pública</td>
+</tr>
+<tr class="odd">
+<td><code>/mcp/</code></td>
+<td><code>http://127.0.0.1:4320</code></td>
+<td>mcp</td>
+<td>Allowlist de Host/Origin</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><code>worker</code> y <code>monitor</code> permanecen internos (no
+expuestos públicamente).</p>
+</blockquote>
+<hr />
+<h2 id="estructura-de-base-de-datos-y-contratos-inteligentes">3.
+Estructura de base de datos y contratos inteligentes</h2>
+<h3 id="contratos-inteligentes-anvil-chainid-31337">Contratos
+inteligentes (Anvil, chainId 31337)</h3>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Contrato</th>
+<th>Dirección</th>
+<th>Bloque</th>
+<th>Función principal</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>HotelNights</code></td>
+<td><code>0x12F4…4814a</code></td>
+<td>2</td>
+<td>NFT ERC-721/2981: tokeniza noches de habitación, compra primaria,
+reventa con royalty, check-in, quema, caducidad</td>
+</tr>
+<tr class="even">
+<td><code>HotelOperations</code></td>
+<td><code>0x8631…5287</code></td>
+<td>3</td>
+<td>Operaciones auxiliares, roles de mantenimiento y tesorería</td>
+</tr>
+<tr class="odd">
+<td><code>NightAuction</code></td>
+<td><code>0x5bA8…Ef9A</code></td>
+<td>4</td>
+<td>Subastas de noches premium, cierre de venta primaria</td>
+</tr>
+</tbody>
+</table>
+<h3 id="propiedades-clave-de-hotelnights">Propiedades clave de
+<code>HotelNights</code></h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Propiedad</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>name()</code></td>
+<td><code>Hotel Marina del Sol Nights</code></td>
+</tr>
+<tr class="even">
+<td><code>symbol()</code></td>
+<td><code>HMSN</code></td>
+</tr>
+<tr class="odd">
+<td><code>owner()</code> / <code>treasury()</code></td>
+<td><code>0xC00B…</code> (desplegador/admin)</td>
+</tr>
+<tr class="even">
+<td><code>paused()</code></td>
+<td><code>false</code></td>
+</tr>
+<tr class="odd">
+<td><code>minListingPrice()</code></td>
+<td>10000000000000000 wei (0,01 ETH)</td>
+</tr>
+<tr class="even">
+<td><code>burnBatchMax()</code></td>
+<td>50</td>
+</tr>
+<tr class="odd">
+<td><code>totalSupply()</code></td>
+<td>revierte (sin contador global; se recuenta de eventos
+<code>Mint</code>/<code>Burn</code>)</td>
+</tr>
+<tr class="even">
+<td>Habitaciones registradas on-chain</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>Noches acuñadas / vivas / quemadas</td>
+<td>0 / 0 / 0</td>
+</tr>
+<tr class="even">
+<td>Ventas</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<h3 id="base-de-datos-postgresql-hotel_nft">Base de datos PostgreSQL
+(<code>hotel_nft</code>)</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Elemento</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Versión</td>
+<td>PostgreSQL 17.12</td>
+</tr>
+<tr class="even">
+<td>Host</td>
+<td><code>10.20.0.6:5432</code></td>
+</tr>
+<tr class="odd">
+<td>Base</td>
+<td><code>hotel_nft</code></td>
+</tr>
+<tr class="even">
+<td>Usuario de aplicación</td>
+<td><code>hotel_app</code></td>
+</tr>
+<tr class="odd">
+<td>Tablas públicas</td>
+<td>61</td>
+</tr>
+<tr class="even">
+<td><code>rooms</code> / <code>nfts</code> / <code>sale_events</code> /
+<code>listings</code> / <code>reservations</code></td>
+<td>0 / 0 / 0 / 0 / 0</td>
+</tr>
+<tr class="odd">
+<td><code>admin_users</code></td>
+<td>1 (<code>admin@hotel.es</code>, <code>DEFAULT_ADMIN_ROLE</code>,
+activo)</td>
+</tr>
+<tr class="even">
+<td><code>mfa_recovery_codes</code></td>
+<td>8</td>
+</tr>
+<tr class="odd">
+<td><code>operator_wallets</code> / <code>terminal_operators</code></td>
+<td>0 / 0</td>
+</tr>
+<tr class="even">
+<td><code>room_types</code> / <code>room_amenities</code> /
+<code>room_space_types</code></td>
+<td>3 / 8 / 6</td>
+</tr>
+<tr class="odd">
+<td><code>worker_checkpoints</code></td>
+<td>1 fila (<code>contract_address = 0x12f4…4814a</code>,
+<code>last_block = 4</code>)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="dominios-de-la-base-de-datos">Dominios de la base de datos</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Dominio</th>
+<th>Tablas principales</th>
+<th>Qué guarda</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Espejo de cadena</td>
+<td><code>nfts</code>, <code>listings</code>, <code>sale_events</code>,
+<code>worker_checkpoints</code>, <code>on_chain_signatures</code></td>
+<td>Copia legible de noches, listados, ventas y progreso del worker</td>
+</tr>
+<tr class="even">
+<td>Catálogo de habitaciones</td>
+<td><code>rooms</code>, <code>room_types</code>,
+<code>room_amenities</code>, <code>room_images</code>,
+<code>room_publications</code></td>
+<td>Ficha de cada habitación, fotos, publicación</td>
+</tr>
+<tr class="odd">
+<td>Reservas y estancias</td>
+<td><code>reservations</code>, <code>folios</code>,
+<code>additional_charges</code>,
+<code>checkin_contingency_logs</code></td>
+<td>Lo que compra y consume el huésped</td>
+</tr>
+<tr class="even">
+<td>Operación (housekeeping)</td>
+<td><code>housekeeping_shifts</code>,
+<code>housekeeping_assignments</code>,
+<code>housekeeping_inspections</code></td>
+<td>Turnos, asignaciones y limpiezas</td>
+</tr>
+<tr class="odd">
+<td>Mantenimiento</td>
+<td><code>maintenance_areas</code>, <code>preventive_plans</code>,
+<code>preventive_tasks</code></td>
+<td>Incidencias y planes preventivos</td>
+</tr>
+<tr class="even">
+<td>Suministros</td>
+<td><code>supply_items</code>, <code>supply_stock_movements</code>,
+<code>supply_alerts</code></td>
+<td>Stock y alertas de reposición</td>
+</tr>
+<tr class="odd">
+<td>Personal y acceso</td>
+<td><code>admin_users</code>, <code>mfa_recovery_codes</code>,
+<code>admin_sessions</code>, <code>operator_audit_log</code></td>
+<td>Operadores, MFA, sesiones y auditoría</td>
+</tr>
+<tr class="even">
+<td>Notificaciones</td>
+<td><code>email_notifications</code>,
+<code>push_subscriptions</code></td>
+<td>Cola de correo y web push</td>
+</tr>
+<tr class="odd">
+<td>Configuración</td>
+<td><code>platform_settings</code></td>
+<td>Parámetros de plataforma</td>
+</tr>
+</tbody>
+</table>
+<h3 id="flujo-principal-de-una-noche">Flujo principal de una noche</h3>
+<pre class="mermaid"><code>flowchart TD
+    A[Alta habitación: rooms + amenities + spaces] --&gt; B[registerRoom on-chain]
+    B --&gt; C[Fotos: room_images]
+    C --&gt; D[Publicar: TOTP + publishRoom]
+    D --&gt; E[room_mint_jobs → mint por relayer]
+    E --&gt; F[(nfts AVAILABLE)]
+    F --&gt;|buy| G[(sale_events SOLD)]
+    G --&gt;|buyResale| G
+    G --&gt; H[Reserva / check-in: markCheckedIn por recepción]
+    F --&gt;|burnExpired programado| I[(nfts BURNED)]
+    H --&gt; I</code></pre>
+<hr />
+<h2 id="cuentas-principales-de-operación">4. Cuentas principales de
+operación</h2>
+<h3 id="cuenta-de-administración-web">Cuenta de administración web</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Dato</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Usuario</td>
+<td><code>admin@hotel.es</code></td>
+</tr>
+<tr class="even">
+<td>Rol</td>
+<td><code>DEFAULT_ADMIN_ROLE</code></td>
+</tr>
+<tr class="odd">
+<td>Estado</td>
+<td>Activo</td>
+</tr>
+<tr class="even">
+<td>Códigos de rescate</td>
+<td>8</td>
+</tr>
+<tr class="odd">
+<td>Acceso</td>
+<td><code>POST /api/auth/login</code> +
+<code>POST /api/auth/mfa/verify</code> (TOTP o código de rescate);
+sesión JWT + cookies</td>
+</tr>
+<tr class="even">
+<td>Credenciales</td>
+<td>En <code>~/.config/hotel-mcp/operador-admin-hotel.txt</code>
+(permisos <code>600</code>), fuera del repositorio</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>No existe <code>recepcion@hotel.es</code>. No hay cuentas
+<code>HOUSEKEEPING</code> ni <code>MAINTENANCE</code>. No hay
+<code>operator_wallets</code> ni <code>terminal_operators</code>.</p>
+</blockquote>
+<h3 id="wallets-on-chain-anvil">Wallets on-chain (Anvil)</h3>
+<table>
+<colgroup>
+<col style="width: 18%" />
+<col style="width: 18%" />
+<col style="width: 25%" />
+<col style="width: 18%" />
+<col style="width: 18%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Secreto</th>
+<th>Dirección abreviada</th>
+<th style="text-align: right;">Saldo ETH</th>
+<th>Roles en <code>HotelNights</code></th>
+<th>Uso</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>hotel-admin-private-key</code></td>
+<td><code>0xC00B…</code></td>
+<td style="text-align: right;">0.1533</td>
+<td><code>DEFAULT_ADMIN</code>, <code>MINTER</code>,
+<code>RECEPTION</code>, <code>PAUSER</code>, <code>BURNER</code>,
+<code>TREASURER</code>, <code>ROYALTY_ADMIN</code></td>
+<td>Owner, treasury, admin de contratos; todas las roles en
+<code>HotelNights</code></td>
+</tr>
+<tr class="even">
+<td><code>hotel-minter-relayer-private-key</code></td>
+<td><code>0xeCd1…</code></td>
+<td style="text-align: right;">0</td>
+<td>— (sin roles aún)</td>
+<td>Registro de habitaciones y acuñación (pendiente de asignar rol y
+fondear)</td>
+</tr>
+<tr class="odd">
+<td><code>hotel-anchor-relayer-private-key</code></td>
+<td><code>0x9cAa…</code></td>
+<td style="text-align: right;">0</td>
+<td>— (relayer EIP-712)</td>
+<td>Anclaje de operaciones (pendiente de rol y fondeo)</td>
+</tr>
+<tr class="even">
+<td><code>hotel-relayer-private-key</code></td>
+<td><code>0x059C…</code></td>
+<td style="text-align: right;">0</td>
+<td>—</td>
+<td>Quema manual (pendiente de rol y fondeo)</td>
+</tr>
+<tr class="odd">
+<td><code>hotel-reception-private-key</code></td>
+<td><code>0x850B…</code></td>
+<td style="text-align: right;">0</td>
+<td>—</td>
+<td>Anclaje de check-in (pendiente de rol y fondeo)</td>
+</tr>
+<tr class="even">
+<td><code>hotel-burner-private-key</code></td>
+<td><code>0x78d4…</code></td>
+<td style="text-align: right;">0</td>
+<td>—</td>
+<td>Quema programada (pendiente de rol y fondeo)</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>GAP operativo</strong>: todas las hot-wallets salvo la del
+desplegador están a 0 ETH y sin roles asignados en los nuevos contratos.
+Hasta asignarles roles y fondearlas, las operaciones on-chain
+(<code>registerRoom</code>, <code>mint</code>, check-in, quema, anclaje)
+fallarán por gas.</p>
+</blockquote>
+<h3 id="redacción-de-datos-sensibles">Redacción de datos sensibles</h3>
+<p>Ninguna clave privada, token, contraseña ni cadena de conexión
+aparece literalmente en este documento. Los valores reales residen en
+Secret Manager de GCP (<code>plataforma-anlu-es</code>) y en el archivo
+<code>~/.config/hotel-mcp/operador-admin-hotel.txt</code> fuera del
+repositorio.</p>
+<hr />
+<h2 id="inyección-de-datos-y-semillas-seeds">5. Inyección de datos y
+semillas (Seeds)</h2>
+<h3 id="scripts-disponibles">Scripts disponibles</h3>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Script</th>
+<th>Ruta</th>
+<th>Propósito</th>
+<th>Estado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>planta.ts</code></td>
+<td><code>scripts/planta.ts</code></td>
+<td>Alta de 50 habitaciones (101–115 simple, 116–130 doble, 201–220
+suite), fotos y publicación opcional</td>
+<td>Existe; no ejecutado en Anlu ES</td>
+</tr>
+<tr class="even">
+<td><code>inject-data.ts</code></td>
+<td><code>packages/contracts/scripts/inject-data.ts</code></td>
+<td>Usa <code>buildRoomSeed()</code> y provisiona operadores</td>
+<td>Existe; no ejecutado en Anlu ES</td>
+</tr>
+</tbody>
+</table>
+<h3 id="maestro-de-habitaciones-planta">Maestro de habitaciones
+(planta)</h3>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Planta</th>
+<th>Habitaciones</th>
+<th>Tipo</th>
+<th>Precio (planta.ts)</th>
+<th>Precio (buildRoomSeed)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>101–115</td>
+<td>SIMPLE</td>
+<td>0,06 ETH</td>
+<td>0,05 ETH</td>
+</tr>
+<tr class="even">
+<td>0</td>
+<td>116–130</td>
+<td>DOBLE</td>
+<td>0,10 ETH</td>
+<td>0,09 ETH</td>
+</tr>
+<tr class="odd">
+<td>1</td>
+<td>201–220</td>
+<td>SUITE</td>
+<td>0,80 ETH</td>
+<td>0,25 ETH</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>⚠️ Divergencia: los precios de arranque difieren entre
+<code>planta.ts</code> y <code>buildRoomSeed()</code>. Deben unificarse
+antes de una inyección real.</p>
+</blockquote>
+<h3 id="imágenes-fuente">Imágenes fuente</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Tipo</th>
+<th>Archivo en <code>docs/imagenes/</code></th>
+<th>Estado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Simple</td>
+<td><code>101-Simple-2026-09-28-1.jpg</code></td>
+<td>✅ Existe</td>
+</tr>
+<tr class="even">
+<td>Doble</td>
+<td><code>116-Doble-2026-09-28-1.jpg</code></td>
+<td>✅ Existe</td>
+</tr>
+<tr class="odd">
+<td>Suite</td>
+<td><code>201-Suite-2026-09-28-1.jpg</code></td>
+<td>✅ Existe</td>
+</tr>
+</tbody>
+</table>
+<h3 id="estado-actual-de-datos">Estado actual de datos</h3>
+<p>La plataforma está en <strong>estado virgen</strong>: 0 habitaciones,
+0 noches, 0 ventas, 0 listados, 0 check-ins. El responsable decidió no
+ejecutar la inyección de datos en esta ronda.</p>
+<hr />
+<h2 id="casos-de-uso-principales">6. Casos de uso principales</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>Caso de uso</th>
+<th>Actor</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>CU-W-19</td>
+<td>Acceder al back-office (password + TOTP)</td>
+<td>Operador</td>
+<td>Login con contraseña + código TOTP de 6 dígitos; sesión JWT de 15
+min</td>
+</tr>
+<tr class="even">
+<td>CU-INJ-1</td>
+<td>Alta de planta de habitaciones</td>
+<td>Owner</td>
+<td>Crear 50 fichas de habitación con fotos y publicación opcional</td>
+</tr>
+<tr class="odd">
+<td>CU-INJ-2</td>
+<td>Registro on-chain de habitaciones</td>
+<td>Minter (relayer)</td>
+<td><code>registerRoom</code> en <code>HotelNights</code></td>
+</tr>
+<tr class="even">
+<td>CU-INJ-3</td>
+<td>Acuñación de noches</td>
+<td>Minter (relayer)</td>
+<td>Ventana de 90 noches por habitación como tokens ERC-721</td>
+</tr>
+<tr class="odd">
+<td>CU-05</td>
+<td>Compra primaria</td>
+<td>Comprador (wallet)</td>
+<td>Comprar una noche directamente del hotel</td>
+</tr>
+<tr class="even">
+<td>CU-06</td>
+<td>Listar reventa</td>
+<td>Propietario de NFT</td>
+<td>Poner una noche en reventa con royalty EIP-2981</td>
+</tr>
+<tr class="odd">
+<td>CU-07</td>
+<td>Compra secundaria</td>
+<td>Comprador (wallet)</td>
+<td>Comprar una noche en reventa</td>
+</tr>
+<tr class="even">
+<td>CU-42</td>
+<td>Gestionar usuarios de plataforma</td>
+<td>Owner</td>
+<td>Listar, crear/rotar credenciales, activar/desactivar operadores</td>
+</tr>
+<tr class="odd">
+<td>CU-46</td>
+<td>Seguridad de mi cuenta (MFA/contraseña)</td>
+<td>Cualquier operador</td>
+<td>Rotar MFA y cambiar contraseña propia</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="batería-de-pruebas-y-resultados">7. Batería de pruebas y
+resultados</h2>
+<h3 id="resultados-de-pnpm-verify-2026-12-18">Resultados de
+<code>pnpm verify</code> (2026-12-18)</h3>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Paquete</th>
+<th>Suite</th>
+<th>Pruebas</th>
+<th>Cobertura</th>
+<th>Estado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>packages/shared</code></td>
+<td>Vitest</td>
+<td>78</td>
+<td>78 / 74 / 79 / 78</td>
+<td>✅ 782 pasadas</td>
+</tr>
+<tr class="even">
+<td><code>apps/web</code></td>
+<td>Vitest</td>
+<td>145</td>
+<td>23 / 52 / 71 / 23</td>
+<td>✅ 1292 pasadas + 1 skip</td>
+</tr>
+<tr class="odd">
+<td><code>apps/worker</code></td>
+<td>Vitest</td>
+<td>27</td>
+<td>79 / 84 / 87 / 79</td>
+<td>✅ 239 pasadas</td>
+</tr>
+<tr class="even">
+<td><code>apps/mcp</code></td>
+<td>Vitest</td>
+<td>7</td>
+<td>—</td>
+<td>✅ 88 pasadas</td>
+</tr>
+<tr class="odd">
+<td><code>apps/monitor</code></td>
+<td>Vitest</td>
+<td>5</td>
+<td>—</td>
+<td>✅ 45 pasadas</td>
+</tr>
+<tr class="even">
+<td><code>packages/contracts</code></td>
+<td>Foundry</td>
+<td>20 suites</td>
+<td>—</td>
+<td>✅ 202 tests</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Total Vitest</strong>: 2.446 pasadas + 1 skip (2.447
+ejecuciones). <strong>Contratos</strong>: 202 tests en 20 suites.</p>
+<blockquote>
+<p>Resultado global: <strong>7/7 tareas OK</strong> (lint, typecheck y
+tests). No se usa CI de GitLab/Cloud Build; el gate local es
+<code>pnpm verify</code>.</p>
+</blockquote>
+<h3 id="pruebas-no-re-ejecutadas-en-esta-verificación">Pruebas no
+re-ejecutadas en esta verificación</h3>
+<ul>
+<li>E2E de navegador (Playwright): <code>apps/web/e2e/</code> (home,
+a11y con axe, asistente, observabilidad)</li>
+<li>E2E de contrato (tsx): ciclos on-chain sobre Anvil
+(<code>m4|m5|m6|m7|f8</code>)</li>
+<li>Carga (k6): <code>scripts/load-tests/</code></li>
+<li>Recuperación ante desastres:
+<code>scripts/backup/restore-verify.ts</code></li>
+<li>Batería de cartera:
+<code>RepoPrueba/04_script_automatizacion/</code> (1009 ejecuciones
+planificadas; 12 features)</li>
+</ul>
+<h3 id="estado-de-repoprueba">Estado de <code>RepoPrueba/</code></h3>
+<p>Existe como directorio de batería de pruebas de cartera y resultados.
+No se re-ejecutó en la verificación del 2026-12-18/19.</p>
+<hr />
+<h2 id="mejoras-y-recomendaciones">8. Mejoras y recomendaciones</h2>
+<h3 id="deuda-técnica-identificada">Deuda técnica identificada</h3>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>Área</th>
+<th>Problema</th>
+<th>Impacto</th>
+<th>Recomendación</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Hot-wallets</td>
+<td>0 ETH y sin roles en nuevos contratos</td>
+<td>Bloquea operaciones on-chain</td>
+<td>Asignar roles y fondear desde tesorería</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Precios de arranque</td>
+<td>Divergencia <code>planta.ts</code> vs
+<code>buildRoomSeed()</code></td>
+<td>Inyección inconsistente</td>
+<td>Unificar tarifas antes de inyectar</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Redis</td>
+<td>Dependencia no inyecta contraseña</td>
+<td>Worker entra en bucle <code>NOAUTH</code> sin secreto</td>
+<td>Soportar <code>admin_secret</code> en
+<code>platform.yaml</code></td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Correo/push</td>
+<td><code>EMAIL_ENABLED=false</code>, sin VAPID</td>
+<td>Sin avisos por email ni push</td>
+<td>Configurar SMTP y VAPID para producción</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>WalletConnect</td>
+<td>Sin <code>projectId</code></td>
+<td>No hay conector WalletConnect</td>
+<td>Configurar Project ID de WalletConnect</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>Auth key Funnel</td>
+<td>Caduca a 90 días</td>
+<td>No se pueden crear nodos nuevos tras caducidad</td>
+<td>Renovar <code>anlu-project-funnel-authkey</code></td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>Datos de negocio</td>
+<td>0 habitaciones, 0 noches</td>
+<td>Catálogo vacío</td>
+<td>Decidir y ejecutar inyección de datos</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>Personal</td>
+<td>Solo <code>admin@hotel.es</code></td>
+<td>Sin recepción/housekeeping/mantenimiento</td>
+<td>Provisionar operadores según necesidad</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>MCP autenticación</td>
+<td>Solo allowlist Host/Origin</td>
+<td>Superficie expuesta sin auth de app</td>
+<td>Revisar rate limiting/autenticación para terceros</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>HA</td>
+<td>Single host Compose</td>
+<td>Sin HA; fallo de <code>vm-dev-es</code> tumba la app</td>
+<td>Diseño HA para producción 24×7</td>
+</tr>
+</tbody>
+</table>
+<h3 id="hoja-de-ruta-sugerida">Hoja de ruta sugerida</h3>
+<ol type="1">
+<li><strong>Inmediato</strong>: asignar roles y fondear hot-wallets;
+ejecutar <code>pnpm verify</code> antes de cada redeploy.</li>
+<li><strong>Corto plazo</strong>: unificar precios de arranque; ejecutar
+inyección de datos (<code>planta.ts</code> o
+<code>inject-data.ts</code>).</li>
+<li><strong>Medio plazo</strong>: configurar correo SMTP, VAPID y
+WalletConnect; renovar auth key de Funnel.</li>
+<li><strong>Largo plazo</strong>: arquitectura HA, multisig Gnosis Safe
+para <code>DEFAULT_ADMIN_ROLE</code>, despliegue 24×7 en
+producción.</li>
+</ol>
+<hr />
+<p><strong>Fin del Informe Final.</strong> Todos los datos fueron
+extraídos del repositorio y verificados contra el entorno real de
+staging el 2026-12-20.</p>

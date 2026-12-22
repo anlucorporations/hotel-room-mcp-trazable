@@ -1,0 +1,129 @@
+<h1 id="guion-de-audio-overview-hotel-marina-del-sol">Guion de Audio
+Overview — Hotel Marina del Sol</h1>
+<blockquote>
+<p><strong>Proyecto</strong>: <code>hotel-room-mcp-trazable</code> ·
+<strong>Versión</strong>: <code>v0.1.3-dirty</code> <strong>Fecha
+serial</strong>: 20261220 · <strong>Duración estimada</strong>: 7–10
+minutos <strong>Optimizado para</strong>: NotebookLM Audio Overview o
+síntesis de voz <strong>Formato</strong>: diálogo entre dos
+anfitriones</p>
+</blockquote>
+<hr />
+<h2 id="anfitriones">Anfitriones</h2>
+<ul>
+<li><strong>Anfitrión 1</strong>: visión estratégica y de negocio</li>
+<li><strong>Anfitrión 2</strong>: claridad operativa y técnica</li>
+</ul>
+<hr />
+<h2 id="bloque-1-resumen-ejecutivo-comercial-300600-palabras">Bloque 1 —
+Resumen ejecutivo comercial (≈ 300–600 palabras)</h2>
+<p><strong>Anfitrión 1</strong>: Hola, bienvenidos. Hoy hablamos del
+Hotel Marina del Sol, un pequeño hotel de 50 habitaciones en Alicante
+que está transformando la forma en que vende sus noches. El problema es
+clásico: cada noche vacía es un ingreso perdido para siempre, y los
+portales de reservas se llevan comisiones elevadas. Además, si un
+cliente no puede usar su reserva, no tiene forma sencilla de recuperarla
+ni cederla a otro.</p>
+<p><strong>Anfitrión 2</strong>: Exacto. Y la solución del Marina del
+Sol es convertir cada noche de hotel en un activo digital que el cliente
+posee realmente. Puede usarla, regalarla o revenderla de forma segura. Y
+cada vez que se revenda, el hotel recibe automáticamente un porcentaje,
+creando un nuevo flujo de ingresos recurrente sin depender
+exclusivamente de intermediarios.</p>
+<p><strong>Anfitrión 1</strong>: Eso suena interesante, pero ¿cómo
+funciona en la práctica para el cliente?</p>
+<p><strong>Anfitrión 2</strong>: Es muy sencillo. El cliente compra su
+noche directamente en la web del hotel. Recibe un título digital que
+puede gestionar desde su dispositivo móvil. Si ya no necesita la noche,
+la pone en reventa de forma segura y el hotel recibe automáticamente su
+parte. Todo esto funciona sobre una plataforma desplegada y operativa,
+con acceso al back-office protegido por doble factor de
+autenticación.</p>
+<p><strong>Anfitrión 1</strong>: Entonces el hotel gana no solo con la
+venta inicial, sino con cada reventa posterior. Eso cambia completamente
+la economía del negocio.</p>
+<p><strong>Anfitrión 2</strong>: Exactamente. Y lo mejor es que la
+plataforma ya está operativa en entorno de staging, con todos sus
+servicios funcionando y contratos verificados en cadena. Es una solución
+real, no un concepto.</p>
+<p><strong>Anfitrión 1</strong>: ¿Y qué se necesita para empezar a
+operar?</p>
+<p><strong>Anfitrión 2</strong>: El camino es gradual. Primero se da de
+alta el inventario de habitaciones en la plataforma. Luego se activa la
+venta directa desde la web del hotel. Finalmente se habilita el mercado
+de reventa. Cada paso genera valor por sí solo.</p>
+<p><strong>Anfitrión 1</strong>: Muy bien. Entonces el llamado a la
+acción es claro: agenda una demostración, solicita un piloto con algunas
+habitaciones y comienza a convertir cada noche vacía en un ingreso
+recuperable.</p>
+<hr />
+<h2
+id="bloque-2-guía-rápida-de-arranque-para-talleres-450900-palabras">Bloque
+2 — Guía rápida de arranque para talleres (≈ 450–900 palabras)</h2>
+<p><strong>Anfitrión 2</strong>: Ahora pasemos a la parte práctica. Si
+eres desarrollador y quieres poner esta plataforma en marcha, aquí
+tienes la guía rápida. Lo primero que necesitas es tener Node.js versión
+24 o superior, pnpm 10.32.1 y Docker instalados en tu máquina.</p>
+<p><strong>Anfitrión 1</strong>: ¿Y después de tener esas herramientas,
+qué hago?</p>
+<p><strong>Anfitrión 2</strong>: Clonas el repositorio del proyecto, que
+se llama hotel-room-mcp-trazable, y ejecutas el comando de validación
+con anlu-deploy. Este comando revisa que el manifiesto de despliegue y
+el archivo de composición estén correctos antes de levantar cualquier
+cosa.</p>
+<p><strong>Anfitrión 1</strong>: ¿Y si todo está bien, qué sigue?</p>
+<p><strong>Anfitrión 2</strong>: Ejecutas el comando de despliegue con
+anlu-deploy up. Esto construye y levanta cinco servicios: la web, el
+worker, el servidor MCP, el monitor y un sidecar de API. También crea o
+actualiza la base de datos y el rol del proyecto, y publica las rutas
+públicas en el nodo de acceso del proyecto.</p>
+<p><strong>Anfitrión 1</strong>: ¿Cómo sé si todo funcionó
+correctamente?</p>
+<p><strong>Anfitrión 2</strong>: Ejecutas el comando de estado con
+anlu-deploy status. Debes ver que el estado es ok y que los cinco
+servicios reportan salud correcta. También puedes probar los endpoints
+públicos: la salud de la web, la salud de la API y la salud del MCP
+deben responder con código 200.</p>
+<p><strong>Anfitrión 1</strong>: ¿Y la cadena de bloques? ¿Cómo sé que
+está bien?</p>
+<p><strong>Anfitrión 2</strong>: La plataforma usa una cadena Anvil
+global con identificador 31337. Puedes consultar el número de bloque
+actual con la herramienta cast y verificar que los contratos
+inteligentes tengan código desplegado. Los contratos principales son
+HotelNights, HotelOperations y NightAuction, cada uno con su dirección y
+bloque de despliegue registrado.</p>
+<p><strong>Anfitrión 1</strong>: ¿Y qué pasa con los datos? ¿Ya hay
+habitaciones cargadas?</p>
+<p><strong>Anfitrión 2</strong>: No, la plataforma está en estado
+virgen. No hay habitaciones, ni noches, ni ventas todavía. Para
+poblarla, necesitas ejecutar el script de inyección de datos, pero antes
+debes asignar roles y fondear las billeteras que firmarán operaciones en
+la cadena. Es un paso importante que no se puede saltar.</p>
+<p><strong>Anfitrión 1</strong>: Entiendo. Entonces el desarrollador
+debe verificar el despliegue, revisar la cadena y preparar las
+billeteras antes de cargar datos.</p>
+<p><strong>Anfitrión 2</strong>: Exactamente. Y para ejecutar las
+pruebas, usas el comando pnpm verify, que ejecuta lint, typecheck y
+tests unitarios. En la última pasada, todas las tareas pasaron
+correctamente: más de dos mil pruebas unitarias y doscientos dos pruebas
+de contratos inteligentes.</p>
+<p><strong>Anfitrión 1</strong>: ¿Qué pasa si algo falla durante el
+despliegue?</p>
+<p><strong>Anfitrión 2</strong>: Los errores más comunes son que el
+worker no pueda conectar a Redis, que la cabeza de cadena esté detrás
+del bloque de despliegue, o que un endpoint público no responda. En cada
+caso, la solución es verificar que los servicios de estado estén
+ejecutándose, que la cadena Anvil esté activa, y que el nodo de acceso
+tenga las rutas publicadas correctamente.</p>
+<p><strong>Anfitrión 1</strong>: Gracias por la guía. ¿Dónde puedo
+encontrar más información?</p>
+<p><strong>Anfitrión 2</strong>: En el repositorio tienes la propuesta
+de despliegue vigente, los manuales de operación por tema, los
+requisitos del sistema y los documentos de base de operaciones. Toda la
+documentación técnica está actualizada con los datos del entorno
+real.</p>
+<p><strong>Anfitrión 1</strong>: Perfecto. Con esto ya tenemos todo lo
+necesario para empezar a trabajar con el Hotel Marina del Sol.</p>
+<hr />
+<p><strong>Fin del guion de audio.</strong> Duración estimada: 7–10
+minutos. Total de palabras: aproximadamente 1,100.</p>
