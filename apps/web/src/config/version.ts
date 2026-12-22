@@ -2,11 +2,13 @@
  * Identidad del artefacto desplegado (petición del responsable, 2026-11-20).
  *
  * Objetivo: que en CUALQUIER pantalla se pueda leer **qué versión está en uso y desde cuándo**,
- * sin depender de la consola de GCP. La fuente de verdad son dos variables inyectadas **en el
+ * sin depender de la consola de GCP. La fuente de verdad son tres variables inyectadas **en el
  * build** de la imagen (Next las incrusta en el bundle del cliente):
  *
  *   · `NEXT_PUBLIC_APP_VERSION` — etiqueta de release (p. ej. `v0.1.3`), la misma que
  *     identifica el artefacto desplegado por Anlu ES.
+ *   · `NEXT_PUBLIC_DEPLOY_NUMBER` — número de despliegue/redespliegue (p. ej. `9`), se incrementa
+ *     en cada despliegue y permite saber cuántas veces se ha publicado la versión.
  *   · `NEXT_PUBLIC_BUILD_DATE` — fecha del build en formato `DD/MM/AAAA`.
  *
  * La fecha se **genera en el build**, no se lee del reloj del servidor: así la etiqueta identifica
@@ -20,6 +22,9 @@
 
 /** Etiqueta de release del artefacto; `dev` si el build no la recibió. */
 export const APP_VERSION: string = process.env.NEXT_PUBLIC_APP_VERSION ?? "dev";
+
+/** Número de despliegue/redespliegue; `0` si el build no lo recibió. */
+export const DEPLOY_NUMBER: string = process.env.NEXT_PUBLIC_DEPLOY_NUMBER ?? "0";
 
 /** Fecha del build tal como la inyectó el pipeline (`DD/MM/AAAA`); cadena vacía si no la hubo. */
 export const BUILD_DATE: string = process.env.NEXT_PUBLIC_BUILD_DATE ?? "";
@@ -45,10 +50,11 @@ export function formatBuildDate(raw: string): string {
   return "";
 }
 
-/** Texto completo de la etiqueta: `v4-txblv-12 · 20/11/2026` (o solo la versión si no hay fecha). */
+/** Texto completo de la etiqueta: `v4-txblv-12 · #9 · 20/11/2026` (o solo la versión si no hay fecha). */
 export const RELEASE_LABEL: string = (() => {
   const date = formatBuildDate(BUILD_DATE);
-  return date ? `${APP_VERSION} · ${date}` : APP_VERSION;
+  const deployPart = DEPLOY_NUMBER && DEPLOY_NUMBER !== "0" ? ` #${DEPLOY_NUMBER}` : "";
+  return date ? `${APP_VERSION}${deployPart} · ${date}` : `${APP_VERSION}${deployPart}`;
 })();
 
 /** Fecha del build ya formateada (`DD/MM/AAAA`); cadena vacía si no la hubo. */

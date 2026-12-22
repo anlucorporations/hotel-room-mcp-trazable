@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { APP_VERSION, RELEASE_LABEL, RELEASE_DATE, HAS_RELEASE_METADATA } from "@/config/version";
+import { APP_VERSION, DEPLOY_NUMBER, RELEASE_LABEL, RELEASE_DATE, HAS_RELEASE_METADATA } from "@/config/version";
 
 /**
  * Etiqueta de versión desplegada (petición del responsable, 2026-11-20).
@@ -38,7 +38,7 @@ export function VersionBadge({
       className={`inline-flex flex-none items-center gap-1 rounded-pill border px-2 py-1 text-micro font-medium tabular-nums tracking-wide tablet:px-2.5 ${toneClass} ${className}`}
     >
       <span aria-hidden="true" className="font-semibold">
-        {APP_VERSION}
+        {APP_VERSION}{DEPLOY_NUMBER && DEPLOY_NUMBER !== "0" ? ` #${DEPLOY_NUMBER}` : ""}
         {/* La fecha se oculta por debajo de `tablet` para no desbordar la cabecera en 320–390 px;
             el `title`/`aria-label` siguen llevando la etiqueta completa. */}
         {RELEASE_DATE ? <span className="hidden tablet:inline"> · {RELEASE_DATE}</span> : null}
