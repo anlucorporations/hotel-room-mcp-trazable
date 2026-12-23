@@ -1,13 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { AdminSession } from "./useAdminSession";
+import { useNotifications } from "@/components/ui/Notification";
 
 const ACTION =
-  "min-h-touch rounded-pill bg-azure px-5 font-semibold text-shell transition-colors hover:bg-azure-deep disabled:opacity-60";
+  "btn btn-brand min-h-touch rounded-pill bg-azure px-5 font-semibold text-shell transition-colors hover:bg-azure-deep disabled:opacity-60";
 const FIELD =
-  "min-h-touch w-full rounded-brand border border-line-strong bg-shell px-3 text-ink outline-none focus:border-azure";
+  "form-control min-h-touch w-full rounded-brand border border-line-strong bg-shell px-3 text-ink outline-none focus:border-azure";
 
 /**
  * Formulario de acceso canónico (D-04) en dos pasos.
@@ -21,6 +22,7 @@ const FIELD =
 export function CredentialForm({ session }: { session: AdminSession }) {
   const t = useTranslations("admin");
   const { authStep, authError, isSigningIn, recoveryRemaining } = session;
+  const { notify } = useNotifications();
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -43,11 +45,16 @@ export function CredentialForm({ session }: { session: AdminSession }) {
                 ? "authFailed"
                 : null;
 
+  useEffect(() => {
+    if (!errorKey) return;
+    notify({ type: "error", title: t(errorKey) });
+  }, [errorKey, notify, t]);
+
   if (authStep === "mfa") {
     const code = useRecovery ? recoveryCode : totpCode;
     return (
       <form
-        className="flex w-full flex-col items-start gap-3"
+        className="ops-form-card flex w-full flex-col items-start gap-3 p-4"
         onSubmit={(event) => {
           event.preventDefault();
           void session.verifyMfa(
@@ -57,7 +64,7 @@ export function CredentialForm({ session }: { session: AdminSession }) {
       >
         <p className="text-ink-soft">{t("mfaPrompt")}</p>
 
-        <label className="flex w-full flex-col gap-1 text-small text-ink">
+        <label className="form-label flex w-full flex-col gap-1 text-small text-ink">
           {useRecovery ? t("recoveryCodeLabel") : t("totpCodeLabel")}
           <input
             data-testid={useRecovery ? "admin-recovery-code" : "admin-totp-code"}
@@ -74,7 +81,7 @@ export function CredentialForm({ session }: { session: AdminSession }) {
           />
         </label>
 
-        <footer className="mt-2 flex w-full flex-wrap items-center gap-3 border-t border-line pt-4">
+        <footer className="ops-form-footer mt-2 flex w-full flex-wrap items-center gap-3 border-t border-line pt-4">
           <button type="submit" data-testid="admin-mfa-verify" disabled={isSigningIn} aria-busy={isSigningIn} className={ACTION}>
             {isSigningIn ? t("signingIn") : t("mfaVerify")}
           </button>
@@ -111,7 +118,7 @@ export function CredentialForm({ session }: { session: AdminSession }) {
 
   return (
     <form
-      className="flex w-full flex-col items-start gap-3"
+      className="ops-form-card flex w-full flex-col items-start gap-3 p-4"
       onSubmit={(event) => {
         event.preventDefault();
         void session.submitCredentials(username.trim(), password);
@@ -119,7 +126,7 @@ export function CredentialForm({ session }: { session: AdminSession }) {
     >
       <p className="text-ink-soft">{t("signInPrompt")}</p>
 
-      <label className="flex w-full flex-col gap-1 text-small text-ink">
+      <label className="form-label flex w-full flex-col gap-1 text-small text-ink">
         {t("usernameLabel")}
         <input
           data-testid="admin-username"
@@ -132,7 +139,7 @@ export function CredentialForm({ session }: { session: AdminSession }) {
         />
       </label>
 
-      <label className="flex w-full flex-col gap-1 text-small text-ink">
+      <label className="form-label flex w-full flex-col gap-1 text-small text-ink">
         {t("passwordLabel")}
         <input
           data-testid="admin-password"
@@ -145,7 +152,7 @@ export function CredentialForm({ session }: { session: AdminSession }) {
         />
       </label>
 
-      <footer className="mt-2 flex w-full flex-wrap items-center gap-3 border-t border-line pt-4">
+      <footer className="ops-form-footer mt-2 flex w-full flex-wrap items-center gap-3 border-t border-line pt-4">
         <button
           type="submit"
           data-testid="admin-sign-in"

@@ -100,3 +100,6 @@ export * from "./domain/wallet-messages";
 
 export * from "./auth/terminal-pin";
 export * from "./auth/terminal-pin-hash";
+
+// Esquemas de validación compartidos cliente/servidor (Bootstrap layouts).
+export * from "./validation/index";

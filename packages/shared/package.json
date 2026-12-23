@@ -32,6 +32,10 @@
     "./abi": {
       "types": "./dist/abi.d.ts",
       "import": "./dist/abi.js"
+    },
+    "./validation": {
+      "types": "./dist/validation.d.ts",
+      "import": "./dist/validation.js"
     }
   },
   "files": [

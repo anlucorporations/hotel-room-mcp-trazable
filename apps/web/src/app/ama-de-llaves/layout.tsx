@@ -13,7 +13,8 @@ export const dynamic = "force-dynamic";
  *
  * Aplica la misma distribución y estilo que el Front Office: cabecera fija superior,
  * pie fijo inferior con versión + fecha, y navegación de la suite como banda de píldoras
- * dentro del contenido principal. Sin sidebar izquierdo.
+ * dentro del contenido principal. Sin sidebar izquierdo. Roles admitidos de la suite:
+ * `HEAD_KEEPER`, `HOUSEKEEPER` y los definidos en `HOUSEKEEPING_SUITE_ROLES`.
  */
 export default async function AmaDeLlavesLayout({ children }: { children: ReactNode }) {
   const session = await currentAdminSession([...HOUSEKEEPING_SUITE_ROLES]);
@@ -29,8 +30,7 @@ export default async function AmaDeLlavesLayout({ children }: { children: ReactN
     { href: "/ama-de-llaves/informes", label: t("nav.reports") },
   ];
   return (
-    <PublicShell>
-      <SuiteNav label={t("nav.label")} links={navItems} />
+    <PublicShell variant="operativo" nav={<SuiteNav label={t("nav.label")} links={navItems} />}>
       {children}
     </PublicShell>
   );

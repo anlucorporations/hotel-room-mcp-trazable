@@ -18,7 +18,7 @@ export default async function TerminalLayout({ children }: { children: ReactNode
   const session = await readTerminalSessionFromCookieHeader(cookieHeader);
   if (!session.ok) {
     return (
-      <PublicShell>
+      <PublicShell variant="operativo">
         <div className="mx-auto w-full max-w-6xl px-5 py-8">
           <TerminalLogin />
         </div>
@@ -26,7 +26,7 @@ export default async function TerminalLayout({ children }: { children: ReactNode
     );
   }
   return (
-    <PublicShell>
+    <PublicShell variant="operativo">
       <div className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-5 py-6">{children}</div>
     </PublicShell>
   );

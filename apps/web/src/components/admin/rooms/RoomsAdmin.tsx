@@ -48,8 +48,8 @@ import { isRoomEligibleForBulk, reservedNightsOf, selectableRoomIds, type BulkAc
 import { useMintWindow } from "./useMintWindow";
 
 /**
- * Sección Habitación (F1 · D-1…D-26): alta, ficha, galería, dos estados, publicación con TOTP y
- * archivo. Consume la API `/api/admin/rooms*`; el gating de rol y de sesión lo pone `AdminPanel`.
+ * Sección Habitación (F1 · D-1…D-26): alta, ficha, galería, dos estados, publicación con firma de
+ * wallet y archivo. Consume la API `/api/admin/rooms*`; el gating de rol y de sesión lo pone `AdminPanel`.
  *
  * **Rediseño 2026-10-02 (petición del responsable)**: la tabla muestra **solo el resumen** —número,
  * tipo, capacidad, camas, m², precio, estado y estado operativo— y todo el detalle se abre en dos
@@ -405,10 +405,10 @@ export function RoomsAdmin() {
   }
 
   /**
-   * Confirma la publicación con el TOTP del diálogo. Atiende **dos caminos** (2026-10-04):
+   * Confirma la publicación con la firma de wallet del diálogo. Atiende **dos caminos** (2026-10-04):
    *   · una sola habitación (acción rápida de fila o botón de la ficha) → flujo unitario de siempre;
-   *   · un lote (acción masiva) → `POST /api/admin/rooms/bulk/publish` con **un** TOTP y anclaje
-   *     on-chain best-effort por habitación.
+   *   · un lote (acción masiva) → `POST /api/admin/rooms/bulk/publish` con una firma de wallet por
+   *     habitación y anclaje on-chain best-effort por habitación.
    */
   async function handlePublish(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
@@ -425,13 +425,37 @@ export function RoomsAdmin() {
       const room = rooms.find((entry) => entry.id === targetIds[0]) ?? detail?.room;
       if (!room) return;
 
+      let signature: string | undefined;
+      let signerAddress: string | undefined;
+      let txHash: string | undefined;
+      let issuedAtSeconds: number | undefined;
+
       // D-85: el servidor encola el registro+anclaje+minteo y el worker lo ejecuta. La habitación
       // no se marca PUBLISHED hasta que la primera noche está minteada on-chain.
       if (mintOnPublish) {
+        // Paso 1: huella a firmar (D-2/D-18).
+        const prepRes = await apiFetch(`/api/admin/rooms/${room.id}/publish`);
+        const prep = await prepRes.json().catch(() => ({}));
+        if (!prepRes.ok) throw new Error(prep.message || t("publishError"));
+        const contentHash = typeof prep.contentHash === "string" ? prep.contentHash : undefined;
+        if (!contentHash) throw new Error(t("publishError"));
+
+        // Paso 2: firmar con la wallet conectada (D-1/D-2 · ADR-30).
+        issuedAtSeconds = Math.floor(Date.now() / 1000);
+        const publicationMessage = roomPublicationMessage({
+          roomNumber: room.roomNumber,
+          roomType: room.roomType,
+          contentHash,
+          issuedAtSeconds,
+          domain: window.location.host,
+        });
+        signature = await signMessageAsync({ message: publicationMessage });
+        signerAddress = address;
+
         const res = await apiFetch(`/api/admin/rooms/${room.id}/publish`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({}),
+          body: JSON.stringify({ signature, signerAddress, issuedAt: issuedAtSeconds }),
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.message || t("publishError"));
@@ -449,11 +473,6 @@ export function RoomsAdmin() {
       if (!prepRes.ok) throw new Error(prep.message || t("publishError"));
       const contentHash = typeof prep.contentHash === "string" ? prep.contentHash : undefined;
       if (!contentHash) throw new Error(t("publishError"));
-
-      let signature: string | undefined;
-      let signerAddress: string | undefined;
-      let txHash: string | undefined;
-      let issuedAtSeconds: number | undefined;
 
       // Paso 2: con wallet conectada, sincronizar el registro y anclar la huella on-chain
       // (D-2/D-3/D-10/D-18). Es best-effort: si falla, se publica y queda PENDING_ANCHOR.
@@ -534,76 +553,71 @@ export function RoomsAdmin() {
   }
 
   /**
-   * Publicación **masiva** (2026-10-04): un solo TOTP para el lote. El anclaje on-chain es
-   * best-effort por habitación — sin wallet o si una transacción falla, esa habitación se publica
-   * igual y queda `PENDING_ANCHOR` (D-18). Nunca revierte por el anclaje.
+   * Publicación **masiva** (2026-10-04): una firma de wallet por habitación (reemplaza el TOTP).
+   * El anclaje on-chain es best-effort por habitación: sin wallet o si una transacción falla,
+   * esa habitación se publica igual y queda `PENDING_ANCHOR` (D-18). Nunca revierte por el anclaje.
    */
   async function publishBatch(ids: string[]): Promise<void> {
-    // D-85: el lote solo se encola; el worker registra/ancla/mintea cada habitación y la deja
-    // PUBLISHED solo si la primera noche está on-chain. Sin wallet del navegador de por medio.
-    if (mintOnPublish) {
-      const res = await apiFetch("/api/admin/rooms/bulk/publish", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ roomIds: ids }),
-      });
-      const data = await res.json().catch(() => ({}));
-      const queued = typeof data.queued === "number" ? data.queued : 0;
-      if (!res.ok && queued === 0) throw new Error(data.message || ta("roomBulkPublishError"));
-      setSignatureOpen(false);
-      setPendingPublish(null);
-      setNotice({ kind: "ok", text: ta("roomBulkPublishQueued", { queued }) });
-      exitBulkMode();
-      await loadRooms();
-      void refreshWhileBulkPublishing();
+    if (!isConnected || !address) {
+      setNotice({ kind: "error", text: ta("roomBulkPublishNoWallet") });
       return;
     }
-
-    const txHashes: Record<string, string> = {};
-    if (isConnected && address) {
+    setPublishing(true);
+    setNotice(null);
+    try {
+      // Una firma EIP-191 por habitación sobre su huella de contenido (D-1/D-2 · ADR-30).
+      const perRoomSignatures: Record<string, { signature: string; signerAddress: string; issuedAt: number }> = {};
+      const issuedAtSeconds = Math.floor(Date.now() / 1000);
+      const domain = window.location.host;
       for (const id of ids) {
         const room = rooms.find((entry) => entry.id === id);
         if (!room) continue;
         try {
           const prepRes = await apiFetch(`/api/admin/rooms/${room.id}/publish`);
           const prep = await prepRes.json().catch(() => ({}));
+          if (!prepRes.ok) throw new Error(prep.message || ta("roomBulkPublishError"));
           const contentHash = typeof prep.contentHash === "string" ? prep.contentHash : undefined;
           if (!contentHash) continue;
-
-          const registered = (await readContract(config, {
-            address: contractAddress,
-            abi: hotelNightsAbi,
-            functionName: "isRoomRegistered",
-            args: [BigInt(room.roomNumber)],
-          })) as boolean;
-          if (!registered) {
-            const registerHash = await writeContract(config, {
-              address: contractAddress,
-              abi: hotelNightsAbi,
-              functionName: "registerRoom",
-              args: [BigInt(room.roomNumber), room.roomType.toLowerCase()],
-            });
-            await waitForTransactionReceipt(config, { hash: registerHash });
-          }
-          const hash = await writeContract(config, {
-            address: contractAddress,
-            abi: hotelNightsAbi,
-            functionName: "publishRoom",
-            args: [BigInt(room.roomNumber), contentHash as `0x${string}`],
+          const message = roomPublicationMessage({
+            roomNumber: room.roomNumber,
+            roomType: room.roomType,
+            contentHash: contentHash as `0x${string}`,
+            issuedAtSeconds,
+            domain,
           });
-          await waitForTransactionReceipt(config, { hash });
-          txHashes[room.id] = hash;
+          const signature = await signMessageAsync({ message });
+          perRoomSignatures[id] = { signature, signerAddress: address, issuedAt: issuedAtSeconds };
         } catch {
-          // Best-effort: esta habitación se publica sin anclaje y queda PENDING_ANCHOR.
+          // Best-effort: si no se puede firmar/anclar esta habitación, se omite su firma y el
+          // servidor la rechazará con WALLET_SIGNATURE_REQUIED (quedará fuera del lote).
         }
       }
-    }
 
-    const res = await apiFetch("/api/admin/rooms/bulk/publish", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ roomIds: ids, txHashes }),
-    });
+      // D-85: el lote solo se encola; el worker registra/ancla/mintea cada habitación y la deja
+      // PUBLISHED solo si la primera noche está on-chain.
+      if (mintOnPublish) {
+        const res = await apiFetch("/api/admin/rooms/bulk/publish", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ roomIds: ids, signatures: perRoomSignatures }),
+        });
+        const data = await res.json().catch(() => ({}));
+        const queued = typeof data.queued === "number" ? data.queued : 0;
+        if (!res.ok && queued === 0) throw new Error(data.message || ta("roomBulkPublishError"));
+        setSignatureOpen(false);
+        setPendingPublish(null);
+        setNotice({ kind: "ok", text: ta("roomBulkPublishQueued", { queued }) });
+        exitBulkMode();
+        await loadRooms();
+        void refreshWhileBulkPublishing();
+        return;
+      }
+
+      const res = await apiFetch("/api/admin/rooms/bulk/publish", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ roomIds: ids, signatures: perRoomSignatures }),
+      });
     const data = await res.json().catch(() => ({}));
     // El endpoint devuelve el detalle por habitación (`results`) y, si no se publicó ninguna, un
     // `message` agregado con los motivos: sin foto (D-20), sin descripción, ya publicadas…
@@ -618,6 +632,11 @@ export function RoomsAdmin() {
     });
     exitBulkMode();
     await loadRooms();
+    } catch (error: unknown) {
+      setNotice({ kind: "error", text: error instanceof Error ? error.message : ta("roomBulkPublishError") });
+    } finally {
+      setPublishing(false);
+    }
   }
 
   /**

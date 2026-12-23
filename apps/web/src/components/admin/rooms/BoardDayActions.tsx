@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
+import { useAccount, useSignMessage } from "wagmi";
+import { roomPublicationMessage } from "@hotel/shared/domain";
 import { useAdminContext } from "@/components/admin/AdminLayout";
 import { AdminMint } from "@/components/admin/AdminMint";
 import { MaintenanceIcon } from "@/components/rooms/roomIcons";
@@ -19,8 +21,8 @@ import type { BoardNotice, DayRoom } from "./board-dto";
  * seleccionado —publicar, reservar, liberar, acuñar la noche y pedir servicios— reutilizando los
  * flujos que ya existen en el sistema en lugar de duplicarlos:
  *
- *   · **Publicar**  → `POST /api/admin/rooms/bulk/publish` (un TOTP para el lote; la ficha se publica
- *     completa, con su ventana de 90 noches, según lo acordado con el responsable).
+ *   · **Publicar**  → `POST /api/admin/rooms/bulk/publish` (una firma de wallet por habitación; la
+ *     ficha se publica completa, con su ventana de 90 noches, según lo acordado con el responsable).
  *   · **Reservar**  → `POST /api/reception/reservations` por habitación (canal, noches y precio;
  *     nace `PENDING` con hold de 24 h). El owner satisface `RECEPTION_ROLE` (D-30).
  *   · **Liberar**   → `POST /api/admin/rooms/bulk/release` con `date`, que cancela solo esa noche.
@@ -46,9 +48,10 @@ export interface BoardDayActionsProps {
   readonly onNotice: (notice: BoardNotice) => void;
   readonly onReload: () => Promise<void>;
   /**
-   * Avisa de que hay un diálogo **apilado** encima (el TOTP de publicación). El contenedor flotante
-   * del día lo necesita para cederle `Escape` y `Tab` (`ModalShell.enabled`): sin esto, pulsar
-   * `Escape` con el TOTP abierto cerraría los dos diálogos de golpe.
+   * Avisa de que hay un diálogo **apilado** encima (la firma de wallet de publicación). El
+   * contenedor flotante del día lo necesita para cederle `Escape` y `Tab`
+   * (`ModalShell.enabled`): sin esto, pulsar `Escape` con la firma abierta cerraría los dos
+   * diálogos de golpe.
    */
   readonly onNestedModalChange?: (open: boolean) => void;
 }
@@ -88,11 +91,13 @@ export function BoardDayActions({
   const t = useTranslations("rooms");
   const ta = useTranslations("admin");
   const { apiFetch } = useAdminContext();
-  const totpRef = useRef<HTMLInputElement>(null);
+  // D-1/D-2 · ADR-30: la publicación se confirma con la firma EIP-191 de la wallet conectada,
+  // nunca con un código TOTP.
+  const { address, isConnected } = useAccount();
+  const { signMessageAsync } = useSignMessage();
 
   const [busy, setBusy] = useState(false);
-  const [mfaOpen, setMfaOpen] = useState(false);
-  const [mfaCode, setMfaCode] = useState("");
+  const [signatureOpen, setSignatureOpen] = useState(false);
   const [channel, setChannel] = useState<(typeof CHANNELS)[number]>("COUNTER");
   const [nights, setNights] = useState("1");
   const [priceEuros, setPriceEuros] = useState("");
@@ -102,10 +107,11 @@ export function BoardDayActions({
   const [shiftLabel, setShiftLabel] = useState<(typeof SHIFT_LABELS)[number]>("MANANA");
   const [assignee, setAssignee] = useState("");
 
-  // El contenedor flotante cede `Escape`/`Tab` mientras el TOTP está encima (ver `ModalShell.enabled`).
+  // El contenedor flotante cede `Escape`/`Tab` mientras la firma de wallet está encima
+  // (ver `ModalShell.enabled`).
   useEffect(() => {
-    onNestedModalChange?.(mfaOpen);
-  }, [mfaOpen, onNestedModalChange]);
+    onNestedModalChange?.(signatureOpen);
+  }, [signatureOpen, onNestedModalChange]);
 
   const roomIds = selectedRooms.map((room) => room.id);
   const noSelection = selectedRooms.length === 0;
@@ -148,16 +154,41 @@ export function BoardDayActions({
     }
   }
 
-  /** Publicación del lote con un solo TOTP. */
-  async function submitPublish(event: FormEvent<HTMLFormElement>): Promise<void> {
-    event.preventDefault();
+  /** Publicación del lote con la firma de wallet de cada habitación (reemplaza el TOTP). */
+  async function submitPublish(): Promise<void> {
+    if (!isConnected || !address) {
+      onNotice({ kind: "error", text: ta("boardPublishNoWallet") });
+      return;
+    }
     setBusy(true);
     try {
+      // Una firma EIP-191 por habitación sobre su huella de contenido (D-1/D-2 · ADR-30).
+      const perRoomSignatures: Record<string, { signature: string; signerAddress: string; issuedAt: number }> = {};
+      const issuedAtSeconds = Math.floor(Date.now() / 1000);
+      const domain = window.location.host;
+      for (const room of selectedRooms) {
+        const prepRes = await apiFetch(`/api/admin/rooms/${room.id}/publish`);
+        const prep = await prepRes.json().catch(() => ({}));
+        if (!prepRes.ok) throw new Error(prep.message || t("publishError"));
+        const contentHash = typeof prep.contentHash === "string" ? prep.contentHash : undefined;
+        if (!contentHash) throw new Error(t("publishError"));
+        const message = roomPublicationMessage({
+          roomNumber: room.roomNumber,
+          roomType: room.roomType,
+          contentHash: contentHash as `0x${string}`,
+          issuedAtSeconds,
+          domain,
+        });
+        const signature = await signMessageAsync({ message });
+        perRoomSignatures[room.id] = { signature, signerAddress: address, issuedAt: issuedAtSeconds };
+      }
+
+      // Fecha seleccionada en el tablero: la publicación masiva solo afecta a esa noche.
+      const body: Record<string, unknown> = { roomIds, signatures: perRoomSignatures, date };
       const res = await apiFetch("/api/admin/rooms/bulk/publish", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        // Fecha seleccionada en el tablero: la publicación masiva solo afecta a esa noche.
-        body: JSON.stringify({ roomIds, confirmTotpCode: mfaCode.trim(), date }),
+        body: JSON.stringify(body),
       });
       const data = await res.json().catch(() => ({}));
       const feedback = summarizeBulkPublishResults(data.results, data.published);
@@ -166,8 +197,7 @@ export function BoardDayActions({
           feedback.failed > 0 ? publishFailureText(feedback) : data.message || ta("boardPublishError"),
         );
       }
-      setMfaOpen(false);
-      setMfaCode("");
+      setSignatureOpen(false);
       if (mintOnPublish) {
         // D-85: la publicación se completa cuando el worker mintea la primera noche on-chain.
         onNotice({
@@ -332,9 +362,21 @@ export function BoardDayActions({
           <button
             type="button"
             data-testid="board-run-publish"
-            disabled={noSelection || busy || !canPublish}
-            title={canPublish ? undefined : ta("roleDenied")}
-            onClick={() => setMfaOpen(true)}
+            disabled={noSelection || busy || !canPublish || !isConnected}
+            title={
+              !isConnected
+                ? ta("boardPublishNoWalletTitle")
+                : canPublish
+                  ? undefined
+                  : ta("roleDenied")
+            }
+            onClick={() => {
+              if (!isConnected || !address) {
+                onNotice({ kind: "error", text: ta("boardPublishNoWallet") });
+                return;
+              }
+              setSignatureOpen(true);
+            }}
             className={ACTION}
           >
             {busy ? ta("boardWorking") : ta("boardRunPublish")}
@@ -449,49 +491,35 @@ export function BoardDayActions({
         </p>
       )}
 
-      {mfaOpen && (
+      {signatureOpen && (
         <ModalShell
           title={t("publishTitle")}
           subtitle={t("publishTagline")}
           closeLabel={t("cancel")}
-          onClose={() => setMfaOpen(false)}
+          onClose={() => setSignatureOpen(false)}
           testId="board-publish-dialog"
-          initialFocus={totpRef}
           footerTestId="board-publish-footer"
           footer={
             <>
-              <button type="button" onClick={() => setMfaOpen(false)} disabled={busy} className={GHOST}>
+              <button type="button" onClick={() => setSignatureOpen(false)} disabled={busy} className={GHOST}>
                 {t("cancel")}
               </button>
               <button
-                type="submit"
-                form="board-publish-form"
+                type="button"
+                onClick={() => void submitPublish()}
                 data-testid="board-publish-confirm"
-                disabled={busy || mfaCode.trim().length !== 6}
+                disabled={busy || !signatureOpen}
                 className={ACTION}
               >
-                {busy ? ta("boardWorking") : t("mfaConfirm")}
+                {busy ? ta("boardWorking") : t("walletConfirm")}
               </button>
             </>
           }
         >
-          <form id="board-publish-form" onSubmit={submitPublish} className="flex flex-col gap-3">
-            <label className="flex flex-col gap-1 text-small font-medium text-ink">
-              {t("mfaCode")}
-              <input
-                ref={totpRef}
-                type="text"
-                inputMode="numeric"
-                pattern="[0-9]{6}"
-                maxLength={6}
-                required
-                value={mfaCode}
-                onChange={(event) => setMfaCode(event.target.value)}
-                data-testid="board-publish-totp"
-                className={FIELD}
-              />
-            </label>
-          </form>
+          <div className="flex flex-col gap-2">
+            <p className="text-small text-ink-soft">{t("walletSigningFor", { address })}</p>
+            <p className="text-micro text-ink-soft">{t("walletSignMessage")}</p>
+          </div>
         </ModalShell>
       )}
     </div>

@@ -90,7 +90,7 @@ export async function GET(request: NextRequest, { params }: RouteParams): Promis
  *
  * Doble control, igual que el minteo (RF-03):
  *   1. **Sesión + rol** `DEFAULT_ADMIN_ROLE` (D-1).
- *   2. **Re-confirmación TOTP** contra la semilla cifrada del operador autenticado.
+ *   2. **Firma de wallet** del operador autenticado sobre la huella de la ficha.
  *
  * Además, si llega `signature`/`signerAddress` (la wallet del administrador firmando la huella), se
  * **verifican** y se guardan (D-1/D-2). Exige los mínimos para publicar: **descripción en español**

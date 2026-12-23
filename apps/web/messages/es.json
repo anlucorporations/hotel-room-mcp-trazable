@@ -783,6 +783,7 @@
     "roomBulkReleaseDone": "{released} reservas liberadas en {rooms} habitaciones.",
     "roomBulkToggleDone": "{toggled} habitaciones activadas o desactivadas.",
     "roomBulkPublishError": "No se pudo publicar el lote.",
+    "roomBulkPublishNoWallet": "Conecta tu wallet para publicar el lote con su firma.",
     "roomBulkReleaseError": "No se pudo liberar el lote.",
     "roomBulkToggleError": "No se pudo cambiar el estado del lote.",
     "roomsSummaryHint": "La tabla muestra solo el resumen: abre la ficha para ver el detalle completo.",
@@ -859,7 +860,9 @@
     "boardPublishQueuedDate": "{count} publicaciones en curso para el {date}: se confirmarán al mintear esa noche on-chain.",
     "roomBulkPublishQueued": "{queued} encoladas: se publicarán al mintear la primera noche on-chain.",
     "boardRoomMintPending": "Publicando…",
-    "boardPublishHint": "Publica la ficha completa (ventana de 90 noches) con TOTP; el anclaje on-chain lo completa el barrido de la lista de habitaciones.",
+    "boardPublishHint": "Publica la ficha completa (ventana de 90 noches); el anclaje on-chain lo completa el barrido de la lista de habitaciones.",
+    "boardPublishNoWallet": "Conecta tu wallet para publicar con su firma.",
+    "boardPublishNoWalletTitle": "Wallet requerida",
     "boardPublishMissingPhotos": "{count} habitación(es) sin foto: no se pueden publicar hasta que subas una en su ficha (D-20).",
     "boardRoomNoPhoto": "Sin foto",
     "boardPublishImageMissing": "{count} sin foto (se exige al menos una, D-20)",
@@ -1394,9 +1397,10 @@
     "publish": "Publicar",
     "publishing": "Publicando…",
     "publishTitle": "Confirmar publicación",
-    "publishTagline": "Introduce el código TOTP para publicar y sellar la ficha.",
-    "mfaCode": "Código TOTP",
-    "mfaConfirm": "Confirmar y publicar",
+    "publishTagline": "Firma con tu wallet la huella de la ficha para publicar y sellarla.",
+    "walletConfirm": "Confirmar y publicar",
+    "walletSigningFor": "Firmando con {address} · la wallet pide la confirmación.",
+    "walletSignMessage": "Revisa el contenido de la ficha y confirma la firma en tu wallet.",
     "cancel": "Cancelar",
     "mfaError": "Código inválido.",
     "publishError": "No se pudo publicar.",
@@ -1579,7 +1583,11 @@
     "threshold": "Umbral",
     "live": "En directo",
     "reconnecting": "Reconectando…",
-    "assigneesPlaceholder": "Asignadas (separadas por comas)"
+    "assigneesPlaceholder": "Asignadas (separadas por comas)",
+    "nav": {
+      "label": "Secciones del servicio de habitaciones",
+      "dashboard": "Tablero"
+    }
   },
   "supplies": {
     "title": "Lencería y suministros",
@@ -2084,7 +2092,8 @@
     "back": "Volver",
     "remove": "Quitar",
     "processing": "Procesando…",
-    "versionLabel": "Versión desplegada"
+    "versionLabel": "Versión desplegada",
+    "clear": "Limpiar"
   },
   "auctions": {
     "title": "Subastas de noches premium",

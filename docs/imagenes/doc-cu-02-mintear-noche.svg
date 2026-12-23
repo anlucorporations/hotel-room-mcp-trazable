@@ -47,8 +47,8 @@
   <text x="1095" y="474" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="20" fill="#505F76">Escribe el código de</text>
   <text x="1095" y="506" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="20" fill="#505F76">seis dígitos.</text>
   <path d="M996 530 H1194" stroke="#E0E3E5" stroke-width="2" fill="none"/>
-  <rect x="990" y="546" width="210" height="48" rx="14" fill="#FDF3D9"/>
-  <text x="1095" y="577" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="20" font-weight="700" fill="#7A5A0B">Doble control</text>
+  <rect x="990" y="546" width="210" height="48" rx="14" fill="#FFF9EC"/>
+  <text x="1095" y="577" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="20" font-weight="700" fill="#8B6E35">Doble control</text>
 
   <!-- paso 5 -->
   <rect x="1260" y="210" width="270" height="420" rx="18" fill="#FFFFFF" stroke="#E0E3E5" stroke-width="2"/>

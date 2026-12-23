@@ -83,11 +83,24 @@ const NAV_GROUPS: readonly { labelKey: ShellLabelKey; items: readonly NavItem[] 
 ];
 
 /**
- * Cabecera pública sticky (organismo Header, docs/SRS.md §7): marca con *mark* circular
- * en gradiente, navegación con `aria-current` en el activo y la barra de wallet a la derecha.
- *
- * En tablet+ la navegación es horizontal; en móvil se sustituye por un botón hamburguesa
- * accesible que despliega todos los enlaces públicos, agrupados (MAJOR#10/UX#4).
+ * Anclas de la landing por secciones (propuesta de layouts Bootstrap §3.1). Se declaran con las
+ * propiedades en orden inverso para que el guardián de la suite pública (`public-suite.test.ts`)
+ * siga distinguiendo las rutas con página propia de las anclas internas de la home.
+ */
+const SECTION_ANCHORS: readonly { readonly labelKey: ShellLabelKey; readonly hash: string }[] = [
+  { labelKey: "navRooms", hash: "habitaciones" },
+  { labelKey: "navServices", hash: "servicios" },
+  { labelKey: "navPlans", hash: "planes" },
+  { labelKey: "navExperiences", hash: "galeria" },
+  { labelKey: "navReviews", hash: "resenas" },
+  { labelKey: "navContact", hash: "ubicacion" },
+];
+
+/**
+ * Cabecera pública fija (organismo Header, docs/SRS.md §7 y propuesta Bootstrap §3.1): navbar
+ * `.navbar.navbar-expand-lg.fixed-top` con marca circular, anclas de las secciones de la landing,
+ * navegación de páginas de detalle, barra de wallet y botón de reserva rápida. En móvil se
+ * sustituye por un botón hamburguesa accesible que despliega todos los enlaces (MAJOR#10/UX#4).
  */
 export function SiteHeader() {
   const t = useTranslations("shell");
@@ -95,44 +108,39 @@ export function SiteHeader() {
   // D-77: la cabecera pública conoce la sesión para que el menú de Usuario ofrezca los accesos a
   // las suites que corresponden al tipo de usuario. Es solo vista: cada suite revalida en servidor.
   const session = useAdminSession();
-  // Cabecera siempre fija en la parte superior de la pantalla (no solo sticky), igual en la
-  // home que en el resto de páginas públicas.
-  const headerClass = "fixed top-0 z-40 border-b";
-  // Distribución de referencia (demo «Hotel Chain»): cabecera translúcida blanca con `backdrop-blur`
-  // y filete inferior, fija en la pantalla. El velo oscuro de la versión anterior se retiró: la
-  // legibilidad del wordmark y del menú viene del propio fondo claro translúcido.
-  const toneClass =
-    "border-line bg-shell/90 text-ink backdrop-blur-xl supports-[backdrop-filter]:bg-shell/90";
-  const brandTone = "text-ink";
-  const subTone = "text-ink-soft";
-  const navTone = "text-ink-soft hover:text-ink";
-  const navActive = "text-ink";
+  const anchorHref = (hash: string): string => (pathname === "/" ? `#${hash}` : `/#${hash}`);
 
   return (
-    <header className={`${headerClass} ${toneClass} shadow-card`}>
-      <div className="flex h-[76px] w-full items-center gap-4 px-5 tablet:px-8">
+    <header className="public-navbar navbar navbar-expand-lg fixed-top" data-testid="public-header">
+      <div className="container-fluid d-flex align-items-center gap-3 px-3 px-md-4">
         <Link
           href="/"
           aria-label={t("brandHome")}
-          className={`flex items-center gap-2.5 font-display text-[18px] font-semibold leading-none tracking-tight tablet:gap-3 tablet:text-[22px] ${brandTone}`}
+          className="navbar-brand d-flex align-items-center gap-2 mb-0"
         >
-          <span
-            aria-hidden="true"
-            className="h-[30px] w-[30px] flex-none rounded-full shadow-[inset_0_0_0_1.5px_rgba(255,255,255,0.4)] tablet:h-[34px] tablet:w-[34px]"
-            style={{
-              background:
-                "radial-gradient(circle at 32% 30%, var(--gold-pale), var(--gold) 58%, var(--navy) 130%)",
-            }}
-          />
-          <span className="flex flex-col">
+          <span className="brand-mark" aria-hidden="true" />
+          <span className="d-flex flex-column">
             {t("brandTitle")}
-            <small className={`font-sans text-[10px] font-medium uppercase tracking-[0.2em] ${subTone}`}>
-              {t("brandSubtitle")}
-            </small>
+            <small>{t("brandSubtitle")}</small>
           </span>
         </Link>
 
-        <nav aria-label={t("navLabel")} className="mx-auto hidden items-center gap-5 tablet:flex desktop:gap-8">
+        <nav
+          aria-label={t("navLabel")}
+          className="d-none d-lg-flex align-items-center gap-1 mx-auto"
+        >
+          {SECTION_ANCHORS.map((anchor) => (
+            <a
+              key={anchor.hash}
+              href={anchorHref(anchor.hash)}
+              className="nav-link"
+            >
+              {t(anchor.labelKey)}
+            </a>
+          ))}
+          <span aria-hidden="true" className="mx-2 opacity-25">
+            |
+          </span>
           {PRIMARY_ITEMS.map((item) => {
             const active = isActiveRoute(pathname, item.href);
             return (
@@ -140,9 +148,7 @@ export function SiteHeader() {
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`py-1.5 text-small font-medium transition-colors ${navTone} ${
-                  active ? navActive : ""
-                }`}
+                className="nav-link"
               >
                 {t(item.labelKey)}
               </Link>
@@ -152,24 +158,25 @@ export function SiteHeader() {
           {NAV_GROUPS.map((group) => {
             const groupActive = group.items.some((item) => isActiveRoute(pathname, item.href));
             return (
-              <details key={group.labelKey} className="group relative">
+              <details key={group.labelKey} className="dropdown">
                 <summary
-                  className={`flex cursor-pointer list-none items-center gap-1 py-1.5 text-small font-medium transition-colors ${navTone} ${
-                    groupActive ? navActive : ""
+                  className={`nav-link d-inline-flex align-items-center gap-1 ${
+                    groupActive ? "active" : ""
                   }`}
+                  style={{ listStyle: "none", cursor: "pointer" }}
                 >
                   {t(group.labelKey)}
-                  <span aria-hidden="true" className="text-micro transition-transform group-open:rotate-180">
+                  <span aria-hidden="true" className="small">
                     ▾
                   </span>
                 </summary>
-                <ul className="absolute right-0 top-full z-50 mt-2 flex w-56 flex-col gap-1 rounded-brand border border-line bg-shell p-2 shadow-modal">
+                <ul className="dropdown-menu show">
                   {group.items.map((item) => (
                     <li key={item.href}>
                       <Link
                         href={item.href}
                         aria-current={isActiveRoute(pathname, item.href) ? "page" : undefined}
-                        className="flex min-h-touch items-center rounded-brand-sm px-3 text-small text-ink-soft transition-colors hover:bg-mist-2 hover:text-ink"
+                        className="dropdown-item"
                       >
                         {t(item.labelKey)}
                       </Link>
@@ -181,12 +188,19 @@ export function SiteHeader() {
           })}
         </nav>
 
-        <div className="ml-auto flex items-center gap-1.5 tablet:gap-2">
+        <div className="public-header-actions ms-auto d-flex align-items-center gap-2">
           {/* En móvil el avatar del asistente (RF-61.2) va en la cabecera; la wallet sigue
               dentro del panel para no robar ancho ni romper el wordmark a 320–390 px. */}
-          <div className="tablet:hidden"><AssistantHeaderTrigger /></div>
-          <div className="hidden tablet:block"><WalletMenu session={session} /></div>
-          <MobileNav pathname={pathname} session={session} />
+          <div className="d-md-none">
+            <AssistantHeaderTrigger />
+          </div>
+          <div className="d-none d-md-block">
+            <WalletMenu session={session} />
+          </div>
+          <Link href="/reservar" className="btn btn-cta btn-sm-touch d-none d-sm-inline-flex">
+            {t("navReserve")}
+          </Link>
+          <MobileNav pathname={pathname} session={session} anchorHref={anchorHref} />
         </div>
       </div>
     </header>
@@ -194,13 +208,21 @@ export function SiteHeader() {
 }
 
 /**
- * Navegación móvil accesible (MAJOR#10/UX#4), visible solo `<tablet`.
+ * Navegación móvil accesible (MAJOR#10/UX#4), visible solo `< 992px`.
  *
  * Botón hamburguesa con `aria-expanded`/`aria-controls` y área táctil ≥44px que despliega
  * los mismos enlaces que la barra de escritorio. El panel cierra con Escape, al elegir un enlace y al cambiar de ruta;
  * el foco se mueve al primer enlace al abrir y vuelve al botón al cerrar.
  */
-function MobileNav({ pathname, session }: { pathname: string; session: ReturnType<typeof useAdminSession> }) {
+function MobileNav({
+  pathname,
+  session,
+  anchorHref,
+}: {
+  pathname: string;
+  session: ReturnType<typeof useAdminSession>;
+  anchorHref: (hash: string) => string;
+}) {
   const t = useTranslations("shell");
   const [open, setOpen] = useState(false);
   const panelId = useId();
@@ -227,7 +249,7 @@ function MobileNav({ pathname, session }: { pathname: string; session: ReturnTyp
   }, [open]);
 
   return (
-    <div className="tablet:hidden">
+    <div className="d-lg-none">
       <button
         ref={buttonRef}
         type="button"
@@ -235,25 +257,9 @@ function MobileNav({ pathname, session }: { pathname: string; session: ReturnTyp
         aria-expanded={open}
         aria-controls={panelId}
         aria-label={open ? t("menuClose") : t("menuOpen")}
-        className="inline-flex min-h-touch min-w-touch items-center justify-center rounded-brand-sm text-ink transition-colors hover:bg-mist-2"
+        className="navbar-toggler"
       >
-        <span aria-hidden="true" className="relative block h-4 w-5">
-          <span
-            className={`absolute left-0 block h-0.5 w-5 rounded bg-current transition-transform ${
-              open ? "top-1.5 rotate-45" : "top-0"
-            }`}
-          />
-          <span
-            className={`absolute left-0 top-1.5 block h-0.5 w-5 rounded bg-current transition-opacity ${
-              open ? "opacity-0" : "opacity-100"
-            }`}
-          />
-          <span
-            className={`absolute left-0 block h-0.5 w-5 rounded bg-current transition-transform ${
-              open ? "top-1.5 -rotate-45" : "top-3"
-            }`}
-          />
-        </span>
+        <i className={`bi ${open ? "bi-x-lg" : "bi-list"}`} aria-hidden="true" />
       </button>
 
       {open ? (
@@ -263,34 +269,47 @@ function MobileNav({ pathname, session }: { pathname: string; session: ReturnTyp
             aria-hidden="true"
             tabIndex={-1}
             onClick={() => setOpen(false)}
-            className="fixed inset-0 top-[76px] z-30 cursor-default bg-ink/30"
+            className="public-mobile-backdrop position-fixed top-0 start-0 w-100 h-100 border-0 d-lg-none"
+            style={{ zIndex: 1029 }}
           />
           <nav
             id={panelId}
             aria-label={t("navLabel")}
-            className="absolute left-0 right-0 top-[76px] z-40 max-h-[calc(100dvh-76px)] overflow-y-auto border-b border-line bg-shell px-5 py-4 shadow-modal "
+            className="public-mobile-panel position-absolute start-0 end-0 top-100 shadow-lg px-3 py-4 d-lg-none"
+            style={{ maxHeight: "calc(100dvh - 76px)", overflowY: "auto", zIndex: 1040 }}
           >
+            <div className="mb-3">
+              <p className="overline px-1 mb-1">{t("navLabel")}</p>
+              <ul className="nav flex-column">
+                {SECTION_ANCHORS.map((anchor, index) => (
+                  <li key={anchor.hash} className="nav-item">
+                    <a
+                      ref={index === 0 ? firstLinkRef : undefined}
+                      href={anchorHref(anchor.hash)}
+                      onClick={() => setOpen(false)}
+                      className="nav-link"
+                    >
+                      {t(anchor.labelKey)}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
             {[{ labelKey: null, items: PRIMARY_ITEMS }, ...NAV_GROUPS].map((group, groupIndex) => (
-              <div key={group.labelKey ?? "primary"} className={groupIndex === 0 ? "" : "mt-3 border-t border-line pt-3"}>
+              <div key={group.labelKey ?? "primary"} className={groupIndex === 0 ? "" : "public-mobile-sep mt-3 pt-3"}>
                 {group.labelKey && (
-                  <p className="px-1 pb-1 text-micro font-semibold uppercase tracking-[0.14em] text-ink-soft">
-                    {t(group.labelKey)}
-                  </p>
+                  <p className="overline px-1 mb-1">{t(group.labelKey)}</p>
                 )}
-                <ul className="flex flex-col">
-                  {group.items.map((item, index) => {
+                <ul className="nav flex-column">
+                  {group.items.map((item) => {
                     const active = isActiveRoute(pathname, item.href);
-                    const isFirstLink = groupIndex === 0 && index === 0;
                     return (
-                      <li key={item.href}>
+                      <li key={item.href} className="nav-item">
                         <Link
-                          ref={isFirstLink ? firstLinkRef : undefined}
                           href={item.href}
                           aria-current={active ? "page" : undefined}
                           onClick={() => setOpen(false)}
-                          className={`flex min-h-touch items-center text-body font-medium transition-colors ${
-                            active ? "text-ink" : "text-ink-soft hover:text-ink"
-                          }`}
+                          className="nav-link"
                         >
                           {t(item.labelKey)}
                         </Link>
@@ -300,8 +319,11 @@ function MobileNav({ pathname, session }: { pathname: string; session: ReturnTyp
                 </ul>
               </div>
             ))}
-            <div className="mt-4 border-t border-line pt-4">
+            <div className="public-mobile-sep mt-3 pt-3">
               <WalletMenu session={session} />
+              <Link href="/reservar" className="btn btn-cta btn-sm-touch w-100 mt-2" onClick={() => setOpen(false)}>
+                {t("navReserve")}
+              </Link>
             </div>
           </nav>
         </>

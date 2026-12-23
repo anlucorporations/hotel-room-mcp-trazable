@@ -26,6 +26,7 @@
     "test:e2e:m7": "pnpm --filter @hotel/contracts e2e:m7",
     "test:e2e:f8": "pnpm --filter @hotel/contracts e2e:f8",
     "test:dr": "node --experimental-strip-types scripts/backup/restore-verify.ts",
+    "visual:test": "node RepoTecnico/visual/tests/compatibilidad.spec.mjs",
     "contracts:build": "pnpm --filter @hotel/contracts build",
     "deploy:anvil": "pnpm --filter @hotel/contracts deploy:local",
     "inject:data": "pnpm --filter @hotel/contracts inject:data",

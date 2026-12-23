@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { WagmiProvider, createConfig, http } from "wagmi";
 import { activeChain, rpcUrl } from "@/config/chain";
 import { buildWalletConnectors } from "@/lib/wallet-connectors";
+import { NotificationProvider } from "@/components/ui/Notification";
 
 const wagmiConfig = createConfig({
   chains: [activeChain],
@@ -57,7 +58,9 @@ export function Providers({ children }: { children: ReactNode }) {
 
   return (
     <WagmiProvider config={wagmiConfig}>
-      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+      <QueryClientProvider client={queryClient}>
+        <NotificationProvider>{children}</NotificationProvider>
+      </QueryClientProvider>
     </WagmiProvider>
   );
 }

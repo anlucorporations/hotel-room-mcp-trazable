@@ -72,7 +72,7 @@
   <line x1="1280" y1="380" x2="1354" y2="380" stroke="#7A5A1E" stroke-width="3" marker-end="url(#pcm-f)"/>
   <text x="1317" y="364" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" font-weight="700" fill="#5D4201">detecta</text>
   <text x="1317" y="418" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" font-weight="700" fill="#5D4201">problema</text>
-  <rect x="1360" y="315" width="200" height="130" rx="16" fill="#FDF3D9" stroke="#7A5A1E" stroke-width="2"/>
+  <rect x="1360" y="315" width="200" height="130" rx="16" fill="#FFF9EC" stroke="#7A5A1E" stroke-width="2"/>
   <text x="1460" y="358" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="17" font-weight="700" fill="#000C1E">Informe de</text>
   <text x="1460" y="382" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="17" font-weight="700" fill="#000C1E">anomalías</text>
   <text x="1460" y="412" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" fill="#5D4201">severidad +</text>

@@ -1,36 +1,53 @@
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { AssistantDock, AssistantUiProvider } from "@/components/assistant/AssistantDock";
+import { OperativoLayout } from "./OperativoLayout";
 import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
 import { SkipLink } from "./SkipLink";
 
 /**
  * Plantilla pública (PublicLayout, docs/SRS.md §7): skip-link de accesibilidad +
- * cabecera + `<main id="contenido">` + pie. Envuelve todas las vistas públicas.
+ * cabecera fija + `<main id="contenido">` + pie fijo, reconstruida sobre Bootstrap 5.3
+ * (propuesta de layouts §3.1). Envuelve todas las vistas públicas.
  *
- * **Incremento v4**: la plantilla —que también usan las suites de recepción— monta el asistente
- * global (`AssistantUiProvider` + `AssistantDock`). Al vivir en la plantilla, el asistente está en
- * toda la plataforma sin tocar página por página.
+ * `variant="operativo"` delega en `OperativoLayout` (cabecera fija con marca, barra de
+ * actividades opcional y menú de usuario; pie fijo común), conservando el nombre `PublicShell`
+ * que exigen los guardianes de las suites de personal.
  */
-export function PublicShell({ children }: { children: ReactNode }) {
+export function PublicShell({
+  children,
+  variant = "public",
+  nav,
+}: {
+  children: ReactNode;
+  variant?: "public" | "operativo";
+  nav?: ReactNode;
+}) {
   const t = useTranslations("shell");
 
   return (
     <AssistantUiProvider>
-      <div className="flex min-h-screen flex-col">
-        <SkipLink target="#contenido" label={t("skipToContent")} />
-        <SiteHeader />
-        <main
-          id="contenido"
-          tabIndex={-1}
-          className="flex-1 outline-none pt-[76px] pb-[240px]"
-        >
+      {variant === "operativo" ? (
+        <OperativoLayout nav={nav}>
           {children}
-        </main>
-        <SiteFooter />
-        <AssistantDock />
-      </div>
+          <AssistantDock />
+        </OperativoLayout>
+      ) : (
+        <div className="public-shell d-flex flex-column min-vh-100">
+          <SkipLink target="#contenido" label={t("skipToContent")} />
+          <SiteHeader />
+          <main
+            id="contenido"
+            tabIndex={-1}
+            className="public-main flex-grow-1 outline-none"
+          >
+            {children}
+          </main>
+          <SiteFooter />
+          <AssistantDock />
+        </div>
+      )}
     </AssistantUiProvider>
   );
 }

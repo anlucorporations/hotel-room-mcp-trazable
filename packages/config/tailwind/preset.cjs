@@ -77,7 +77,7 @@ module.exports = {
         success: "#065F46",
         "success-bg": "#E3F5EE",
         warning: "#8B6E35", // ocre oscuro: reemplaza #7A5A0B (3,3:1 ❌) por 4,52:1 ✅ AA sobre shell
-        "warning-bg": "#FDF3D9",
+        "warning-bg": "#FFF9EC",
         error: "#BA1A1A",
         "error-bg": "#FDE9E9",
         info: "#33547A",

@@ -27,7 +27,7 @@
   <!-- no → instalar (izquierda) -->
   <line x1="260" y1="284" x2="190" y2="284" stroke="#000C1E" stroke-width="3" marker-end="url(#cf-azul)"/>
   <text x="222" y="272" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="13" font-weight="700" fill="#5D4201">No</text>
-  <rect x="40" y="248" width="150" height="72" rx="16" fill="#FDF3D9" stroke="#7A5A1E" stroke-width="2"/>
+  <rect x="40" y="248" width="150" height="72" rx="16" fill="#FFF9EC" stroke="#7A5A1E" stroke-width="2"/>
   <text x="115" y="278" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="15" font-weight="700" fill="#000C1E">Instalar cartera</text>
   <text x="115" y="302" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="12" fill="#5D4201">MetaMask, por ejemplo</text>
   <path d="M115 248 V204 H400 V222" fill="none" stroke="#7A5A1E" stroke-width="3" marker-end="url(#cf-azul)"/>
@@ -52,7 +52,7 @@
   <!-- no → cambiar de red (derecha) -->
   <line x1="540" y1="540" x2="610" y2="540" stroke="#000C1E" stroke-width="3" marker-end="url(#cf-azul)"/>
   <text x="572" y="528" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="13" font-weight="700" fill="#5D4201">No</text>
-  <rect x="614" y="504" width="150" height="72" rx="16" fill="#FDF3D9" stroke="#7A5A1E" stroke-width="2"/>
+  <rect x="614" y="504" width="150" height="72" rx="16" fill="#FFF9EC" stroke="#7A5A1E" stroke-width="2"/>
   <text x="689" y="534" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="15" font-weight="700" fill="#000C1E">Cambiar de red</text>
   <text x="689" y="558" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="12" fill="#5D4201">Y aceptar en tu cartera</text>
   <path d="M689 504 V456 H400 V478" fill="none" stroke="#7A5A1E" stroke-width="3" marker-end="url(#cf-azul)"/>

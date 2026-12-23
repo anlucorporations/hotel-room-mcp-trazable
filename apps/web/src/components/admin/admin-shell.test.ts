@@ -209,7 +209,7 @@ describe("Back-office · reparto de las barras (D-80 y D-81)", () => {
 
   it("la barra superior SÍ alberga el menú de usuario: bloque de sesión, wallet y chips de rol", () => {
     // El bloque de sesión se renderiza en el navbar...
-    expect(source).toMatch(/\{hasSession \&\& <SessionBlock session=\{session\} \/>/);
+    expect(source).toMatch(/\{hasSession && <SessionBlock session=\{session\} \/>/);
     // ...y su definición (WalletMenu + chips de rol) viaja con el shell.
     expect(source).toContain("<WalletMenu session={session} />");
     expect(source).toContain('data-testid="admin-roles"');

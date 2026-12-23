@@ -11,6 +11,7 @@ export default defineConfig({
     health: "src/health/index.ts",
     fixtures: "src/fixtures/index.ts",
     abi: "src/abi/index.ts",
+    validation: "src/validation/index.ts",
   },
   format: ["esm"],
   dts: true,

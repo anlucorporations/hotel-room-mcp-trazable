@@ -14,9 +14,9 @@ export function SiteFooter() {
   const t = useTranslations("shell");
 
   return (
-    <footer className="fixed bottom-0 z-40 w-full border-t border-line bg-shell/90 backdrop-blur-xl">
-      <div className="border-t border-line bg-shell/80 backdrop-blur">
-        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-6 text-micro uppercase tracking-[0.14em] text-ink-soft tablet:px-8">
+    <footer className="public-footer footer fixed-bottom w-100 border-t border-line bg-shell/90 backdrop-blur-xl">
+      <div className="container-fluid border-t border-line bg-shell/80 backdrop-blur">
+        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-3 py-2 text-micro uppercase tracking-[0.14em] text-ink-soft tablet:px-8">
           <div className="flex flex-wrap items-center gap-3">
             <span>{t("footerCopyright")}</span>
             <span>ES · EN · RU</span>

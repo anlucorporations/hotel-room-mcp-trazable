@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   DECOR_STYLES,
@@ -21,7 +21,6 @@ import {
   type AdminRoomImage,
   type AdminRoomOptions,
 } from "./room-dto";
-import { ModalShell } from "@/components/ui/ModalShell";
 
 /**
  * **Formulario flotante de habitación** (2026-10-02): alta y edición de la ficha completa.
@@ -47,7 +46,7 @@ import { ModalShell } from "@/components/ui/ModalShell";
 
 /** Estilos del panel (mismos que el resto del back-office: frontera `line-strong` en los controles). */
 const FIELD =
-  "min-h-touch w-full rounded-brand border border-line-strong bg-shell px-3 text-ink outline-none focus:border-azure";
+  "form-control min-h-touch w-full rounded-brand border border-line-strong bg-shell px-3 text-ink outline-none focus:border-azure";
 const ACTION =
   "min-h-touch rounded-pill bg-azure px-5 font-semibold text-shell transition-colors hover:bg-azure-deep disabled:opacity-60";
 const GHOST =
@@ -138,6 +137,7 @@ export interface RoomFormDialogProps {
 export function RoomFormDialog({ apiFetch, room, detail, options, onClose, onSaved }: RoomFormDialogProps) {
   const t = useTranslations("rooms");
   const ta = useTranslations("admin");
+  const tc = useTranslations("common");
   const locale = useLocale();
 
   const editing = room !== null;
@@ -157,6 +157,7 @@ export function RoomFormDialog({ apiFetch, room, detail, options, onClose, onSav
   const [error, setError] = useState<string | null>(null);
 
   const firstFieldRef = useRef<HTMLInputElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
 
   const totalPhotos = gallery.length + staged.length;
   const busy = saving || uploading || resizing;
@@ -166,6 +167,20 @@ export function RoomFormDialog({ apiFetch, room, detail, options, onClose, onSav
   };
 
   const fieldId = (field: string): string => `${editing ? "room-edit" : "room-new"}-${field}`;
+
+  // Formulario no flotante: al abrirse (alta o edición) se trae a la vista, enfoca el primer campo
+  // y permite cerrarlo con Escape sin quedar atrapado en un diálogo modal.
+  useEffect(() => {
+    cardRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    firstFieldRef.current?.focus({ preventScroll: true });
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") requestClose();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+    // Solo al montar: requestClose consulta el estado `busy` actual en cada render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   /**
    * Etiquetas de las listas cerradas con **llamadas literales** (nunca con una plantilla de clave):
@@ -401,39 +416,20 @@ export function RoomFormDialog({ apiFetch, room, detail, options, onClose, onSav
   ] as const;
 
   return (
-    <ModalShell
-      title={editing ? ta("roomFormEditTitle") : ta("roomFormTitle")}
-      subtitle={ta("roomFormIntro")}
-      closeLabel={t("cancel")}
-      // Mientras se guarda o se suben fotos, ni el velo ni `Escape` cierran: la operación sigue.
-      onClose={requestClose}
-      testId="room-form-dialog"
-      initialFocus={firstFieldRef}
-      panelClassName="max-w-3xl"
-      footerTestId="room-form-footer"
-      footer={
-        <>
-          <button type="button" onClick={onClose} disabled={busy} className={GHOST}>
-            {t("cancel")}
-          </button>
-          <button
-            type="submit"
-            form="room-form"
-            disabled={busy}
-            data-testid={editing ? "room-edit-save" : "room-new-submit"}
-            className={ACTION}
-          >
-            {saving
-              ? editing
-                ? t("saving")
-                : t("creating")
-              : editing
-                ? t("save")
-                : t("create")}
-          </button>
-        </>
-      }
+    <div
+      ref={cardRef}
+      role="region"
+      aria-labelledby="room-form-title"
+      className="ops-form-card scroll-mt-24"
+      data-testid="room-form-dialog"
     >
+      <header className="ops-form-header">
+        <h2 id="room-form-title" className="font-display text-h3 font-semibold text-ink">
+          {editing ? ta("roomFormEditTitle") : ta("roomFormTitle")}
+        </h2>
+        <p className="mt-1 text-small text-ink-soft">{ta("roomFormIntro")}</p>
+      </header>
+      <div className="ops-form-body">
       {error && (
         <p
           role="alert"
@@ -824,6 +820,40 @@ export function RoomFormDialog({ apiFetch, room, detail, options, onClose, onSav
         </fieldset>
 
       </form>
-    </ModalShell>
+      </div>
+      <footer data-testid="room-form-footer" className="ops-form-footer">
+        <button
+          type="reset"
+          form="room-form"
+          disabled={busy}
+          onClick={() => {
+            setStaged([]);
+            setCoverKey(null);
+            setError(null);
+          }}
+          className="btn btn-outline-secondary"
+        >
+          {tc("clear")}
+        </button>
+        <button type="button" onClick={requestClose} disabled={busy} className={`btn btn-outline-secondary ${GHOST}`}>
+          {t("cancel")}
+        </button>
+        <button
+          type="submit"
+          form="room-form"
+          disabled={busy}
+          data-testid={editing ? "room-edit-save" : "room-new-submit"}
+          className={`btn btn-brand ${ACTION}`}
+        >
+          {saving
+            ? editing
+              ? t("saving")
+              : t("creating")
+            : editing
+              ? t("save")
+              : t("create")}
+        </button>
+      </footer>
+    </div>
   );
 }

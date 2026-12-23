@@ -33,7 +33,7 @@ export function SuiteNav({
     pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
 
   return (
-    <nav id={navId} aria-label={label} className="flex flex-wrap gap-2 border-b border-line pb-3">
+    <nav id={navId} aria-label={label} className="nav nav-pills flex-wrap gap-2 border-b border-line pb-3">
       {links.map((link) => {
         const active = isActive(link.href);
         return (
@@ -44,8 +44,8 @@ export function SuiteNav({
             data-testid={`suite-nav-${link.href.split("/").filter(Boolean).join("-")}`}
             className={
               active
-                ? "min-h-touch rounded-pill border border-transparent bg-aguamarina px-4 text-small font-semibold text-aguamarina-ink transition-colors hover:bg-aguamarina-dark"
-                : "min-h-touch rounded-pill border border-line px-4 text-small font-medium text-ink-soft transition-colors hover:bg-mist-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-aguamarina"
+                ? "nav-link min-h-touch rounded-pill border border-transparent bg-aguamarina px-4 text-small font-semibold text-shell transition-colors hover:bg-aguamarina-dark"
+                : "nav-link min-h-touch rounded-pill border border-line px-4 text-small font-medium text-ink-soft transition-colors hover:bg-mist-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-aguamarina"
             }
           >
             {link.label}

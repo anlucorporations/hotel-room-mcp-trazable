@@ -22,8 +22,7 @@ export default async function SuiteLayout({ children }: { children: ReactNode })
     { href: "/housekeeping", label: t("nav.dashboard") },
   ];
   return (
-    <PublicShell>
-      <SuiteNav label={t("nav.label")} links={navItems} />
+    <PublicShell variant="operativo" nav={<SuiteNav label={t("nav.label")} links={navItems} />}>
       {children}
     </PublicShell>
   );

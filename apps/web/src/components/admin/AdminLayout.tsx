@@ -151,6 +151,7 @@ function Sidebar({
       aria-label={t("nav.sidebar")}
       className={[
         // Móvil: cajón. Cerrado no se pinta (fuera del orden de tabulación).
+        "admin-sidebar sidebar",
         drawerOpen ? "fixed inset-y-0 left-0 z-50 flex shadow-modal" : "hidden tablet:flex",
         "w-72 flex-col bg-navy text-mist outline-none",
         // Escritorio: vuelve al flujo, se pega arriba y mantiene su propio scroll.
@@ -305,7 +306,7 @@ function Topbar({
   const hasSession = Boolean(session.sessionUsername);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-mist/90 backdrop-blur">
+    <header className="admin-topbar navbar sticky top-0 z-40 border-b border-line bg-mist/90 backdrop-blur">
       <div className="flex min-h-[64px] w-full items-center gap-3 px-4 py-2 tablet:px-5">
         <button
           ref={toggleRef}
@@ -360,7 +361,7 @@ function ContentHeader() {
   if (crumbs.length === 0) return null;
 
   return (
-    <div className="border-b border-line bg-mist-2/50">
+    <div className="admin-content-header border-b border-line bg-mist-2/50">
       <div className="mx-auto w-full max-w-6xl px-5 py-2.5">
         <nav aria-label={t("nav.breadcrumb")}>
           <ol className="flex flex-wrap items-center gap-2 text-micro text-ink-soft">
@@ -397,7 +398,7 @@ function ContentHeader() {
 function Footer() {
   const t = useTranslations("admin");
   return (
-    <footer className="border-t border-line bg-shell">
+    <footer className="admin-footer-fixed footer border-t border-line bg-shell">
       <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-2 px-5 py-3 text-micro text-ink-soft">
         <span>{t("brandTitle")}</span>
         <span aria-hidden="true">·</span>
@@ -548,7 +549,7 @@ export function AdminLayout({ children, gate = false }: { children: ReactNode; g
           session={session}
         />
         {hasSession && <ContentHeader />}
-        <div className="mx-auto w-full max-w-6xl flex-1 px-5 py-8">
+        <div className="admin-content-wrap mx-auto w-full max-w-6xl flex-1 px-5 py-8">
           <main id="admin-contenido" tabIndex={-1} className="min-w-0 outline-none">
             {body}
           </main>

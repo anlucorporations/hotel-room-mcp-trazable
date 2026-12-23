@@ -19,8 +19,8 @@ export default async function ReceptionLayout({ children }: { children: ReactNod
   const session = await currentAdminSession("RECEPTION_ROLE");
   if (!session.ok) return <AdminSignInScreen />;
   return (
-    <PublicShell>
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-5 py-8">
+    <PublicShell variant="operativo">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-3 py-4">
         <FrontOfficeShell>{children}</FrontOfficeShell>
       </div>
     </PublicShell>

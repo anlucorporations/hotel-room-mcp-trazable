@@ -72,7 +72,7 @@ export function BoardDayDialog({
   const ta = useTranslations("admin");
   const tc = useTranslations("common");
   const locale = useLocale();
-  // El TOTP de publicación se apila encima: mientras está abierto, `Escape` y `Tab` son suyos.
+  // La firma de wallet de publicación se apila encima: mientras está abierto, `Escape` y `Tab` son suyos.
   const [nestedOpen, setNestedOpen] = useState(false);
 
   const rooms = day?.rooms ?? [];

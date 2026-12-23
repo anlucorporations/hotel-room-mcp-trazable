@@ -57,7 +57,7 @@ export const PALETTE = {
   success: "#065F46",
   "success-bg": "#E3F5EE",
   warning: "#8B6E35",
-  "warning-bg": "#FDF3D9",
+  "warning-bg": "#FFF9EC",
   error: "#BA1A1A",
   "error-bg": "#FDE9E9",
   info: "#33547A",

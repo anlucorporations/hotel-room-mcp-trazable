@@ -52,7 +52,7 @@
   <text x="422" y="522" text-anchor="start" font-family="system-ui, Arial, sans-serif" font-size="13" font-weight="700" fill="#5D4201">No</text>
 
   <!-- resultado -->
-  <rect x="200" y="544" width="400" height="80" rx="16" fill="#FDF3D9" stroke="#7A5A1E" stroke-width="2"/>
+  <rect x="200" y="544" width="400" height="80" rx="16" fill="#FFF9EC" stroke="#7A5A1E" stroke-width="2"/>
   <rect x="200" y="564" width="6" height="40" rx="3" fill="#7A5A1E"/>
   <text x="400" y="578" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="18" font-weight="700" fill="#000C1E">No la uses: pregunta al hotel</text>
   <text x="400" y="604" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="13" fill="#5D4201">Las direcciones de ejemplo no son reales</text>

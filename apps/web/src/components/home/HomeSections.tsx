@@ -53,7 +53,7 @@ export async function HomeSections({ content, locale }: { content: HomeContent; 
       </section>
 
       {/* 2 · Servicios */}
-      <section aria-labelledby="home-services" className="bg-shell px-5 py-20 tablet:px-8 tablet:py-28">
+      <section id="servicios" aria-labelledby="home-services" className="bg-shell px-5 py-20 tablet:px-8 tablet:py-28">
         <div className="mx-auto w-full max-w-7xl">
           <h2 id="home-services" className="max-w-[22ch] text-balance section-heading font-display text-h1">{t("services.title")}</h2>
           <p className="mt-3 max-w-prose text-body text-ink-soft">{t("services.subtitle")}</p>
@@ -70,7 +70,7 @@ export async function HomeSections({ content, locale }: { content: HomeContent; 
       </section>
 
       {/* 3 · Alojamiento: tarjetas reales de habitación (Fase C); sin fichas publicadas, texto de marca */}
-      <section aria-labelledby="home-styles" className="px-5 py-20 tablet:px-8 tablet:py-28">
+      <section id="habitaciones" aria-labelledby="home-styles" className="px-5 py-20 tablet:px-8 tablet:py-28">
         <div className="mx-auto w-full max-w-7xl">
           <h2 id="home-styles" className="max-w-[22ch] text-balance section-heading font-display text-h1">{t("styles.title")}</h2>
           <p className="mt-3 max-w-prose text-body text-ink-soft">{t("styles.subtitle")}</p>
@@ -95,7 +95,7 @@ export async function HomeSections({ content, locale }: { content: HomeContent; 
       </section>
 
       {/* 4 · Planes informativos (D-69) */}
-      <section aria-labelledby="home-plans" className="bg-shell px-5 py-20 tablet:px-8 tablet:py-28">
+      <section id="planes" aria-labelledby="home-plans" className="bg-shell px-5 py-20 tablet:px-8 tablet:py-28">
         <div className="mx-auto w-full max-w-7xl">
           <h2 id="home-plans" className="max-w-[22ch] text-balance section-heading font-display text-h1">{t("plans.title")}</h2>
           <p className="mt-3 max-w-prose text-body text-ink-soft">{t("plans.subtitle")}</p>
@@ -167,7 +167,7 @@ export async function HomeSections({ content, locale }: { content: HomeContent; 
       </section>
 
       {/* 6 · Experiencia con galería (D-66, D-70) */}
-      <section aria-labelledby="home-experience" className="bg-shell px-5 py-20 tablet:px-8 tablet:py-28">
+      <section id="galeria" aria-labelledby="home-experience" className="bg-shell px-5 py-20 tablet:px-8 tablet:py-28">
         <div className="mx-auto w-full max-w-7xl">
           <h2 id="home-experience" className="max-w-[22ch] text-balance section-heading font-display text-h1">{t("experience.title")}</h2>
           <p className="mt-3 max-w-prose text-body text-ink-soft">{t("experience.subtitle")}</p>
@@ -194,7 +194,7 @@ export async function HomeSections({ content, locale }: { content: HomeContent; 
       </section>
 
       {/* 7 · Reseñas (D-68) */}
-      <section aria-labelledby="home-reviews" className="px-5 py-20 tablet:px-8 tablet:py-28">
+      <section id="resenas" aria-labelledby="home-reviews" className="px-5 py-20 tablet:px-8 tablet:py-28">
         <div className="mx-auto w-full max-w-7xl">
           <h2 id="home-reviews" className="max-w-[22ch] text-balance section-heading font-display text-h1">{t("reviews.title")}</h2>
           <p className="mt-3 max-w-prose text-body text-ink-soft">{t("reviews.subtitle")}</p>
@@ -220,12 +220,13 @@ export async function HomeSections({ content, locale }: { content: HomeContent; 
       </section>
 
       {/* 8 · Contacto y mapa (D-67) */}
-      <section id="contacto" aria-labelledby="home-contact" className="bg-shell px-5 py-20 tablet:px-8 tablet:py-28">
+      <section id="ubicacion" aria-labelledby="home-contact" className="bg-shell px-5 py-20 tablet:px-8 tablet:py-28">
         <div className="mx-auto grid w-full max-w-6xl gap-6 tablet:grid-cols-2">
           <div>
             <h2 id="home-contact" className="max-w-[22ch] text-balance section-heading font-display text-h1">{t("contact.title")}</h2>
             <p className="mt-3 max-w-prose text-body text-ink-soft">{t("contact.subtitle")}</p>
             <address className="mt-4 flex flex-col gap-1 text-small not-italic text-ink">
+              <span id="contacto" aria-hidden="true" />
               <span>{t("contact.address")}</span>
               <a className="text-azure-deep underline" href={`tel:${t("contact.phoneHref")}`}>{t("contact.phone")}</a>
               <a className="text-azure-deep underline" href={`mailto:${t("contact.email")}`}>{t("contact.email")}</a>

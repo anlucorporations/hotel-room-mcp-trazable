@@ -39,7 +39,7 @@
   <!-- No → bloqueado -->
   <line x1="450" y1="440" x2="450" y2="494" stroke="#7A5A1E" stroke-width="3" marker-end="url(#pcr-f)"/>
   <text x="468" y="476" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="16" font-weight="700" fill="#5D4201">No</text>
-  <rect x="310" y="500" width="280" height="110" rx="16" fill="#FDF3D9" stroke="#7A5A1E" stroke-width="2"/>
+  <rect x="310" y="500" width="280" height="110" rx="16" fill="#FFF9EC" stroke="#7A5A1E" stroke-width="2"/>
   <text x="450" y="540" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="19" font-weight="700" fill="#000C1E">Bloqueado · código 3</text>
   <text x="450" y="570" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" fill="#5D4201">Solo corre el modo simulación</text>
   <text x="450" y="591" text-anchor="middle" font-family="'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" fill="#5D4201">(--dry-run), sin abrir navegador</text>

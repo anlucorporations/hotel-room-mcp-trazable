@@ -1,0 +1,674 @@
+/* ==========================================================================
+   Bootstrap 5.3 · adaptadores de los 3 layouts (Público / Administrativo / Operativo)
+   Acompaña a bootstrap.min.css y bootstrap-icons.css importados en app/layout.tsx.
+   Mantiene los tokens de marca de globals.css y la convivencia temporal con Tailwind.
+   ========================================================================== */
+
+:root {
+  --color-primary: var(--sea-blue);
+  --color-primary-dark: var(--sea-blue-dark);
+  --color-primary-light: var(--sea-blue-light);
+  --color-cta: var(--terracotta);
+  --color-cta-ink: var(--ink);
+  --color-bg: var(--mist);
+  --color-bg-alt: var(--mist-2);
+  --color-surface: var(--shell);
+  --color-surface-raised: var(--arena);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-border: var(--line);
+  --color-border-strong: var(--line-strong);
+  --color-gold: var(--gold);
+  --color-pearl: var(--pearl);
+  --color-navy: var(--navy);
+  --color-navy-soft: var(--navy-soft);
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 14px;
+  --radius-full: 999px;
+  --shadow-card: 0 1px 2px rgb(0 12 30 / 0.06), 0 8px 22px rgb(0 12 30 / 0.08);
+  --shadow-modal: 0 26px 68px rgb(0 12 30 / 0.26);
+  --header-height: 72px;
+  --footer-height: 56px;
+
+  --bs-body-color: var(--ink);
+  --bs-body-bg: var(--mist);
+  --bs-border-color: var(--line);
+  --bs-primary: var(--sea-blue);
+  --bs-primary-rgb: 30, 96, 145;
+  --bs-link-color: var(--sea-blue);
+  --bs-link-hover-color: var(--sea-blue-dark);
+  --bs-font-sans-serif: var(--font-sans), system-ui, -apple-system, sans-serif;
+  --bs-border-radius: 8px;
+  --bs-border-radius-lg: 14px;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-height) + 12px);
+}
+
+/* ---------- Botones (mínimo táctil 44 px) ---------- */
+.btn {
+  border-radius: var(--radius-full);
+  font-weight: 600;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.btn-brand,
+.btn-primary {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #fff;
+}
+.btn-brand:hover,
+.btn-brand:focus,
+.btn-primary:hover,
+.btn-primary:focus {
+  background-color: var(--color-primary-dark);
+  border-color: var(--color-primary-dark);
+  color: #fff;
+}
+.btn-cta {
+  background-color: var(--color-cta);
+  border-color: var(--color-cta);
+  color: var(--color-cta-ink);
+}
+.btn-cta:hover,
+.btn-cta:focus {
+  background-color: #cf684f;
+  border-color: #cf684f;
+  color: var(--color-cta-ink);
+}
+.btn-outline-brand {
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+  background: transparent;
+}
+.btn-outline-brand:hover,
+.btn-outline-brand:focus {
+  background: var(--color-primary);
+  color: #fff;
+}
+.btn-ghost-light {
+  color: #fff;
+  border-color: rgb(255 255 255 / 0.45);
+  background: rgb(255 255 255 / 0.08);
+}
+.btn-ghost-light:hover,
+.btn-ghost-light:focus {
+  background: #fff;
+  color: var(--color-ink);
+}
+.btn-sm-touch {
+  min-height: 44px;
+  padding-inline: 1rem;
+}
+
+/* ---------- Formularios ---------- */
+.form-control,
+.form-select {
+  min-height: 44px;
+  border-color: var(--color-border-strong);
+  background-color: var(--shell);
+  color: var(--color-ink);
+  font-size: 1rem;
+}
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 0.2rem rgb(30 96 145 / 0.2);
+}
+.form-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.form-text {
+  font-size: 0.8125rem;
+  color: var(--color-ink-soft);
+}
+.input-with-icon {
+  position: relative;
+}
+.input-with-icon .form-control,
+.input-with-icon .form-select {
+  padding-left: 2.5rem;
+  min-height: 44px;
+}
+.widget-icon {
+  position: absolute;
+  left: 0.85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-primary);
+  pointer-events: none;
+}
+.file-drop {
+  border: 1.5px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+  text-align: center;
+  color: var(--color-ink-soft);
+  background: var(--color-bg);
+}
+.file-drop i {
+  font-size: 1.4rem;
+  color: var(--color-primary);
+  display: block;
+}
+.is-invalid {
+  border-color: var(--error) !important;
+}
+.is-valid {
+  border-color: var(--success) !important;
+}
+
+/* ---------- Marca ---------- */
+.brand-mark {
+  display: inline-block;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  flex: none;
+  background: radial-gradient(circle at 32% 30%, var(--gold-pale), var(--gold) 58%, var(--navy) 130%);
+}
+.overline {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+.overline--on-dark {
+  color: var(--color-pearl);
+}
+
+/* ---------- Visibilidad responsive (tablet = 768 px) ---------- */
+.tablet-hide {
+  display: inline-flex;
+}
+@media (min-width: 768px) {
+  .tablet-hide {
+    display: none !important;
+  }
+}
+
+/* ==========================================================================
+   LAYOUT PÚBLICO · landing page por secciones
+   ========================================================================== */
+.public-navbar {
+  background: rgb(255 255 255 / 0.92);
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--line);
+  min-height: 76px;
+  z-index: 1040;
+}
+.public-navbar .navbar-brand {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1;
+}
+.public-navbar .navbar-brand small {
+  display: block;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 0.625rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+.public-navbar .nav-link {
+  color: var(--color-ink-soft);
+  font-weight: 500;
+  font-size: 0.9375rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-full);
+}
+.public-navbar .nav-link:hover,
+.public-navbar .nav-link:focus,
+.public-navbar .nav-link[aria-current="page"] {
+  color: var(--ink);
+  background: var(--mist-2);
+}
+.public-mobile-panel {
+  background: var(--shell);
+  border-bottom: 1px solid var(--line);
+  max-height: calc(100dvh - 76px);
+  overflow-y: auto;
+  z-index: 1040;
+}
+.public-mobile-backdrop {
+  background: rgb(10 25 47 / 0.35);
+  cursor: default;
+}
+.public-mobile-sep {
+  border-top: 1px solid var(--line);
+}
+.public-header-actions .dropdown-menu {
+  border-color: var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-modal);
+}
+.public-main {
+  padding-top: 76px;
+  padding-bottom: calc(var(--footer-height) + 24px);
+  outline: none;
+}
+.public-hero .hero-title {
+  color: var(--shell);
+}
+.public-footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1040;
+  background: rgb(255 255 255 / 0.94);
+  backdrop-filter: blur(18px);
+  border-top: 1px solid var(--line);
+  min-height: var(--footer-height);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+.public-footer a {
+  color: var(--color-ink-soft);
+  text-decoration: none;
+}
+.public-footer a:hover,
+.public-footer a:focus {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+.section {
+  padding-block: clamp(2.5rem, 2rem + 3vw, 4.5rem);
+}
+.section--alt {
+  background: var(--shell);
+}
+
+/* Buscador / booking bar sobre el hero */
+.booking-bar {
+  background: var(--shell);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-modal);
+  padding: 1rem;
+}
+.booking-bar .form-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-ink-soft);
+}
+
+/* ==========================================================================
+   LAYOUT ADMINISTRATIVO · AdminLTE
+   ========================================================================== */
+.admin-sidebar {
+  background: var(--navy);
+  color: var(--mist);
+}
+.admin-sidebar a {
+  text-decoration: none;
+}
+.admin-sidebar .nav-link,
+.admin-sidebar .side-link {
+  color: var(--mist);
+  border-radius: var(--radius-md);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.admin-sidebar .nav-link:hover,
+.admin-sidebar .side-link:hover {
+  background: var(--navy-soft);
+  color: #fff;
+}
+.admin-sidebar .nav-link[aria-current="page"],
+.admin-sidebar .side-link[aria-current="page"] {
+  background: var(--shell);
+  color: var(--navy);
+  font-weight: 600;
+}
+.admin-topbar {
+  background: rgb(247 249 251 / 0.94);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+  min-height: 64px;
+  z-index: 1035;
+}
+.admin-content-wrap {
+  padding-bottom: 1.5rem;
+}
+.admin-content-header {
+  background: rgb(242 244 246 / 0.5);
+  border-bottom: 1px solid var(--line);
+}
+.admin-footer-fixed {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  background: var(--shell);
+  border-top: 1px solid var(--line);
+  font-size: 0.75rem;
+  color: var(--color-ink-soft);
+}
+.admin-footer-fixed .footer-inner {
+  padding-left: 0.25rem;
+  padding-right: 0.25rem;
+}
+.breadcrumb {
+  margin-bottom: 0;
+  font-size: 0.75rem;
+  --bs-breadcrumb-divider-color: var(--line-strong);
+}
+.breadcrumb a {
+  color: var(--color-ink-soft);
+  text-decoration: none;
+}
+.breadcrumb a:hover {
+  color: var(--color-primary);
+}
+
+/* ==========================================================================
+   LAYOUT OPERATIVO · cabecera fija + cuerpo adaptable + pie fijo
+   ========================================================================== */
+.ops-header {
+  top: 0;
+  left: 0;
+  right: 0;
+  background: var(--shell);
+  border-bottom: 1px solid var(--line);
+  min-height: 68px;
+  z-index: 1040;
+}
+.ops-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+.ops-brand strong {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  line-height: 1.1;
+}
+.ops-brand small {
+  display: block;
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+.ops-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 0.2rem;
+}
+.ops-tabs::-webkit-scrollbar {
+  display: none;
+}
+.ops-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0 0.85rem;
+  border-radius: var(--radius-full);
+  color: var(--color-ink-soft);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.ops-tab:hover,
+.ops-tab:focus {
+  color: var(--color-ink);
+  background: var(--mist-2);
+}
+.ops-tab[aria-current="page"] {
+  background: var(--color-primary);
+  color: #fff;
+}
+.ops-user-btn {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--line);
+  background: var(--shell);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.75rem;
+}
+.ops-user-btn:hover {
+  background: var(--mist-2);
+}
+.ops-nav-slot .nav-pills {
+  border-bottom: 0 !important;
+  padding-bottom: 0 !important;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ops-user-slot {
+  min-height: 44px;
+}
+.ops-body {
+  padding: calc(var(--header-height) + 1rem) 1rem calc(var(--footer-height) + 20px);
+  min-height: 100vh;
+}
+.ops-sidebar {
+  background: var(--shell);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 0.85rem;
+  box-shadow: var(--shadow-card);
+}
+.ops-sidebar .side-link {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border-radius: var(--radius-md);
+  color: var(--color-ink-soft);
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.ops-sidebar .side-link:hover {
+  background: var(--mist-2);
+  color: var(--color-ink);
+}
+.ops-sidebar .side-link[aria-current="page"] {
+  background: var(--color-primary);
+  color: #fff;
+}
+.ops-footer {
+  position: fixed;
+  font-size: 0.75rem;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1030;
+  background: var(--shell);
+  border-top: 1px solid var(--line);
+  min-height: var(--footer-height);
+  font-size: 0.75rem;
+  color: var(--color-ink-soft);
+}
+.ops-footer .ops-footer-meta {
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: var(--color-ink-soft);
+}
+.ops-footer .ops-footer-meta {
+  text-transform: uppercase;
+}
+.ops-footer a {
+  color: var(--color-ink-soft);
+  text-decoration: none;
+}
+.ops-footer a:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+/* Formulario NO flotante: Título / Cuerpo / Botones (Limpiar, Cancelar, Aceptar) */
+.ops-form-card {
+  background: var(--shell);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+.ops-form-header {
+  padding: 1.15rem 1.35rem;
+  border-bottom: 1px solid var(--line);
+}
+.ops-form-header h2 {
+  font-size: 1.35rem;
+  margin: 0;
+}
+.ops-form-header p {
+  margin: 0.2rem 0 0;
+  color: var(--color-ink-soft);
+  font-size: 0.875rem;
+}
+.ops-form-body {
+  padding: 1.25rem 1.35rem;
+}
+.ops-form-footer {
+  padding: 1rem 1.35rem;
+  border-top: 1px solid var(--line);
+  background: var(--color-bg);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+/* ==========================================================================
+   NOTIFICACIONES FLOTANTES a pantalla completa
+   ========================================================================== */
+.floating-notice {
+  position: fixed;
+  top: calc(var(--header-height) + 0.75rem);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1090;
+  width: min(100% - 1.5rem, 960px);
+}
+@media (max-width: 575.98px) {
+  .floating-notice {
+    width: calc(100% - 1rem);
+  }
+}
+.floating-notice .alert {
+  margin: 0;
+  border: 0;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-modal);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+.notice-success {
+  background: var(--success-bg);
+  color: var(--success);
+}
+.notice-info {
+  background: var(--info-bg);
+  color: var(--info);
+}
+.notice-warning {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+.notice-error {
+  background: var(--error-bg);
+  color: var(--error);
+}
+.notice-close {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 1.25rem;
+  line-height: 1;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: var(--radius-full);
+}
+
+/* ---------- Utilidades ---------- */
+.text-soft {
+  color: var(--color-ink-soft) !important;
+}
+.min-touch {
+  min-height: 44px;
+  min-width: 44px;
+}
+.card-shadow {
+  box-shadow: var(--shadow-card);
+}
+.dropdown-menu {
+  border-color: var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-modal);
+}
+.dropdown-item {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+}
+.nav-pills .nav-link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-full);
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.nav-pills .nav-link:hover {
+  background: var(--mist-2);
+  color: var(--ink);
+}
+.nav-pills .nav-link.active,
+.nav-pills .nav-link[aria-current="page"] {
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 600;
+}
+
+@media (max-width: 767.98px) {
+  .ops-form-footer {
+    justify-content: stretch;
+  }
+  .ops-form-footer .btn {
+    flex: 1 1 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

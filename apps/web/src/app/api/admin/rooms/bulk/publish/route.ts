@@ -67,8 +67,8 @@ async function preparePublication(id: string): Promise<PreparedPublication | nul
 /**
  * POST /api/admin/rooms/bulk/publish — publicación masiva (2026-10-04, tablero Admin).
  *
- * Publica un lote de habitaciones con **un único** código TOTP del operador (política D-2/D-18): la
- * re-confirmación se aplica una vez sobre el operador, no por habitación. Cada habitación se valida y se
+ * Publica un lote de habitaciones con una firma de wallet por habitación (política D-2/D-18): la
+ * confirmación se aplica sobre cada habitación, no por habitación. Cada habitación se valida y se
  * registra de forma independiente, de modo que un fallo puntual (sin descripción, sin foto, ya
  * publicada…) no tumba al resto.
  *

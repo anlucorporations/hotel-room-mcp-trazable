@@ -3,9 +3,12 @@ import type { ReactNode } from "react";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { Providers } from "./providers";
+import "./vendor/bootstrap/bootstrap.min.css";
+import "./vendor/bootstrap-icons/bootstrap-icons.css";
 import "./fonts.css";
 import "./globals.css";
 import "./admin-surface.css";
+import "./layouts-bootstrap.css";
 
 /**
  * Tipografía de la identidad unificada «Atelier» (2026-11-12):
