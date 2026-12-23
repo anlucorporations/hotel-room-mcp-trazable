@@ -1,0 +1,88 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Flujo de publicación de una habitación (individual y masiva)",
+    "subtitle": "Hotel Marina del Sol — alta de habitaciones en PMS y canales de distribución",
+    "locale": "es",
+    "quality_profile": "standard",
+    "visual_preset": "signal-flow",
+    "animation": "trace",
+    "output": ".archify/workflow-room-publish-20261222-1302/flujo-publicacion-habitacion.html",
+    "legend": {
+      "mode": "auto"
+    }
+  },
+  "lanes": [
+    { "id": "ui", "label": "Recepcionista / entrada" },
+    { "id": "sys", "label": "Sistema / PMS" },
+    { "id": "val", "label": "Validación y reglas", "variant": "exception" },
+    { "id": "dist", "label": "Distribución / canales" }
+  ],
+  "phases": [
+    { "id": "ingreso", "label": "Ingreso de datos", "fromCol": 0, "toCol": 1 },
+    { "id": "validacion", "label": "Validación y reglas", "fromCol": 2, "toCol": 3, "variant": "emphasis" },
+    { "id": "publicacion", "label": "Guardado y publicación", "fromCol": 4, "toCol": 5, "variant": "dashed" }
+  ],
+  "mainPath": ["inicio", "modo", "form", "validar", "guardar", "publicar", "fin"],
+  "semanticChecks": {
+    "allowedRoots": ["inicio"],
+    "allowedTerminals": ["fin"],
+    "requiredPaths": [
+      { "from": "modo", "to": "form" },
+      { "from": "modo", "to": "carga" },
+      { "from": "carga", "to": "validar_lote" },
+      { "from": "validar_lote", "to": "guardar_lote" },
+      { "from": "guardar_lote", "to": "publicar_canales" },
+      { "from": "publicar_canales", "to": "fin" }
+    ]
+  },
+  "nodes": [
+    { "id": "inicio", "lane": "ui", "col": 0, "type": "external", "label": "Recepcionista", "sublabel": "abre el módulo de habitaciones", "icon": "person", "width": 150 },
+    { "id": "modo", "lane": "ui", "col": 1, "type": "frontend", "label": "Selecciona modo", "sublabel": "individual o masiva", "icon": "decision", "width": 150 },
+    { "id": "form", "lane": "ui", "col": 2, "type": "frontend", "label": "Formulario individual", "sublabel": "tipo, precio, disponibilidad", "icon": "frontend", "width": 150, "yOffset": -90 },
+    { "id": "carga", "lane": "ui", "col": 2, "type": "frontend", "label": "Carga masiva (CSV/Excel)", "sublabel": "listado de habitaciones", "icon": "clock", "width": 170, "yOffset": 90 },
+    { "id": "validar", "lane": "sys", "col": 3, "type": "backend", "label": "Validar habitación", "sublabel": "campos obligatorios y mínimos", "icon": "active", "width": 150, "yOffset": -90 },
+    { "id": "validar_lote", "lane": "sys", "col": 3, "type": "backend", "label": "Validar lote masivo", "sublabel": "fila por fila del archivo", "icon": "active", "width": 170, "yOffset": 90 },
+    { "id": "reporte", "lane": "val", "col": 4, "type": "security", "label": "Reporte de errores", "sublabel": "filas rechazadas del lote", "icon": "flag", "width": 160, "yOffset": 90 },
+    { "id": "correccion", "lane": "ui", "col": 4, "type": "frontend", "label": "Corregir filas", "sublabel": "editar y reintentar", "icon": "active", "width": 150, "yOffset": 90 },
+    { "id": "guardar", "lane": "sys", "col": 4, "type": "backend", "label": "Guardar en PMS", "sublabel": "registro de la habitación", "icon": "database", "width": 150, "yOffset": -90 },
+    { "id": "guardar_lote", "lane": "sys", "col": 4, "type": "backend", "label": "Guardar lote en PMS", "sublabel": "publicación por lotes", "icon": "database", "width": 170, "yOffset": 90 },
+    { "id": "publicar", "lane": "dist", "col": 5, "type": "cloud", "label": "Publicar habitación", "sublabel": "canal individual del hotel", "icon": "cloud", "width": 160, "yOffset": -90 },
+    { "id": "publicar_canales", "lane": "dist", "col": 5, "type": "cloud", "label": "Publicar en canales", "sublabel": "OTAs y web del hotel", "icon": "cloud", "width": 170, "yOffset": 90 },
+    { "id": "fin", "lane": "ui", "col": 5, "type": "backend", "label": "Habitación publicada", "sublabel": "disponible para reserva", "icon": "success", "width": 170, "yOffset": 0 }
+  ],
+  "edges": [
+    { "id": "inicio-modo", "from": "inicio", "to": "modo", "label": "abre módulo", "variant": "default" },
+    { "id": "modo-form", "from": "modo", "to": "form", "label": "individual", "variant": "default", "role": "main" },
+    { "id": "modo-carga", "from": "modo", "to": "carga", "label": "masiva", "variant": "default", "role": "branch" },
+    { "id": "form-validar", "from": "form", "to": "validar", "label": "envía datos", "variant": "default", "role": "main" },
+    { "id": "carga-validar_lote", "from": "carga", "to": "validar_lote", "label": "envía lote", "variant": "default", "role": "branch" },
+    { "id": "validar-guardar", "from": "validar", "to": "guardar", "label": "válido", "variant": "emphasis", "role": "main" },
+    { "id": "validar_lote-guardar_lote", "from": "validar_lote", "to": "guardar_lote", "label": "sin errores", "variant": "emphasis", "role": "branch" },
+    { "id": "validar_lote-reporte", "from": "validar_lote", "to": "reporte", "label": "con errores", "variant": "security", "role": "error" },
+    { "id": "reporte-correccion", "from": "reporte", "to": "correccion", "label": "corregir filas", "variant": "default", "role": "branch" },
+    { "id": "correccion-carga", "from": "correccion", "to": "carga", "label": "reintentar lote", "variant": "dashed", "role": "branch" },
+    { "id": "guardar-publicar", "from": "guardar", "to": "publicar", "label": "guardado", "variant": "emphasis", "role": "main" },
+    { "id": "guardar_lote-publicar_canales", "from": "guardar_lote", "to": "publicar_canales", "label": "lote guardado", "variant": "emphasis", "role": "branch" },
+    { "id": "publicar-fin", "from": "publicar", "to": "fin", "label": "publicada", "variant": "emphasis", "role": "main" },
+    { "id": "publicar_canales-fin", "from": "publicar_canales", "to": "fin", "label": "canales actualizados", "variant": "emphasis", "role": "branch" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Publicación individual",
+      "items": [
+        "Una habitación a la vez: datos → validación → PMS → canal directo."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Publicación masiva",
+      "items": [
+        "Archivo CSV/Excel con varias habitaciones; validación fila por fila.",
+        "Si hay errores, se genera reporte y se corrigen las filas fallidas antes de reintentar."
+      ]
+    }
+  ]
+}

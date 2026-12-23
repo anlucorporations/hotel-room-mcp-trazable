@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mantenimiento · Hotel Marina del Sol</title>
+  <link rel="stylesheet" href="../assets/vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="../assets/vendor/bootstrap-icons/bootstrap-icons.css">
+  <link rel="stylesheet" href="../assets/visual.css">
+</head>
+<body class="ops-body-page">
+  <a class="skip-link" href="#ops-main">Saltar al contenido</a>
+
+  <!-- Encabezado fijo superior: logo + barra de actividades + menú de usuario -->
+  <header class="navbar ops-header fixed-top" data-testid="ops-header">
+    <div class="container-fluid d-flex align-items-center gap-2 gap-md-3">
+      <a class="ops-brand flex-shrink-0" href="#" aria-label="Hotel Marina del Sol, inicio">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="d-none d-sm-block"><strong>Marina del Sol</strong><small>Operaciones · Mantenimiento</small></span>
+      </a>
+
+      <nav class="ops-tabs flex-grow-1" aria-label="Actividades de mantenimiento" data-testid="ops-tabs">
+        <a class="ops-tab" href="#"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Abiertas</a>
+        <a class="ops-tab" href="#" aria-current="page"><i class="bi bi-tools" aria-hidden="true"></i> En curso</a>
+        <a class="ops-tab" href="#"><i class="bi bi-check2-circle" aria-hidden="true"></i> Resueltas</a>
+        <a class="ops-tab" href="#"><i class="bi bi-calendar-check" aria-hidden="true"></i> Preventivo</a>
+      </nav>
+
+      <div class="dropdown flex-shrink-0">
+        <button class="ops-user-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menú de usuario" data-testid="ops-user-menu">
+          <span class="avatar-initial" style="width:32px;height:32px;font-size:.78rem" aria-hidden="true">MT</span>
+          <span class="d-none d-xl-inline small fw-semibold">Miguel T. · Técnico</span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><h6 class="dropdown-header">Miguel Torres</h6></li>
+          <li><span class="dropdown-item-text small text-soft">MAINTENANCE_TECH</span></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item" href="#">Mi perfil</a></li>
+          <li><a class="dropdown-item" href="#">Ayuda</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item text-danger" href="#">Cerrar sesión</a></li>
+        </ul>
+      </div>
+    </div>
+  </header>
+
+  <!-- Aviso flotante a pantalla completa -->
+  <div class="ops-toast" id="opsToast" role="alert" aria-live="assertive" data-testid="ops-toast">
+    <div class="alert alert-success-soft d-flex align-items-start gap-3 p-3">
+      <i class="bi bi-check-circle-fill fs-5" aria-hidden="true"></i>
+      <div class="flex-grow-1"><strong class="d-block">Incidencia registrada</strong><span class="small">Se ha creado la incidencia INC-2026-0142 y se ha asignado al turno de mañana.</span></div>
+      <button type="button" class="btn-close" aria-label="Cerrar aviso" onclick="document.getElementById('opsToast').classList.remove('is-visible')"></button>
+    </div>
+  </div>
+
+  <!-- Cuerpo adaptable -->
+  <main id="ops-main" class="container-fluid ops-body" data-testid="ops-main">
+    <div class="row g-3 g-lg-4">
+      <!-- Sidebar de funciones secundarias (fija en escritorio, píldoras en móvil/tablet) -->
+      <aside class="col-lg-3 col-xl-2" aria-label="Funciones de mantenimiento">
+        <div class="ops-sidebar d-none d-lg-block" data-testid="ops-sidebar">
+          <p class="overline px-2 mb-2">Mantenimiento</p>
+          <nav class="d-grid gap-1">
+            <a class="side-link" href="#"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Incidencias</a>
+            <a class="side-link" href="#"><i class="bi bi-calendar-check" aria-hidden="true"></i> Preventivo</a>
+            <a class="side-link" href="#"><i class="bi bi-building" aria-hidden="true"></i> Áreas comunes</a>
+            <a class="side-link" href="#"><i class="bi bi-bar-chart" aria-hidden="true"></i> Informes</a>
+            <a class="side-link" href="#" aria-current="page"><i class="bi bi-plus-circle" aria-hidden="true"></i> Nueva incidencia</a>
+          </nav>
+        </div>
+        <nav class="d-lg-none ops-tabs" aria-label="Funciones de mantenimiento (móvil)">
+          <a class="ops-tab" href="#"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Incidencias</a>
+          <a class="ops-tab" href="#"><i class="bi bi-calendar-check" aria-hidden="true"></i> Preventivo</a>
+          <a class="ops-tab" href="#"><i class="bi bi-building" aria-hidden="true"></i> Áreas comunes</a>
+          <a class="ops-tab" href="#" aria-current="page"><i class="bi bi-plus-circle" aria-hidden="true"></i> Nueva</a>
+        </nav>
+      </aside>
+
+      <div class="col-lg-9 col-xl-10">
+        <!-- Formulario NO flotante: Título / Cuerpo / Botones -->
+        <section class="ops-form-card" aria-labelledby="form-title" data-testid="ops-layout-form">
+          <div class="ops-form-header">
+            <h2 id="form-title" class="mb-0">Nueva incidencia de mantenimiento</h2>
+            <p>Describe el problema y adjunta una foto si es posible. Los campos marcados con * son obligatorios.</p>
+          </div>
+
+          <form id="incidentForm" novalidate>
+            <div class="ops-form-body">
+              <div class="row g-3">
+                <div class="col-12 col-md-6">
+                  <label for="inc-room" class="form-label">Ubicación / habitación *</label>
+                  <div class="input-with-icon">
+                    <i class="bi bi-geo-alt widget-icon" aria-hidden="true"></i>
+                    <select class="form-select" id="inc-room" required>
+                      <option value="">Selecciona una ubicación…</option>
+                      <option selected>Habitación 201</option>
+                      <option>Habitación 305</option>
+                      <option>Piscina · zona exterior</option>
+                      <option>Recepción</option>
+                    </select>
+                  </div>
+                  <div class="invalid-feedback">Indica la habitación o zona afectada.</div>
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <label for="inc-type" class="form-label">Tipo de incidencia *</label>
+                  <select class="form-select" id="inc-type" required>
+                    <option value="">Selecciona un tipo…</option>
+                    <option selected>Fontanería</option>
+                    <option>Electricidad</option>
+                    <option>Climatización</option>
+                    <option>Cerrajería</option>
+                    <option>Mobiliario</option>
+                  </select>
+                  <div class="invalid-feedback">Selecciona el tipo de incidencia.</div>
+                </div>
+
+                <div class="col-6 col-md-4">
+                  <label for="inc-date" class="form-label">Fecha *</label>
+                  <div class="input-with-icon">
+                    <i class="bi bi-calendar3 widget-icon" aria-hidden="true"></i>
+                    <input type="date" class="form-control" id="inc-date" value="2026-12-22" required>
+                  </div>
+                </div>
+
+                <div class="col-6 col-md-4">
+                  <label for="inc-time" class="form-label">Hora *</label>
+                  <div class="input-with-icon">
+                    <i class="bi bi-clock widget-icon" aria-hidden="true"></i>
+                    <input type="time" class="form-control" id="inc-time" value="10:30" step="900" required>
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-4">
+                  <label for="inc-priority" class="form-label">Prioridad *</label>
+                  <select class="form-select" id="inc-priority" required>
+                    <option>Baja</option>
+                    <option selected>Media</option>
+                    <option>Alta</option>
+                  </select>
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <label for="inc-email" class="form-label">Email de aviso *</label>
+                  <div class="input-with-icon">
+                    <i class="bi bi-envelope widget-icon" aria-hidden="true"></i>
+                    <input type="email" class="form-control is-valid" id="inc-email" value="mantenimiento@marinadelsol.example" required autocomplete="email">
+                  </div>
+                  <div class="valid-feedback">Email válido.</div>
+                  <div class="invalid-feedback">Introduce un email válido.</div>
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <label for="inc-files" class="form-label">Adjuntar fotos</label>
+                  <div class="file-drop">
+                    <i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>
+                    <label for="inc-files" class="d-block small mb-0">Arrastra una imagen o pulsa para seleccionar (JPG/PNG, máx. 5 MB)</label>
+                    <input type="file" id="inc-files" class="visually-hidden" accept="image/png,image/jpeg">
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <label for="inc-desc" class="form-label">Descripción *</label>
+                  <textarea class="form-control is-invalid" id="inc-desc" rows="3" required aria-describedby="inc-desc-error" placeholder="Ej.: Fuga de agua bajo el lavabo del baño."></textarea>
+                  <div class="invalid-feedback" id="inc-desc-error">Describe brevemente la incidencia (mínimo 10 caracteres).</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Botones: Limpiar / Cancelar / Aceptar -->
+            <div class="ops-form-footer" data-testid="ops-form-actions">
+              <button type="reset" class="btn btn-outline-secondary" data-testid="form-clear"><i class="bi bi-eraser" aria-hidden="true"></i> Limpiar</button>
+              <button type="button" class="btn btn-outline-brand" data-testid="form-cancel"><i class="bi bi-x-lg" aria-hidden="true"></i> Cancelar</button>
+              <button type="submit" class="btn btn-brand" data-testid="form-submit"><i class="bi bi-check2" aria-hidden="true"></i> Aceptar</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Recordatorio de widget y aviso informativo -->
+        <div class="alert alert-info-soft d-flex gap-2 align-items-start mt-3 mb-0" role="note">
+          <i class="bi bi-info-circle mt-1" aria-hidden="true"></i>
+          <div class="small">Los avisos del sistema aparecen como notificaciones flotantes a pantalla completa en la parte superior del cuerpo. Los formularios operativos se muestran en página, sin diálogos flotantes.</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Pie fijo inferior (mismo estilo que el panel administrativo) -->
+  <footer class="visual-footer" data-testid="visual-footer">
+    <div class="container-xxl d-flex flex-wrap align-items-center justify-content-between gap-2 py-1">
+      <span>© 2026 Hotel Marina del Sol <span class="footer-sep footer-hide-xs">·</span> <span class="footer-hide-xs">Suite de mantenimiento</span></span>
+      <span class="d-flex align-items-center gap-3">
+        <span class="d-flex gap-2"><a href="#">ES</a><a href="#">EN</a><a href="#">RU</a></span>
+        <span class="badge badge-version">v0.1.3</span>
+      </span>
+    </div>
+  </footer>
+
+  <script src="../assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script>
+    (() => {
+      const form = document.getElementById("incidentForm");
+      const toast = document.getElementById("opsToast");
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        let valid = true;
+        form.querySelectorAll("input[required], select[required], textarea[required]").forEach((field) => {
+          const ok = field.checkValidity() && (!field.id.includes("desc") || field.value.trim().length >= 10);
+          field.classList.toggle("is-invalid", !ok);
+          field.classList.toggle("is-valid", ok && field.type !== "date" && field.type !== "time");
+          if (!ok) valid = false;
+        });
+        if (!valid) {
+          form.querySelector(".is-invalid")?.focus();
+          return;
+        }
+        toast.classList.add("is-visible");
+        setTimeout(() => toast.classList.remove("is-visible"), 5000);
+      });
+      form.addEventListener("reset", () => {
+        form.querySelectorAll(".is-invalid, .is-valid").forEach((field) => field.classList.remove("is-invalid", "is-valid"));
+      });
+    })();
+  </script>
+</body>
+</html>

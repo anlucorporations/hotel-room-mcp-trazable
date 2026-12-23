@@ -1,0 +1,1189 @@
+{
+  "generatedAt": "2026-12-23T00:38:14.048Z",
+  "viewports": [
+    {
+      "id": "pc",
+      "label": "PC",
+      "width": 1440,
+      "height": 900,
+      "hasTouch": false,
+      "isMobile": false
+    },
+    {
+      "id": "tablet",
+      "label": "Tablet",
+      "width": 768,
+      "height": 1024,
+      "hasTouch": true,
+      "isMobile": false
+    },
+    {
+      "id": "phone",
+      "label": "Teléfono",
+      "width": 375,
+      "height": 812,
+      "hasTouch": true,
+      "isMobile": true
+    }
+  ],
+  "layouts": [
+    {
+      "id": "publico-landing",
+      "file": "publico-landing.html",
+      "label": "Layout Público (landing)"
+    },
+    {
+      "id": "administrativo-adminlte",
+      "file": "administrativo-adminlte.html",
+      "label": "Layout Administrativo (AdminLTE)"
+    },
+    {
+      "id": "operativo-suite",
+      "file": "operativo-suite.html",
+      "label": "Layout Operativo (suite)"
+    }
+  ],
+  "results": [
+    {
+      "layout": "publico-landing",
+      "viewport": "pc",
+      "check": "marca visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "pc",
+      "check": "hero con titular visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "pc",
+      "check": "formulario rápido de reserva visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "pc",
+      "check": "pie visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "pc",
+      "check": "pie fijo inferior",
+      "status": "PASS",
+      "detail": "position=fixed, height=52px"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "pc",
+      "check": "pie visible al fondo del viewport",
+      "status": "PASS",
+      "detail": "bottom=900 viewport=900"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "pc",
+      "check": "cabecera fija/sticky visible tras scroll",
+      "status": "PASS",
+      "detail": "y=0, h=75"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "pc",
+      "check": "sin scroll horizontal",
+      "status": "PASS",
+      "detail": "scrollWidth doc=1440 body=1440 viewport=1440"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "pc",
+      "check": "landing con ≥ 6 secciones verticales",
+      "status": "PASS",
+      "detail": "secciones=6"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "pc",
+      "check": "navegación expandida en PC",
+      "status": "PASS",
+      "detail": "hamburguesa oculta=true"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "pc",
+      "check": "navegación visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "pc",
+      "check": "grid de tarjetas en 3 columna(s)",
+      "status": "PASS",
+      "detail": "columnas detectadas=3"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "pc",
+      "check": "sección de servicios visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "pc",
+      "check": "galería visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "pc",
+      "check": "sección de ubicación/contacto visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "pc",
+      "check": "testimonios visibles",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "pc",
+      "check": "anclaje de navegación a #habitaciones",
+      "status": "PASS",
+      "detail": "hash=#habitaciones"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "pc",
+      "check": "sin errores de consola/página",
+      "status": "PASS",
+      "detail": "sin errores"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "tablet",
+      "check": "marca visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "tablet",
+      "check": "hero con titular visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "tablet",
+      "check": "formulario rápido de reserva visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "tablet",
+      "check": "pie visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "tablet",
+      "check": "pie fijo inferior",
+      "status": "PASS",
+      "detail": "position=fixed, height=52px"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "tablet",
+      "check": "pie visible al fondo del viewport",
+      "status": "PASS",
+      "detail": "bottom=1024 viewport=1024"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "tablet",
+      "check": "cabecera fija/sticky visible tras scroll",
+      "status": "PASS",
+      "detail": "y=0, h=75"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "tablet",
+      "check": "sin scroll horizontal",
+      "status": "PASS",
+      "detail": "scrollWidth doc=768 body=768 viewport=768"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "tablet",
+      "check": "landing con ≥ 6 secciones verticales",
+      "status": "PASS",
+      "detail": "secciones=6"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "tablet",
+      "check": "menú hamburguesa visible en Tablet",
+      "status": "PASS",
+      "detail": "visible=true"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "tablet",
+      "check": "navegación colapsada por defecto",
+      "status": "PASS",
+      "detail": "oculto"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "tablet",
+      "check": "navegación se despliega al pulsar hamburguesa",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "tablet",
+      "check": "menú abierto: sin scroll horizontal",
+      "status": "PASS",
+      "detail": "scrollWidth doc=768 body=768 viewport=768"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "tablet",
+      "check": "grid de tarjetas en 2 columna(s)",
+      "status": "PASS",
+      "detail": "columnas detectadas=2"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "tablet",
+      "check": "sección de servicios visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "tablet",
+      "check": "galería visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "tablet",
+      "check": "sección de ubicación/contacto visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "tablet",
+      "check": "testimonios visibles",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "tablet",
+      "check": "anclaje de navegación a #habitaciones",
+      "status": "PASS",
+      "detail": "hash=#habitaciones"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "tablet",
+      "check": "áreas táctiles ≥ 44×44 px",
+      "status": "PASS",
+      "detail": "todas las comprobadas cumplen"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "tablet",
+      "check": "sin errores de consola/página",
+      "status": "PASS",
+      "detail": "sin errores"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "phone",
+      "check": "marca visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "phone",
+      "check": "hero con titular visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "phone",
+      "check": "formulario rápido de reserva visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "phone",
+      "check": "pie visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "phone",
+      "check": "pie fijo inferior",
+      "status": "PASS",
+      "detail": "position=fixed, height=52px"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "phone",
+      "check": "pie visible al fondo del viewport",
+      "status": "PASS",
+      "detail": "bottom=812 viewport=812"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "phone",
+      "check": "cabecera fija/sticky visible tras scroll",
+      "status": "PASS",
+      "detail": "y=0, h=75"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "phone",
+      "check": "sin scroll horizontal",
+      "status": "PASS",
+      "detail": "scrollWidth doc=375 body=375 viewport=375"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "phone",
+      "check": "landing con ≥ 6 secciones verticales",
+      "status": "PASS",
+      "detail": "secciones=6"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "phone",
+      "check": "menú hamburguesa visible en Teléfono",
+      "status": "PASS",
+      "detail": "visible=true"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "phone",
+      "check": "navegación colapsada por defecto",
+      "status": "PASS",
+      "detail": "oculto"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "phone",
+      "check": "navegación se despliega al pulsar hamburguesa",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "phone",
+      "check": "menú abierto: sin scroll horizontal",
+      "status": "PASS",
+      "detail": "scrollWidth doc=375 body=375 viewport=375"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "phone",
+      "check": "grid de tarjetas en 1 columna(s)",
+      "status": "PASS",
+      "detail": "columnas detectadas=1"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "phone",
+      "check": "sección de servicios visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "phone",
+      "check": "galería visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "phone",
+      "check": "sección de ubicación/contacto visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "phone",
+      "check": "testimonios visibles",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "phone",
+      "check": "anclaje de navegación a #habitaciones",
+      "status": "PASS",
+      "detail": "hash=#habitaciones"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "phone",
+      "check": "áreas táctiles ≥ 44×44 px",
+      "status": "PASS",
+      "detail": "todas las comprobadas cumplen"
+    },
+    {
+      "layout": "publico-landing",
+      "viewport": "phone",
+      "check": "sin errores de consola/página",
+      "status": "PASS",
+      "detail": "sin errores"
+    },
+    {
+      "layout": "administrativo-adminlte",
+      "viewport": "pc",
+      "check": "barra superior visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "administrativo-adminlte",
+      "viewport": "pc",
+      "check": "cuerpo del back-office visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "administrativo-adminlte",
+      "viewport": "pc",
+      "check": "tabla de habitaciones visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "administrativo-adminlte",
+      "viewport": "pc",
+      "check": "pie fijo inferior",
+      "status": "PASS",
+      "detail": "position=fixed, height=52px"
+    },
+    {
+      "layout": "administrativo-adminlte",
+      "viewport": "pc",
+      "check": "pie visible al fondo del viewport",
+      "status": "PASS",
+      "detail": "bottom=900 viewport=900"
+    },
+    {
+      "layout": "administrativo-adminlte",
+      "viewport": "pc",
+      "check": "barra superior sticky tras scroll",
+      "status": "PASS",
+      "detail": "y=0, h=68"
+    },
+    {
+      "layout": "administrativo-adminlte",
+      "viewport": "pc",
+      "check": "sin scroll horizontal",
+      "status": "PASS",
+      "detail": "scrollWidth doc=1440 body=1440 viewport=1440"
+    },
+    {
+      "layout": "administrativo-adminlte",
+      "viewport": "pc",
+      "check": "sidebar fija visible en PC",
+      "status": "PASS",
+      "detail": "visible=true"
+    },
+    {
+      "layout": "administrativo-adminlte",
+      "viewport": "pc",
+      "check": "botón hamburguesa oculto en PC",
+      "status": "PASS",
+      "detail": "visible=false"
+    },
+    {
+      "layout": "administrativo-adminlte",
+      "viewport": "pc",
+      "check": "4 tarjetas KPI",
+      "status": "PASS",
+      "detail": "encontradas=4"
+    },
+    {
+      "layout": "administrativo-adminlte",
+      "viewport": "pc",
+      "check": "aviso flotante se muestra al pulsar Aviso",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "administrativo-adminlte",
+      "viewport": "pc",
+      "check": "menú desplegable de usuario se abre",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "administrativo-adminlte",
+      "viewport": "pc",
+      "check": "sin errores de consola/página",
+      "status": "PASS",
+      "detail": "sin errores"
+    },
+    {
+      "layout": "administrativo-adminlte",
+      "viewport": "tablet",
+      "check": "barra superior visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "administrativo-adminlte",
+      "viewport": "tablet",
+      "check": "cuerpo del back-office visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "administrativo-adminlte",
+      "viewport": "tablet",
+      "check": "tabla de habitaciones visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "administrativo-adminlte",
+      "viewport": "tablet",
+      "check": "pie fijo inferior",
+      "status": "PASS",
+      "detail": "position=fixed, height=52px"
+    },
+    {
+      "layout": "administrativo-adminlte",
+      "viewport": "tablet",
+      "check": "pie visible al fondo del viewport",
+      "status": "PASS",
+      "detail": "bottom=1024 viewport=1024"
+    },
+    {
+      "layout": "administrativo-adminlte",
+      "viewport": "tablet",
+      "check": "barra superior sticky tras scroll",
+      "status": "PASS",
+      "detail": "y=0, h=68"
+    },
+    {
+      "layout": "administrativo-adminlte",
+      "viewport": "tablet",
+      "check": "sin scroll horizontal",
+      "status": "PASS",
+      "detail": "scrollWidth doc=768 body=768 viewport=768"
+    },
+    {
+      "layout": "administrativo-adminlte",
+      "viewport": "tablet",
+      "check": "sidebar oculta por defecto en Tablet",
+      "status": "PASS",
+      "detail": "visible=false"
+    },
+    {
+      "layout": "administrativo-adminlte",
+      "viewport": "tablet",
+      "check": "botón hamburguesa visible",
+      "status": "PASS",
+      "detail": "visible=true"
+    },
+    {
+      "layout": "administrativo-adminlte",
+      "viewport": "tablet",
+      "check": "sidebar se abre como cajón lateral",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "administrativo-adminlte",
+      "viewport": "tablet",
+      "check": "sidebar se cierra con el botón ×",
+      "status": "PASS",
+      "detail": "oculto"
+    },
+    {
+      "layout": "administrativo-adminlte",
+      "viewport": "tablet",
+      "check": "4 tarjetas KPI",
+      "status": "PASS",
+      "detail": "encontradas=4"
+    },
+    {
+      "layout": "administrativo-adminlte",
+      "viewport": "tablet",
+      "check": "aviso flotante se muestra al pulsar Aviso",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "administrativo-adminlte",
+      "viewport": "tablet",
+      "check": "menú desplegable de usuario se abre",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "administrativo-adminlte",
+      "viewport": "tablet",
+      "check": "áreas táctiles ≥ 44×44 px",
+      "status": "PASS",
+      "detail": "todas las comprobadas cumplen"
+    },
+    {
+      "layout": "administrativo-adminlte",
+      "viewport": "tablet",
+      "check": "sin errores de consola/página",
+      "status": "PASS",
+      "detail": "sin errores"
+    },
+    {
+      "layout": "administrativo-adminlte",
+      "viewport": "phone",
+      "check": "barra superior visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "administrativo-adminlte",
+      "viewport": "phone",
+      "check": "cuerpo del back-office visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "administrativo-adminlte",
+      "viewport": "phone",
+      "check": "tabla de habitaciones visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "administrativo-adminlte",
+      "viewport": "phone",
+      "check": "pie fijo inferior",
+      "status": "PASS",
+      "detail": "position=fixed, height=52px"
+    },
+    {
+      "layout": "administrativo-adminlte",
+      "viewport": "phone",
+      "check": "pie visible al fondo del viewport",
+      "status": "PASS",
+      "detail": "bottom=812 viewport=812"
+    },
+    {
+      "layout": "administrativo-adminlte",
+      "viewport": "phone",
+      "check": "barra superior sticky tras scroll",
+      "status": "PASS",
+      "detail": "y=0, h=68"
+    },
+    {
+      "layout": "administrativo-adminlte",
+      "viewport": "phone",
+      "check": "sin scroll horizontal",
+      "status": "PASS",
+      "detail": "scrollWidth doc=375 body=375 viewport=375"
+    },
+    {
+      "layout": "administrativo-adminlte",
+      "viewport": "phone",
+      "check": "sidebar oculta por defecto en Teléfono",
+      "status": "PASS",
+      "detail": "visible=false"
+    },
+    {
+      "layout": "administrativo-adminlte",
+      "viewport": "phone",
+      "check": "botón hamburguesa visible",
+      "status": "PASS",
+      "detail": "visible=true"
+    },
+    {
+      "layout": "administrativo-adminlte",
+      "viewport": "phone",
+      "check": "sidebar se abre como cajón lateral",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "administrativo-adminlte",
+      "viewport": "phone",
+      "check": "sidebar se cierra con el botón ×",
+      "status": "PASS",
+      "detail": "oculto"
+    },
+    {
+      "layout": "administrativo-adminlte",
+      "viewport": "phone",
+      "check": "4 tarjetas KPI",
+      "status": "PASS",
+      "detail": "encontradas=4"
+    },
+    {
+      "layout": "administrativo-adminlte",
+      "viewport": "phone",
+      "check": "aviso flotante se muestra al pulsar Aviso",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "administrativo-adminlte",
+      "viewport": "phone",
+      "check": "menú desplegable de usuario se abre",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "administrativo-adminlte",
+      "viewport": "phone",
+      "check": "áreas táctiles ≥ 44×44 px",
+      "status": "PASS",
+      "detail": "todas las comprobadas cumplen"
+    },
+    {
+      "layout": "administrativo-adminlte",
+      "viewport": "phone",
+      "check": "sin errores de consola/página",
+      "status": "PASS",
+      "detail": "sin errores"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "pc",
+      "check": "encabezado fijo visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "pc",
+      "check": "cuerpo operativo visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "pc",
+      "check": "formulario no flotante visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "pc",
+      "check": "pie fijo inferior",
+      "status": "PASS",
+      "detail": "position=fixed, height=52px"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "pc",
+      "check": "pie visible al fondo del viewport",
+      "status": "PASS",
+      "detail": "bottom=900 viewport=900"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "pc",
+      "check": "encabezado fijo tras scroll",
+      "status": "PASS",
+      "detail": "y=0, h=69"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "pc",
+      "check": "sin scroll horizontal",
+      "status": "PASS",
+      "detail": "scrollWidth doc=1440 body=1440 viewport=1440"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "pc",
+      "check": "barra de actividades visible",
+      "status": "PASS",
+      "detail": "visible=true"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "pc",
+      "check": "pestaña activa con aria-current",
+      "status": "PASS",
+      "detail": "encontradas=1"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "pc",
+      "check": "sidebar operativa visible en PC",
+      "status": "PASS",
+      "detail": "visible=true"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "pc",
+      "check": "formulario con título descriptivo (<h2>)",
+      "status": "PASS",
+      "detail": "título=Nueva incidencia de mantenimiento"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "pc",
+      "check": "widgets de fecha/hora/ubicación/archivo/email presentes",
+      "status": "PASS",
+      "detail": "campos=8"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "pc",
+      "check": "botón Limpiar visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "pc",
+      "check": "botón Cancelar visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "pc",
+      "check": "botón Aceptar visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "pc",
+      "check": "aviso flotante aparece al guardar el formulario",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "pc",
+      "check": "botón Limpiar vacía el formulario",
+      "status": "PASS",
+      "detail": "valor=\"\""
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "pc",
+      "check": "sin errores de consola/página",
+      "status": "PASS",
+      "detail": "sin errores"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "tablet",
+      "check": "encabezado fijo visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "tablet",
+      "check": "cuerpo operativo visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "tablet",
+      "check": "formulario no flotante visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "tablet",
+      "check": "pie fijo inferior",
+      "status": "PASS",
+      "detail": "position=fixed, height=52px"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "tablet",
+      "check": "pie visible al fondo del viewport",
+      "status": "PASS",
+      "detail": "bottom=1024 viewport=1024"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "tablet",
+      "check": "encabezado fijo tras scroll",
+      "status": "PASS",
+      "detail": "y=0, h=128"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "tablet",
+      "check": "sin scroll horizontal",
+      "status": "PASS",
+      "detail": "scrollWidth doc=768 body=768 viewport=768"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "tablet",
+      "check": "barra de actividades visible",
+      "status": "PASS",
+      "detail": "visible=true"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "tablet",
+      "check": "pestaña activa con aria-current",
+      "status": "PASS",
+      "detail": "encontradas=1"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "tablet",
+      "check": "sidebar colapsada en Tablet",
+      "status": "PASS",
+      "detail": "visible=false"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "tablet",
+      "check": "navegación alternativa visible en pantalla pequeña",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "tablet",
+      "check": "formulario con título descriptivo (<h2>)",
+      "status": "PASS",
+      "detail": "título=Nueva incidencia de mantenimiento"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "tablet",
+      "check": "widgets de fecha/hora/ubicación/archivo/email presentes",
+      "status": "PASS",
+      "detail": "campos=8"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "tablet",
+      "check": "botón Limpiar visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "tablet",
+      "check": "botón Cancelar visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "tablet",
+      "check": "botón Aceptar visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "tablet",
+      "check": "aviso flotante aparece al guardar el formulario",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "tablet",
+      "check": "botón Limpiar vacía el formulario",
+      "status": "PASS",
+      "detail": "valor=\"\""
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "tablet",
+      "check": "áreas táctiles ≥ 44×44 px",
+      "status": "PASS",
+      "detail": "todas las comprobadas cumplen"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "tablet",
+      "check": "sin errores de consola/página",
+      "status": "PASS",
+      "detail": "sin errores"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "phone",
+      "check": "encabezado fijo visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "phone",
+      "check": "cuerpo operativo visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "phone",
+      "check": "formulario no flotante visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "phone",
+      "check": "pie fijo inferior",
+      "status": "PASS",
+      "detail": "position=fixed, height=52px"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "phone",
+      "check": "pie visible al fondo del viewport",
+      "status": "PASS",
+      "detail": "bottom=812 viewport=812"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "phone",
+      "check": "encabezado fijo tras scroll",
+      "status": "PASS",
+      "detail": "y=0, h=163"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "phone",
+      "check": "sin scroll horizontal",
+      "status": "PASS",
+      "detail": "scrollWidth doc=375 body=375 viewport=375"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "phone",
+      "check": "barra de actividades visible",
+      "status": "PASS",
+      "detail": "visible=true"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "phone",
+      "check": "pestaña activa con aria-current",
+      "status": "PASS",
+      "detail": "encontradas=1"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "phone",
+      "check": "sidebar colapsada en Teléfono",
+      "status": "PASS",
+      "detail": "visible=false"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "phone",
+      "check": "navegación alternativa visible en pantalla pequeña",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "phone",
+      "check": "formulario con título descriptivo (<h2>)",
+      "status": "PASS",
+      "detail": "título=Nueva incidencia de mantenimiento"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "phone",
+      "check": "widgets de fecha/hora/ubicación/archivo/email presentes",
+      "status": "PASS",
+      "detail": "campos=8"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "phone",
+      "check": "botón Limpiar visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "phone",
+      "check": "botón Cancelar visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "phone",
+      "check": "botón Aceptar visible",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "phone",
+      "check": "aviso flotante aparece al guardar el formulario",
+      "status": "PASS",
+      "detail": "visible"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "phone",
+      "check": "botón Limpiar vacía el formulario",
+      "status": "PASS",
+      "detail": "valor=\"\""
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "phone",
+      "check": "áreas táctiles ≥ 44×44 px",
+      "status": "PASS",
+      "detail": "todas las comprobadas cumplen"
+    },
+    {
+      "layout": "operativo-suite",
+      "viewport": "phone",
+      "check": "sin errores de consola/página",
+      "status": "PASS",
+      "detail": "sin errores"
+    }
+  ]
+}

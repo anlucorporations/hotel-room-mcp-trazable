@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "16eb9cb6-fa29-4365-ae69-c81151ee1568",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "/home/anlucorporationses/workspace/hotel-room-mcp-trazable/.archify/workflow-room-publish-20261222-1302/candidate.json",
+  "output": "/home/anlucorporationses/workspace/hotel-room-mcp-trazable/.archify/workflow-room-publish-20261222-1302/flujo-publicacion-habitacion.html",
+  "specification": {
+    "sha256": "254aebffe71546257e05aba61bdfc3e8953523e09e9ceafd37916d9c599cbaa9",
+    "bytes": 6409
+  },
+  "artifact": {
+    "sha256": "c7f563e377a9a69998d958a820d824f07279f56e8b7b69450a48fd19f2db3314",
+    "bytes": 951035
+  }
+}

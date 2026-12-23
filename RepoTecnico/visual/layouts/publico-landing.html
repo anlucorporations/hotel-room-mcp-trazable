@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hotel Marina del Sol — Reserva directa</title>
+  <meta name="description" content="Hotel Marina del Sol, Alicante. Noches en propiedad y trazables en la costa mediterránea.">
+  <link rel="stylesheet" href="../assets/vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="../assets/vendor/bootstrap-icons/bootstrap-icons.css">
+  <link rel="stylesheet" href="../assets/visual.css">
+</head>
+<body class="public-body">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <!-- 0. Cabecera fija superior -->
+  <nav class="navbar navbar-expand-lg sticky-top public-navbar" aria-label="Navegación principal">
+    <div class="container-xxl">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="#inicio" data-testid="public-brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>Hotel Marina del Sol<small>Marina del Sol · Alicante</small></span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#publicNav"
+              aria-controls="publicNav" aria-expanded="false" aria-label="Abrir menú" data-testid="public-nav-toggle">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="publicNav" data-testid="public-nav-collapse">
+        <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+          <li class="nav-item"><a class="nav-link" href="#habitaciones">Habitaciones</a></li>
+          <li class="nav-item"><a class="nav-link" href="#servicios">Servicios</a></li>
+          <li class="nav-item"><a class="nav-link" href="#galeria">Galería</a></li>
+          <li class="nav-item"><a class="nav-link" href="#ubicacion">Ubicación</a></li>
+          <li class="nav-item"><a class="nav-link" href="#testimonios">Opiniones</a></li>
+        </ul>
+        <div class="d-flex flex-column flex-lg-row gap-2 align-items-lg-center">
+          <button type="button" class="wallet-pill" data-testid="wallet-button">
+            <i class="bi bi-wallet2" aria-hidden="true"></i> Conectar wallet
+          </button>
+          <a href="#habitaciones" class="btn btn-cta btn-sm-touch">Reservar ahora</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main id="contenido">
+    <!-- 1. Hero / Portada -->
+    <section id="inicio" class="public-hero" aria-labelledby="hero-title">
+      <div class="container-xxl py-5">
+        <div class="row align-items-center g-5">
+          <div class="col-lg-8">
+            <p class="overline overline--on-dark mb-2">Hotel Marina del Sol · Alicante</p>
+            <h1 id="hero-title" class="mb-3">Tu noche frente al Mediterráneo,<br>en propiedad y trazable.</h1>
+            <div class="gold-rule mb-3" aria-hidden="true"></div>
+            <p class="lead mb-4">50 habitaciones únicas, reserva directa sin intermediarios y cada noche convertida en un activo digital verificable.</p>
+            <div class="d-flex flex-wrap gap-2">
+              <a href="#habitaciones" class="btn btn-cta">Ver habitaciones</a>
+              <a href="#servicios" class="btn btn-ghost-light">Descubrir el hotel</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Buscador / formulario rápido de reserva -->
+        <div class="booking-bar mt-5" data-testid="booking-bar">
+          <form class="row g-3 align-items-end" aria-label="Buscar disponibilidad">
+            <div class="col-12 col-md-3">
+              <label for="checkin" class="form-label">Entrada</label>
+              <div class="input-with-icon">
+                <i class="bi bi-calendar3 widget-icon" aria-hidden="true"></i>
+                <input type="date" class="form-control" id="checkin" value="2026-12-26">
+              </div>
+            </div>
+            <div class="col-12 col-md-3">
+              <label for="checkout" class="form-label">Salida</label>
+              <div class="input-with-icon">
+                <i class="bi bi-calendar3 widget-icon" aria-hidden="true"></i>
+                <input type="date" class="form-control" id="checkout" value="2026-12-28">
+              </div>
+            </div>
+            <div class="col-6 col-md-2">
+              <label for="guests" class="form-label">Huéspedes</label>
+              <select id="guests" class="form-select">
+                <option>1 huésped</option>
+                <option selected>2 huéspedes</option>
+                <option>3 huéspedes</option>
+                <option>4 huéspedes</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-4 d-grid">
+              <a href="#habitaciones" class="btn btn-brand">Buscar disponibilidad</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Habitaciones -->
+    <section id="habitaciones" class="section section--alt" aria-labelledby="rooms-title">
+      <div class="container-xxl">
+        <div class="section-head">
+          <p class="overline mb-2">Alojamiento</p>
+          <h2 id="rooms-title" class="mb-2">Habitaciones con carácter propio</h2>
+          <p>Desde habitaciones simples con luz de mañana hasta suites con terraza al mar. Elige la tuya y reserva en dos pasos.</p>
+        </div>
+        <div class="row g-4 row-cols-1 row-cols-md-2 row-cols-lg-3" data-testid="rooms-grid">
+          <div class="col">
+            <article class="room-card" data-testid="room-card">
+              <img src="../../../apps/web/public/images/simple.svg" alt="Habitación simple con vistas laterales al mar" loading="lazy" width="600" height="400">
+              <div class="card-body">
+                <p class="overline mb-1">Simple</p>
+                <h3 class="h4 mb-2">Brisa de Levante</h3>
+                <p class="text-soft small mb-3">22 m² · 1–2 huéspedes · balcón privado y escritorio de trabajo.</p>
+                <div class="d-flex align-items-center justify-content-between gap-2">
+                  <span class="price">89 € <small>/ noche</small></span>
+                  <a href="#" class="btn btn-outline-brand btn-sm-touch">Reservar</a>
+                </div>
+              </div>
+            </article>
+          </div>
+          <div class="col">
+            <article class="room-card" data-testid="room-card">
+              <img src="../../../apps/web/public/images/doble.svg" alt="Habitación doble con cama king y vistas al mar" loading="lazy" width="600" height="400">
+              <div class="card-body">
+                <p class="overline mb-1">Doble</p>
+                <h3 class="h4 mb-2">Calma Mediterránea</h3>
+                <p class="text-soft small mb-3">32 m² · 2–3 huéspedes · cama king, bañera exenta y terraza al mar.</p>
+                <div class="d-flex align-items-center justify-content-between gap-2">
+                  <span class="price">149 € <small>/ noche</small></span>
+                  <a href="#" class="btn btn-outline-brand btn-sm-touch">Reservar</a>
+                </div>
+              </div>
+            </article>
+          </div>
+          <div class="col">
+            <article class="room-card" data-testid="room-card">
+              <img src="../../../apps/web/public/images/suite.svg" alt="Suite con salón y terraza panorámica" loading="lazy" width="600" height="400">
+              <div class="card-body">
+                <p class="overline mb-1">Suite</p>
+                <h3 class="h4 mb-2">Mirador del Puerto</h3>
+                <p class="text-soft small mb-3">48 m² · 2–4 huéspedes · salón, terraza panorámica y servicio de habitaciones.</p>
+                <div class="d-flex align-items-center justify-content-between gap-2">
+                  <span class="price">259 € <small>/ noche</small></span>
+                  <a href="#" class="btn btn-outline-brand btn-sm-touch">Reservar</a>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Servicios -->
+    <section id="servicios" class="section" aria-labelledby="services-title">
+      <div class="container-xxl">
+        <div class="section-head">
+          <p class="overline mb-2">Servicios del hotel</p>
+          <h2 id="services-title" class="mb-2">Todo lo que necesitas, a un paso</h2>
+          <p>Instalaciones cuidadas y servicio atento para que solo te preocupes de disfrutar.</p>
+        </div>
+        <div class="row g-3 row-cols-2 row-cols-md-3 row-cols-lg-6" data-testid="services-grid">
+          <div class="col"><div class="service-tile"><i class="bi bi-wifi" aria-hidden="true"></i><span>Wi-Fi de alta velocidad</span></div></div>
+          <div class="col"><div class="service-tile"><i class="bi bi-water" aria-hidden="true"></i><span>Piscina climatizada</span></div></div>
+          <div class="col"><div class="service-tile"><i class="bi bi-cup-hot" aria-hidden="true"></i><span>Restaurante y bar</span></div></div>
+          <div class="col"><div class="service-tile"><i class="bi bi-flower1" aria-hidden="true"></i><span>Spa y bienestar</span></div></div>
+          <div class="col"><div class="service-tile"><i class="bi bi-car-front" aria-hidden="true"></i><span>Aparcamiento privado</span></div></div>
+          <div class="col"><div class="service-tile"><i class="bi bi-concierge-bell" aria-hidden="true"></i><span>Recepción 24 horas</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Galería -->
+    <section id="galeria" class="section section--alt" aria-labelledby="gallery-title">
+      <div class="container-xxl">
+        <div class="section-head">
+          <p class="overline mb-2">Galería</p>
+          <h2 id="gallery-title" class="mb-2">Rincones que invitan a quedarse</h2>
+          <p>Habitaciones, zonas comunes y atardeceres frente al puerto.</p>
+        </div>
+        <div class="row g-3" data-testid="gallery-grid">
+          <div class="col-6 col-md-4 col-lg-3"><figure class="gallery-item m-0"><img src="../../../apps/web/public/images/hero-fallback.jpg" alt="Fachada y entorno del hotel al atardecer" loading="lazy"></figure></div>
+          <div class="col-6 col-md-4 col-lg-3"><figure class="gallery-item m-0"><img src="../../../apps/web/public/images/room-fallback-1.jpg" alt="Habitación doble con luz natural" loading="lazy"></figure></div>
+          <div class="col-6 col-md-4 col-lg-3"><figure class="gallery-item m-0"><img src="../../../apps/web/public/images/room-fallback-2.jpg" alt="Zona de descanso de la suite" loading="lazy"></figure></div>
+          <div class="col-6 col-md-4 col-lg-3"><figure class="gallery-item m-0"><img src="../../../apps/web/public/images/simple.svg" alt="Detalle de habitación simple" loading="lazy"></figure></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Ubicación y contacto -->
+    <section id="ubicacion" class="section" aria-labelledby="location-title">
+      <div class="container-xxl">
+        <div class="row g-4 align-items-start">
+          <div class="col-lg-6">
+            <p class="overline mb-2">Ubicación y contacto</p>
+            <h2 id="location-title" class="mb-3">A dos pasos del puerto</h2>
+            <p class="text-soft mb-4">Paseo del Puerto 12, 03002 Alicante · A 15 minutos del aeropuerto y junto a la playa del Postiguet.</p>
+            <ul class="list-unstyled d-grid gap-3 mb-4">
+              <li class="d-flex align-items-center gap-2"><i class="bi bi-geo-alt fs-5 text-primary" aria-hidden="true"></i> Paseo del Puerto 12, Alicante</li>
+              <li class="d-flex align-items-center gap-2"><i class="bi bi-telephone fs-5 text-primary" aria-hidden="true"></i> +34 965 000 000</li>
+              <li class="d-flex align-items-center gap-2"><i class="bi bi-envelope fs-5 text-primary" aria-hidden="true"></i> reservas@marinadelsol.example</li>
+              <li class="d-flex align-items-center gap-2"><i class="bi bi-clock fs-5 text-primary" aria-hidden="true"></i> Recepción 24 h · Check-in 15:00 · Check-out 12:00</li>
+            </ul>
+            <form class="row g-3" aria-label="Formulario de contacto">
+              <div class="col-md-6">
+                <label for="contact-name" class="form-label">Nombre</label>
+                <input type="text" class="form-control" id="contact-name" placeholder="Tu nombre" autocomplete="name">
+              </div>
+              <div class="col-md-6">
+                <label for="contact-email" class="form-label">Email</label>
+                <div class="input-with-icon">
+                  <i class="bi bi-envelope widget-icon" aria-hidden="true"></i>
+                  <input type="email" class="form-control" id="contact-email" placeholder="tu@email.com" autocomplete="email">
+                </div>
+              </div>
+              <div class="col-12">
+                <label for="contact-message" class="form-label">Mensaje</label>
+                <textarea class="form-control" id="contact-message" rows="3" placeholder="¿En qué podemos ayudarte?"></textarea>
+              </div>
+              <div class="col-12">
+                <button type="button" class="btn btn-brand">Enviar consulta</button>
+              </div>
+            </form>
+          </div>
+          <div class="col-lg-6">
+            <div class="map-panel" role="img" aria-label="Mapa de ubicación del hotel en el puerto de Alicante">
+              <span class="map-pin"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i> Hotel Marina del Sol · Puerto de Alicante</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Testimonios -->
+    <section id="testimonios" class="section section--alt" aria-labelledby="reviews-title">
+      <div class="container-xxl">
+        <div class="section-head">
+          <p class="overline mb-2">Opiniones</p>
+          <h2 id="reviews-title" class="mb-2">Lo que cuentan nuestros huéspedes</h2>
+        </div>
+        <div class="row g-4 row-cols-1 row-cols-md-3">
+          <div class="col">
+            <article class="testimonial-card">
+              <div class="stars mb-2" aria-label="5 de 5 estrellas">★★★★★</div>
+              <p class="mb-3">“Desayuno frente al puerto y una habitación impecable. La reserva fue directa y sin sorpresas.”</p>
+              <div class="d-flex align-items-center gap-2">
+                <span class="avatar-initial" aria-hidden="true">LM</span>
+                <div><strong class="d-block small">Lucía M.</strong><span class="text-soft small">Madrid · Diciembre 2026</span></div>
+              </div>
+            </article>
+          </div>
+          <div class="col">
+            <article class="testimonial-card">
+              <div class="stars mb-2" aria-label="5 de 5 estrellas">★★★★★</div>
+              <p class="mb-3">“El spa y la terraza de la suite son un plan perfecto. Volveremos en verano.”</p>
+              <div class="d-flex align-items-center gap-2">
+                <span class="avatar-initial" aria-hidden="true">JR</span>
+                <div><strong class="d-block small">Javier R.</strong><span class="text-soft small">Valencia · Noviembre 2026</span></div>
+              </div>
+            </article>
+          </div>
+          <div class="col">
+            <article class="testimonial-card">
+              <div class="stars mb-2" aria-label="4 de 5 estrellas">★★★★☆</div>
+              <p class="mb-3">“Atención cercana en recepción 24 h y ubicación inmejorable para recorrer la ciudad.”</p>
+              <div class="d-flex align-items-center gap-2">
+                <span class="avatar-initial" aria-hidden="true">AC</span>
+                <div><strong class="d-block small">Ana C.</strong><span class="text-soft small">Alicante · Octubre 2026</span></div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 7. Pie de página fijo inferior -->
+  <footer class="visual-footer" data-testid="visual-footer">
+    <div class="container-xxl d-flex flex-wrap align-items-center justify-content-between gap-2 py-1">
+      <span>© 2026 Hotel Marina del Sol <span class="footer-sep footer-hide-xs">·</span> <span class="footer-hide-xs">Paseo del Puerto 12, Alicante</span></span>
+      <span class="d-flex align-items-center gap-3">
+        <span class="footer-hide-xs d-flex gap-2"><a href="#">Aviso legal</a><span class="footer-sep">·</span><a href="#">Privacidad</a></span>
+        <span class="d-flex gap-2"><a href="#" aria-label="Idioma español">ES</a><a href="#" aria-label="English">EN</a><a href="#" aria-label="Русский">RU</a></span>
+        <span class="badge badge-version">v0.1.3</span>
+      </span>
+    </div>
+  </footer>
+
+  <script src="../assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+</body>
+</html>

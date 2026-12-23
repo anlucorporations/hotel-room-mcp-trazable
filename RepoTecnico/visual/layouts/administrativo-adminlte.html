@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Back-office · Hotel Marina del Sol</title>
+  <link rel="stylesheet" href="../assets/vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="../assets/vendor/bootstrap-icons/bootstrap-icons.css">
+  <link rel="stylesheet" href="../assets/visual.css">
+</head>
+<body class="admin-body">
+  <a class="skip-link" href="#admin-main">Saltar al contenido</a>
+
+  <div class="admin-shell">
+    <!-- Sidebar izquierda (fija en escritorio, cajón en móvil/tablet pequeña) -->
+    <aside class="offcanvas-lg offcanvas-start admin-sidebar" tabindex="-1" id="adminSidebar" aria-label="Menú administrativo" data-testid="admin-sidebar">
+      <div class="offcanvas-header d-lg-none">
+        <span class="brand-line"><span class="brand-mark" aria-hidden="true"></span> Marina del Sol</span>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" data-bs-target="#adminSidebar" aria-label="Cerrar menú"></button>
+      </div>
+      <div class="offcanvas-body d-flex flex-column p-0">
+        <div class="p-3 d-none d-lg-flex align-items-center gap-2 brand-line">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span>Marina del Sol<small>Back-office · AdminLTE</small></span>
+        </div>
+        <nav class="flex-grow-1 px-2" aria-label="Secciones de administración">
+          <p class="nav-section-label">Operación</p>
+          <a class="side-link active" href="#" aria-current="page"><i class="bi bi-speedometer2" aria-hidden="true"></i> Dashboard</a>
+          <a class="side-link" href="#"><i class="bi bi-door-open" aria-hidden="true"></i> Habitaciones</a>
+          <a class="side-link" href="#"><i class="bi bi-calendar-check" aria-hidden="true"></i> Reservas y noches</a>
+          <a class="side-link" href="#"><i class="bi bi-hammer" aria-hidden="true"></i> Subastas</a>
+          <p class="nav-section-label">Finanzas</p>
+          <a class="side-link" href="#"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i> Ventas y royalties</a>
+          <a class="side-link" href="#"><i class="bi bi-bank" aria-hidden="true"></i> Fondos</a>
+          <p class="nav-section-label">Sistemas</p>
+          <a class="side-link" href="#"><i class="bi bi-people" aria-hidden="true"></i> Usuarios y roles</a>
+          <a class="side-link" href="#"><i class="bi bi-shield-lock" aria-hidden="true"></i> Seguridad</a>
+          <a class="side-link" href="#"><i class="bi bi-gear" aria-hidden="true"></i> Configuración</a>
+        </nav>
+        <div class="session-block mx-2 mb-3">
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <span class="avatar-initial" aria-hidden="true">AD</span>
+            <div><strong class="d-block">admin@hotel.es</strong><span>DEFAULT_ADMIN_ROLE</span></div>
+          </div>
+          <span class="d-block text-truncate" style="opacity:.75">0xC00B…5Af3</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Columna principal -->
+    <div class="flex-grow-1 d-flex flex-column min-w-0">
+      <!-- Barra superior sticky -->
+      <header class="navbar admin-topbar sticky-top" data-testid="admin-topbar">
+        <div class="d-flex align-items-center gap-2">
+          <button class="navbar-toggler d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#adminSidebar"
+                  aria-controls="adminSidebar" aria-label="Abrir menú administrativo" data-testid="admin-menu-toggle">
+            <i class="bi bi-list fs-4" aria-hidden="true"></i>
+          </button>
+          <span class="fw-semibold d-lg-none">Back-office</span>
+          <span class="d-none d-lg-inline text-soft small">Panel de administración</span>
+        </div>
+        <div class="d-flex align-items-center gap-2 gap-md-3">
+          <button type="button" class="btn btn-brand btn-sm-touch" data-testid="admin-notify-demo">
+            <i class="bi bi-bell" aria-hidden="true"></i><span class="d-none d-sm-inline">Aviso</span>
+          </button>
+          <span class="role-chip d-none d-md-inline-flex">DEFAULT_ADMIN</span>
+          <div class="dropdown">
+            <button class="btn btn-outline-brand btn-sm-touch dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" data-testid="admin-user-menu">
+              <i class="bi bi-wallet2" aria-hidden="true"></i><span class="d-none d-sm-inline">0xC00B…5Af3</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="#">Mi cuenta</a></li>
+              <li><a class="dropdown-item" href="#">Cambiar wallet</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="#">Cerrar sesión</a></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+
+      <!-- Aviso flotante a pantalla completa (demostración de notificación Bootstrap) -->
+      <div class="ops-toast" id="adminToast" role="status" aria-live="polite">
+        <div class="alert alert-success-soft d-flex align-items-start gap-3 p-3">
+          <i class="bi bi-check-circle-fill fs-5" aria-hidden="true"></i>
+          <div class="flex-grow-1"><strong class="d-block">Cambios guardados</strong><span class="small">La ficha de la habitación 201 se publicó correctamente.</span></div>
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar aviso"></button>
+        </div>
+      </div>
+
+      <!-- Cuerpo -->
+      <main id="admin-main" class="admin-content flex-grow-1" data-testid="admin-main">
+        <nav aria-label="Migas de pan">
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="#">Inicio</a></li>
+            <li class="breadcrumb-item"><a href="#">Operación</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Habitaciones</li>
+          </ol>
+        </nav>
+
+        <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
+          <div>
+            <p class="overline mb-1">Gestión de habitaciones</p>
+            <h1 class="h2 mb-0">Habitaciones del hotel</h1>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-outline-brand" type="button"><i class="bi bi-download" aria-hidden="true"></i> Exportar</button>
+            <button class="btn btn-brand" type="button"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nueva habitación</button>
+          </div>
+        </div>
+
+        <!-- KPIs -->
+        <div class="row g-3 mb-3 row-cols-1 row-cols-sm-2 row-cols-xl-4">
+          <div class="col"><div class="kpi-card d-flex justify-content-between align-items-start"><div><p class="kpi-label mb-1">Habitaciones</p><p class="kpi-value mb-0">50</p><span class="small text-success">48 publicadas</span></div><span class="kpi-icon"><i class="bi bi-door-open" aria-hidden="true"></i></span></div></div>
+          <div class="col"><div class="kpi-card d-flex justify-content-between align-items-start"><div><p class="kpi-label mb-1">Noches activas</p><p class="kpi-value mb-0">1.284</p><span class="small text-soft">ventana de 90 días</span></div><span class="kpi-icon"><i class="bi bi-calendar2-week" aria-hidden="true"></i></span></div></div>
+          <div class="col"><div class="kpi-card d-flex justify-content-between align-items-start"><div><p class="kpi-label mb-1">Ventas del mes</p><p class="kpi-value mb-0">142</p><span class="small text-success">+12,4 % vs. mes anterior</span></div><span class="kpi-icon"><i class="bi bi-graph-up" aria-hidden="true"></i></span></div></div>
+          <div class="col"><div class="kpi-card d-flex justify-content-between align-items-start"><div><p class="kpi-label mb-1">Royalties</p><p class="kpi-value mb-0">3,2 ETH</p><span class="small text-soft">repartidas en 30 días</span></div><span class="kpi-icon"><i class="bi bi-coin" aria-hidden="true"></i></span></div></div>
+        </div>
+
+        <!-- Tabla -->
+        <section class="panel" aria-labelledby="rooms-panel-title">
+          <div class="panel-header">
+            <h2 id="rooms-panel-title" class="h5 mb-0">Inventario de habitaciones</h2>
+            <div class="d-flex flex-wrap gap-2">
+              <input type="search" class="form-control" placeholder="Buscar habitación…" aria-label="Buscar habitación" style="min-height:44px;max-width:240px">
+              <select class="form-select" aria-label="Filtrar por estado" style="min-height:44px;max-width:190px">
+                <option>Todos los estados</option>
+                <option>Publicadas</option>
+                <option>Borradores</option>
+                <option>Pausadas</option>
+              </select>
+            </div>
+          </div>
+          <div class="panel-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0" data-testid="admin-rooms-table">
+                <thead>
+                  <tr><th>Habitación</th><th class="d-none d-md-table-cell">Tipo</th><th class="d-none d-lg-table-cell">Capacidad</th><th>Estado</th><th class="text-end">Acciones</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>101</strong><span class="d-block small text-soft d-md-none">Simple</span></td><td class="d-none d-md-table-cell">Simple</td><td class="d-none d-lg-table-cell">2 huéspedes</td><td><span class="status-badge status-published"><i class="bi bi-check-circle" aria-hidden="true"></i> Publicada</span></td><td class="text-end"><button class="btn btn-outline-brand btn-sm-touch" type="button">Editar</button></td></tr>
+                  <tr><td><strong>201</strong><span class="d-block small text-soft d-md-none">Doble</span></td><td class="d-none d-md-table-cell">Doble</td><td class="d-none d-lg-table-cell">3 huéspedes</td><td><span class="status-badge status-published"><i class="bi bi-check-circle" aria-hidden="true"></i> Publicada</span></td><td class="text-end"><button class="btn btn-outline-brand btn-sm-touch" type="button">Editar</button></td></tr>
+                  <tr><td><strong>305</strong><span class="d-block small text-soft d-md-none">Suite</span></td><td class="d-none d-md-table-cell">Suite</td><td class="d-none d-lg-table-cell">4 huéspedes</td><td><span class="status-badge status-draft"><i class="bi bi-pencil-square" aria-hidden="true"></i> Borrador</span></td><td class="text-end"><button class="btn btn-outline-brand btn-sm-touch" type="button">Editar</button></td></tr>
+                  <tr><td><strong>412</strong><span class="d-block small text-soft d-md-none">Doble</span></td><td class="d-none d-md-table-cell">Doble</td><td class="d-none d-lg-table-cell">3 huéspedes</td><td><span class="status-badge status-paused"><i class="bi bi-pause-circle" aria-hidden="true"></i> Pausada</span></td><td class="text-end"><button class="btn btn-outline-brand btn-sm-touch" type="button">Editar</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Pie inferior fijo -->
+  <footer class="visual-footer" data-testid="visual-footer">
+    <div class="container-xxl d-flex flex-wrap align-items-center justify-content-between gap-2 py-1">
+      <span>© 2026 Hotel Marina del Sol <span class="footer-sep footer-hide-xs">·</span> <span class="footer-hide-xs">Panel de administración</span></span>
+      <span class="d-flex align-items-center gap-3">
+        <span class="d-flex gap-2"><a href="#">ES</a><a href="#">EN</a><a href="#">RU</a></span>
+        <span class="badge badge-version">v0.1.3</span>
+      </span>
+    </div>
+  </footer>
+
+  <script src="../assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script>
+    document.querySelector("[data-testid='admin-notify-demo']")?.addEventListener("click", () => {
+      const toast = document.getElementById("adminToast");
+      toast.classList.toggle("is-visible");
+    });
+  </script>
+</body>
+</html>
