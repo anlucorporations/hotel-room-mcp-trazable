@@ -7,12 +7,12 @@ export const dynamic = "force-dynamic";
 export default async function ReceptionDamagesPage() {
   const t = await getTranslations("damages");
   return (
-    <>
+    <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-1">
         <h1 className="font-display text-h2 font-semibold tracking-tight text-ink">{t("receptionTitle")}</h1>
         <p className="text-body text-ink-soft">{t("receptionTagline")}</p>
       </header>
       <DamageClaimsPanel />
-    </>
+    </div>
   );
 }

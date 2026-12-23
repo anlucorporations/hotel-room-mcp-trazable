@@ -27,7 +27,7 @@ const read = (relative: string): string => readFileSync(`${REPO_ROOT}${relative}
 const NAVBARS: readonly { file: string; label: string }[] = [
   { file: "apps/web/src/components/layout/SiteFooter.tsx", label: "pie público (versión + fecha)" },
   { file: "apps/web/src/components/admin/AdminLayout.tsx", label: "back-office" },
-  { file: "apps/web/src/components/reception/FrontOfficeShell.tsx", label: "Front Office" },
+  { file: "apps/web/src/components/layout/OperativoLayout.tsx", label: "cabecera/pie operativo de las suites de personal" },
 ];
 
 describe("Etiqueta de versión · presencia en todas las suites", () => {

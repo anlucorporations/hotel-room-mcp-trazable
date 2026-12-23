@@ -12,8 +12,8 @@ import { MODAL_PRIMARY, MODAL_SECONDARY, ModalShell } from "@/components/ui/Moda
  *
  * Recepción crea la reserva (retiene las noches), consulta la disponibilidad exacta, confirma el
  * anticipo y cancela liberando inventario. La autoridad real la impone la API (`RECEPTION_ROLE`) y la
- * base de datos (índice único parcial, D-41). La UI es deliberadamente simple: la barra superior vive
- * en `FrontOfficeShell`.
+ * base de datos (índice único parcial, D-41). La UI es deliberadamente simple: la barra superior
+ * de la suite vive en el layout de recepción mediante `SuiteNav` y `PublicShell`.
  */
 
 interface RoomOption {
