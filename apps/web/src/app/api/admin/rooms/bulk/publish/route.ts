@@ -149,12 +149,21 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       ? (body.signatures as Record<string, { signature?: string; signerAddress?: string; issuedAt?: number }>)
       : {};
 
-  if (!globalSignature || !globalSignerAddress || globalIssuedAt === null || !Number.isInteger(globalIssuedAt)) {
+  // La firma puede venir por habitación (`signatures`, que es lo que envía el panel) o como firma
+  // global de respaldo. Solo se rechaza aquí si no llega ninguna de las dos: el detalle por
+  // habitación se valida dentro del bucle.
+  const hasGlobalSignature =
+    Boolean(globalSignature) &&
+    Boolean(globalSignerAddress) &&
+    globalIssuedAt !== null &&
+    Number.isInteger(globalIssuedAt);
+  const hasPerRoomSignature = Object.keys(perRoomSignatures).length > 0;
+  if (!hasGlobalSignature && !hasPerRoomSignature) {
     return NextResponse.json(
       {
         error: "WALLET_SIGNATURE_REQUIRED",
         message:
-          "Se requiere firma de wallet autorizada: signature, signerAddress e issuedAt son obligatorios para publicación masiva.",
+          "Se requiere firma de wallet autorizada: signature, signerAddress e issuedAt (o signatures por habitación) son obligatorios para publicación masiva.",
       },
       { status: 400 },
     );

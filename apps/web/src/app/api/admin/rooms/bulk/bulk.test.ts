@@ -250,6 +250,45 @@ describe("POST /api/admin/rooms/bulk/publish (2026-10-04, tablero Admin)", () =>
     expect(data.message).toContain("inexistentes");
   });
 
+  it("publica con firmas por habitación (`signatures`) sin firma global (lo que envía el panel)", async () => {
+    const issuedAt = Math.floor(Date.now() / 1000);
+    const signed = await signRoomPublication(room, issuedAt);
+    mockRooms.findById.mockImplementation(async (id: string) =>
+      id === "room-1" ? room : { ...room, id: "room-2", roomNumber: 102, publicationStatus: "PUBLISHED" },
+    );
+    const res = await bulkPublishPOST(
+      request(`${BASE}/bulk/publish`, {
+        roomIds: ["room-1", "room-2"],
+        signatures: { "room-1": signed, "room-2": signed },
+      }),
+    );
+    expect(res.status).toBe(200);
+    const data = await res.json();
+    expect(data.published).toBe(1);
+    expect(data.results[0]).toMatchObject({ roomId: "room-1", ok: true });
+    expect(data.results[1]).toMatchObject({ roomId: "room-2", ok: false, error: "ALREADY_PUBLISHED" });
+  });
+
+  it("con firmas por habitación y MINT_ON_PUBLISH_ENABLED encola cada habitación", async () => {
+    vi.stubEnv("MINT_ON_PUBLISH_ENABLED", "true");
+    const issuedAt = Math.floor(Date.now() / 1000);
+    const signed = await signRoomPublication(room, issuedAt);
+    mockRooms.findById.mockResolvedValue(room);
+    const res = await bulkPublishPOST(
+      request(`${BASE}/bulk/publish`, {
+        roomIds: ["room-1"],
+        signatures: { "room-1": signed },
+        date: TARGET_DATE,
+      }),
+    );
+    expect(res.status).toBe(202);
+    expect((await res.json()).queued).toBe(1);
+    expect(mockMintJobs.enqueue).toHaveBeenCalledWith(
+      expect.objectContaining({ roomId: "room-1", targetDate: TARGET_DATE, signature: signed.signature }),
+    );
+    vi.unstubAllEnvs();
+  });
+
   it("con MINT_ON_PUBLISH_ENABLED encola TODO el lote y no publica off-chain (D-82)", async () => {
     vi.stubEnv("MINT_ON_PUBLISH_ENABLED", "true");
     const issuedAt = Math.floor(Date.now() / 1000);
